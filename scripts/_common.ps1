@@ -11,7 +11,6 @@ if (Test-Path (Join-Path $packagedEngine "CMakeLists.txt")) {
 $env:AIDOGUI_WB_ROOT = $script:WbRoot
 $env:AIDOGUI_ENGINE_ROOT = $script:EngineRoot
 $script:EngineBuild = Join-Path $script:EngineRoot "build"
-$script:WbCsv = Join-Path $script:WbRoot "tests\transitions_snake.csv"
 $script:LvConf = Join-Path $script:EngineRoot "lv_conf.h"
 
 # Win → CMake: paths with \ get eaten by MinGW make/ld. Prefer / for SDL2_DIR.

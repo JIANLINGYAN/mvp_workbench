@@ -27,7 +27,8 @@ L6  Export       导出：自包含 LVGL 组件包
 
 - 唯一职责：`Source → IR`。禁止生成 C、禁止修改源文件、禁止读 IR 之外的项目状态。
 - 接口：`core/adapters/base.py::SourceAdapter`，`detect(path) -> bool`、`convert(path) -> IRProject`。
-- 本轮只实现 `aidogui`（AIDOGUI 导出 C 树）。`guider` 仅做接口占位，不实现。
+- 目前只实现 `aidogui`（AIDOGUI 导出 C 树）。新增来源只需实现 `SourceAdapter`
+  并在 `adapter_for` / `detect_tool` 注册，L2 以下不变；不保留空壳 adapter。
 - 解析器是**针对导出代码风格的正则扫描**，不是 AST；产物是 IR，因此后续换源不影响 L2 以下。
 
 ### 1.2 IR（L2）
@@ -36,7 +37,7 @@ L6  Export       导出：自包含 LVGL 组件包
 - **唯一真源**：所有 UI 微调、事件流、IO 契约、导航策略都写在这里。
 - 每个 widget 同时保存 `props`（当前值）与 `source_props`（导入时的原始快照）。
   微调改 `props`，生成器 diff 两者产出 `ui_overrides.c`，**原始导出树保持只读**。
-- 兼容：`io.json` 继续存在，由 IR 单向同步导出，供旧 GUI / 旧脚本消费。
+- 兼容：`io.json` 继续存在，由 IR 单向同步导出，供 C 运行时与 IO 面板消费。
 - **新导入 = 新项目**。不做重导入合并，不做 overlay 叠加，不做回写设计器。
 
 ### 1.3 架构层（L3）
@@ -82,7 +83,7 @@ port/  →  view/(view_bind, view_apply, ui_overrides)  →  nav  →  presenter
 - `eez-open/studio`：GPL-3.0、Electron 单体应用，直接挪用会带来许可证传染，
   且不是可嵌入网页组件；仅借鉴其节点连线交互范式。
 - 结论：**自研轻量微调编辑器**，基于 IR、零许可证风险、与 Tauri 前端天然统一。
-  组件类型注册表对齐 LVGL 官方属性命名，预留 LVGL-Emscripten 真实渲染预览接口。
+  组件类型注册表对齐 LVGL 官方属性命名。
 
 ### 1.6 导出（L6）
 
@@ -117,7 +118,7 @@ port/  →  view/(view_bind, view_apply, ui_overrides)  →  nav  →  presenter
 ```
 core/                         Python 内核（headless，零 GUI 依赖）
   ir/           schema.json / model.py / widgets.json
-  adapters/     base.py / aidogui.py / guider.py
+  adapters/     base.py / aidogui.py
   templates/    *.tpl（纯文本骨架模板）
   generator.py  IR → C
   io_generator.py  IR fields/inputs/outputs → IO 表
@@ -133,10 +134,9 @@ projects/<名>/  自有工程文件（入库）
   ui/           导入的原始 C 树（只读）
   mvp/          生成物
   build/        构建产物
-engine/         C 运行时 + SDL2 宿主 + CMake（保留并做分层改造）
+engine/         C 运行时 + SDL2 宿主 + CMake
 app/            Tauri 统一桌面端
-scripts/        旧脚本（legacy，保留兼容）
-desktop_app/    旧 Qt/Tk 工作台（legacy，保留兼容，不再作为主界面）
+scripts/        Windows/Linux 构建链：build.ps1|sh、detect_env、gen_mvp（IO 表）、LVGL 补丁
 ```
 
 ## 4. 命令流
@@ -150,12 +150,12 @@ desktop_app/    旧 Qt/Tk 工作台（legacy，保留兼容，不再作为主界
 导出   core.cli export <Project> --out <dir>            # 自包含组件包
 ```
 
-## 5. 兼容与回归基线
+## 5. 回归基线
 
-- 4 个既有样例工程（ComplexHMI / SnakeHandheld / lift6 / WATCH，当前 active = WATCH）
-  全程保持 `Build + Run Sim + Run Script` 可用。
-- 旧 `scripts/gen_mvp.py`、`desktop_app/`、`scripts/*.bat|ps1|sh` 保留不动，
-  新内核与旧流水线输出**同一套 C API**，可逐项对比切换。
+- 4 个既有样例工程（ComplexHMI / SnakeHandheld / lift6 / WATCH）保留在
+  `engine/ui_import/`，作为 AIDOGUI adapter 与生成器的真实回归输入。
+- 旧 Qt/Tk 工作台、旧 `.bat` 入口与旧脚本包装器已移除；`scripts/gen_mvp.py` 仅作为
+  `core/io_generator.py` 的 IO 表生成实现保留，不再有独立入口。
 
 ## 6. 实现状态与验证
 
@@ -163,7 +163,6 @@ desktop_app/    旧 Qt/Tk 工作台（legacy，保留兼容，不再作为主界
 |---|---|
 | IR v1 Schema + 类型化模型 + 校验 | 已实现 `core/ir/` |
 | AIDOGUI 转化层（4 个样例全部通过） | 已实现 `core/adapters/aidogui.py` |
-| GUI Guider adapter 接口占位 | 已实现（显式抛 `UnsupportedSourceError`） |
 | 组件类型注册表（对齐 LVGL 官方属性命名） | 已实现 `core/ir/widgets.json` |
 | 独立骨架模板 + 模板渲染器 | 已实现 `core/templates/`、`core/generator.py` |
 | UI 微调 → `ui_overrides.c`（原始导出树只读） | 已实现 |
@@ -175,7 +174,7 @@ desktop_app/    旧 Qt/Tk 工作台（legacy，保留兼容，不再作为主界
 
 验证命令：
 ```
-python -m unittest discover -s core/tests     # 15 项，含纯 C headless 单测
+python -m unittest discover -s core/tests     # 14 项，含纯 C headless 单测
 python -m core.cli check <project>            # 依赖方向
 python -m core.cli build <project>            # MinGW + SDL2
 python -m core.cli export <project>           # 导出并可用自身 CMakeLists 独立编译

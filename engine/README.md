@@ -1,7 +1,7 @@
 # aidogui_mvp
 
-> **主入口：桌面 App**（像 Guider）→ [`desktop_app/`](desktop_app/)；产品定位 [`workbench/PRODUCT.md`](workbench/PRODUCT.md)。  
-> 本目录是 MVP + SDL **引擎**；App 调用 `workbench/scripts/` + 内置 `workbench/toolchain/`（子进程隔离 PATH）。
+> 统一入口：Tauri 桌面端 `app/` + Python 内核 `core.cli`。本目录是 MVP + SDL **引擎**，
+> 由 `scripts/build.ps1|sh` 构建（子进程隔离 PATH）。
 
 
 在 AIDOGUI **Export UI Files** 之上补齐 TouchGFX 风格 **MVP**（Model / Presenter / Nav），本机 **SDL** 仿真：
@@ -9,7 +9,8 @@
 - `sim_sdl`：人类键鼠遍历
 - `sim_script`：CSV 自动穷举切页，并断言旧屏按策略清干净
 
-样例 UI：`ui_import/SnakeHandheld/`、`ui_import/ComplexHMI/`（导入后由 gen_mvp 生成工程无关 MVP；业务只改各工程 mvp/ USER 区）。
+样例 UI：`ui_import/SnakeHandheld/`、`ui_import/ComplexHMI/`；自有工程骨架由
+`core/generator.py` 从 `project.json` 生成到 `projects/<名>/mvp/`，业务只改 USER 区。
 
 ## 布局
 
@@ -74,30 +75,19 @@ xvfb-run -a ./build/sim_script /workspace/aidogui_mvp/tests/transitions.csv
 
 退出码 **0** = 全部 PASS（当前 CSV：20 条边，含 3 条非法 REJECT）。
 
-## 替换 ui_import
+## 导入与生成
 
-1. AIDOGUI → Export UI Files  
-2. 保留/合并 `custom/custom.c`（MVP 入口）  
-3. `scripts/import_aidogui <export> [name]` → `ui_import/<name>/` + gen MVP  
-4. 重新 build  
+1. `python -m core.cli import <AIDOGUI 导出目录> --name <Project>` → 新建 `projects/<Project>/`
+2. `python -m core.cli generate <Project>` → 由 IR 生成 `projects/<Project>/mvp/`
+3. `python -m core.cli build <Project>` → CMake 构建 `sim_sdl` / `sim_script`
 
 画布尺寸需与 `port_sdl`（320×280）一致。
-
-## 阶段 2 缺口
-
-- 真实蛇逻辑与十字键 Model
-- 非法边全组合自动生成
-- 板级 display / indev
-- LVGL Test 金标截图
-- 设计器侧事件改为发 Command（减少运行时 neutralize）
-
 
 ## MVP generation (project-agnostic)
 
 ```bash
-python3 workbench/scripts/gen_mvp.py ui_import/<Project>
+python -m core.cli generate <Project>
 ```
 
-Import (`scripts/import_aidogui`) copies the AIDOGUI export then runs `gen_mvp.py`.
-Edit business logic only in `ui_import/<Project>/mvp/app_model.c` (USER block) and
-optional `view_apply.c` / `app_model_user.h`. Workbench `app/runtime/` has no project binding.
+`core/generator.py` 从 `projects/<Project>/project.json` 渲染 `core/templates/*.tpl`；
+业务逻辑只改生成物中 `MVP_USER_BEGIN/END` 块。`app/runtime/` 不绑定任何工程。

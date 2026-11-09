@@ -9,12 +9,12 @@ auto-generate Model/Presenter code → orchestrate tests → port to hardware.
 > The bridge between "what the UI designer exports" and "what runs on your device".
 
 > **v2 架构优先重构（2026-11）**：核心不再是 UI 工具，而是 `转化层 → IR → 骨架模板 → C` 这套代码框架。
-> 完整规范见 [ARCHITECTURE.md](ARCHITECTURE.md)。原 Qt/Tk 工作台与 `scripts/gen_mvp.py` 保留为 legacy 兼容，
-> 新主界面是 Tauri 统一桌面端（本地 WebView，不用浏览器）。
+> 完整规范见 [ARCHITECTURE.md](ARCHITECTURE.md)。旧 Qt/Tk 工作台、旧启动脚本与占位 adapter 已移除，
+> 唯一入口是 Tauri 统一桌面端（本地 WebView，不用浏览器）+ `core.cli` 内核。
 >
 > | 层 | 位置 | 职责 |
 > |---|---|---|
-> | L1 转化层 | `core/adapters/` | AIDOGUI 导出 C 树 → 中立 IR；GUI Guider 留接口 |
+> | L1 转化层 | `core/adapters/` | AIDOGUI 导出 C 树 → 中立 IR；新增来源只需加一个 adapter |
 > | L2 IR | `projects/<名>/project.json` + `core/ir/schema.json` | 唯一真源，UI 微调/事件流/IO 契约都在这里 |
 > | L3 架构层 | `core/templates/` + `core/generator.py` | 纯文本骨架模板 → C，严格单向依赖 |
 > | L4 运行层 | `engine/app/runtime/` | domain/model/presenter 纯 C，nav/view/port 才依赖 LVGL |
@@ -41,7 +41,7 @@ auto-generate Model/Presenter code → orchestrate tests → port to hardware.
 > Windows GNU 目标需要把仓库自带的 `toolchain/mingw64/bin` 加入 PATH（提供 `windres`）。
 > `custom-protocol` 已设为默认 feature，EXE 加载内嵌前端而不是 Vite dev server。
 >
-> 已验证：4 个导出工程 IR 转化、15 项内核测试（含 **Presenter 无 LVGL 纯 C 单测**）、
+> 已验证：4 个导出工程 IR 转化、14 项内核测试（含 **Presenter 无 LVGL 纯 C 单测**）、
 > 自有工程 CMake 构建、SDL 仿真管道响应、导出包独立 CMake 编译（rc=0）、
 > release EXE 双击启动（窗口 + 内嵌前端 + Python 内核 IPC）。
 
@@ -68,46 +68,37 @@ AIDOGUI 导出 ──导入──▶ MVP 骨架自动生成 ──▶ SDL2 仿�
 - **移植对称**：Presenter 是稳定边界——PC 端是虚拟外设，硬件端是驱动回调，
   两端消费同一份 I/O 契约（`projects/<工程>/io.json`）
 
-### 快速开始（v2 桌面端）
+### 快速开始
 
 1. 双击 `app/src-tauri/target/release/aidogui-mvp-workbench.exe`
 2. 项目面板选择 `SnakeV2` → **打开**；随后可在 UI 微调、事件流、页面预览、仿真/导出、
    IO 契约、校验/测试之间切换。所有修改写回 `projects/<名>/project.json`
-3. 需要重新构建桌面端时按上方 v2 说明执行 `npm run build` 与 `cargo build --release`
-
-旧版 Qt/Tk 工作台保留为兼容入口：`AIDOGUI_MVP_Workbench.bat`（自动选择 PySide6/Tkinter），
-Workbench 页 → Browse 选 AIDOGUI "Export UI Files" 目录 → **Import** → **Build** → **Run Sim**；
-命令行用 `run_cli.bat --self-check`。
+3. 命令行等价入口：`python -m core.cli list|import|generate|check|build|sim|export`
+4. 需要重新构建桌面端时按上方 v2 说明执行 `npm run build` 与 `cargo build --release`
 
 ### 目录结构
 
 ```
-desktop_app/        GUI 壳（PySide6 优先 / Tkinter 后备）+ 契约/扫描/运行器
-engine/
-  app/runtime/      通用 MVP 运行时（工程无关）
-  host/ port/       SDL2 仿真器（交互 + 管道协议 + 脚本驱动）
-  ui_import/        每工程导入树 + 生成的 mvp/（不入库，见 .gitignore）
-scripts/            import_aidogui / gen_mvp / build / run_sim / fetch_lvgl ...
-projects/<名>/      io.json 信号契约 + 测试脚本（入库）
-toolchain/          内置 MinGW/CMake/SDL2（不入库；解压/自备，见 README_WIN.txt）
-engine/vendor/      LVGL 多版本（不入库；scripts/fetch_lvgl.ps1 自动按工程切换）
+core/               Python 内核（headless）：IR / adapters / templates / generator / cli
+app/                Tauri 桌面端（TypeScript 前端 + Rust 壳，内嵌 dist）
+projects/<名>/      自有工程：project.json（唯一真源）、io.json、ui/、mvp/
+engine/             C 运行时 + SDL2 宿主 + CMake + vendor/lvgl
+scripts/            构建链：build.ps1|sh、detect_env、gen_mvp（IO 表）、LVGL 补丁
+toolchain/          内置 MinGW/CMake/SDL2（不入库，只注入子进程 PATH）
 ```
 
 ### 工具链
 
-- **LVGL**：`scripts/fetch_lvgl.ps1 -Mode engine`（git 浅克隆；Build 前会按工程
-  要求的版本自动切换/补装）
+- **LVGL**：`scripts/fetch_lvgl.ps1 -Mode engine`（git 浅克隆；Build 前按工程版本切换）
 - **MinGW / CMake / SDL2**：放入 `toolchain/`（MinGW-w64 + CMake + SDL2 devel），
   只注入子进程 PATH，不改系统环境；Linux 下用系统 gcc/cmake/SDL2 亦可
 
-详细中文说明见 [README_WIN.txt](README_WIN.txt)。
-
 ### 架构约束
 
-- 用户代码保护：`MVP_USER_BEGIN/END` 块重导入不丢失
-- 工程隔离：每工程独立 `ui_import/<名>` + `projects/<名>`；工具零预置
+- 用户代码保护：`MVP_USER_BEGIN/END` 块重生成不丢失
+- 工程隔离：每个自有工程独立 `projects/<名>/`，导入永远新建项目、不回写设计器
 - 环境隔离：内置工具链只注入子进程，不写系统 PATH
-- 工程切换：改 `.active_project` 后直接 Build（颜色位深/LVGL 版本自动跟随工程）
+- 严格单向依赖：domain/model/presenter 纯 C，由 `core.cli check` 静态检查
 
 ## English
 

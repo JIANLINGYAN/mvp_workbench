@@ -11,7 +11,7 @@ echo "[build] engine=${AIDOGUI_ENGINE_ROOT}"
 ACTIVE_FILE="${AIDOGUI_ENGINE_ROOT}/ui_import/.active_project"
 if [[ ! -f "${ACTIVE_FILE}" ]]; then
   echo "ERROR: missing ${ACTIVE_FILE}" >&2
-  echo "  Import a project first: scripts/import_aidogui <export_dir> [project_name]" >&2
+  echo "  Import a project first: python -m core.cli import <export_dir> --name <Project>" >&2
   exit 1
 fi
 UI_PROJECT="$(tr -d '\r\n' < "${ACTIVE_FILE}" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"

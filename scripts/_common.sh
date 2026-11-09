@@ -17,4 +17,3 @@ fi
 
 export LV_CONF_PATH="${AIDOGUI_ENGINE_ROOT}/lv_conf.h"
 export ENGINE_BUILD="${AIDOGUI_ENGINE_ROOT}/build"
-export WB_CSV="${AIDOGUI_WB_ROOT}/tests/transitions_snake.csv"

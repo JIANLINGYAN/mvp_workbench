@@ -25,13 +25,6 @@ class TestAdapter(unittest.TestCase):
                 self.assertTrue(all(w.source_props == w.props
                                    for s in ir.screens for w in s.widgets))
 
-    def test_gui_guider_adapter_is_interface_only(self):
-        from core.adapters.guider import GuiGuiderAdapter
-        from core.adapters.base import UnsupportedSourceError
-        self.assertEqual(GuiGuiderAdapter.name, "guider")
-        with self.assertRaises(UnsupportedSourceError):
-            GuiGuiderAdapter().convert(IMPORT / "WATCH", "WATCH")
-
 
 class TestIRModel(unittest.TestCase):
     def test_schema_and_registry_exist(self):

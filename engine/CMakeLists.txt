@@ -6,8 +6,8 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 
 set(MVP_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
 
-# Active UI project: ui_import/.active_project (written by import_aidogui / gen_mvp).
-# No hard-coded project name — missing active file → FATAL. Override: -DUI_PROJECT=<name>.
+# Active UI project: engine/ui_import/.active_project (legacy), overridden by -DUI_PROJECT=<name>.
+# No hard-coded project name — missing active file → FATAL.
 set(_ACTIVE_PROJECT_FILE "${MVP_ROOT}/ui_import/.active_project")
 set(_UI_PROJECT_DEFAULT "")
 if(EXISTS "${_ACTIVE_PROJECT_FILE}")
@@ -24,11 +24,11 @@ if(_UI_PROJECT_DEFAULT STREQUAL "")
   message(FATAL_ERROR
     "No active UI project.\n"
     "  Create ui_import/.active_project (one line: project dir name)\n"
-    "  or: scripts/import_aidogui <export_dir> <project_name>\n"
+    "  or: python -m core.cli import <export_dir> --name <Project>\n"
     "  or: cmake -DUI_PROJECT=<name> ...")
 endif()
-# .active_project is the single source of truth: FORCE the cache so switching
-# projects only needs a re-configure (scripts/build.bat) — no build-dir wipe.
+# .active_project is the default: FORCE the cache so switching
+# projects only needs a re-configure (scripts/build.ps1) — no build-dir wipe.
 set(UI_PROJECT "${_UI_PROJECT_DEFAULT}" CACHE STRING "AIDOGUI UI project under ui_import/" FORCE)
 # Owned projects (created by `core.cli import`) keep their IR, UI tree and
 # generated skeleton under projects/<name>/. Legacy ui_import/<name>/ keeps

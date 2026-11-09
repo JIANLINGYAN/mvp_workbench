@@ -43,17 +43,12 @@ def adapter_for(tool: str) -> type[SourceAdapter]:
     if tool == "aidogui":
         from .aidogui import AIDOGUIAdapter
         return AIDOGUIAdapter
-    if tool == "guider":
-        from .guider import GuiGuiderAdapter
-        return GuiGuiderAdapter
     raise UnsupportedSourceError(f"no adapter registered for tool '{tool}'")
 
 
 def detect_tool(path: Path) -> str | None:
     """Auto-detect the source tool from an export directory."""
     from .aidogui import AIDOGUIAdapter
-    from .guider import GuiGuiderAdapter
-    for adapter_cls in (AIDOGUIAdapter, GuiGuiderAdapter):
-        if adapter_cls().detect(Path(path)):
-            return adapter_cls.name
+    if AIDOGUIAdapter().detect(Path(path)):
+        return AIDOGUIAdapter.name
     return None
