@@ -1,0 +1,83 @@
+{
+  "version": 2,
+  "project": "SnakeV2",
+  "fields": [],
+  "inputs": [],
+  "outputs": [],
+  "flows": [
+    {
+      "from": "game",
+      "on": "PAUSE",
+      "to": "pause",
+      "policy": "HIDE",
+      "src": "aidogui",
+      "widget": "btn_pause"
+    },
+    {
+      "from": "game",
+      "on": "DIE",
+      "to": "gameover",
+      "policy": "DEL",
+      "src": "aidogui",
+      "widget": "btn_over"
+    },
+    {
+      "from": "gameover",
+      "on": "RETRY",
+      "to": "game",
+      "policy": "DEL",
+      "src": "aidogui",
+      "widget": "btn_retry"
+    },
+    {
+      "from": "gameover",
+      "on": "HOME",
+      "to": "menu",
+      "policy": "DEL",
+      "src": "aidogui",
+      "widget": "btn_home"
+    },
+    {
+      "from": "help",
+      "on": "BACK",
+      "to": "menu",
+      "policy": "DEL",
+      "src": "aidogui",
+      "widget": "btn_back"
+    },
+    {
+      "from": "menu",
+      "on": "START",
+      "to": "game",
+      "policy": "DEL",
+      "src": "aidogui",
+      "widget": "btn_start"
+    },
+    {
+      "from": "menu",
+      "on": "HELP",
+      "to": "help",
+      "policy": "DEL",
+      "src": "aidogui",
+      "widget": "btn_help"
+    },
+    {
+      "from": "pause",
+      "on": "RESUME",
+      "to": "game",
+      "policy": "DEL",
+      "src": "aidogui",
+      "widget": "btn_resume"
+    },
+    {
+      "from": "pause",
+      "on": "HOME",
+      "to": "menu",
+      "policy": "DEL",
+      "src": "aidogui",
+      "widget": "btn_menu"
+    }
+  ],
+  "layout": {},
+  "layout_v": 2
+}

@@ -79,6 +79,10 @@ $buildCmake = ConvertTo-CmakePath $buildDir
 $py = Get-Command python -ErrorAction SilentlyContinue
 if ($py) {
   & python (Join-Path $PSScriptRoot "sync_project_conf.py")
+  # Re-apply project-supplied LVGL source fixes after any fetch/version switch.
+  # Without this, WATCH-style chart data overflows int32 coordinates and the
+  # SDL simulator crashes (0xC0000005) on startup.
+  & python (Join-Path $PSScriptRoot "apply_lvgl_patches.py")
 }
 
 # LVGL >= 9.3 uses new CONFIG_* build options (thorvg internal fails under

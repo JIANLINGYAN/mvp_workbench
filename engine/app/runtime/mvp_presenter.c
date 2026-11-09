@@ -1,16 +1,18 @@
 #include "app_presenter.h"
-#include "view_apply.h"
-#include "mvp_view.h"
+#include "mvp_view_api.h"
 #include <stdio.h>
 
-#if defined(__has_include)
+/* Presenter is PURE C: no lvgl.h, no ui.h, no aidogui_objects.h, no lv_obj_t.
+ * Navigation and view refresh go through pure-C interfaces, whose real
+ * implementations live in mvp_nav.c / mvp_bridge.c (view layer). A headless
+ * unit test links stubs instead.
+ */
+/* MVP_HEADLESS links the presenter against pure-C stubs for the headless
+ * unit test, without pulling in the generated IO table. */
+#if !defined(MVP_HEADLESS) && defined(__has_include)
 #  if __has_include("app_io_table.h")
 #    include "app_io_table.h"
 #    define HAVE_IO_TABLE 1
-#  endif
-#  if __has_include("io_view.h")
-#    include "io_view.h"
-#    define HAVE_IO_VIEW 1
 #  endif
 #endif
 
@@ -63,13 +65,10 @@ bool presenter_dispatch(app_cmd_t cmd)
     if (!nav_goto(to, pol)) return false;
 #ifdef HAVE_IO_TABLE
     if (e->param_key && e->param_key[0]) {
-        /* navigation context: e.g. DEVICEA → devicedetail carries device=A */
+        /* navigation context: e.g. DEVICEA -> devicedetail carries device=A */
         app_io_set_str_name(e->param_key, e->param_val ? e->param_val : "");
     }
 #endif
-    view_apply(m);
-#ifdef HAVE_IO_VIEW
-    io_view_apply(mvp_view_ui(), m);
-#endif
+    mvp_view_refresh(m);
     return true;
 }

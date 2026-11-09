@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aidogui-mvp.local/schemas/ir-v1.json",
+  "title": "AIDOGUI MVP Workbench — Neutral UI/Behaviour IR v1",
+  "description": "Single source of truth for a project. Produced by an adapter, edited by the workbench, consumed by the generator. Never written back to the source tool's files.",
+  "type": "object",
+  "required": ["ir_version", "project", "source", "display", "screens", "commands", "bindings", "flows"],
+  "additionalProperties": false,
+  "properties": {
+    "ir_version": { "const": 1 },
+    "project": { "type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]*$" },
+    "display": {
+      "type": "object",
+      "required": ["width", "height"],
+      "additionalProperties": false,
+      "properties": {
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 },
+        "color_depth": { "type": "integer", "enum": [8, 16, 24, 32] }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": ["tool"],
+      "additionalProperties": false,
+      "properties": {
+        "tool": { "type": "string", "enum": ["aidogui", "guider", "editor", "manual"] },
+        "path": { "type": "string" },
+        "imported_at": { "type": "string" },
+        "lvgl_version": { "type": "string" },
+        "color_depth": { "type": "integer" },
+        "checksum": { "type": "string" }
+      }
+    },
+    "screens": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/screen" }
+    },
+    "commands": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/command" }
+    },
+    "bindings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/binding" }
+    },
+    "flows": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/flow" }
+    },
+    "fields": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/field" }
+    },
+    "inputs": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/input" }
+    },
+    "outputs": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/output" }
+    },
+    "layout": {
+      "type": "object",
+      "description": "Node graph geometry for the flow designer. Keys are node ids, values are [x, y].",
+      "additionalProperties": {
+        "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2
+      }
+    },
+    "notes": { "type": "string" }
+  },
+  "$defs": {
+    "widgetProps": {
+      "type": "object",
+      "description": "Editable LVGL-aligned properties. Unknown keys are preserved but not emitted as overrides.",
+      "additionalProperties": true,
+      "properties": {
+        "text": { "type": "string" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "w": { "type": "number" },
+        "h": { "type": "number" },
+        "align": { "type": "string" },
+        "radius": { "type": "number" },
+        "bg_color": { "type": "string" },
+        "text_color": { "type": "string" },
+        "font": { "type": "string" },
+        "value": { "type": "number" },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "visible": { "type": "boolean" },
+        "opacity": { "type": "number" }
+      }
+    },
+    "widget": {
+      "type": "object",
+      "required": ["id", "type", "props", "source_props"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+        "type": { "type": "string" },
+        "parent": { "type": "string" },
+        "label": { "type": "string" },
+        "props": { "$ref": "#/$defs/widgetProps" },
+        "source_props": { "$ref": "#/$defs/widgetProps" },
+        "editable": { "type": "boolean" }
+      }
+    },
+    "screen": {
+      "type": "object",
+      "required": ["id", "widgets"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+        "title": { "type": "string" },
+        "bootstrap": { "type": "boolean" },
+        "widgets": { "type": "array", "items": { "$ref": "#/$defs/widget" } }
+      }
+    },
+    "command": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+        "label": { "type": "string" },
+        "origin": { "type": "string", "enum": ["aidogui", "guider", "user", "io"] }
+      }
+    },
+    "binding": {
+      "type": "object",
+      "required": ["screen", "widget", "command"],
+      "additionalProperties": false,
+      "properties": {
+        "screen": { "type": "string" },
+        "widget": { "type": "string" },
+        "command": { "type": "string" },
+        "event": { "type": "string", "enum": ["CLICKED", "VALUE_CHANGED", "PRESSED", "RELEASED"] }
+      }
+    },
+    "flow": {
+      "type": "object",
+      "required": ["from", "on", "to"],
+      "additionalProperties": false,
+      "properties": {
+        "from": { "type": "string" },
+        "on": { "type": "string" },
+        "to": { "type": "string" },
+        "policy": { "type": "string", "enum": ["DEL", "HIDE"] },
+        "param": { "type": ["string", "null"] },
+        "widget": { "type": "string" },
+        "origin": { "type": "string", "enum": ["aidogui", "guider", "user"] }
+      }
+    },
+    "field": {
+      "type": "object",
+      "required": ["name", "ctype"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "ctype": { "type": "string", "enum": ["float", "int", "bool", "string"] },
+        "init": { "type": ["number", "boolean", "string", "null"] },
+        "keyed": { "type": "boolean" }
+      }
+    },
+    "input": {
+      "type": "object",
+      "required": ["id", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "kind": { "type": "string", "enum": ["button", "switch", "knob", "slider", "sensor"] },
+        "label": { "type": "string" },
+        "bind": {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "enum": ["cmd", "field"] },
+            "name": { "type": "string" },
+            "step": { "type": "number" }
+          }
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "required": ["id", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "kind": { "type": "string", "enum": ["value", "bool", "screen", "widget"] },
+        "label": { "type": "string" },
+        "bind": {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "enum": ["field", "widget", "screen"] },
+            "name": { "type": "string" },
+            "screen": { "type": "string" },
+            "widget": { "type": "string" },
+            "field": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

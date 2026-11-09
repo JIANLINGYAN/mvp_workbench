@@ -8,6 +8,34 @@ auto-generate Model/Presenter code → orchestrate tests → port to hardware.
 
 > The bridge between "what the UI designer exports" and "what runs on your device".
 
+> **v2 架构优先重构（2026-11）**：核心不再是 UI 工具，而是 `转化层 → IR → 骨架模板 → C` 这套代码框架。
+> 完整规范见 [ARCHITECTURE.md](ARCHITECTURE.md)。原 Qt/Tk 工作台与 `scripts/gen_mvp.py` 保留为 legacy 兼容，
+> 新主界面是 Tauri 统一桌面端（本地 WebView，不用浏览器）。
+>
+> | 层 | 位置 | 职责 |
+> |---|---|---|
+> | L1 转化层 | `core/adapters/` | AIDOGUI 导出 C 树 → 中立 IR；GUI Guider 留接口 |
+> | L2 IR | `projects/<名>/project.json` + `core/ir/schema.json` | 唯一真源，UI 微调/事件流/IO 契约都在这里 |
+> | L3 架构层 | `core/templates/` + `core/generator.py` | 纯文本骨架模板 → C，严格单向依赖 |
+> | L4 运行层 | `engine/app/runtime/` | domain/model/presenter 纯 C，nav/view/port 才依赖 LVGL |
+> | L5 工作台 | `app/`（Tauri + TS） | 项目、UI 微调、事件流、预览、仿真、IO、测试 |
+> | L6 导出 | `core/packager.py` | 自包含 LVGL 组件包，生成代码零额外依赖 |
+>
+> 常用命令（全部返回 JSON，Tauri 通过它调用内核）：
+> ```
+> python -m core.cli import engine/ui_import/WATCH --name WatchV2
+> python -m core.cli generate WatchV2
+> python -m core.cli check WatchV2          # Schema + 依赖方向
+> python -m core.cli build WatchV2
+> python -m core.cli export WatchV2
+> python -m unittest discover -s core/tests # 回归测试
+> cd app && npm install && npm run build    # 前端；npm run tauri:dev 启动桌面端
+> ```
+> 桌面端构建另需 Rust/cargo（`cargo` 不在本仓库自带工具链内）。
+>
+> 已验证：4 个导出工程 IR 转化、15 项内核测试（含 **Presenter 无 LVGL 纯 C 单测**）、
+> 自有工程 CMake 构建、SDL 仿真管道响应、导出包独立 CMake 编译（rc=0）。
+
 ## 简体中文
 
 ### 这是什么

@@ -30,13 +30,21 @@ endif()
 # .active_project is the single source of truth: FORCE the cache so switching
 # projects only needs a re-configure (scripts/build.bat) — no build-dir wipe.
 set(UI_PROJECT "${_UI_PROJECT_DEFAULT}" CACHE STRING "AIDOGUI UI project under ui_import/" FORCE)
+# Owned projects (created by `core.cli import`) keep their IR, UI tree and
+# generated skeleton under projects/<name>/. Legacy ui_import/<name>/ keeps
+# working unchanged when no owned project exists.
+set(_WB_ROOT "${MVP_ROOT}/..")
+set(_OWNED_PROJECT "${_WB_ROOT}/projects/${UI_PROJECT}")
 set(UI_DIR "${MVP_ROOT}/ui_import/${UI_PROJECT}")
+if(EXISTS "${_OWNED_PROJECT}/ui/CMakeLists.txt")
+  set(UI_DIR "${_OWNED_PROJECT}/ui")
+endif()
 if(NOT EXISTS "${UI_DIR}/CMakeLists.txt")
   message(FATAL_ERROR
     "UI project '${UI_PROJECT}' not found at:\n"
     "  ${UI_DIR}\n"
     "Import an AIDOGUI Export first:\n"
-    "  scripts/import_aidogui <export_dir> <project_name>\n"
+    "  python -m core.cli import <export_dir> --name <project>\n"
     "Switching projects: just edit ui_import/.active_project and re-run build.")
 endif()
 message(STATUS "UI_PROJECT: ${UI_PROJECT}")
@@ -128,11 +136,15 @@ endif()
 
 # Project-agnostic MVP: runtime + per-project generated mvp/ sources.
 set(MVP_DIR "${UI_DIR}/mvp")
+# Owned projects generate into projects/<name>/mvp (IR is the source of truth).
+if(EXISTS "${_OWNED_PROJECT}/mvp/app_model.h")
+  set(MVP_DIR "${_OWNED_PROJECT}/mvp")
+endif()
 if(NOT EXISTS "${MVP_DIR}/app_model.h")
   message(FATAL_ERROR
     "MVP sources missing at:\n  ${MVP_DIR}\n"
-    "Run: python3 workbench/scripts/gen_mvp.py ${UI_DIR}\n"
-    "Or re-import via scripts/import_aidogui.")
+    "Run: python -m core.cli generate ${UI_PROJECT}\n"
+    "Or re-import via: python -m core.cli import <export_dir> --name <project>")
 endif()
 message(STATUS "MVP mode: project-agnostic (runtime + ${UI_PROJECT}/mvp)")
 
@@ -148,6 +160,8 @@ target_include_directories(ui PUBLIC
 # Runtime (generic) + generated per-project MVP sources
 file(GLOB _MVP_PROJ_SOURCES CONFIGURE_DEPENDS "${MVP_DIR}/*.c")
 target_sources(ui PRIVATE
+  ${MVP_ROOT}/app/runtime/mvp_domain.c
+  ${MVP_ROOT}/app/runtime/mvp_bridge.c
   ${MVP_ROOT}/app/runtime/mvp_nav.c
   ${MVP_ROOT}/app/runtime/mvp_presenter.c
   ${MVP_ROOT}/app/runtime/mvp_view.c

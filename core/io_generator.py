@@ -1,0 +1,218 @@
+"""IO contract code generation -- contract-preserving bridge.
+
+The IO table / KV store / widget binding API is consumed by ``engine/host``
+and by the legacy workbench. It has 12 exported functions and a strict
+"6 files live or die together" rule. To keep the v1 rewrite regression-safe,
+generation of exactly those files is delegated to the proven implementation
+in ``scripts/gen_mvp.py``; everything else is rendered from ``core/templates``.
+
+This is the ONLY dependency from the new kernel back to the legacy script.
+It is isolated here so it can be replaced by native templates later without
+touching the generator or the IR.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import importlib.util
+import io
+import json
+import re
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from core.ir.model import IRProject
+
+ROOT = Path(__file__).resolve().parents[1]
+LEGACY = ROOT / "scripts" / "gen_mvp.py"
+IO_FILES = ("app_io_table.c", "app_io_table.h", "io_view.c",
+            "io_view.h", "io_store.c", "io_store.h")
+IO_GEN_BEGIN = "/* IO_GEN_BEGIN - generated from project.json. Do not edit inside. */"
+IO_GEN_END = "/* IO_GEN_END */"
+
+
+@dataclass
+class IOResult:
+    written: list[str] = field(default_factory=list)
+    removed: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+
+
+def _legacy_module():
+    if not LEGACY.is_file():
+        raise FileNotFoundError(f"legacy IO generator missing: {LEGACY}")
+    name = "_wb_legacy_gen_mvp"
+    if name in sys.modules:
+        return sys.modules[name]
+    spec = importlib.util.spec_from_file_location(name, LEGACY)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    with contextlib.redirect_stdout(io.StringIO()):
+        spec.loader.exec_module(mod)
+    return mod
+
+
+def _io_ident(s: str) -> str:
+    return re.sub(r"[^A-Za-z0-9_]", "", str(s or ""))
+
+
+def _legacy_scan(ir: IRProject, mod) -> Any:
+    """Rebuild the legacy scan view from IR (no source-tree parsing here)."""
+    widget_info: dict[str, dict[str, dict]] = {}
+    for s in ir.screens:
+        bucket: dict[str, dict] = {}
+        for w in s.widgets:
+            info: dict[str, Any] = {"cls": w.type, "parent": w.parent}
+            for k in ("text", "w", "h", "align", "x", "y"):
+                if k in w.props:
+                    info[k] = w.props[k]
+            if "radius" in w.props:
+                info["round"] = True
+            bucket[w.id] = info
+        widget_info[s.id] = bucket
+
+    return mod.ProjectScan(
+        name=ir.project,
+        screens=ir.screen_ids,
+        bootstrap=ir.bootstrap,
+        buttons={s.id: [w.id for w in s.widgets if w.id.startswith("btn_")]
+                 for s in ir.screens},
+        widgets={s.id: [w.id for w in s.widgets if w.id != "root"] for s in ir.screens},
+        widget_info=widget_info,
+        edges=[mod.Edge(f.from_screen, f.on, f.to, f.policy, f.widget,
+                        _io_ident(f.param_key).lower(), f.param_val)
+               for f in ir.flows],
+        binds=[mod.Bind(b.screen, b.widget, b.command) for b in ir.bindings],
+        cmds=ir.command_ids,
+    )
+
+
+def _remove_io(mvp: Path, res: IOResult) -> None:
+    for name in IO_FILES:
+        p = mvp / name
+        if p.is_file():
+            p.unlink()
+            res.removed.append(name)
+
+
+def _write_user_header(path: Path, fields: list[dict], res: IOResult) -> None:
+    """Keep the file present (app_model.h uses __has_include) but manage only
+    the IO_GEN block; hand-written fields outside the block survive.
+    """
+    if path.is_file():
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if IO_GEN_BEGIN in text and IO_GEN_END in text:
+            head, rest = text.split(IO_GEN_BEGIN, 1)
+            _, tail = rest.split(IO_GEN_END, 1)
+            block = "\n".join(fields)
+            path.write_text(head + IO_GEN_BEGIN + "\n" + block + "\n" + IO_GEN_END + tail,
+                            encoding="utf-8")
+            return
+        if text.strip():
+            # Legacy file with hand-written fields only: append a managed block.
+            path.write_text(text.rstrip() + "\n" + IO_GEN_BEGIN + "\n"
+                            + "\n".join(fields) + "\n" + IO_GEN_END + "\n",
+                            encoding="utf-8")
+            return
+    path.write_text(IO_GEN_BEGIN + "\n" + "\n".join(fields) + "\n" + IO_GEN_END + "\n",
+                    encoding="utf-8")
+    res.written.append("app_model_user.h")
+
+
+def _field_decls(fields: list[dict]) -> list[str]:
+    decls = []
+    for f in fields:
+        if f.get("keyed"):
+            continue
+        name = f.get("name", "")
+        ctype = f.get("ctype", "float")
+        decls.append(f"char {name}[64]; /* io: {f.get('rw', 'decl')} */"
+                     if ctype == "string"
+                     else f"{ctype} {name}; /* io: {f.get('rw', 'decl')} */")
+    return decls
+
+
+def generate_io(mvp: Path, ir: IRProject, io_data: dict | None) -> IOResult:
+    """Emit (or remove) the IO contract files so their C API stays consistent."""
+    mvp = Path(mvp)
+    mvp.mkdir(parents=True, exist_ok=True)
+    res = IOResult()
+
+    if not io_data:
+        _remove_io(mvp, res)
+        _write_user_header(mvp / "app_model_user.h", [], res)
+        return res
+
+    try:
+        mod = _legacy_module()
+    except (FileNotFoundError, ImportError, SyntaxError) as exc:
+        res.warnings.append(f"legacy IO generator unavailable ({exc}); IO files removed")
+        _remove_io(mvp, res)
+        return res
+
+    with contextlib.redirect_stdout(io.StringIO()):
+        fields = mod._io_fields(io_data)
+        if not fields:
+            _remove_io(mvp, res)
+            _write_user_header(mvp / "app_model_user.h", [], res)
+            return res
+
+        scan = _legacy_scan(ir, mod)
+        _write_user_header(mvp / "app_model_user.h", _field_decls(fields), res)
+        mod.write_io_store(mvp, [f for f in fields if f.get("keyed")])
+        mod.write_app_io_table(mvp, fields)
+        mod.write_io_view(mvp, scan, fields, io_data.get("outputs", []))
+
+    res.written.extend(["io_store.h", "io_store.c", "app_io_table.h",
+                        "app_io_table.c", "io_view.h", "io_view.c"])
+    return res
+
+
+def merge_io_contract(ir: IRProject, io_data: dict) -> IRProject:
+    """One-time migration of an existing ``io.json`` into a freshly imported IR.
+
+    Used by ``core.cli import`` so pre-existing signal contracts, flow
+    overrides and node layouts are not lost when adopting the new project file.
+    """
+    from core.ir.model import Field, Flow, InputSpec, OutputSpec
+
+    ir.fields = [Field.from_dict(f) for f in io_data.get("fields", [])]
+    ir.inputs = [InputSpec.from_dict(i) for i in io_data.get("inputs", [])]
+    ir.outputs = [OutputSpec.from_dict(o) for o in io_data.get("outputs", [])]
+    ir.layout = {k: list(v) for k, v in io_data.get("layout", {}).items()
+                 if isinstance(v, (list, tuple))}
+
+    known = {(f.from_screen, f.on) for f in ir.flows}
+    for d in io_data.get("flows", []):
+        frm = str(d.get("from", "")).strip().lower()
+        to = str(d.get("to", "")).strip().lower()
+        on = _io_ident(d.get("on", "")).upper()
+        if not (frm and to and on) or frm not in ir.screen_ids or to not in ir.screen_ids:
+            continue
+        flow = Flow(from_screen=frm, on=on, to=to,
+                    policy=d.get("policy", "DEL"), param=d.get("param"),
+                    widget=d.get("widget", ""), origin=d.get("src", "user")
+                    if d.get("src") in {"aidogui", "guider", "user"} else "user")
+        match = next((f for f in ir.flows
+                      if (f.from_screen, f.on) == (flow.from_screen, flow.on)), None)
+        if match:
+            match.to = flow.to
+            match.policy = flow.policy
+            match.param = flow.param
+            match.widget = flow.widget or match.widget
+        else:
+            ir.flows.append(flow)
+        known.add((flow.from_screen, flow.on))
+
+    for f in ir.flows:
+        if f.on not in ir.command_ids:
+            from core.ir.model import Command
+            ir.commands.append(Command(id=f.on, label=f.on.replace("_", " ").title(),
+                                       origin="io"))
+    return ir
+
+
+def io_data_from_project(ir: IRProject) -> dict:
+    return json.loads(json.dumps(ir.to_io_contract()))

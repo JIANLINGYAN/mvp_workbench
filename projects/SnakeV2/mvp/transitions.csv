@@ -1,0 +1,10 @@
+from,cmd,to,unload_policy,notes
+GAME,PAUSE,PAUSE,HIDE,ir flow btn_pause
+GAME,DIE,GAMEOVER,DEL,ir flow btn_over
+GAMEOVER,RETRY,GAME,DEL,ir flow btn_retry
+GAMEOVER,HOME,MENU,DEL,ir flow btn_home
+HELP,BACK,MENU,DEL,ir flow btn_back
+MENU,START,GAME,DEL,ir flow btn_start
+MENU,HELP,HELP,DEL,ir flow btn_help
+PAUSE,RESUME,GAME,DEL,ir flow btn_resume
+PAUSE,HOME,MENU,DEL,ir flow btn_menu

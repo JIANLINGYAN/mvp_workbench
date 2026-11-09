@@ -196,14 +196,5 @@ bool nav_obj_valid(app_screen_id_t id)
 void * nav_last_deleted_obj(void) { return g_last_deleted; }
 app_screen_id_t nav_last_deleted_screen(void) { return g_last_deleted_screen; }
 
-nav_unload_policy_t nav_policy_from_name(const char * name)
-{
-    if (!name) return NAV_UNLOAD_DEL;
-    if (strcasecmp(name, "HIDE") == 0) return NAV_UNLOAD_HIDE;
-    return NAV_UNLOAD_DEL;
-}
-
-const char * nav_policy_name(nav_unload_policy_t p)
-{
-    return p == NAV_UNLOAD_HIDE ? "HIDE" : "DEL";
-}
+/* nav_policy_name() / nav_policy_from_name() moved to mvp_domain.c so the
+ * presenter and script runner can link them without LVGL. */

@@ -16,8 +16,16 @@ engine/vendor/
 engine/ui_import/*/
 !engine/ui_import/.active_project
 
-# ---- per-project junctions pointing into engine/ui_import ----
-projects/*/ui/
+# ---- legacy per-project junctions pointing into engine/ui_import ----
+# Owned projects created by `core.cli import` keep a REAL ui/ tree that must
+# be versioned, so ignore only the four old junctions instead of a wildcard.
+projects/ComplexHMI/ui/
+projects/SnakeHandheld/ui/
+projects/WATCH/ui/
+projects/lift6/ui/
+
+# ---- generated artefacts ----
+/dist/
 
 # ---- python ----
 __pycache__/

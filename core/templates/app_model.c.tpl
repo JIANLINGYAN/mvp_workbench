@@ -1,0 +1,43 @@
+${GEN_BANNER}
+#include "app_model.h"
+#include <string.h>
+#include <strings.h>
+
+static app_model_t g_model;
+
+void app_model_init(app_model_t * m)
+{
+    if (!m) m = &g_model;
+    memset(m, 0, sizeof(*m));
+    m->screen = ${BOOTSTRAP_SCREEN};
+    if (m != &g_model) g_model = *m;
+}
+
+app_model_t * app_model_get(void)
+{
+    return &g_model;
+}
+
+const char * app_screen_name(app_screen_id_t id)
+{
+    switch (id) {
+${SCREEN_NAME_CASES}
+        default: return "NONE";
+    }
+}
+
+app_screen_id_t app_screen_from_name(const char * name)
+{
+    if (!name) return APP_SCREEN_NONE;
+${SCREEN_FROM_CASES}
+    return APP_SCREEN_NONE;
+}
+
+${USER_BEGIN}
+/* Edit model side-effects here. The generator never overwrites this block. */
+void model_on_cmd(app_model_t * m, app_cmd_t cmd,
+                  app_screen_id_t from, app_screen_id_t to)
+{
+    (void)m; (void)cmd; (void)from; (void)to;
+}
+${USER_END}

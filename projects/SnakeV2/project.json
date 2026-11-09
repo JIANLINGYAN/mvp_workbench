@@ -1,0 +1,1881 @@
+{
+  "ir_version": 1,
+  "project": "SnakeV2",
+  "display": {
+    "width": 320,
+    "height": 280,
+    "color_depth": 32
+  },
+  "source": {
+    "tool": "aidogui",
+    "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\SnakeV2\\ui",
+    "imported_at": "2026-11-09T04:45:55+00:00",
+    "lvgl_version": "",
+    "color_depth": 32,
+    "checksum": "5911f6574acbb08a"
+  },
+  "screens": [
+    {
+      "id": "menu",
+      "title": "Menu",
+      "bootstrap": true,
+      "widgets": [
+        {
+          "id": "root",
+          "type": "obj",
+          "parent": "root",
+          "label": "root",
+          "props": {
+            "w": 320,
+            "h": 280
+          },
+          "source_props": {
+            "w": 320,
+            "h": 280
+          },
+          "editable": true
+        },
+        {
+          "id": "bg",
+          "type": "obj",
+          "parent": "root",
+          "label": "bg",
+          "props": {
+            "x": 0,
+            "y": 0,
+            "w": 320,
+            "h": 280,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 0,
+            "y": 0,
+            "w": 320,
+            "h": 280,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "bezel",
+          "type": "obj",
+          "parent": "root",
+          "label": "bezel",
+          "props": {
+            "x": 8,
+            "y": 8,
+            "w": 304,
+            "h": 264,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 8,
+            "y": 8,
+            "w": 304,
+            "h": 264,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "lcd",
+          "type": "obj",
+          "parent": "root",
+          "label": "lcd",
+          "props": {
+            "x": 18,
+            "y": 18,
+            "w": 284,
+            "h": 170,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 18,
+            "y": 18,
+            "w": 284,
+            "h": 170,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "title",
+          "type": "label",
+          "parent": "root",
+          "label": "PIXEL SNAKE",
+          "props": {
+            "text": "PIXEL SNAKE",
+            "x": 18,
+            "y": 40,
+            "w": 284,
+            "h": 36,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "PIXEL SNAKE",
+            "x": 18,
+            "y": 40,
+            "w": 284,
+            "h": 36,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "sub",
+          "type": "label",
+          "parent": "root",
+          "label": "320×280 Handheld Demo",
+          "props": {
+            "text": "320×280 Handheld Demo",
+            "x": 18,
+            "y": 78,
+            "w": 284,
+            "h": 22,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "320×280 Handheld Demo",
+            "x": 18,
+            "y": 78,
+            "w": 284,
+            "h": 22,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "deco_0",
+          "type": "obj",
+          "parent": "root",
+          "label": "deco_0",
+          "props": {
+            "x": 150,
+            "y": 160,
+            "w": 8,
+            "h": 8,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 150,
+            "y": 160,
+            "w": 8,
+            "h": 8,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "deco_1",
+          "type": "obj",
+          "parent": "root",
+          "label": "deco_1",
+          "props": {
+            "x": 160,
+            "y": 160,
+            "w": 8,
+            "h": 8,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 160,
+            "y": 160,
+            "w": 8,
+            "h": 8,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "deco_2",
+          "type": "obj",
+          "parent": "root",
+          "label": "deco_2",
+          "props": {
+            "x": 170,
+            "y": 160,
+            "w": 8,
+            "h": 8,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 170,
+            "y": 160,
+            "w": 8,
+            "h": 8,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "deco_3",
+          "type": "obj",
+          "parent": "root",
+          "label": "deco_3",
+          "props": {
+            "x": 180,
+            "y": 160,
+            "w": 8,
+            "h": 8,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 180,
+            "y": 160,
+            "w": 8,
+            "h": 8,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "deco_4",
+          "type": "obj",
+          "parent": "root",
+          "label": "deco_4",
+          "props": {
+            "x": 180,
+            "y": 168,
+            "w": 8,
+            "h": 8,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 180,
+            "y": 168,
+            "w": 8,
+            "h": 8,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "deco_5",
+          "type": "obj",
+          "parent": "root",
+          "label": "deco_5",
+          "props": {
+            "x": 180,
+            "y": 176,
+            "w": 8,
+            "h": 8,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 180,
+            "y": 176,
+            "w": 8,
+            "h": 8,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "deco_6",
+          "type": "obj",
+          "parent": "root",
+          "label": "deco_6",
+          "props": {
+            "x": 190,
+            "y": 176,
+            "w": 8,
+            "h": 8,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 190,
+            "y": 176,
+            "w": 8,
+            "h": 8,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "deco_food",
+          "type": "obj",
+          "parent": "root",
+          "label": "deco_food",
+          "props": {
+            "x": 220,
+            "y": 144,
+            "w": 8,
+            "h": 8,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 220,
+            "y": 144,
+            "w": 8,
+            "h": 8,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "btn_start",
+          "type": "button",
+          "parent": "root",
+          "label": "btn_start",
+          "props": {
+            "x": 50,
+            "y": 200,
+            "w": 220,
+            "h": 36,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 50,
+            "y": 200,
+            "w": 220,
+            "h": 36,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_start",
+          "type": "label",
+          "parent": "root",
+          "label": "START",
+          "props": {
+            "text": "START",
+            "x": 50,
+            "y": 206,
+            "w": 220,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "START",
+            "x": 50,
+            "y": 206,
+            "w": 220,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "btn_help",
+          "type": "button",
+          "parent": "root",
+          "label": "btn_help",
+          "props": {
+            "x": 50,
+            "y": 244,
+            "w": 220,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 50,
+            "y": 244,
+            "w": 220,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_help",
+          "type": "label",
+          "parent": "root",
+          "label": "HOW TO PLAY",
+          "props": {
+            "text": "HOW TO PLAY",
+            "x": 50,
+            "y": 247,
+            "w": 220,
+            "h": 22,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "HOW TO PLAY",
+            "x": 50,
+            "y": 247,
+            "w": 220,
+            "h": 22,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        }
+      ]
+    },
+    {
+      "id": "help",
+      "title": "Help",
+      "bootstrap": false,
+      "widgets": [
+        {
+          "id": "root",
+          "type": "obj",
+          "parent": "root",
+          "label": "root",
+          "props": {
+            "w": 320,
+            "h": 280
+          },
+          "source_props": {
+            "w": 320,
+            "h": 280
+          },
+          "editable": true
+        },
+        {
+          "id": "bg",
+          "type": "obj",
+          "parent": "root",
+          "label": "bg",
+          "props": {
+            "x": 0,
+            "y": 0,
+            "w": 320,
+            "h": 280,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 0,
+            "y": 0,
+            "w": 320,
+            "h": 280,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "panel",
+          "type": "obj",
+          "parent": "root",
+          "label": "panel",
+          "props": {
+            "x": 12,
+            "y": 12,
+            "w": 296,
+            "h": 256,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 12,
+            "y": 12,
+            "w": 296,
+            "h": 256,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "title",
+          "type": "label",
+          "parent": "root",
+          "label": "HOW TO PLAY",
+          "props": {
+            "text": "HOW TO PLAY",
+            "x": 12,
+            "y": 24,
+            "w": 296,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "HOW TO PLAY",
+            "x": 12,
+            "y": 24,
+            "w": 296,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "line0",
+          "type": "label",
+          "parent": "root",
+          "label": "Arrows steer the snake",
+          "props": {
+            "text": "Arrows steer the snake",
+            "x": 28,
+            "y": 64,
+            "w": 264,
+            "h": 24,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "Arrows steer the snake",
+            "x": 28,
+            "y": 64,
+            "w": 264,
+            "h": 24,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "line1",
+          "type": "label",
+          "parent": "root",
+          "label": "Red fruit: score +1",
+          "props": {
+            "text": "Red fruit: score +1",
+            "x": 28,
+            "y": 92,
+            "w": 264,
+            "h": 24,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "Red fruit: score +1",
+            "x": 28,
+            "y": 92,
+            "w": 264,
+            "h": 24,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "line2",
+          "type": "label",
+          "parent": "root",
+          "label": "Hit wall/self = game over",
+          "props": {
+            "text": "Hit wall/self = game over",
+            "x": 28,
+            "y": 120,
+            "w": 264,
+            "h": 24,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "Hit wall/self = game over",
+            "x": 28,
+            "y": 120,
+            "w": 264,
+            "h": 24,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "line3",
+          "type": "label",
+          "parent": "root",
+          "label": "AIDOGUI visual demo only",
+          "props": {
+            "text": "AIDOGUI visual demo only",
+            "x": 28,
+            "y": 148,
+            "w": 264,
+            "h": 24,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "AIDOGUI visual demo only",
+            "x": 28,
+            "y": 148,
+            "w": 264,
+            "h": 24,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "btn_back",
+          "type": "button",
+          "parent": "root",
+          "label": "btn_back",
+          "props": {
+            "x": 50,
+            "y": 230,
+            "w": 220,
+            "h": 36,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 50,
+            "y": 230,
+            "w": 220,
+            "h": 36,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_back",
+          "type": "label",
+          "parent": "root",
+          "label": "BACK",
+          "props": {
+            "text": "BACK",
+            "x": 50,
+            "y": 236,
+            "w": 220,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "BACK",
+            "x": 50,
+            "y": 236,
+            "w": 220,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        }
+      ]
+    },
+    {
+      "id": "game",
+      "title": "Game",
+      "bootstrap": false,
+      "widgets": [
+        {
+          "id": "root",
+          "type": "obj",
+          "parent": "root",
+          "label": "root",
+          "props": {
+            "w": 320,
+            "h": 280
+          },
+          "source_props": {
+            "w": 320,
+            "h": 280
+          },
+          "editable": true
+        },
+        {
+          "id": "bg",
+          "type": "obj",
+          "parent": "root",
+          "label": "bg",
+          "props": {
+            "x": 0,
+            "y": 0,
+            "w": 320,
+            "h": 280,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 0,
+            "y": 0,
+            "w": 320,
+            "h": 280,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "topbar",
+          "type": "obj",
+          "parent": "root",
+          "label": "topbar",
+          "props": {
+            "x": 0,
+            "y": 0,
+            "w": 320,
+            "h": 30,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 0,
+            "y": 0,
+            "w": 320,
+            "h": 30,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "brand",
+          "type": "label",
+          "parent": "root",
+          "label": "PIXEL SNAKE",
+          "props": {
+            "text": "PIXEL SNAKE",
+            "x": 8,
+            "y": 6,
+            "w": 120,
+            "h": 20,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "PIXEL SNAKE",
+            "x": 8,
+            "y": 6,
+            "w": 120,
+            "h": 20,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "score",
+          "type": "label",
+          "parent": "root",
+          "label": "SCORE  12",
+          "props": {
+            "text": "SCORE  12",
+            "x": 160,
+            "y": 6,
+            "w": 100,
+            "h": 20,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "SCORE  12",
+            "x": 160,
+            "y": 6,
+            "w": 100,
+            "h": 20,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "bat",
+          "type": "label",
+          "parent": "root",
+          "label": "▮▮▮",
+          "props": {
+            "text": "▮▮▮",
+            "x": 270,
+            "y": 6,
+            "w": 42,
+            "h": 20,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "▮▮▮",
+            "x": 270,
+            "y": 6,
+            "w": 42,
+            "h": 20,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "field",
+          "type": "obj",
+          "parent": "root",
+          "label": "field",
+          "props": {
+            "x": 38,
+            "y": 34,
+            "w": 243,
+            "h": 183,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 38,
+            "y": 34,
+            "w": 243,
+            "h": 183,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "sn_0",
+          "type": "obj",
+          "parent": "root",
+          "label": "sn_0",
+          "props": {
+            "x": 85,
+            "y": 126,
+            "w": 14,
+            "h": 14,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 85,
+            "y": 126,
+            "w": 14,
+            "h": 14,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "sn_1",
+          "type": "obj",
+          "parent": "root",
+          "label": "sn_1",
+          "props": {
+            "x": 100,
+            "y": 126,
+            "w": 14,
+            "h": 14,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 100,
+            "y": 126,
+            "w": 14,
+            "h": 14,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "sn_2",
+          "type": "obj",
+          "parent": "root",
+          "label": "sn_2",
+          "props": {
+            "x": 115,
+            "y": 126,
+            "w": 14,
+            "h": 14,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 115,
+            "y": 126,
+            "w": 14,
+            "h": 14,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "sn_3",
+          "type": "obj",
+          "parent": "root",
+          "label": "sn_3",
+          "props": {
+            "x": 130,
+            "y": 126,
+            "w": 14,
+            "h": 14,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 130,
+            "y": 126,
+            "w": 14,
+            "h": 14,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "sn_4",
+          "type": "obj",
+          "parent": "root",
+          "label": "sn_4",
+          "props": {
+            "x": 145,
+            "y": 126,
+            "w": 14,
+            "h": 14,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 145,
+            "y": 126,
+            "w": 14,
+            "h": 14,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "sn_5",
+          "type": "obj",
+          "parent": "root",
+          "label": "sn_5",
+          "props": {
+            "x": 160,
+            "y": 126,
+            "w": 14,
+            "h": 14,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 160,
+            "y": 126,
+            "w": 14,
+            "h": 14,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "sn_6",
+          "type": "obj",
+          "parent": "root",
+          "label": "sn_6",
+          "props": {
+            "x": 160,
+            "y": 111,
+            "w": 14,
+            "h": 14,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 160,
+            "y": 111,
+            "w": 14,
+            "h": 14,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "sn_7",
+          "type": "obj",
+          "parent": "root",
+          "label": "sn_7",
+          "props": {
+            "x": 160,
+            "y": 96,
+            "w": 14,
+            "h": 14,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 160,
+            "y": 96,
+            "w": 14,
+            "h": 14,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "sn_8",
+          "type": "obj",
+          "parent": "root",
+          "label": "sn_8",
+          "props": {
+            "x": 175,
+            "y": 96,
+            "w": 14,
+            "h": 14,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 175,
+            "y": 96,
+            "w": 14,
+            "h": 14,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "sn_9",
+          "type": "obj",
+          "parent": "root",
+          "label": "sn_9",
+          "props": {
+            "x": 190,
+            "y": 96,
+            "w": 14,
+            "h": 14,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 190,
+            "y": 96,
+            "w": 14,
+            "h": 14,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "food",
+          "type": "obj",
+          "parent": "root",
+          "label": "food",
+          "props": {
+            "x": 220,
+            "y": 156,
+            "w": 14,
+            "h": 14,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 220,
+            "y": 156,
+            "w": 14,
+            "h": 14,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "ctrlbar",
+          "type": "obj",
+          "parent": "root",
+          "label": "ctrlbar",
+          "props": {
+            "x": 0,
+            "y": 228,
+            "w": 320,
+            "h": 52,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 0,
+            "y": 228,
+            "w": 320,
+            "h": 52,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "pad_up",
+          "type": "button",
+          "parent": "root",
+          "label": "pad_up",
+          "props": {
+            "x": 42,
+            "y": 232,
+            "w": 28,
+            "h": 20,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 42,
+            "y": 232,
+            "w": 28,
+            "h": 20,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "pad_up_l",
+          "type": "label",
+          "parent": "root",
+          "label": "▲",
+          "props": {
+            "text": "▲",
+            "x": 42,
+            "y": 232,
+            "w": 28,
+            "h": 20,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "▲",
+            "x": 42,
+            "y": 232,
+            "w": 28,
+            "h": 20,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "pad_dn",
+          "type": "button",
+          "parent": "root",
+          "label": "pad_dn",
+          "props": {
+            "x": 42,
+            "y": 258,
+            "w": 28,
+            "h": 20,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 42,
+            "y": 258,
+            "w": 28,
+            "h": 20,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "pad_dn_l",
+          "type": "label",
+          "parent": "root",
+          "label": "▼",
+          "props": {
+            "text": "▼",
+            "x": 42,
+            "y": 258,
+            "w": 28,
+            "h": 20,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "▼",
+            "x": 42,
+            "y": 258,
+            "w": 28,
+            "h": 20,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "pad_lt",
+          "type": "button",
+          "parent": "root",
+          "label": "pad_lt",
+          "props": {
+            "x": 20,
+            "y": 246,
+            "w": 20,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 20,
+            "y": 246,
+            "w": 20,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "pad_lt_l",
+          "type": "label",
+          "parent": "root",
+          "label": "◀",
+          "props": {
+            "text": "◀",
+            "x": 20,
+            "y": 246,
+            "w": 20,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "◀",
+            "x": 20,
+            "y": 246,
+            "w": 20,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "pad_rt",
+          "type": "button",
+          "parent": "root",
+          "label": "pad_rt",
+          "props": {
+            "x": 72,
+            "y": 246,
+            "w": 20,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 72,
+            "y": 246,
+            "w": 20,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "pad_rt_l",
+          "type": "label",
+          "parent": "root",
+          "label": "▶",
+          "props": {
+            "text": "▶",
+            "x": 72,
+            "y": 246,
+            "w": 20,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "▶",
+            "x": 72,
+            "y": 246,
+            "w": 20,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "btn_pause",
+          "type": "button",
+          "parent": "root",
+          "label": "btn_pause",
+          "props": {
+            "x": 130,
+            "y": 240,
+            "w": 70,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 130,
+            "y": 240,
+            "w": 70,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_pause",
+          "type": "label",
+          "parent": "root",
+          "label": "PAUSE",
+          "props": {
+            "text": "PAUSE",
+            "x": 130,
+            "y": 244,
+            "w": 70,
+            "h": 22,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "PAUSE",
+            "x": 130,
+            "y": 244,
+            "w": 70,
+            "h": 22,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "btn_over",
+          "type": "button",
+          "parent": "root",
+          "label": "btn_over",
+          "props": {
+            "x": 214,
+            "y": 240,
+            "w": 90,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 214,
+            "y": 240,
+            "w": 90,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_over",
+          "type": "label",
+          "parent": "root",
+          "label": "END DEMO",
+          "props": {
+            "text": "END DEMO",
+            "x": 214,
+            "y": 244,
+            "w": 90,
+            "h": 22,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "END DEMO",
+            "x": 214,
+            "y": 244,
+            "w": 90,
+            "h": 22,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        }
+      ]
+    },
+    {
+      "id": "pause",
+      "title": "Pause",
+      "bootstrap": false,
+      "widgets": [
+        {
+          "id": "root",
+          "type": "obj",
+          "parent": "root",
+          "label": "root",
+          "props": {
+            "w": 320,
+            "h": 280
+          },
+          "source_props": {
+            "w": 320,
+            "h": 280
+          },
+          "editable": true
+        },
+        {
+          "id": "bg",
+          "type": "obj",
+          "parent": "root",
+          "label": "bg",
+          "props": {
+            "x": 0,
+            "y": 0,
+            "w": 320,
+            "h": 280,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 0,
+            "y": 0,
+            "w": 320,
+            "h": 280,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "card",
+          "type": "obj",
+          "parent": "root",
+          "label": "card",
+          "props": {
+            "x": 40,
+            "y": 70,
+            "w": 240,
+            "h": 140,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 40,
+            "y": 70,
+            "w": 240,
+            "h": 140,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "title",
+          "type": "label",
+          "parent": "root",
+          "label": "PAUSED",
+          "props": {
+            "text": "PAUSED",
+            "x": 40,
+            "y": 88,
+            "w": 240,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "PAUSED",
+            "x": 40,
+            "y": 88,
+            "w": 240,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "btn_resume",
+          "type": "button",
+          "parent": "root",
+          "label": "btn_resume",
+          "props": {
+            "x": 70,
+            "y": 130,
+            "w": 180,
+            "h": 32,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 70,
+            "y": 130,
+            "w": 180,
+            "h": 32,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_resume",
+          "type": "label",
+          "parent": "root",
+          "label": "RESUME",
+          "props": {
+            "text": "RESUME",
+            "x": 70,
+            "y": 134,
+            "w": 180,
+            "h": 24,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "RESUME",
+            "x": 70,
+            "y": 134,
+            "w": 180,
+            "h": 24,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "btn_menu",
+          "type": "button",
+          "parent": "root",
+          "label": "btn_menu",
+          "props": {
+            "x": 70,
+            "y": 168,
+            "w": 180,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 70,
+            "y": 168,
+            "w": 180,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_menu",
+          "type": "label",
+          "parent": "root",
+          "label": "MENU",
+          "props": {
+            "text": "MENU",
+            "x": 70,
+            "y": 171,
+            "w": 180,
+            "h": 22,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "MENU",
+            "x": 70,
+            "y": 171,
+            "w": 180,
+            "h": 22,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        }
+      ]
+    },
+    {
+      "id": "gameover",
+      "title": "Gameover",
+      "bootstrap": false,
+      "widgets": [
+        {
+          "id": "root",
+          "type": "obj",
+          "parent": "root",
+          "label": "root",
+          "props": {
+            "w": 320,
+            "h": 280
+          },
+          "source_props": {
+            "w": 320,
+            "h": 280
+          },
+          "editable": true
+        },
+        {
+          "id": "bg",
+          "type": "obj",
+          "parent": "root",
+          "label": "bg",
+          "props": {
+            "x": 0,
+            "y": 0,
+            "w": 320,
+            "h": 280,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 0,
+            "y": 0,
+            "w": 320,
+            "h": 280,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "card",
+          "type": "obj",
+          "parent": "root",
+          "label": "card",
+          "props": {
+            "x": 24,
+            "y": 40,
+            "w": 272,
+            "h": 200,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 24,
+            "y": 40,
+            "w": 272,
+            "h": 200,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "title",
+          "type": "label",
+          "parent": "root",
+          "label": "GAME OVER",
+          "props": {
+            "text": "GAME OVER",
+            "x": 24,
+            "y": 58,
+            "w": 272,
+            "h": 30,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "GAME OVER",
+            "x": 24,
+            "y": 58,
+            "w": 272,
+            "h": 30,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "score",
+          "type": "label",
+          "parent": "root",
+          "label": "SCORE  12",
+          "props": {
+            "text": "SCORE  12",
+            "x": 24,
+            "y": 100,
+            "w": 272,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "SCORE  12",
+            "x": 24,
+            "y": 100,
+            "w": 272,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "hint",
+          "type": "label",
+          "parent": "root",
+          "label": "Visual demo · edit skin in AIDOGUI",
+          "props": {
+            "text": "Visual demo · edit skin in AIDOGUI",
+            "x": 24,
+            "y": 132,
+            "w": 272,
+            "h": 22,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "Visual demo · edit skin in AIDOGUI",
+            "x": 24,
+            "y": 132,
+            "w": 272,
+            "h": 22,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "btn_retry",
+          "type": "button",
+          "parent": "root",
+          "label": "btn_retry",
+          "props": {
+            "x": 50,
+            "y": 168,
+            "w": 100,
+            "h": 36,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 50,
+            "y": 168,
+            "w": 100,
+            "h": 36,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_retry",
+          "type": "label",
+          "parent": "root",
+          "label": "RETRY",
+          "props": {
+            "text": "RETRY",
+            "x": 50,
+            "y": 174,
+            "w": 100,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "RETRY",
+            "x": 50,
+            "y": 174,
+            "w": 100,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "btn_home",
+          "type": "button",
+          "parent": "root",
+          "label": "btn_home",
+          "props": {
+            "x": 170,
+            "y": 168,
+            "w": 100,
+            "h": 36,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "x": 170,
+            "y": 168,
+            "w": 100,
+            "h": 36,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_home",
+          "type": "label",
+          "parent": "root",
+          "label": "MENU",
+          "props": {
+            "text": "MENU",
+            "x": 170,
+            "y": 174,
+            "w": 100,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "source_props": {
+            "text": "MENU",
+            "x": 170,
+            "y": 174,
+            "w": 100,
+            "h": 28,
+            "align": "TOP_LEFT"
+          },
+          "editable": true
+        }
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "id": "PAUSE",
+      "label": "Pause",
+      "origin": "aidogui"
+    },
+    {
+      "id": "DIE",
+      "label": "Die",
+      "origin": "aidogui"
+    },
+    {
+      "id": "RETRY",
+      "label": "Retry",
+      "origin": "aidogui"
+    },
+    {
+      "id": "HOME",
+      "label": "Home",
+      "origin": "aidogui"
+    },
+    {
+      "id": "BACK",
+      "label": "Back",
+      "origin": "aidogui"
+    },
+    {
+      "id": "START",
+      "label": "Start",
+      "origin": "aidogui"
+    },
+    {
+      "id": "HELP",
+      "label": "Help",
+      "origin": "aidogui"
+    },
+    {
+      "id": "RESUME",
+      "label": "Resume",
+      "origin": "aidogui"
+    }
+  ],
+  "bindings": [
+    {
+      "screen": "game",
+      "widget": "btn_pause",
+      "command": "PAUSE",
+      "event": "CLICKED"
+    },
+    {
+      "screen": "game",
+      "widget": "btn_over",
+      "command": "DIE",
+      "event": "CLICKED"
+    },
+    {
+      "screen": "gameover",
+      "widget": "btn_retry",
+      "command": "RETRY",
+      "event": "CLICKED"
+    },
+    {
+      "screen": "gameover",
+      "widget": "btn_home",
+      "command": "HOME",
+      "event": "CLICKED"
+    },
+    {
+      "screen": "help",
+      "widget": "btn_back",
+      "command": "BACK",
+      "event": "CLICKED"
+    },
+    {
+      "screen": "menu",
+      "widget": "btn_start",
+      "command": "START",
+      "event": "CLICKED"
+    },
+    {
+      "screen": "menu",
+      "widget": "btn_help",
+      "command": "HELP",
+      "event": "CLICKED"
+    },
+    {
+      "screen": "pause",
+      "widget": "btn_resume",
+      "command": "RESUME",
+      "event": "CLICKED"
+    },
+    {
+      "screen": "pause",
+      "widget": "btn_menu",
+      "command": "HOME",
+      "event": "CLICKED"
+    }
+  ],
+  "flows": [
+    {
+      "from": "game",
+      "on": "PAUSE",
+      "to": "pause",
+      "policy": "HIDE",
+      "param": null,
+      "widget": "btn_pause",
+      "origin": "aidogui"
+    },
+    {
+      "from": "game",
+      "on": "DIE",
+      "to": "gameover",
+      "policy": "DEL",
+      "param": null,
+      "widget": "btn_over",
+      "origin": "aidogui"
+    },
+    {
+      "from": "gameover",
+      "on": "RETRY",
+      "to": "game",
+      "policy": "DEL",
+      "param": null,
+      "widget": "btn_retry",
+      "origin": "aidogui"
+    },
+    {
+      "from": "gameover",
+      "on": "HOME",
+      "to": "menu",
+      "policy": "DEL",
+      "param": null,
+      "widget": "btn_home",
+      "origin": "aidogui"
+    },
+    {
+      "from": "help",
+      "on": "BACK",
+      "to": "menu",
+      "policy": "DEL",
+      "param": null,
+      "widget": "btn_back",
+      "origin": "aidogui"
+    },
+    {
+      "from": "menu",
+      "on": "START",
+      "to": "game",
+      "policy": "DEL",
+      "param": null,
+      "widget": "btn_start",
+      "origin": "aidogui"
+    },
+    {
+      "from": "menu",
+      "on": "HELP",
+      "to": "help",
+      "policy": "DEL",
+      "param": null,
+      "widget": "btn_help",
+      "origin": "aidogui"
+    },
+    {
+      "from": "pause",
+      "on": "RESUME",
+      "to": "game",
+      "policy": "DEL",
+      "param": null,
+      "widget": "btn_resume",
+      "origin": "aidogui"
+    },
+    {
+      "from": "pause",
+      "on": "HOME",
+      "to": "menu",
+      "policy": "DEL",
+      "param": null,
+      "widget": "btn_menu",
+      "origin": "aidogui"
+    }
+  ],
+  "fields": [],
+  "inputs": [],
+  "outputs": [],
+  "layout": {},
+  "notes": ""
+}
