@@ -29,12 +29,21 @@ auto-generate Model/Presenter code → orchestrate tests → port to hardware.
 > python -m core.cli build WatchV2
 > python -m core.cli export WatchV2
 > python -m unittest discover -s core/tests # 回归测试
-> cd app && npm install && npm run build    # 前端；npm run tauri:dev 启动桌面端
+> cd app && npm install && npm run build    # 构建前端 dist（EXE 内嵌它）
 > ```
-> 桌面端构建另需 Rust/cargo（`cargo` 不在本仓库自带工具链内）。
+>
+> **本机开箱使用**：直接双击 `app/src-tauri/target/release/aidogui-mvp-workbench.exe`。
+> 不需要启动 HTTP 服务、Vite 或任何常驻后台进程；窗口通过 JSON IPC 按需拉起
+> `python -m core.cli` 子进程。唯一运行前提是系统 PATH 能找到 Python 3.11+（本机已具备）。
+> 同目录的 `WebView2Loader.dll` 需与 EXE 放在一起。
+>
+> 重新编译：`cd app && npm run build`，再 `cd app/src-tauri && cargo build --release`。
+> Windows GNU 目标需要把仓库自带的 `toolchain/mingw64/bin` 加入 PATH（提供 `windres`）。
+> `custom-protocol` 已设为默认 feature，EXE 加载内嵌前端而不是 Vite dev server。
 >
 > 已验证：4 个导出工程 IR 转化、15 项内核测试（含 **Presenter 无 LVGL 纯 C 单测**）、
-> 自有工程 CMake 构建、SDL 仿真管道响应、导出包独立 CMake 编译（rc=0）。
+> 自有工程 CMake 构建、SDL 仿真管道响应、导出包独立 CMake 编译（rc=0）、
+> release EXE 双击启动（窗口 + 内嵌前端 + Python 内核 IPC）。
 
 ## 简体中文
 
@@ -59,14 +68,16 @@ AIDOGUI 导出 ──导入──▶ MVP 骨架自动生成 ──▶ SDL2 仿�
 - **移植对称**：Presenter 是稳定边界——PC 端是虚拟外设，硬件端是驱动回调，
   两端消费同一份 I/O 契约（`projects/<工程>/io.json`）
 
-### 快速开始
+### 快速开始（v2 桌面端）
 
-1. 安装 [Python 3.11+](https://python.org)（勾选 tcl/tk；或装 PySide6 获得完整 UI）
-2. 双击 `AIDOGUI_MVP_Workbench.bat`（自动选择 PySide6/Tkinter，不改系统 PATH）
-3. Workbench 页 → Browse 选 AIDOGUI "Export UI Files" 目录 → **Import**
-4. **Build** → **Run Sim**；「页面流转」页设计 I/O →「重新生成 MVP」→ Build → **Run Sim + I/O**
+1. 双击 `app/src-tauri/target/release/aidogui-mvp-workbench.exe`
+2. 项目面板选择 `SnakeV2` → **打开**；随后可在 UI 微调、事件流、页面预览、仿真/导出、
+   IO 契约、校验/测试之间切换。所有修改写回 `projects/<名>/project.json`
+3. 需要重新构建桌面端时按上方 v2 说明执行 `npm run build` 与 `cargo build --release`
 
-无 Python 时用 `Tools.bat`（菜单式）；命令行用 `run_cli.bat --self-check`。
+旧版 Qt/Tk 工作台保留为兼容入口：`AIDOGUI_MVP_Workbench.bat`（自动选择 PySide6/Tkinter），
+Workbench 页 → Browse 选 AIDOGUI "Export UI Files" 目录 → **Import** → **Build** → **Run Sim**；
+命令行用 `run_cli.bat --self-check`。
 
 ### 目录结构
 
