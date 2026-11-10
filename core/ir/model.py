@@ -26,7 +26,7 @@ _POLICIES = {"DEL", "HIDE"}
 _EVENTS = {"CLICKED", "VALUE_CHANGED", "PRESSED", "RELEASED"}
 _INPUT_KINDS = {"button", "switch", "knob", "slider", "sensor"}
 _OUTPUT_KINDS = {"value", "bool", "screen", "widget"}
-_ORIGINS = {"aidogui", "guider", "editor", "manual"}
+_ORIGINS = {"aidogui", "guider", "user", "io"}
 _TOOLS = {"aidogui", "guider", "editor", "manual"}
 
 

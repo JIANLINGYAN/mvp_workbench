@@ -155,6 +155,12 @@ class Generator:
                              else self.ir.to_io_contract())
         res.written.extend(io_res.written)
         res.removed.extend(io_res.removed)
+
+        # Make the architecture explicit instead of a flat pile of C files.
+        from core.layout import render_text
+        (out / "ARCHITECTURE.txt").write_text(
+            render_text(self.ir), encoding="utf-8")
+        res.written.append("ARCHITECTURE.txt")
         return res
 
     # -- template context --------------------------------------------------

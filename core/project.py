@@ -176,6 +176,11 @@ def generate(project: Project, *, force_user: bool = False) -> dict[str, Any]:
     errors = ir.validate()
     if errors:
         raise ProjectError("cannot generate from invalid IR:\n  - " + "\n  - ".join(errors))
+    # Projects without an imported UI tree (e.g. EEZ Studio designs delivered
+    # as JSON) get a View-layer LVGL C tree generated from the same IR.
+    from core.ui_tree_generator import ensure_ui_tree
+    ui_files = ensure_ui_tree(ir, project.ui_dir)
+
     result = Generator(ir).generate(
         project.mvp_dir, ui_tree=project.ui_dir, force_user=force_user,
         io_data=ir.to_io_contract())
@@ -183,4 +188,7 @@ def generate(project: Project, *, force_user: bool = False) -> dict[str, Any]:
         json.dumps(ir.to_io_contract(), indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8")
     set_active(project.name)
-    return result.as_dict()
+    data = result.as_dict()
+    if ui_files:
+        data["ui_tree"] = ui_files
+    return data

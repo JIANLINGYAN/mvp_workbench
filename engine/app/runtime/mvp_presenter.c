@@ -46,11 +46,31 @@ bool presenter_dispatch(app_cmd_t cmd)
 {
     app_model_t * m = app_model_get();
     app_screen_id_t from = nav_current();
-    app_screen_id_t to = APP_SCREEN_NONE;
-    nav_unload_policy_t pol = NAV_UNLOAD_DEL;
+
+    /* A command outside the generated enum is genuinely unknown. The headless
+     * presenter unit test relies on this being rejected. */
+    if ((int)cmd <= (int)APP_CMD_NONE || (int)cmd >= (int)APP_CMD_COUNT) {
+        printf("[presenter] REJECT unknown cmd=%d\n", (int)cmd);
+        return false;
+    }
+
     const mvp_edge_t * e = find_edge(from, cmd);
 
-    if (!e || !presenter_resolve_edge(from, cmd, &to, &pol)) {
+    if (!e) {
+        /* A command is a domain event, not only a navigation trigger. When the
+         * IR has no scheduling edge for it we still run the Model hook and
+         * refresh the View - the UI reacts, it simply stays on this screen.
+         * Real page scheduling is authored in the MVP architecture panel. */
+        model_on_cmd(m, cmd, from, from);
+        printf("[presenter] %s --%s--> (stay, model only)\n",
+               app_screen_name(from), app_cmd_name(cmd));
+        mvp_view_refresh(m);
+        return true;
+    }
+
+    app_screen_id_t to = APP_SCREEN_NONE;
+    nav_unload_policy_t pol = NAV_UNLOAD_DEL;
+    if (!presenter_resolve_edge(from, cmd, &to, &pol)) {
         printf("[presenter] REJECT cmd=%s from=%s\n",
                app_cmd_name(cmd), app_screen_name(from));
         return false;

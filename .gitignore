@@ -27,6 +27,13 @@ projects/lift6/ui/
 # ---- generated artefacts ----
 /dist/
 
+# EEZ Studio source lives inside the workbench but keeps its own upstream git
+# history (GPL-3.0). Ignore it here so the two repositories stay independent.
+/eez-studio/
+
+# Ready-to-run Electron image (large binaries, rebuilt from the portable kit).
+/EEZ-Studio-MVP/
+
 # ---- python ----
 __pycache__/
 *.pyc

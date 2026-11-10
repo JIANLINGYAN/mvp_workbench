@@ -88,6 +88,10 @@ def dispatch(args: argparse.Namespace) -> dict[str, Any]:
         errors = ir.validate()
         return _json_ok({"valid": not errors, "errors": errors})
 
+    if cmd == "layout":
+        from core.layout import describe
+        return _json_ok(describe(pm.load(args.name).load_ir()))
+
     if cmd == "generate":
         return _json_ok(pm.generate(pm.load(args.name), force_user=args.force_user))
 
@@ -160,6 +164,9 @@ def build_parser() -> argparse.ArgumentParser:
     gen = sub.add_parser("generate")
     gen.add_argument("name")
     gen.add_argument("--force-user", action="store_true")
+
+    lay = sub.add_parser("layout")
+    lay.add_argument("name")
 
     chk = sub.add_parser("check")
     chk.add_argument("name", nargs="?")

@@ -1,0 +1,47 @@
+{
+  "version": 2,
+  "project": "EezSimProbe",
+  "fields": [
+    {
+      "name": "user_idx",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "selected_user_index",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "greeting_str",
+      "ctype": "string",
+      "init": "",
+      "keyed": false
+    },
+    {
+      "name": "counter_info",
+      "ctype": "string",
+      "init": "",
+      "keyed": false
+    },
+    {
+      "name": "selected_item_index",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "selected_item_info",
+      "ctype": "string",
+      "init": "",
+      "keyed": false
+    }
+  ],
+  "inputs": [],
+  "outputs": [],
+  "flows": [],
+  "layout": {},
+  "layout_v": 2
+}

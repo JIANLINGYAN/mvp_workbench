@@ -1,0 +1,344 @@
+{
+  "ir_version": 1,
+  "project": "EezSimProbe",
+  "source": {
+    "tool": "editor",
+    "path": "d:/work/AI_LVGL_TEST/native-interface-lvgl-with-flow/native-interface-lvgl-with-flow.eez-project",
+    "lvgl_version": "8.4.0",
+    "color_depth": 16
+  },
+  "display": {
+    "width": 800,
+    "height": 480,
+    "color_depth": 16
+  },
+  "screens": [
+    {
+      "id": "Main",
+      "title": "Main",
+      "bootstrap": true,
+      "widgets": [
+        {
+          "id": "widget",
+          "type": "image",
+          "props": {
+            "x": 24,
+            "y": 26,
+            "w": 220,
+            "h": 64
+          },
+          "source_props": {
+            "x": 24,
+            "y": 26,
+            "w": 220,
+            "h": 64
+          },
+          "editable": true
+        },
+        {
+          "id": "widget_2",
+          "type": "image",
+          "props": {
+            "x": 547,
+            "y": 26,
+            "w": 220,
+            "h": 70
+          },
+          "source_props": {
+            "x": 547,
+            "y": 26,
+            "w": 220,
+            "h": 70
+          },
+          "editable": true
+        },
+        {
+          "id": "widget_3",
+          "type": "dropdown",
+          "props": {
+            "x": 326,
+            "y": 236,
+            "w": 150,
+            "h": 42
+          },
+          "source_props": {
+            "x": 326,
+            "y": 236,
+            "w": 150,
+            "h": 42
+          },
+          "editable": true
+        },
+        {
+          "id": "Login",
+          "type": "button",
+          "label": "Login",
+          "props": {
+            "x": 350,
+            "y": 356,
+            "w": 100,
+            "h": 50,
+            "text": "Login"
+          },
+          "source_props": {
+            "x": 350,
+            "y": 356,
+            "w": 100,
+            "h": 50,
+            "text": "Login"
+          },
+          "editable": true
+        },
+        {
+          "id": "User_name_",
+          "type": "label",
+          "label": "User name:",
+          "props": {
+            "x": 350,
+            "y": 203,
+            "w": 103,
+            "h": 21,
+            "text": "User name:"
+          },
+          "source_props": {
+            "x": 350,
+            "y": 203,
+            "w": 103,
+            "h": 21,
+            "text": "User name:"
+          },
+          "editable": true
+        }
+      ]
+    },
+    {
+      "id": "Home",
+      "title": "Home",
+      "bootstrap": false,
+      "widgets": [
+        {
+          "id": "greeting_str",
+          "type": "label",
+          "label": "greeting_str",
+          "props": {
+            "x": 112,
+            "y": 30,
+            "w": 577,
+            "h": 35,
+            "text": "greeting_str"
+          },
+          "source_props": {
+            "x": 112,
+            "y": 30,
+            "w": 577,
+            "h": 35,
+            "text": "greeting_str"
+          },
+          "editable": true
+        },
+        {
+          "id": "Logout",
+          "type": "button",
+          "label": "Logout",
+          "props": {
+            "x": 351,
+            "y": 401,
+            "w": 100,
+            "h": 50,
+            "text": "Logout"
+          },
+          "source_props": {
+            "x": 351,
+            "y": 401,
+            "w": 100,
+            "h": 50,
+            "text": "Logout"
+          },
+          "editable": true
+        },
+        {
+          "id": "counter_info",
+          "type": "label",
+          "label": "counter_info",
+          "props": {
+            "x": 235,
+            "y": 103,
+            "w": 330,
+            "h": 35,
+            "text": "counter_info"
+          },
+          "source_props": {
+            "x": 235,
+            "y": 103,
+            "w": 330,
+            "h": 35,
+            "text": "counter_info"
+          },
+          "editable": true
+        },
+        {
+          "id": "_",
+          "type": "button",
+          "label": "+",
+          "props": {
+            "x": 340,
+            "y": 148,
+            "w": 60,
+            "h": 40,
+            "text": "+"
+          },
+          "source_props": {
+            "x": 340,
+            "y": 148,
+            "w": 60,
+            "h": 40,
+            "text": "+"
+          },
+          "editable": true
+        },
+        {
+          "id": "__2",
+          "type": "button",
+          "label": "-",
+          "props": {
+            "x": 420,
+            "y": 148,
+            "w": 60,
+            "h": 40,
+            "text": "-"
+          },
+          "source_props": {
+            "x": 420,
+            "y": 148,
+            "w": 60,
+            "h": 40,
+            "text": "-"
+          },
+          "editable": true
+        },
+        {
+          "id": "widget",
+          "type": "dropdown",
+          "props": {
+            "x": 325,
+            "y": 260,
+            "w": 150,
+            "h": 42
+          },
+          "source_props": {
+            "x": 325,
+            "y": 260,
+            "w": 150,
+            "h": 42
+          },
+          "editable": true
+        },
+        {
+          "id": "selected_item_info",
+          "type": "label",
+          "label": "selected_item_info",
+          "props": {
+            "x": 171,
+            "y": 317,
+            "w": 459,
+            "h": 35,
+            "text": "selected_item_info"
+          },
+          "source_props": {
+            "x": 171,
+            "y": 317,
+            "w": 459,
+            "h": 35,
+            "text": "selected_item_info"
+          },
+          "editable": true
+        }
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "id": "LOGIN",
+      "label": "login",
+      "origin": "user"
+    },
+    {
+      "id": "INC_COUNTER",
+      "label": "inc_counter",
+      "origin": "user"
+    },
+    {
+      "id": "DEC_COUNTER",
+      "label": "dec_counter",
+      "origin": "user"
+    }
+  ],
+  "bindings": [
+    {
+      "screen": "Main",
+      "widget": "Login",
+      "command": "LOGIN",
+      "event": "PRESSED"
+    },
+    {
+      "screen": "Home",
+      "widget": "Logout",
+      "command": "LOGIN",
+      "event": "PRESSED"
+    },
+    {
+      "screen": "Home",
+      "widget": "_",
+      "command": "INC_COUNTER",
+      "event": "PRESSED"
+    },
+    {
+      "screen": "Home",
+      "widget": "__2",
+      "command": "DEC_COUNTER",
+      "event": "PRESSED"
+    }
+  ],
+  "flows": [],
+  "fields": [
+    {
+      "name": "user_idx",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "selected_user_index",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "greeting_str",
+      "ctype": "string",
+      "init": "",
+      "keyed": false
+    },
+    {
+      "name": "counter_info",
+      "ctype": "string",
+      "init": "",
+      "keyed": false
+    },
+    {
+      "name": "selected_item_index",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "selected_item_info",
+      "ctype": "string",
+      "init": "",
+      "keyed": false
+    }
+  ],
+  "inputs": [],
+  "outputs": [],
+  "notes": "Generated by EEZ Studio MVP bridge. Navigation is authored as IR flows; the EEZ Flow graph remains the design-time editor."
+}
