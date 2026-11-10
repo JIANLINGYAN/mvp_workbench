@@ -36,13 +36,45 @@ def _json_err(*errors: str) -> dict[str, Any]:
     return {"ok": False, "errors": list(errors)}
 
 
-def _run(argv: list[str], timeout: int = 900) -> dict[str, Any]:
-    r = subprocess.run(argv, cwd=ROOT, capture_output=True, text=True,
-                       errors="replace", timeout=timeout)
+def _run(argv: list[str], timeout: int = 900, stream: bool = False) -> dict[str, Any]:
+    """Run a build script.
+
+    With ``stream=True`` the child's output is echoed to OUR stderr line by
+    line while it runs, so the caller (Studio / MCP) can show real progress
+    instead of a silent 20-second wait. stdout stays reserved for the single
+    JSON object this CLI prints.
+    """
+    if not stream:
+        r = subprocess.run(argv, cwd=ROOT, capture_output=True, text=True,
+                           errors="replace", timeout=timeout)
+        return {
+            "returncode": r.returncode,
+            "stdout_tail": "\n".join((r.stdout or "").splitlines()[-25:]),
+            "stderr_tail": "\n".join((r.stderr or "").splitlines()[-25:]),
+        }
+
+    proc = subprocess.Popen(
+        argv, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        text=True, encoding="utf-8", errors="replace",
+    )
+    tail: list[str] = []
+    assert proc.stdout is not None
+    for line in proc.stdout:
+        line = line.rstrip()
+        tail.append(line)
+        if len(tail) > 25:
+            tail.pop(0)
+        sys.stderr.write(line + "\n")
+        sys.stderr.flush()
+    try:
+        proc.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        raise
     return {
-        "returncode": r.returncode,
-        "stdout_tail": "\n".join((r.stdout or "").splitlines()[-25:]),
-        "stderr_tail": "\n".join((r.stderr or "").splitlines()[-25:]),
+        "returncode": proc.returncode,
+        "stdout_tail": "\n".join(tail),
+        "stderr_tail": "",
     }
 
 
@@ -51,6 +83,55 @@ def _build_script() -> list[str]:
         return ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
                 "-File", str(ROOT / "scripts" / "build.ps1")]
     return ["bash", str(ROOT / "scripts" / "build.sh")]
+
+
+# --------------------------------------------------------------------------
+# Build freshness: skip the whole compile when nothing changed.
+#
+# Starting the simulator must not cost 20 seconds when the design and the
+# generated C are untouched since the last build.
+# --------------------------------------------------------------------------
+_BUILD_STAMP = ROOT / "engine" / "build" / ".mvp_build_stamp"
+
+
+def _source_fingerprint(project: Any) -> str:
+    import hashlib
+
+    h = hashlib.sha256()
+    h.update(project.name.encode("utf-8"))
+    roots = [project.mvp_dir, project.ui_dir, ROOT / "engine" / "app" / "runtime"]
+    for base in roots:
+        if not base.is_dir():
+            continue
+        for path in sorted(base.rglob("*")):
+            if not path.is_file() or path.suffix not in {".c", ".h"}:
+                continue
+            h.update(str(path.relative_to(base)).replace("\\", "/").encode())
+            h.update(path.read_bytes())
+    exe = ROOT / "engine" / "build" / "sim_sdl.exe"
+    if not exe.is_file():
+        exe = ROOT / "engine" / "build" / "sim_sdl"
+    if exe.is_file():
+        h.update(str(exe.stat().st_mtime_ns).encode())
+    return h.hexdigest()
+
+
+def _build_is_current(project: Any) -> bool:
+    if not _BUILD_STAMP.is_file():
+        return False
+    try:
+        wanted = _source_fingerprint(project)
+        return _BUILD_STAMP.read_text(encoding="utf-8").strip() == wanted
+    except OSError:
+        return False
+
+
+def _mark_build_current(project: Any) -> None:
+    try:
+        _BUILD_STAMP.parent.mkdir(parents=True, exist_ok=True)
+        _BUILD_STAMP.write_text(_source_fingerprint(project), encoding="utf-8")
+    except OSError:
+        pass
 
 
 def dispatch(args: argparse.Namespace) -> dict[str, Any]:
@@ -113,7 +194,16 @@ def dispatch(args: argparse.Namespace) -> dict[str, Any]:
     if cmd == "build":
         p = pm.load(args.name)
         pm.set_active(p.name)
-        return _json_ok(_run(_build_script()))
+        if args.if_stale and _build_is_current(p):
+            return _json_ok({
+                "returncode": 0,
+                "skipped": True,
+                "reason": "sources unchanged since the last build",
+            })
+        result = _run(_build_script(), stream=not args.quiet)
+        if args.if_stale and result.get("returncode") == 0:
+            _mark_build_current(p)
+        return _json_ok(result)
 
     if cmd == "sim":
         p = pm.load(args.name)
@@ -152,8 +242,15 @@ def build_parser() -> argparse.ArgumentParser:
     imp.add_argument("--name", required=True)
     imp.add_argument("--tool", default=None)
 
-    for name in ("ir", "inspect", "validate", "build"):
+    for name in ("ir", "inspect", "validate"):
         sub.add_parser(name).add_argument("name")
+
+    bld = sub.add_parser("build")
+    bld.add_argument("name")
+    bld.add_argument("--if-stale", action="store_true",
+                     help="skip the compile when nothing changed")
+    bld.add_argument("--quiet", action="store_true",
+                     help="do not stream the build output to stderr")
 
     sav = sub.add_parser("save-ir")
     sav.add_argument("name")

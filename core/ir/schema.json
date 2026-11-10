@@ -49,6 +49,14 @@
       "type": "array",
       "items": { "$ref": "#/$defs/flow" }
     },
+    "displayBinds": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/displayBind" }
+    },
+    "assets": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/asset" }
+    },
     "fields": {
       "type": "array",
       "items": { "$ref": "#/$defs/field" }
@@ -125,7 +133,7 @@
       "properties": {
         "id": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
         "label": { "type": "string" },
-        "origin": { "type": "string", "enum": ["aidogui", "guider", "user", "io"] }
+        "origin": { "type": "string", "enum": ["aidogui", "guider", "user", "io", "eez"] }
       }
     },
     "binding": {
@@ -150,7 +158,29 @@
         "policy": { "type": "string", "enum": ["DEL", "HIDE"] },
         "param": { "type": ["string", "null"] },
         "widget": { "type": "string" },
-        "origin": { "type": "string", "enum": ["aidogui", "guider", "user"] }
+        "origin": { "type": "string", "enum": ["aidogui", "guider", "user", "io", "eez"] }
+      }
+    },
+    "displayBind": {
+      "type": "object",
+      "required": ["screen", "widget", "field"],
+      "additionalProperties": false,
+      "properties": {
+        "screen": { "type": "string" },
+        "widget": { "type": "string" },
+        "field": { "type": "string" },
+        "prop": { "type": "string", "enum": ["text", "selected", "options"] }
+      }
+    },
+    "asset": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "kind": { "type": "string", "enum": ["image"] },
+        "symbol": { "type": "string" },
+        "file": { "type": "string" }
       }
     },
     "field": {

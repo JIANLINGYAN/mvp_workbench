@@ -7,6 +7,7 @@
 #include "port_sdl.h"
 #include "app_presenter.h"
 #include "app_nav.h"
+#include "mvp_view_api.h"
 #include "view_apply.h"
 #include "mvp_view.h"
 #if defined(__has_include)
@@ -38,6 +39,7 @@ static inline lv_display_t * host_boot(const char * title)
 #ifdef HOST_HAVE_IO_VIEW
     io_view_apply(mvp_view_ui(), app_model_get()); /* widget bindings, first paint */
 #endif
+    mvp_view_refresh(app_model_get()); /* generated display binds + user hook */
     return disp;
 }
 

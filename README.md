@@ -2,125 +2,249 @@
 
 [简体中文](#简体中文) | [English](#english)
 
-A desktop workbench that turns **AIDOGUI Designer** exports into real,
-MVP-architected LVGL projects: import → simulate → design I/O flows →
-auto-generate Model/Presenter code → orchestrate tests → port to hardware.
+把 **EEZ Studio 设计的 UI** 变成 **可编译、可仿真、可被 AI 驱动** 的纯 C MVP 工程。
+EEZ Studio 只做「UI 设计输入源」；**唯一真源是中立的 IR**，C 代码、LVGL 页面树、
+仿真器、IO 面板、MCP 工具链全部由 IR 生成。
 
-> The bridge between "what the UI designer exports" and "what runs on your device".
+```
+EEZ 工程 (.eez-project) ─┐
+                         ├─→ 中立 IR v1 (projects/<名>/project.json) ─→ MVP C 骨架 + LVGL C 页面树
+IO 契约 (<名>.io.json) ──┘                                          │
+                                                                    ↓
+                                          core.cli build ─→ sim_sdl.exe（CMD/SET/STATE?/TAP/QUIT 管道）
+                                                                    ↑
+                                        Studio IO 面板 / 独立 IO 窗口 / MCP（AI 驱动同一条管道）
+```
 
-> **v2 架构优先重构（2026-11）**：核心不再是 UI 工具，而是 `转化层 → IR → 骨架模板 → C` 这套代码框架。
-> 完整规范见 [ARCHITECTURE.md](ARCHITECTURE.md)。旧 Qt/Tk 工作台、旧启动脚本与占位 adapter 已移除，
-> 唯一入口是 Tauri 统一桌面端（本地 WebView，不用浏览器）+ `core.cli` 内核。
->
-> | 层 | 位置 | 职责 |
-> |---|---|---|
-> | L1 转化层 | `core/adapters/` | AIDOGUI 导出 C 树 → 中立 IR；新增来源只需加一个 adapter |
-> | L2 IR | `projects/<名>/project.json` + `core/ir/schema.json` | 唯一真源，UI 微调/事件流/IO 契约都在这里 |
-> | L3 架构层 | `core/templates/` + `core/generator.py` | 纯文本骨架模板 → C，严格单向依赖 |
-> | L4 运行层 | `engine/app/runtime/` | domain/model/presenter 纯 C，nav/view/port 才依赖 LVGL |
-> | L5 工作台 | `app/`（Tauri + TS） | 项目、UI 微调、事件流、预览、仿真、IO、测试 |
-> | L6 导出 | `core/packager.py` | 自包含 LVGL 组件包，生成代码零额外依赖 |
->
-> 常用命令（全部返回 JSON，Tauri 通过它调用内核）：
-> ```
-> python -m core.cli import engine/ui_import/WATCH --name WatchV2
-> python -m core.cli generate WatchV2
-> python -m core.cli check WatchV2          # Schema + 依赖方向
-> python -m core.cli build WatchV2
-> python -m core.cli export WatchV2
-> python -m unittest discover -s core/tests # 回归测试
-> cd app && npm install && npm run build    # 构建前端 dist（EXE 内嵌它）
-> ```
->
-> **本机开箱使用**：直接双击 `app/src-tauri/target/release/aidogui-mvp-workbench.exe`。
-> 不需要启动 HTTP 服务、Vite 或任何常驻后台进程；窗口通过 JSON IPC 按需拉起
-> `python -m core.cli` 子进程。唯一运行前提是系统 PATH 能找到 Python 3.11+（本机已具备）。
-> 同目录的 `WebView2Loader.dll` 需与 EXE 放在一起。
->
-> 重新编译：`cd app && npm run build`，再 `cd app/src-tauri && cargo build --release`。
-> Windows GNU 目标需要把仓库自带的 `toolchain/mingw64/bin` 加入 PATH（提供 `windres`）。
-> `custom-protocol` 已设为默认 feature，EXE 加载内嵌前端而不是 Vite dev server。
->
-> 已验证：4 个导出工程 IR 转化、14 项内核测试（含 **Presenter 无 LVGL 纯 C 单测**）、
-> 自有工程 CMake 构建、SDL 仿真管道响应、导出包独立 CMake 编译（rc=0）、
-> release EXE 双击启动（窗口 + 内嵌前端 + Python 内核 IPC）。
+> **规范性文档见 [ARCHITECTURE.md](ARCHITECTURE.md)。** 本文件只讲怎么跑起来。
 
 ## 简体中文
 
 ### 这是什么
 
-AIDOGUI 设计器导出的是"所见即所得"的 LVGL UI 代码：没有架构分层、无法脱离真机测试、
-业务与 UI 纠缠。本工作台把它变成一个可仿真的 MVP 工程：
-
-```
-AIDOGUI 导出 ──导入──▶ MVP 骨架自动生成 ──▶ SDL2 仿真 ──▶ I/O 编排设计 ──▶ 测试脚本 ──▶ 硬件移植
-```
-
-- **导入即架构化**：扫描导出树（屏幕/控件/事件），自动生成 `app_cmd` / `app_model` /
-  `app_nav_table` / `app_edges` / `view_bind`；原生交互事件由 MVP 统一接管
-  （页面生命周期动效保留给 View）
-- **页面流转设计器**：按页面编排"哪个控件触发什么、跳到哪一页（可携带参数）、
-  哪个控件显示哪个变量"——设计完自动填充 C 代码
-- **仿真 + I/O 面板**：SDL2 窗口 + 虚拟外设面板（按键/旋钮/滑条/传感器），
-  通过 stdin/stdout 管道协议（`CMD`/`SET`/`STATE`）驱动与观测
-- **测试编排**：仿真面板上的一次点击 = 测试脚本里的一步；同一套事件契约驱动两端
-- **性能统计**：FPS / 帧耗时 / LVGL 内存池与碎片率 / 构建产物体积（text/data/bss）
-- **移植对称**：Presenter 是稳定边界——PC 端是虚拟外设，硬件端是驱动回调，
-  两端消费同一份 I/O 契约（`projects/<工程>/io.json`）
+- **EEZ Studio 只是设计器**，改完页面 → 一键「导出 MVP 纯 C 骨架」→ 得到 `project.json`。
+- **`project.json` 是唯一真源**。C 代码是可再生成产物；只有 `MVP_USER_BEGIN/END` 块里的手写逻辑会被保留。
+- **SDL2 本地仿真**，`sim_sdl.exe` 通过一条极简文本管道对外暴露：`CMD` / `SET` / `STATE?` / `TAP` / `QUIT`。
+- **MCP server** 把这条管道暴露给 IDE 里的 AI（30 个工具），AI 可以读设计、改 IR、跑仿真、驱动虚拟外设。
 
 ### 快速开始
 
-1. 双击 `app/src-tauri/target/release/aidogui-mvp-workbench.exe`
-2. 项目面板选择 `SnakeV2` → **打开**；随后可在 UI 微调、事件流、页面预览、仿真/导出、
-   IO 契约、校验/测试之间切换。所有修改写回 `projects/<名>/project.json`
-3. 命令行等价入口：`python -m core.cli list|import|generate|check|build|sim|export`
-4. 需要重新构建桌面端时按上方 v2 说明执行 `npm run build` 与 `cargo build --release`
+1. 双击 `START-EEZ-MVP.bat`（打开改造版 EEZ Studio）。
+2. 打开 `native-interface-lvgl-with-flow.eez-project`（示例工程，含 `.io.json` 虚拟外设契约）。
+3. 点工具栏 **`</> 导出 MVP 纯 C 骨架`** → 写出 `projects/<名>/project.json` 并生成 C 骨架。
+4. 按 **F7**（或工具栏「SDL 仿真」）→ 导出 → 构建 → 启动 SDL 窗口 → 自动弹出独立「虚拟 IO 控制台」。
+5. 在 SDL 窗口点 **LOGIN** → 跳到 Home 页；在 IO 控制台点「登录按键」→ 同样的 `CMD LOGIN`。
 
 ### 目录结构
 
 ```
-core/               Python 内核（headless）：IR / adapters / templates / generator / cli
-app/                Tauri 桌面端（TypeScript 前端 + Rust 壳，内嵌 dist）
-projects/<名>/      自有工程：project.json（唯一真源）、io.json、ui/、mvp/
-engine/             C 运行时 + SDL2 宿主 + CMake + vendor/lvgl
-scripts/            构建链：build.ps1|sh、detect_env、gen_mvp（IO 表）、LVGL 补丁
-toolchain/          内置 MinGW/CMake/SDL2（不入库，只注入子进程 PATH）
+core/                 Python 内核（headless，零 GUI 依赖）
+  ir/                 中立 IR 模型 + schema.json + 控件注册表
+  adapters/           转化层：外部工具产物 → IR
+  templates/          纯文本骨架模板（*.tpl，不含 Python 代码）
+  generator.py        IR → C 骨架（唯一渲染器）
+  ui_tree_generator.py IR → LVGL C 页面树（工程没有导入树时自动补）
+  io_generator.py     IR → IO 表 / KV store / widget 绑定
+  project.py          工程管理、IR 读写、io.json 同步
+  arch_check.py       严格单向依赖静态检查
+  cli.py              统一入口（所有命令返回一段 JSON）
+  tests/              16 项回归测试
+eez-studio/           改造版 EEZ Studio（独立 git 仓库，GPL-3.0）
+  packages/mvp-bridge/ 我们的桥接层：EEZ↔IR、IO 契约、SDL 会话、MCP server
+  packages/main/io-window.ts  独立虚拟 IO 控制台窗口
+  packages/project-editor/flow/debugger/  IO 面板 / IR 页面预览 / MVP 架构面板
+  build/mvp-bridge/mcp-server.js  MCP server（构建产物，被 gitignore）
+engine/               C 运行时 + SDL2 宿主 + CMake
+  app/runtime/        domain / model / presenter / nav / view（纯 C 或 LVGL 边界清晰）
+  host/               SDL 宿主：管道协议 + 性能统计
+  port/sdl/           SDL2 移植层
+  vendor/lvgl/        LVGL 源码（gitignore，用 scripts/fetch_lvgl.ps1 拉取）
+projects/<名>/        自有工程（入库）
+  project.json        IR 唯一真源
+  io.json             兼容视图（由 IR 导出）
+  ui/                 LVGL C 页面树（导入的或生成的）
+  mvp/                生成物
+app/                  旧 Tauri 工作台（已弃用，勿用）
+scripts/              构建链：build.ps1|sh、detect_env、gen_mvp（IO 表）、LVGL 补丁
+toolchain/            内置 MinGW / CMake / SDL2（不入库）
 ```
 
-### 工具链
+### 常用命令
 
-- **LVGL**：`scripts/fetch_lvgl.ps1 -Mode engine`（git 浅克隆；Build 前按工程版本切换）
-- **MinGW / CMake / SDL2**：放入 `toolchain/`（MinGW-w64 + CMake + SDL2 devel），
-  只注入子进程 PATH，不改系统环境；Linux 下用系统 gcc/cmake/SDL2 亦可
+```powershell
+# EEZ Studio 前端（改 TS 后；不要用 npm run build，clean-build 会删掉构建产物）
+cd eez-studio
+npm run build-src            # tsc + gulp release，产出 build/mvp-bridge/mcp-server.js
+npx tsc                      # 快速增量类型检查
 
-### 架构约束
+# 内核（都在工作台根目录执行）
+python -m core.cli list                     # 列出工程 + 当前 active
+python -m core.cli ir        <名>            # 打印 IR
+python -m core.cli validate  <名>            # Schema 校验
+python -m core.cli generate  <名>            # IR → C 骨架（自动补 UI 树）
+python -m core.cli check     <名>            # 依赖方向检查
+python -m core.cli build     <名>            # CMake → engine/build/sim_sdl.exe
+python -m core.cli build     <名> --if-stale # 源码没变就跳过编译（省 ~20 秒）
+python -m core.cli layout    <名>            # 打印生成物架构图
+python -m core.cli export    <名>            # 导出自包含 LVGL 组件包
 
-- 用户代码保护：`MVP_USER_BEGIN/END` 块重生成不丢失
-- 工程隔离：每个自有工程独立 `projects/<名>/`，导入永远新建项目、不回写设计器
-- 环境隔离：内置工具链只注入子进程，不写系统 PATH
-- 严格单向依赖：domain/model/presenter 纯 C，由 `core.cli check` 静态检查
+# 回归
+python -X utf8 -m unittest discover -s core/tests     # 16 项
+
+# 冒烟（eez-studio 目录下）
+node tools/mcp-smoke.mjs      # MCP 基础 + 导出生成
+node tools/mcp-ai-smoke.mjs   # AI 工具面
+node tools/sdl-smoke.mjs      # SDL 管道
+node tools/nav-smoke.mjs      # 事件流→跳页闭环（会先杀残留 sim_sdl）
+node tools/flow-smoke.mjs     # EEZ Flow 图 → IR 导航边（回归保护）
+```
+
+### MCP 配置（编码 IDE）
+
+```json
+{
+  "mcpServers": {
+    "eez-mvp": {
+      "command": "node",
+      "args": ["d:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/eez-studio/build/mvp-bridge/mcp-server.js"]
+    }
+  }
+}
+```
+
+> `build/mvp-bridge/mcp-server.js` 是 **构建产物**（`/build` 在 .gitignore 里）。
+> 换机器或清了缓存后必须先在 `eez-studio/` 跑一次 `npm run build-src`。
+
+### IR 里三类东西，别搞混
+
+| 类别 | IR 字段 | 生成的 C | 谁来写 |
+|---|---|---|---|
+| **控件 → 命令**（点了会发生什么） | `bindings[]` | `view_bind.c` | 从 EEZ 的 `eventHandlers` 自动推导；MCP `bind_widget_event` 可改 |
+| **命令 → 页面**（跳到哪一页） | `flows[]` | `app_edges.c` | **从 EEZ Flow 图自动推导**（动作图里的 `changeScreen` → 一条 IR 边）；MCP `add_navigation` 可再补 |
+| **模型字段 → 控件**（数据显示在哪） | `displayBinds[]` | `view_display.c` | **从 EEZ 表达式自动推导**（属性绑定到变量）；MCP 可再补 |
+| **位图资源**（图片） | `assets[]` | `ui/images/*.c` + `images.h` | **从 EEZ 的 base64 PNG 自动转换**（复用 EEZ 自带的 LVGL 转换器） |
+| **样式**（颜色/对齐/圆角…） | widget `styles[]` | 页面树里的 `lv_obj_set_style_*` | **从 EEZ 的全局样式 + 本地样式自动合并** |
+| **字体** | `fonts[]` | `lv_obj_set_style_text_font` | **EEZ 内置字体 → LVGL 内置 Montserrat**（零转换） |
+
+### EEZ 的设计怎么变成我们的代码
+
+EEZ Studio 是**设计时的事实来源**（页面、控件、事件、Flow 动作图、变量表达式），
+但**导出的 C 必须是我们的 MVP 形态**——不是 EEZ 的 flow 引擎（`eez-flow.cpp` / C++ 运行时）。
+转换全部发生在 `packages/mvp-bridge/ir.ts`：
+
+```
+EEZ 设计                                我们的 IR                    生成的 C
+────────────────────────────────────────────────────────────────────────────────────────
+widget.eventHandlers                    bindings[]                  view_bind.c
+  {handlerType:"flow", action:"login"}
+        │
+        ▼
+页面级 Flow 图 + 动作级 Flow 图           flows[]                     app_edges.c
+  页面: userPages[].components            {from:"Main", on:"LOGIN",
+    + connectionLines                       to:"Home", policy:"HIDE",
+  动作: data.actions[]                      origin:"eez"}
+    ├─ LVGLActionComponent{changeScreen:X}  {from:"Home", on:"LOGIN",
+    └─ CallActionActionComponent{action}     to:"Main", policy:"HIDE"}
+        │                                     origin:"eez"}
+        ▼
+EEZ 变量表达式                          displayBinds[]              view_display.c
+  label.text = "greeting_str"            {screen:"Home", widget:
+  label.textType = "expression"           "greeting_str", field:
+                                          "greeting_str", prop:"text"}
+        │
+        ▼
+EEZ 位图 (base64 PNG)                    assets[]                   ui/images/*.c
+  data.bitmaps[]                          {name:"logo_lvgl",          + images.h
+                                           symbol:"ui_img_logo_lvgl"}
+        │
+        ▼
+EEZ 样式 (全局 + 本地)                   widget styles[]            页面树里的 setter
+  localStyles.definition                  {"DEFAULT": {              lv_obj_set_style_bg_color(…)
+   {screen:{state:{props}}}                "text_font":"MONTSERRAT_20"  lv_obj_set_style_text_font(…)
+                                            "text_align":"CENTER"}}
+        │
+        ▼
+EEZ 字体                                  fonts[]                   lv_obj_set_style_text_font
+  "MONTSERRAT_20"                          {name:"MONTSERRAT_20",     (&lv_font_montserrat_20)
+                                            kind:"builtin"}
+        │
+        ▼
+EEZ 自己的运行时                         presenter + 纯 C 边表         mvp_presenter.c
+  (C++ / eez-flow.cpp)                   （无 C++，无 EEZ 运行时）      mvp_edges[]
+```
+
+要点：
+
+- EEZ 用**两张 Flow 图**表达导航：**页面级**（页画布上的 `components` + `connectionLines`）
+  和**动作级**（`data.actions[]`）。两张都翻译，**页面级优先**。
+- 示例工程就是两张都用：Main 页的 Login 走动作级（`CallAction` → action "login" → Home），
+  Home 页的 Logout 走页面级（`LVGLActionComponent{changeScreen: Main}`）。
+  如果只按动作级推导，Logout 会得到一个 Home→Home 的自环而被丢掉——**Logout 就废了**。
+- **动作图只告诉我们「跳到哪」；「从哪跳」由绑定提供** —— 同一个 action 被多个页面
+  复用时，每处绑定生成一条边。
+- **自环会被丢弃**（目标页 == 当前页），因为那是一次空导航。
+- 只翻译**字面量**目标（`screenType: "literal"`）；动态目标留在设计侧，用 MCP 补边。
+- EEZ 的 `useStack`（保留上一页）映射成 `NAV_UNLOAD_HIDE`（保留在下面），
+  否则 `NAV_UNLOAD_DEL`（销毁）。
+- 翻译出来的边 `origin` 是 `"eez"`，可以在 IR 里区分「从设计来的」和「人手加的」。
+- **重新导出不会覆盖人加的东西**：新推导的优先，旧 IR 里多出来的合并保留。
+- 设计器表达不了的逻辑（`model_on_cmd`）写在 `app_model.c` 的 USER 块里，
+  生成器只搬移、不覆盖。
+
+### 字体：内置的零成本，自定义的走转换
+
+EEZ 的**内置字体就是 LVGL 内置的 Montserrat**（EEZ 自己的构建也是这么映射的：
+`#if LV_FONT_MONTSERRAT_20` → `&lv_font_montserrat_20`）。所以：
+
+- 设计里写 `MONTSERRAT_20` → 生成 `lv_obj_set_style_text_font(o, &lv_font_montserrat_20, 0)`，
+  并由构建脚本**自动在 `lv_conf.h` 里打开 `LV_FONT_MONTSERRAT_20`**——
+  只带用得到的字号，不浪费 flash。
+- **自定义 TTF 字体**（EEZ 里的 `assets/fonts/*.ttf`）需要 TTF → LVGL 字体的转换。
+  IR 侧管道已通（`fonts[].kind = "file"`），转换器待补；在此之前请用 EEZ 内置字体，
+  或用 LVGL 官方的 `lv_font_conv` 离线生成后放进工程目录。
+
+### 启动 SDL：不会每次都重编译
+
+「启动 SDL / F7」= 导出 → 编译 → 启动。编译是慢的一步，所以：
+
+- **源码没变就跳过编译**：`core.cli build --if-stale` 用「生成源文件内容哈希 + 产物时间戳」
+  判断是否需要真编译。实测首次 22 秒，之后 **0.6 秒**。
+- **有进度**：编译日志实时推到 IO 面板 / 独立 IO 控制台，带阶段（导出 / 编译 / 启动）
+  和耗时；失败会直接显示在控制台里，不再只写进 devtools。
+
+```
+IO 面板 / 独立控制台
+┌─────────────────────────────────────────────┐
+│ [导出] … 0s                                  │
+│ ▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
+│ [编译] … 3s   [ 94%] Built target ui         │
+└─────────────────────────────────────────────┘
+```
+
+> 仍然会「点了没反应」的唯一常见原因：命令派发了，但没有调度边时 presenter 走
+> `(stay, model only)` 分支，停在当前页。见 [ARCHITECTURE.md §4](ARCHITECTURE.md#4-ir-的三类绑定与诊断方法)。
 
 ## English
 
-A workbench that converts **AIDOGUI Designer** LVGL exports into MVP-architected,
-simulable, testable projects — and keeps the Presenter boundary stable so the
-same orchestration ports to hardware.
+This workbench turns **EEZ Studio** LVGL designs into **compilable, simulable, AI-drivable**
+pure-C MVP projects. EEZ Studio is only a *design input source*; the single source of truth
+is the neutral IR (`projects/<name>/project.json`), from which the C skeleton, the LVGL page
+tree, the SDL simulator, the IO panel and the MCP tool surface are all generated.
 
-See the Chinese section above for the full description; the architecture,
-workflow and constraints are identical. Key points:
+```
+.eez-project ─┐
+              ├─→ neutral IR v1 ─→ MVP C skeleton + LVGL C page tree ─→ sim_sdl.exe
+*.io.json  ───┘                                                  (CMD/SET/STATE?/TAP/QUIT pipe)
+```
 
-- Import scans the export tree (screens / widgets / events) and generates the
-  MVP skeleton; native interaction events are taken over by the MVP layer while
-  screen lifecycle effects stay with the View.
-- The page-flow designer edits per-screen bindings (which control triggers what,
-  which page it opens — optionally carrying navigation parameters — and which
-  widget displays which model variable); C code is generated from that contract.
-- The SDL2 simulator pairs with a virtual-peripheral I/O panel over a tiny
-  stdin/stdout protocol (`CMD` / `SET` / `STATE`), and the same contract drives
-  the scripted test runner.
-- Per-project settings (color depth, required LVGL version) are detected from
-  the export and applied automatically before each build.
+- **EEZ Studio** stays a designer. One toolbar button exports the neutral IR.
+- **`project.json` is the single source of truth.** Everything in `mvp/` is regenerated;
+  only `MVP_USER_BEGIN/END` blocks survive regeneration.
+- **The SDL simulator** speaks a tiny text protocol on stdin/stdout, which is also what
+  the IO panel, the standalone IO console and the MCP tools drive.
+- **MCP server** (`build/mvp-bridge/mcp-server.js`, 30 tools) lets an IDE agent read the
+  design, edit the IR, build, simulate and fire virtual-peripheral events.
 
-## Status
-
-Work in progress, developed against LVGL 9.3.x on Windows (MinGW-w64 + SDL2).
+The IR distinguishes three kinds of wiring — widget→command, command→screen, and
+model-field→widget — and only the first is derived automatically from the design file.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the normative specification.

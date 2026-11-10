@@ -76,6 +76,29 @@ def render(template: str, **ctx: str) -> str:
     return re.sub(r"\$\{(\w+)\}", sub, text)
 
 
+def splice_user_block(rendered: str, previous: str) -> str:
+    """Carry the user's MVP_USER_BEGIN/END block over to a fresh render.
+
+    The generated part of a file is always refreshed from the IR; only the
+    user block survives. Freezing the WHOLE file (the old behaviour) meant a
+    later IR change - a new screen, a renamed command - never reached
+    app_model.c, so the skeleton silently drifted out of sync with project.json.
+    """
+    if USER_BEGIN not in previous or USER_END not in previous:
+        return rendered
+    p0 = previous.find(USER_BEGIN)
+    p1 = previous.find(USER_END)
+    if p0 < 0 or p1 < 0 or p1 < p0:
+        return rendered
+    user = previous[p0:p1 + len(USER_END)]
+
+    r0 = rendered.find(USER_BEGIN)
+    r1 = rendered.find(USER_END)
+    if r0 < 0 or r1 < 0 or r1 < r0:
+        return rendered
+    return rendered[:r0] + user + rendered[r1 + len(USER_END):]
+
+
 @dataclass
 class GenerateResult:
     written: list[str] = field(default_factory=list)
@@ -111,6 +134,10 @@ class Generator:
             "app_nav_table.c": "app_nav_table.c.tpl",
             "app_edges.c": "app_edges.c.tpl",
             "view_bind.c": "view_bind.c.tpl",
+            "view_display.h": "view_display.h.tpl",
+            "view_display.c": "view_display.c.tpl",
+            "images.h": "images.h.tpl",
+            "fonts.h": "fonts.h.tpl",
             "ui_overrides.h": "ui_overrides.h.tpl",
             "ui_overrides.c": "ui_overrides.c.tpl",
         }
@@ -121,12 +148,15 @@ class Generator:
         for filename, tpl in (("app_model.c", "app_model.c.tpl"),
                               ("view_apply.c", "view_apply.c.tpl")):
             target = out / filename
-            if target.is_file() and USER_BEGIN in target.read_text(
-                    encoding="utf-8", errors="replace") and not force_user:
-                res.kept.append(filename)
-            else:
-                target.write_text(render(tpl, **ctx), encoding="utf-8")
-                res.written.append(filename)
+            text = render(tpl, **ctx)
+            if target.is_file() and not force_user:
+                previous = target.read_text(encoding="utf-8", errors="replace")
+                if USER_BEGIN in previous:
+                    # Refresh the generated part, carry the user block over.
+                    text = splice_user_block(text, previous)
+                    res.kept.append(filename)
+            target.write_text(text, encoding="utf-8")
+            res.written.append(filename)
 
         (out / "mvp_meta.json").write_text(
             json.dumps(self._meta(), indent=2, ensure_ascii=False) + "\n",
@@ -140,13 +170,19 @@ class Generator:
         if ui_tree is not None:
             custom = Path(ui_tree) / "custom" / "custom.c"
             custom.parent.mkdir(parents=True, exist_ok=True)
-            if custom.is_file() and (
-                    USER_BEGIN in custom.read_text(encoding="utf-8", errors="replace")
-                    or "presenter_init" in custom.read_text(encoding="utf-8", errors="replace")) \
-                    and not force_user:
-                res.kept.append("custom/custom.c")
-            else:
-                custom.write_text(render("custom.c.tpl", **ctx), encoding="utf-8")
+            text = render("custom.c.tpl", **ctx)
+            if custom.is_file() and not force_user:
+                previous = custom.read_text(encoding="utf-8", errors="replace")
+                if USER_BEGIN in previous:
+                    text = splice_user_block(text, previous)
+                    res.kept.append("custom/custom.c")
+                elif "presenter_init" in previous:
+                    # Legacy file without markers: keep it whole, we cannot
+                    # safely tell generated code from user code.
+                    res.kept.append("custom/custom.c")
+                    text = None
+            if text is not None:
+                custom.write_text(text, encoding="utf-8")
                 res.written.append("custom/custom.c")
 
         # IO contract: preserve the exact legacy C API (see core/io_generator.py)
@@ -198,6 +234,9 @@ class Generator:
             "EDGE_ROWS": self._edge_rows(),
             "BIND_BLOCKS": self._bind_blocks(),
             "OVERRIDE_BLOCKS": self._override_blocks(),
+            "DISPLAY_BIND_BLOCKS": self._display_bind_blocks(),
+            "IMAGE_DECLARATIONS": self._image_declarations(),
+            "FONT_DECLARATIONS": self._font_declarations(),
         }
 
     @staticmethod
@@ -237,6 +276,85 @@ class Generator:
                 f"    if (ui->{s}.root && lv_obj_is_valid(ui->{s}.root)) {{\n"
                 + "\n".join(lines) + "\n    }")
         return "\n".join(blocks) if blocks else "    (void)ui;"
+
+    def _image_declarations(self) -> str:
+        """extern declarations for the assets imported from the design file."""
+        lines = [
+            f"extern const lv_image_dsc_t {a.symbol};"
+            for a in self.ir.assets
+            if a.kind == "image" and a.symbol
+        ]
+        return "\n".join(lines) if lines else "/* no image assets */"
+
+    def _font_declarations(self) -> str:
+        """extern declarations for fonts converted from the design file.
+
+        Only fonts a widget actually uses are declared: a font that was
+        declared by the design but never converted to a file must not leave a
+        dangling extern behind.
+        """
+        used = set()
+        for screen in self.ir.screens:
+            for widget in screen.widgets:
+                for props in (widget.styles or {}).values():
+                    font = props.get("text_font") if isinstance(props, dict) else None
+                    if isinstance(font, str) and font:
+                        used.add(font)
+        lines = [
+            f"extern const lv_font_t {f.symbol};"
+            for f in self.ir.fonts
+            if f.kind == "file" and f.symbol and f.name in used
+        ]
+        return "\n".join(lines) if lines else "/* no converted fonts */"
+
+    def _display_bind_blocks(self) -> str:
+        """Model field -> widget property (the View half of the MVP loop)."""
+        if not self.ir.display_binds:
+            return "    (void)m;"
+
+        field_types = {f.name: f.ctype for f in self.ir.fields}
+        widget_types = {
+            (s.id, w.id): w.type for s in self.ir.screens for w in s.widgets
+        }
+
+        lines: list[str] = []
+        for bind in self.ir.display_binds:
+            screen = _ident(bind.screen)
+            widget = _ident(bind.widget)
+            obj = f"aidogui_ui.{screen}.{widget}"
+            ctype = field_types.get(bind.field, "string")
+            wtype = widget_types.get((bind.screen, bind.widget), "")
+            field = f"m->{_ident(bind.field)}"
+
+            if bind.prop == "text":
+                if wtype != "label":
+                    continue
+                if ctype == "string":
+                    value = field
+                else:
+                    fmt = "%d" if ctype in ("int", "bool") else "%g"
+                    buf = f"mvp_buf_{_ident(bind.field)}"
+                    lines.append(f"    char {buf}[64];")
+                    lines.append(
+                        f"    snprintf({buf}, sizeof({buf}), \"{fmt}\", {field});")
+                    value = buf
+                lines.append(
+                    f"    if ({obj} && lv_obj_is_valid({obj})) "
+                    f"lv_label_set_text({obj}, {value});")
+            elif bind.prop == "selected":
+                if wtype != "dropdown":
+                    continue
+                lines.append(
+                    f"    if ({obj} && lv_obj_is_valid({obj}) && "
+                    f"lv_dropdown_get_option_count({obj}) > (int)({field})) "
+                    f"lv_dropdown_set_selected({obj}, (int)({field}));")
+            elif bind.prop == "options":
+                if wtype != "dropdown" or ctype != "string":
+                    continue
+                lines.append(
+                    f"    if ({obj} && lv_obj_is_valid({obj})) "
+                    f"lv_dropdown_set_options({obj}, {field});")
+        return "\n".join(lines) if lines else "    (void)m;"
 
     def _override_blocks(self) -> str:
         """Emit LVGL calls for properties changed in the workbench."""

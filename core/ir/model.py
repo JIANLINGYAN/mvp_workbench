@@ -26,7 +26,10 @@ _POLICIES = {"DEL", "HIDE"}
 _EVENTS = {"CLICKED", "VALUE_CHANGED", "PRESSED", "RELEASED"}
 _INPUT_KINDS = {"button", "switch", "knob", "slider", "sensor"}
 _OUTPUT_KINDS = {"value", "bool", "screen", "widget"}
-_ORIGINS = {"aidogui", "guider", "user", "io"}
+_ORIGINS = {"aidogui", "guider", "user", "io", "eez"}
+_DISPLAY_PROPS = {"text", "selected", "options"}
+_ASSET_KINDS = {"image"}
+_FONT_KINDS = {"builtin", "file"}
 _TOOLS = {"aidogui", "guider", "editor", "manual"}
 
 
@@ -87,6 +90,7 @@ class Widget:
     label: str = ""
     props: dict[str, Any] = field(default_factory=dict)
     source_props: dict[str, Any] = field(default_factory=dict)
+    styles: dict[str, dict[str, Any]] = field(default_factory=dict)
     editable: bool = True
 
     def overrides(self) -> dict[str, Any]:
@@ -102,6 +106,7 @@ class Widget:
             "label": self.label,
             "props": dict(self.props),
             "source_props": dict(self.source_props),
+            "styles": {k: dict(v) for k, v in (self.styles or {}).items()},
             "editable": self.editable,
         }
 
@@ -114,6 +119,7 @@ class Widget:
             label=d.get("label", ""),
             props=dict(d.get("props", {})),
             source_props=dict(d.get("source_props", {})),
+            styles={k: dict(v) for k, v in (d.get("styles", {}) or {}).items()},
             editable=bool(d.get("editable", True)),
         )
 
@@ -212,6 +218,77 @@ class Flow:
 
 
 @dataclass
+class DisplayBind:
+    """Model field -> widget property.
+
+    The View half of the MVP loop: which widget shows which model field.
+    ``prop`` names the widget property to update ("text", "selected",
+    "options"); ``ctype`` is the model field's type, so the generator can
+    pick the right LVGL setter.
+    """
+    screen: str
+    widget: str
+    field: str
+    prop: str = "text"
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"screen": self.screen, "widget": self.widget,
+                "field": self.field, "prop": self.prop}
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> DisplayBind:
+        return cls(screen=d["screen"], widget=d["widget"], field=d["field"],
+                   prop=d.get("prop", "text"))
+
+
+@dataclass
+class Font:
+    """A font used by the design.
+
+    ``kind`` is "builtin" (LVGL's own font, e.g. lv_font_montserrat_20) or
+    "file" (a converted font file shipped with the project).
+    """
+    name: str
+    kind: str = "builtin"
+    symbol: str = ""
+    size: int = 0
+    file: str = ""
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"name": self.name, "kind": self.kind, "symbol": self.symbol,
+                "size": self.size, "file": self.file}
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> Font:
+        return cls(name=d["name"], kind=d.get("kind", "builtin"),
+                   symbol=d.get("symbol", ""), size=int(d.get("size", 0)),
+                   file=d.get("file", ""))
+
+
+@dataclass
+class Asset:
+    """A binary resource imported from the source design (image, font…).
+
+    The IR keeps the REFERENCE, not the payload: ``file`` is relative to the
+    project's ``ui/`` folder, ``symbol`` is the C symbol the generated code
+    uses.
+    """
+    name: str
+    kind: str = "image"
+    symbol: str = ""
+    file: str = ""
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"name": self.name, "kind": self.kind,
+                "symbol": self.symbol, "file": self.file}
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> Asset:
+        return cls(name=d["name"], kind=d.get("kind", "image"),
+                   symbol=d.get("symbol", ""), file=d.get("file", ""))
+
+
+@dataclass
 class Field:
     name: str
     ctype: str = "float"
@@ -269,6 +346,9 @@ class IRProject:
     commands: list[Command] = field(default_factory=list)
     bindings: list[Binding] = field(default_factory=list)
     flows: list[Flow] = field(default_factory=list)
+    display_binds: list[DisplayBind] = field(default_factory=list)
+    assets: list[Asset] = field(default_factory=list)
+    fonts: list[Font] = field(default_factory=list)
     fields: list[Field] = field(default_factory=list)
     inputs: list[InputSpec] = field(default_factory=list)
     outputs: list[OutputSpec] = field(default_factory=list)
@@ -287,6 +367,9 @@ class IRProject:
             "commands": [c.to_dict() for c in self.commands],
             "bindings": [b.to_dict() for b in self.bindings],
             "flows": [f.to_dict() for f in self.flows],
+            "displayBinds": [d.to_dict() for d in self.display_binds],
+            "assets": [a.to_dict() for a in self.assets],
+            "fonts": [f.to_dict() for f in self.fonts],
             "fields": [f.to_dict() for f in self.fields],
             "inputs": [i.to_dict() for i in self.inputs],
             "outputs": [o.to_dict() for o in self.outputs],
@@ -307,6 +390,9 @@ class IRProject:
             commands=[Command.from_dict(c) for c in d.get("commands", [])],
             bindings=[Binding.from_dict(b) for b in d.get("bindings", [])],
             flows=[Flow.from_dict(f) for f in d.get("flows", [])],
+            display_binds=[DisplayBind.from_dict(x) for x in d.get("displayBinds", [])],
+            assets=[Asset.from_dict(x) for x in d.get("assets", [])],
+            fonts=[Font.from_dict(x) for x in d.get("fonts", [])],
             fields=[Field.from_dict(f) for f in d.get("fields", [])],
             inputs=[InputSpec.from_dict(i) for i in d.get("inputs", [])],
             outputs=[OutputSpec.from_dict(o) for o in d.get("outputs", [])],
@@ -425,6 +511,46 @@ class IRProject:
         for f in self.fields:
             if f.ctype not in _CTYPES:
                 errors.append(f"field ctype invalid: {f.ctype}")
+
+        field_names = {f.name for f in self.fields}
+        for d in self.display_binds:
+            s = self.screen(d.screen)
+            if not s:
+                errors.append(f"displayBind references unknown screen {d.screen}")
+            elif not s.widget(d.widget):
+                errors.append(
+                    f"displayBind references unknown widget {d.screen}.{d.widget}")
+            if d.field not in field_names:
+                errors.append(f"displayBind references unknown field {d.field}")
+            if d.prop not in _DISPLAY_PROPS:
+                errors.append(f"displayBind prop invalid: {d.prop}")
+
+        asset_names = {a.name for a in self.assets}
+        for a in self.assets:
+            if a.kind not in _ASSET_KINDS:
+                errors.append(f"asset kind invalid: {a.kind}")
+            if not a.symbol:
+                errors.append(f"asset {a.name} has no C symbol")
+
+        font_names = {f.name for f in self.fonts}
+        for f in self.fonts:
+            if f.kind not in _FONT_KINDS:
+                errors.append(f"font kind invalid: {f.kind}")
+            if not f.symbol:
+                errors.append(f"font {f.name} has no C symbol")
+        for s in self.screens:
+            for w in s.widgets:
+                styles = w.styles or {}
+                for state, props in styles.items():
+                    font = props.get("text_font") if isinstance(props, dict) else None
+                    if font and font not in font_names:
+                        errors.append(
+                            f"widget {s.id}.{w.id} references unknown font {font}")
+                ref = w.props.get("image") if isinstance(w.props, dict) else None
+                if ref and ref not in asset_names:
+                    errors.append(
+                        f"widget {s.id}.{w.id} references unknown asset {ref}")
+
         for i in self.inputs:
             if i.kind not in _INPUT_KINDS:
                 errors.append(f"input kind invalid: {i.kind}")
