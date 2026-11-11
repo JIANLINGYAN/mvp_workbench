@@ -73,30 +73,64 @@ class TestGenerator(unittest.TestCase):
         for p in self.out.glob("*.h"):
             self.assertTrue(p.read_bytes().isascii(), f"non-ASCII in {p.name}")
 
-    def test_user_blocks_are_never_overwritten(self):
+    def test_user_code_lives_in_the_user_directory(self):
+        """The generated layer holds only a shell; the code lives in user/."""
+        ir = _ir()
+        user = self.out / "user"
+        Generator(ir).generate(self.out, user_dir=user)
+        self.assertTrue((user / "app_model_hooks.c").is_file())
+        self.assertTrue((user / "app_view_hooks.c").is_file())
+        model = (self.out / "app_model.c").read_text(encoding="utf-8")
+        self.assertIn("model_on_cmd_user(m, cmd, from, to);", model)
+        self.assertNotIn(USER_BEGIN, model)
+        view = (self.out / "view_apply.c").read_text(encoding="utf-8")
+        self.assertIn("view_apply_user(m);", view)
+        self.assertNotIn(USER_BEGIN, view)
+
+    def test_user_code_is_never_overwritten(self):
+        """Regenerating must not touch the user's own files."""
+        ir = _ir()
+        user = self.out / "user"
+        Generator(ir).generate(self.out, user_dir=user)
+        hook = user / "app_model_hooks.c"
+        hook.write_text(hook.read_text(encoding="utf-8").replace(
+            "(void)m; (void)cmd; (void)from; (void)to;", "/* HANDWRITTEN */"),
+            encoding="utf-8")
+        Generator(ir).generate(self.out, user_dir=user)
+        self.assertIn("/* HANDWRITTEN */", hook.read_text(encoding="utf-8"))
+
+    def test_legacy_user_block_is_migrated_to_the_user_directory(self):
+        """A USER block in a generated file moves to user/ once."""
         ir = _ir()
         Generator(ir).generate(self.out)
         target = self.out / "app_model.c"
-        self.assertIn(USER_BEGIN, target.read_text(encoding="utf-8"))
-        target.write_text(target.read_text(encoding="utf-8").replace(
-            "(void)m; (void)cmd; (void)from; (void)to;", "/* HANDWRITTEN */"),
-            encoding="utf-8")
-        result = Generator(ir).generate(self.out)
-        self.assertIn("app_model.c", result.kept)
-        self.assertIn("/* HANDWRITTEN */", target.read_text(encoding="utf-8"))
+        legacy = (
+            "/* GENERATED */\n"
+            "#include \"app_model.h\"\n"
+            "\n"
+            "/* MVP_USER_BEGIN */\n"
+            "void model_on_cmd(app_model_t * m, app_cmd_t cmd,\n"
+            "                  app_screen_id_t from, app_screen_id_t to)\n"
+            "{\n"
+            "    (void)m; (void)cmd; (void)from; (void)to; /* HANDWRITTEN */\n"
+            "}\n"
+            "/* MVP_USER_END */\n"
+        )
+        target.write_text(legacy, encoding="utf-8")
+        user = self.out / "user"
+        Generator(ir).generate(self.out, user_dir=user)
+        moved = (user / "app_model_hooks.c").read_text(encoding="utf-8")
+        self.assertIn("/* HANDWRITTEN */", moved)
+        self.assertIn("model_on_cmd_user(", moved)
+        # The generated file is now just the shell.
+        self.assertNotIn(USER_BEGIN,
+                         (self.out / "app_model.c").read_text(encoding="utf-8"))
 
-    def test_user_block_survives_but_generated_part_refreshes(self):
-        """The user block is preserved; the generated part still tracks the IR.
-
-        Freezing the whole file used to leave app_model.c with a stale screen
-        enum after the IR gained a screen.
-        """
+    def test_generated_part_refreshes_with_the_ir(self):
+        """The generated part still tracks the IR."""
         ir = _ir()
-        Generator(ir).generate(self.out)
+        Generator(ir).generate(self.out, user_dir=self.out / "user")
         target = self.out / "app_model.c"
-        target.write_text(target.read_text(encoding="utf-8").replace(
-            "(void)m; (void)cmd; (void)from; (void)to;", "/* HANDWRITTEN */"),
-            encoding="utf-8")
         before = target.read_text(encoding="utf-8")
 
         ir2 = _ir()
@@ -104,22 +138,11 @@ class TestGenerator(unittest.TestCase):
         # Move the bootstrap screen: app_model.c must follow the IR.
         ir2.screens[0].bootstrap = False
         ir2.screens[1].bootstrap = True
-        Generator(ir2).generate(self.out)
+        Generator(ir2).generate(self.out, user_dir=self.out / "user")
 
         after = target.read_text(encoding="utf-8")
-        self.assertIn("/* HANDWRITTEN */", after, "user block was lost")
         self.assertRegex(after, r"m->screen = APP_SCREEN_\w+;")
         self.assertNotEqual(before, after)
-
-    def test_view_apply_user_block_is_carried_over(self):
-        ir = _ir()
-        Generator(ir).generate(self.out)
-        target = self.out / "view_apply.c"
-        target.write_text(target.read_text(encoding="utf-8").replace(
-            "    (void)m;", "    (void)m; /* MY-BINDING */"),
-            encoding="utf-8")
-        Generator(ir).generate(self.out)
-        self.assertIn("/* MY-BINDING */", target.read_text(encoding="utf-8"))
 
     def test_ui_finetuning_becomes_overrides(self):
         ir = _ir("WATCH")

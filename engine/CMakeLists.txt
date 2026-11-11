@@ -159,6 +159,12 @@ target_include_directories(ui PUBLIC
 )
 # Runtime (generic) + generated per-project MVP sources
 file(GLOB _MVP_PROJ_SOURCES CONFIGURE_DEPENDS "${MVP_DIR}/*.c")
+# The project's own code (projects/<name>/user/) - the one place a user edits.
+set(_MVP_USER_DIR "${_OWNED_PROJECT}/user")
+set(_MVP_USER_SOURCES "")
+if(EXISTS "${_MVP_USER_DIR}")
+  file(GLOB _MVP_USER_SOURCES CONFIGURE_DEPENDS "${_MVP_USER_DIR}/*.c")
+endif()
 target_sources(ui PRIVATE
   ${MVP_ROOT}/app/runtime/mvp_domain.c
   ${MVP_ROOT}/app/runtime/mvp_bridge.c
@@ -166,8 +172,12 @@ target_sources(ui PRIVATE
   ${MVP_ROOT}/app/runtime/mvp_presenter.c
   ${MVP_ROOT}/app/runtime/mvp_view.c
   ${_MVP_PROJ_SOURCES}
+  ${_MVP_USER_SOURCES}
 )
 target_link_libraries(ui PUBLIC lvgl)
+if(EXISTS "${_MVP_USER_DIR}")
+  target_include_directories(ui PUBLIC "${_MVP_USER_DIR}")
+endif()
 
 set(MVP_COMMON_SOURCES ${MVP_ROOT}/port/sdl/port_sdl.c)
 

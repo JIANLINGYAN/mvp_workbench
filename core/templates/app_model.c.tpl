@@ -1,5 +1,6 @@
 ${GEN_BANNER}
 #include "app_model.h"
+#include "app_model_hooks.h"
 #include <stddef.h>
 #include <string.h>
 #include <strings.h>
@@ -37,11 +38,11 @@ ${SCREEN_FROM_CASES}
 
 ${MENU_TABLES}
 
-${USER_BEGIN}
-/* Edit model side-effects here. The generator never overwrites this block. */
+/* The project's own logic lives in projects/<name>/user/app_model_hooks.c.
+ * This shell keeps the generated layer free of user code, so the skeleton
+ * can be regenerated at any time. */
 void model_on_cmd(app_model_t * m, app_cmd_t cmd,
                   app_screen_id_t from, app_screen_id_t to)
 {
-    (void)m; (void)cmd; (void)from; (void)to;
+    model_on_cmd_user(m, cmd, from, to);
 }
-${USER_END}

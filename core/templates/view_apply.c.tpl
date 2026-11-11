@@ -1,17 +1,13 @@
 ${GEN_BANNER}
 #include "view_apply.h"
+#include "app_view_hooks.h"
 #include "ui.h"
 #include <stdio.h>
 
-${USER_BEGIN}
-/* Map model -> widgets here. Kept on regeneration once USER marker exists.
- *
- * The model->widget bindings that come from the design file are generated
- * into view_display.c and applied by the runtime; use this block for
- * anything the designer could not express. */
+/* The project's own view logic lives in projects/<name>/user/app_view_hooks.c.
+ * This shell keeps the generated layer free of user code, so the skeleton
+ * can be regenerated at any time. */
 void view_apply(const app_model_t * m)
 {
-    if (!m) return;
-    (void)m;
+    view_apply_user(m);
 }
-${USER_END}

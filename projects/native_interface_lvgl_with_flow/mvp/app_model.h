@@ -25,6 +25,9 @@ typedef struct {
 #    include "app_model_user.h"
 #  endif
 #endif
+    /* The Model may forward a command to the Presenter (e.g. "PUSH" on a
+     * menu row becomes the row's own command). Cleared by the Presenter. */
+    app_cmd_t pending_cmd;
 } app_model_t;
 
 void app_model_init(app_model_t * m);
@@ -36,6 +39,7 @@ app_screen_id_t app_screen_from_name(const char * name);
 /* Called by presenter on every accepted edge. Implemented in the USER block. */
 void model_on_cmd(app_model_t * m, app_cmd_t cmd,
                   app_screen_id_t from, app_screen_id_t to);
+
 
 #ifdef __cplusplus
 }

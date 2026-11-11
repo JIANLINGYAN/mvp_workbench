@@ -39,17 +39,29 @@ def check_runtime(root: Path | None = None) -> list[str]:
     return errors
 
 
-def check_generated(mvp_dir: Path) -> list[str]:
-    """Generated model/edge sources must stay LVGL-free."""
+def check_generated(mvp_dir: Path, user_dir: Path | None = None) -> list[str]:
+    """Generated model/edge sources must stay LVGL-free.
+
+    The project's own model hook (projects/<name>/user/app_model_hooks.c) is
+    checked as well: it is part of the pure-C model layer, so it may not
+    reach into LVGL. Use the generated display bindings for that.
+    """
     errors: list[str] = []
-    for name in ("app_model.h", "app_model.c", "app_cmd.h", "app_cmd.c", "app_edges.c"):
-        p = Path(mvp_dir) / name
+    targets = [Path(mvp_dir) / name
+               for name in ("app_model.h", "app_model.c", "app_cmd.h",
+                            "app_cmd.c", "app_edges.c")]
+    if user_dir is not None:
+        # The MODEL hook is part of the pure-C model layer; the VIEW hook is
+        # view layer and may use LVGL like the rest of the view.
+        targets.extend(sorted(Path(user_dir).glob("app_model_hooks.*")))
+    for p in targets:
         if not p.is_file():
             continue
+        name = p.name
         for i, line in enumerate(p.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
             stripped = line.strip()
             if stripped.startswith(("*", "/*", "//")):
                 continue
             if "lvgl.h" in stripped or "lv_obj_t" in stripped:
-                errors.append(f"{name}:{i}: generated model layer references LVGL")
+                errors.append(f"{name}:{i}: model layer references LVGL")
     return errors

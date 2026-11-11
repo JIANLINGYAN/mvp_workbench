@@ -180,7 +180,8 @@ def dispatch(args: argparse.Namespace) -> dict[str, Any]:
         errors = check_runtime()
         if args.name:
             try:
-                errors += check_generated(pm.load(args.name).mvp_dir)
+                project = pm.load(args.name)
+                errors += check_generated(project.mvp_dir, project.root / "user")
             except pm.ProjectError as exc:
                 errors.append(str(exc))
         return _json_ok({"valid": not errors, "errors": errors})

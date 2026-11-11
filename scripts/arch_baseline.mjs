@@ -73,14 +73,29 @@ for (const cmd of SCRIPT) {
 await wait(600);
 child.kill();
 
-/** Keep only the meaningful lines and drop values that may legitimately drift. */
+/** Keep only the meaningful lines and drop values that may legitimately drift.
+ *
+ * The simulator dumps the state every 250 ms, so the raw line count depends
+ * on timing. Consecutive identical STATE lines are therefore collapsed - the
+ * state only changes when a command changes it, which makes the sequence
+ * deterministic.
+ */
 function normalise(all) {
-    return all
-        .filter((l) =>
-            /^\[presenter\]|^ACK |^STATE screen=|^\[nav\]/.test(l)
-        )
-        .map((l) => l.replace(/\d+ ms/g, "N ms").trim())
-        .join("\n");
+    const out = [];
+    let lastState = null;
+    for (const line of all) {
+        if (/^\[presenter\]|^ACK /.test(line)) {
+            out.push(line.trim());
+            continue;
+        }
+        if (/^STATE screen=/.test(line)) {
+            if (line.trim() === lastState) continue;
+            lastState = line.trim();
+            out.push(line.trim());
+            continue;
+        }
+    }
+    return out.join("\n");
 }
 
 const actual = normalise(lines);

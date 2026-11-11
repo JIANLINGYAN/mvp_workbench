@@ -39,16 +39,18 @@ class TestHeadlessPresenter(unittest.TestCase):
         ir = AIDOGUIAdapter().convert(ROOT / "engine/ui_import/WATCH", "WATCH")
         with tempfile.TemporaryDirectory(prefix="wb_headless_") as tmp:
             mvp = Path(tmp)
-            Generator(ir).generate(mvp)
+            user = mvp / "user"
+            Generator(ir).generate(mvp, user_dir=user)
             exe = mvp / ("test_presenter.exe" if os.name == "nt" else "test_presenter")
             cmd = [
                 gcc, "-std=c11", "-DMVP_HEADLESS", "-Wall", "-Wextra",
-                f"-I{mvp}", f"-I{RUNTIME}", f"-I{TESTS}",
+                f"-I{mvp}", f"-I{user}", f"-I{RUNTIME}", f"-I{TESTS}",
                 str(RUNTIME / "mvp_domain.c"),
                 str(RUNTIME / "mvp_presenter.c"),
                 str(mvp / "app_cmd.c"),
                 str(mvp / "app_model.c"),
                 str(mvp / "app_edges.c"),
+                str(user / "app_model_hooks.c"),
                 str(TESTS / "presenter_stubs.c"),
                 str(TESTS / "test_presenter_headless.c"),
                 "-o", str(exe),

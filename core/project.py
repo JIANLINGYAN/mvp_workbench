@@ -183,7 +183,7 @@ def generate(project: Project, *, force_user: bool = False) -> dict[str, Any]:
 
     result = Generator(ir).generate(
         project.mvp_dir, ui_tree=project.ui_dir, force_user=force_user,
-        io_data=ir.to_io_contract())
+        io_data=ir.to_io_contract(), user_dir=project.root / "user")
     project.io_path.write_text(
         json.dumps(ir.to_io_contract(), indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8")
