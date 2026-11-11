@@ -22,6 +22,65 @@ from core.ir.model import IRProject
 
 DEPENDENCY_GRAPH = "port -> view -> nav -> presenter -> model -> domain"
 
+#: Generated file -> layer directory inside ``projects/<name>/mvp/``.
+#:
+#: The physical layout IS the architecture: a file's directory says which
+#: layer it belongs to, so the dependency rule can be checked by walking
+#: directories instead of matching file names. ``core.generator`` and
+#: ``core.io_generator`` write through this map, ``core.arch_check`` reads it.
+LAYER_OF: dict[str, str] = {
+    # L1 domain: pure types
+    "app_cmd.h": "domain",
+    "app_cmd.c": "domain",
+    # L2 model: state + generated menu behaviour + IO table
+    "app_model.h": "model",
+    "app_model.c": "model",
+    "app_model_hooks.h": "model",
+    "menu_behaviour.c": "model",
+    "app_model_user.h": "model",
+    "app_io_table.h": "model",
+    "app_io_table.c": "model",
+    "io_store.h": "model",
+    "io_store.c": "model",
+    # L3 presenter: pure decision logic
+    "app_edges.c": "presenter",
+    # L4 view: the only generated files that may touch LVGL
+    "app_view_hooks.h": "view",
+    "app_nav_table.c": "view",
+    "view_bind.c": "view",
+    "view_apply.c": "view",
+    "view_display.h": "view",
+    "view_display.c": "view",
+    "ui_overrides.h": "view",
+    "ui_overrides.c": "view",
+    "images.h": "view",
+    "fonts.h": "view",
+    "io_view.h": "view",
+    "io_view.c": "view",
+}
+
+#: Directories under ``mvp/`` that hold generated C, in dependency order.
+LAYER_DIRS = ("domain", "model", "presenter", "view")
+
+#: Files that stay next to the layer directories (data, not code).
+ROOT_FILES = ("ARCHITECTURE.txt", "mvp_meta.json", "transitions.csv")
+
+
+def layer_of(filename: str) -> str:
+    """Layer directory of a generated file ("" when it is not generated)."""
+    return LAYER_OF.get(filename, "")
+
+
+def relpath(filename: str) -> str:
+    """Where a generated file lives, relative to ``mvp/`` (forward slashes)."""
+    layer = LAYER_OF.get(filename, "")
+    return f"{layer}/{filename}" if layer else filename
+
+
+def managed_files() -> set[str]:
+    """Every file name the generator may produce (used to drop stale files)."""
+    return set(LAYER_OF) | set(ROOT_FILES)
+
 # layer id -> (label, responsibility, generated file names, editable?)
 LAYERS: list[tuple[str, str, str, list[str], bool]] = [
     (
@@ -35,21 +94,23 @@ LAYERS: list[tuple[str, str, str, list[str], bool]] = [
         "L1",
         "DOMAIN",
         "Pure C enums and value types. No LVGL, no model state, no UI.",
-        ["app_cmd.h", "app_cmd.c"],
+        ["domain/app_cmd.h", "domain/app_cmd.c"],
         False,
     ),
     (
         "L2",
         "MODEL",
-        "State container + IO table. Pure C, no widgets, no navigation.",
+        "State container, generic menu behaviour + IO table. Pure C, no widgets, no navigation.",
         [
-            "app_model.h",
-            "app_model.c",
-            "app_model_user.h",
-            "app_io_table.h",
-            "app_io_table.c",
-            "io_store.h",
-            "io_store.c",
+            "model/app_model.h",
+            "model/app_model.c",
+            "model/app_model_hooks.h",
+            "model/menu_behaviour.c",
+            "model/app_model_user.h",
+            "model/app_io_table.h",
+            "model/app_io_table.c",
+            "model/io_store.h",
+            "model/io_store.c",
         ],
         False,
     ),
@@ -57,7 +118,7 @@ LAYERS: list[tuple[str, str, str, list[str], bool]] = [
         "L3",
         "PRESENTER",
         "Command -> model hook -> navigator -> view refresh. Pure C (headless testable).",
-        ["app_edges.c"],
+        ["presenter/app_edges.c"],
         False,
     ),
     (
@@ -65,13 +126,18 @@ LAYERS: list[tuple[str, str, str, list[str], bool]] = [
         "NAV / VIEW",
         "The only generated files allowed to touch lvgl.h / ui.h and widget objects.",
         [
-            "app_nav_table.c",
-            "view_bind.c",
-            "view_apply.c",
-            "ui_overrides.h",
-            "ui_overrides.c",
-            "io_view.h",
-            "io_view.c",
+            "view/app_view_hooks.h",
+            "view/app_nav_table.c",
+            "view/view_bind.c",
+            "view/view_apply.c",
+            "view/view_display.h",
+            "view/view_display.c",
+            "view/ui_overrides.h",
+            "view/ui_overrides.c",
+            "view/images.h",
+            "view/fonts.h",
+            "view/io_view.h",
+            "view/io_view.c",
         ],
         False,
     ),
@@ -106,8 +172,9 @@ LAYERS: list[tuple[str, str, str, list[str], bool]] = [
     (
         "USER",
         "HANDWRITTEN",
-        "Never overwritten: MVP_USER_BEGIN/END blocks and custom/custom.c.",
-        ["app_model.c (USER block)", "view_apply.c (USER block)", "../ui/custom/custom.c"],
+        "Never overwritten: the project's own hooks in projects/<name>/user/ and custom/custom.c.",
+        ["../user/app_model_hooks.c", "../user/app_view_hooks.c",
+         "../ui/custom/custom.c"],
         True,
     ),
     (
@@ -121,20 +188,22 @@ LAYERS: list[tuple[str, str, str, list[str], bool]] = [
 
 RENDERERS = {
     "core.generator + core/templates/*.tpl": [
-        "app_cmd.*",
-        "app_model.h",
-        "app_nav_table.c",
-        "app_edges.c",
-        "view_bind.c",
-        "view_apply.c",
-        "ui_overrides.*",
+        "domain/app_cmd.*",
+        "model/app_model.h",
+        "model/menu_behaviour.c",
+        "presenter/app_edges.c",
+        "view/app_nav_table.c",
+        "view/view_bind.c",
+        "view/view_apply.c",
+        "view/view_display.*",
+        "view/ui_overrides.*",
         "transitions.csv",
         "mvp_meta.json",
     ],
     "core.io_generator -> scripts/gen_mvp.py (legacy IO table)": [
-        "app_io_table.*",
-        "io_store.*",
-        "io_view.*",
+        "model/app_io_table.*",
+        "model/io_store.*",
+        "view/io_view.*",
     ],
     "core.ui_tree_generator (IR -> LVGL C tree)": [
         "../ui/ui.c",

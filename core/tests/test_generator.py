@@ -15,6 +15,7 @@ from core.ir.model import (
     Screen,
     Widget,
 )
+from core.layout import relpath
 from core.packager import export_bundle
 from core.project import Project
 
@@ -43,12 +44,13 @@ class TestGenerator(unittest.TestCase):
         ir = _ir()
         result = Generator(ir).generate(self.out, ui_tree=IMPORT / "ComplexHMI")
         expected = {
-            "app_cmd.h", "app_cmd.c", "app_model.h", "app_model.c",
-            "app_nav_table.c", "app_edges.c", "view_bind.c", "view_apply.c",
-            "view_display.h", "view_display.c",
-            "ui_overrides.h", "ui_overrides.c", "mvp_meta.json",
-            "transitions.csv", "custom/custom.c",
-        }
+            relpath(name) for name in (
+                "app_cmd.h", "app_cmd.c", "app_model.h", "app_model.c",
+                "app_nav_table.c", "app_edges.c", "view_bind.c", "view_apply.c",
+                "view_display.h", "view_display.c",
+                "ui_overrides.h", "ui_overrides.c",
+            )
+        } | {"mvp_meta.json", "transitions.csv", "custom/custom.c"}
         got = set(result.written) | set(result.kept)
         self.assertTrue(expected.issubset(got), f"missing: {expected - got}")
         self.assertEqual(check_generated(self.out), [])
@@ -67,20 +69,20 @@ class TestGenerator(unittest.TestCase):
         )
         ir.fields.append(Field(name="my_field", ctype="string", init=""))
         Generator(ir).generate(self.out)
-        text = (self.out / "view_display.c").read_text(encoding="utf-8")
+        text = (self.out / relpath("view_display.c")).read_text(encoding="utf-8")
         self.assertIn("lv_label_set_text(", text)
         self.assertIn("my_field", text)
         # The user hook stays untouched: it is a separate file.
-        apply_text = (self.out / "view_apply.c").read_text(encoding="utf-8")
+        apply_text = (self.out / relpath("view_apply.c")).read_text(encoding="utf-8")
         self.assertIn("void view_apply(", apply_text)
         self.assertNotIn("lv_label_set_text(", apply_text)
 
     def test_generated_c_is_ascii_only(self):
         Generator(_ir()).generate(self.out)
-        for p in self.out.glob("*.c"):
-            self.assertTrue(p.read_bytes().isascii(), f"non-ASCII in {p.name}")
-        for p in self.out.glob("*.h"):
-            self.assertTrue(p.read_bytes().isascii(), f"non-ASCII in {p.name}")
+        for suffix in ("*.c", "*.h"):
+            for p in self.out.rglob(suffix):
+                self.assertTrue(p.read_bytes().isascii(),
+                                f"non-ASCII in {p.relative_to(self.out)}")
 
     def test_user_code_lives_in_the_user_directory(self):
         """The generated layer holds only a shell; the code lives in user/."""
@@ -89,10 +91,10 @@ class TestGenerator(unittest.TestCase):
         Generator(ir).generate(self.out, user_dir=user)
         self.assertTrue((user / "app_model_hooks.c").is_file())
         self.assertTrue((user / "app_view_hooks.c").is_file())
-        model = (self.out / "app_model.c").read_text(encoding="utf-8")
+        model = (self.out / relpath("app_model.c")).read_text(encoding="utf-8")
         self.assertIn("model_on_cmd_user(m, cmd, from, to);", model)
         self.assertNotIn(USER_BEGIN, model)
-        view = (self.out / "view_apply.c").read_text(encoding="utf-8")
+        view = (self.out / relpath("view_apply.c")).read_text(encoding="utf-8")
         self.assertIn("view_apply_user(m);", view)
         self.assertNotIn(USER_BEGIN, view)
 
@@ -112,7 +114,7 @@ class TestGenerator(unittest.TestCase):
         """A USER block in a generated file moves to user/ once."""
         ir = _ir()
         Generator(ir).generate(self.out)
-        target = self.out / "app_model.c"
+        target = self.out / relpath("app_model.c")
         legacy = (
             "/* GENERATED */\n"
             "#include \"app_model.h\"\n"
@@ -132,14 +134,38 @@ class TestGenerator(unittest.TestCase):
         self.assertIn("/* HANDWRITTEN */", moved)
         self.assertIn("model_on_cmd_user(", moved)
         # The generated file is now just the shell.
-        self.assertNotIn(USER_BEGIN,
-                         (self.out / "app_model.c").read_text(encoding="utf-8"))
+        self.assertNotIn(USER_BEGIN, target.read_text(encoding="utf-8"))
+
+    def test_flat_legacy_file_is_migrated_before_stale_cleanup(self):
+        """A pre-S2 flat mvp/app_model.c keeps its USER block when S2 removes it."""
+        ir = _ir()
+        Generator(ir).generate(self.out)
+        (self.out / relpath("app_model.c")).unlink()
+        flat = self.out / "app_model.c"
+        flat.write_text(
+            "/* GENERATED */\n"
+            "#include \"app_model.h\"\n\n"
+            "/* MVP_USER_BEGIN */\n"
+            "void model_on_cmd(app_model_t * m, app_cmd_t cmd,\n"
+            "                  app_screen_id_t from, app_screen_id_t to)\n"
+            "{\n"
+            "    (void)m; (void)cmd; (void)from; (void)to; /* FLAT HANDWRITTEN */\n"
+            "}\n"
+            "/* MVP_USER_END */\n",
+            encoding="utf-8")
+        result = Generator(ir).generate(self.out, user_dir=self.out / "user")
+        moved = (self.out / "user" / "app_model_hooks.c").read_text(encoding="utf-8")
+        self.assertIn("/* FLAT HANDWRITTEN */", moved)
+        self.assertIn("model_on_cmd_user(", moved)
+        self.assertIn("app_model.c", result.removed)
+        self.assertFalse(flat.exists())
+        self.assertTrue((self.out / relpath("app_model.c")).is_file())
 
     def test_generated_part_refreshes_with_the_ir(self):
         """The generated part still tracks the IR."""
         ir = _ir()
         Generator(ir).generate(self.out, user_dir=self.out / "user")
-        target = self.out / "app_model.c"
+        target = self.out / relpath("app_model.c")
         before = target.read_text(encoding="utf-8")
 
         ir2 = _ir()
@@ -164,11 +190,12 @@ class TestGenerator(unittest.TestCase):
         if label:
             label.props["text"] = "Hello 中文"
         Generator(ir).generate(self.out)
-        text = (self.out / "ui_overrides.c").read_text(encoding="utf-8")
+        overrides = self.out / relpath("ui_overrides.c")
+        text = overrides.read_text(encoding="utf-8")
         self.assertIn("lv_obj_set_x(", text)
         if label:
             self.assertIn("lv_label_set_text(", text)
-        self.assertTrue((self.out / "ui_overrides.c").read_bytes().isascii())
+        self.assertTrue(overrides.read_bytes().isascii())
 
     def test_invalid_ir_is_rejected(self):
         ir = _ir()
@@ -231,19 +258,19 @@ class TestMenus(unittest.TestCase):
 
     def test_menu_behaviour_is_generated_and_runs_before_the_hook(self):
         Generator(self._menu_ir()).generate(self.out)
-        self.assertTrue((self.out / "menu_behaviour.c").is_file())
-        model = (self.out / "app_model.c").read_text(encoding="utf-8")
+        self.assertTrue((self.out / relpath("menu_behaviour.c")).is_file())
+        model = (self.out / relpath("app_model.c")).read_text(encoding="utf-8")
         # The generic behaviour owns the list keys; the project hook only sees
         # what it did not consume.
         self.assertIn("if (!mvp_menu_handle(m, cmd)) {", model)
         self.assertIn("model_on_cmd_user(m, cmd, from, to);", model)
-        behaviour = (self.out / "menu_behaviour.c").read_text(encoding="utf-8")
+        behaviour = (self.out / relpath("menu_behaviour.c")).read_text(encoding="utf-8")
         self.assertIn("bool mvp_menu_handle(app_model_t * m, app_cmd_t cmd)", behaviour)
         self.assertTrue(behaviour.isascii())
 
     def test_menu_keys_default_to_the_convention(self):
         Generator(self._menu_ir()).generate(self.out)
-        model = (self.out / "app_model.c").read_text(encoding="utf-8")
+        model = (self.out / relpath("app_model.c")).read_text(encoding="utf-8")
         row = next(line for line in model.splitlines()
                    if "APP_SCREEN_MAIN" in line and "mvp_items_main" in line)
         self.assertIn("APP_CMD_UP", row)
@@ -257,7 +284,7 @@ class TestMenus(unittest.TestCase):
         ir = self._menu_ir(up="UP_KEY", down="MISSING_KEY")
         ir.commands.append(Command(id="UP_KEY"))
         Generator(ir).generate(self.out)
-        model = (self.out / "app_model.c").read_text(encoding="utf-8")
+        model = (self.out / relpath("app_model.c")).read_text(encoding="utf-8")
         row = next(line for line in model.splitlines()
                    if "APP_SCREEN_MAIN" in line and "mvp_items_main" in line)
         self.assertIn("APP_CMD_UP_KEY", row)
@@ -276,13 +303,13 @@ class TestMenus(unittest.TestCase):
     def test_menu_removal_deletes_the_generated_behaviour(self):
         ir = self._menu_ir()
         Generator(ir).generate(self.out)
-        self.assertTrue((self.out / "menu_behaviour.c").is_file())
+        self.assertTrue((self.out / relpath("menu_behaviour.c")).is_file())
 
         ir.screens[0].menu = None
         result = Generator(ir).generate(self.out)
-        self.assertIn("menu_behaviour.c", result.removed)
-        self.assertFalse((self.out / "menu_behaviour.c").exists())
-        model = (self.out / "app_model.c").read_text(encoding="utf-8")
+        self.assertIn(relpath("menu_behaviour.c"), result.removed)
+        self.assertFalse((self.out / relpath("menu_behaviour.c")).exists())
+        model = (self.out / relpath("app_model.c")).read_text(encoding="utf-8")
         self.assertNotIn("mvp_menu_handle", model)
 
 
@@ -306,7 +333,7 @@ class TestBundle(unittest.TestCase):
             self.assertTrue((bundle / "manifest.json").is_file())
             self.assertTrue((bundle / "README.txt").is_file())
             self.assertTrue((bundle / "runtime" / "mvp_presenter.c").is_file())
-            self.assertTrue((bundle / "mvp" / "app_model.h").is_file())
+            self.assertTrue((bundle / "mvp" / relpath("app_model.h")).is_file())
             self.assertEqual(info["manifest"]["source_tool"], "aidogui")
 
 

@@ -12,6 +12,7 @@ from pathlib import Path
 
 from core.adapters.aidogui import AIDOGUIAdapter
 from core.generator import Generator
+from core.layout import relpath
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNTIME = ROOT / "engine" / "app" / "runtime"
@@ -42,14 +43,17 @@ class TestHeadlessPresenter(unittest.TestCase):
             user = mvp / "user"
             Generator(ir).generate(mvp, user_dir=user)
             exe = mvp / ("test_presenter.exe" if os.name == "nt" else "test_presenter")
+            layer_includes = [f"-I{mvp / layer}" for layer in
+                              ("domain", "model", "presenter", "view")]
             cmd = [
                 gcc, "-std=c11", "-DMVP_HEADLESS", "-Wall", "-Wextra",
-                f"-I{mvp}", f"-I{user}", f"-I{RUNTIME}", f"-I{TESTS}",
+                f"-I{mvp}", f"-I{user}", *layer_includes,
+                f"-I{RUNTIME}", f"-I{TESTS}",
                 str(RUNTIME / "mvp_domain.c"),
                 str(RUNTIME / "mvp_presenter.c"),
-                str(mvp / "app_cmd.c"),
-                str(mvp / "app_model.c"),
-                str(mvp / "app_edges.c"),
+                str(mvp / relpath("app_cmd.c")),
+                str(mvp / relpath("app_model.c")),
+                str(mvp / relpath("app_edges.c")),
                 str(user / "app_model_hooks.c"),
                 str(TESTS / "presenter_stubs.c"),
                 str(TESTS / "test_presenter_headless.c"),

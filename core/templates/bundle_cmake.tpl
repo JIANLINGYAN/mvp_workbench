@@ -43,13 +43,28 @@ target_compile_definitions(lvgl PUBLIC LV_CONF_INCLUDE_SIMPLE SDL_MAIN_HANDLED)
 target_link_libraries(lvgl PUBLIC ${SDL2_LIBRARY})
 
 add_subdirectory(${BUNDLE_ROOT}/ui ui_build)
-file(GLOB _MVP_SOURCES CONFIGURE_DEPENDS "${BUNDLE_ROOT}/mvp/*.c")
+# Generated C is split into layer directories. The flat glob keeps bundles
+# exported from a pre-S2 project buildable.
+file(GLOB _MVP_SOURCES CONFIGURE_DEPENDS
+  "${BUNDLE_ROOT}/mvp/domain/*.c"
+  "${BUNDLE_ROOT}/mvp/model/*.c"
+  "${BUNDLE_ROOT}/mvp/presenter/*.c"
+  "${BUNDLE_ROOT}/mvp/view/*.c"
+  "${BUNDLE_ROOT}/mvp/*.c"
+)
+set(_MVP_INCLUDES
+  ${BUNDLE_ROOT}/mvp
+  ${BUNDLE_ROOT}/mvp/domain
+  ${BUNDLE_ROOT}/mvp/model
+  ${BUNDLE_ROOT}/mvp/presenter
+  ${BUNDLE_ROOT}/mvp/view
+)
 file(GLOB _RUNTIME_SOURCES CONFIGURE_DEPENDS "${BUNDLE_ROOT}/runtime/*.c")
 target_include_directories(ui PUBLIC
   ${BUNDLE_ROOT}
   ${BUNDLE_ROOT}/lvgl
   ${BUNDLE_ROOT}/runtime
-  ${BUNDLE_ROOT}/mvp
+  ${_MVP_INCLUDES}
   ${BUNDLE_ROOT}/ui
   ${_SDL2_INC} ${_SDL2_INC_ARCH}
 )
@@ -61,7 +76,7 @@ add_executable(sim_sdl
   ${BUNDLE_ROOT}/port/sdl/port_sdl.c)
 target_include_directories(sim_sdl PRIVATE
   ${BUNDLE_ROOT} ${BUNDLE_ROOT}/port/sdl ${BUNDLE_ROOT}/host
-  ${BUNDLE_ROOT}/runtime ${BUNDLE_ROOT}/mvp ${BUNDLE_ROOT}/ui
+  ${BUNDLE_ROOT}/runtime ${_MVP_INCLUDES} ${BUNDLE_ROOT}/ui
   ${BUNDLE_ROOT}/lvgl ${_SDL2_INC} ${_SDL2_INC_ARCH})
 target_link_libraries(sim_sdl PRIVATE ui lvgl ${SDL2_LIBRARY})
 target_compile_definitions(sim_sdl PRIVATE SDL_MAIN_HANDLED)
@@ -71,7 +86,7 @@ add_executable(sim_script
   ${BUNDLE_ROOT}/port/sdl/port_sdl.c)
 target_include_directories(sim_script PRIVATE
   ${BUNDLE_ROOT} ${BUNDLE_ROOT}/port/sdl ${BUNDLE_ROOT}/host
-  ${BUNDLE_ROOT}/runtime ${BUNDLE_ROOT}/mvp ${BUNDLE_ROOT}/ui
+  ${BUNDLE_ROOT}/runtime ${_MVP_INCLUDES} ${BUNDLE_ROOT}/ui
   ${BUNDLE_ROOT}/lvgl ${_SDL2_INC} ${_SDL2_INC_ARCH})
 target_link_libraries(sim_script PRIVATE ui lvgl ${SDL2_LIBRARY})
 target_compile_definitions(sim_script PRIVATE SDL_MAIN_HANDLED)

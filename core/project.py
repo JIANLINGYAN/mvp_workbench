@@ -19,6 +19,7 @@ from core.adapters.base import adapter_for, detect_tool
 from core.generator import Generator
 from core.io_generator import merge_io_contract
 from core.ir.model import IRProject
+from core.layout import relpath
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECTS = ROOT / "projects"
@@ -86,7 +87,8 @@ class Project:
             "flows": len(ir.flows),
             "fields": len(ir.fields),
             "overrides": len(ir.all_overrides()),
-            "generated": (self.mvp_dir / "app_model.h").is_file(),
+            "generated": ((self.mvp_dir / relpath("app_model.h")).is_file()
+                          or (self.mvp_dir / "app_model.h").is_file()),
         }
 
 

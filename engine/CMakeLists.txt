@@ -137,10 +137,12 @@ endif()
 # Project-agnostic MVP: runtime + per-project generated mvp/ sources.
 set(MVP_DIR "${UI_DIR}/mvp")
 # Owned projects generate into projects/<name>/mvp (IR is the source of truth).
-if(EXISTS "${_OWNED_PROJECT}/mvp/app_model.h")
+# The generated C is split into layer directories (domain/model/presenter/view);
+# a project from before that split still has the flat mvp/app_model.h.
+if(EXISTS "${_OWNED_PROJECT}/mvp/model/app_model.h" OR EXISTS "${_OWNED_PROJECT}/mvp/app_model.h")
   set(MVP_DIR "${_OWNED_PROJECT}/mvp")
 endif()
-if(NOT EXISTS "${MVP_DIR}/app_model.h")
+if(NOT EXISTS "${MVP_DIR}/model/app_model.h" AND NOT EXISTS "${MVP_DIR}/app_model.h")
   message(FATAL_ERROR
     "MVP sources missing at:\n  ${MVP_DIR}\n"
     "Run: python -m core.cli generate ${UI_PROJECT}\n"
@@ -155,10 +157,21 @@ target_include_directories(ui PUBLIC
   ${_SDL2_INCLUDES}
   ${MVP_ROOT}/app/runtime
   ${MVP_DIR}
+  ${MVP_DIR}/domain
+  ${MVP_DIR}/model
+  ${MVP_DIR}/presenter
+  ${MVP_DIR}/view
   ${UI_DIR}
 )
-# Runtime (generic) + generated per-project MVP sources
-file(GLOB _MVP_PROJ_SOURCES CONFIGURE_DEPENDS "${MVP_DIR}/*.c")
+# Runtime (generic) + generated per-project MVP sources. The flat glob stays
+# for a project that has not been regenerated into layers yet.
+file(GLOB _MVP_PROJ_SOURCES CONFIGURE_DEPENDS
+  "${MVP_DIR}/domain/*.c"
+  "${MVP_DIR}/model/*.c"
+  "${MVP_DIR}/presenter/*.c"
+  "${MVP_DIR}/view/*.c"
+  "${MVP_DIR}/*.c"
+)
 # The project's own code (projects/<name>/user/) - the one place a user edits.
 set(_MVP_USER_DIR "${_OWNED_PROJECT}/user")
 set(_MVP_USER_SOURCES "")
@@ -189,6 +202,10 @@ function(add_sim target_name main_src)
     ${MVP_ROOT}/host
     ${MVP_ROOT}/app/runtime
     ${MVP_DIR}
+    ${MVP_DIR}/domain
+    ${MVP_DIR}/model
+    ${MVP_DIR}/presenter
+    ${MVP_DIR}/view
     ${UI_DIR}
     ${LVGL_DIR}
     ${_SDL2_INCLUDES}

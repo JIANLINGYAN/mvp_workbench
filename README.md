@@ -43,12 +43,13 @@ core/                 Python 内核（headless，零 GUI 依赖）
   adapters/           转化层：外部工具产物 → IR
   templates/          纯文本骨架模板（*.tpl，不含 Python 代码）
   generator.py        IR → C 骨架（唯一渲染器）
+  layout.py           生成物布局唯一映射（文件 ↔ 层目录），驱动 ARCHITECTURE.txt / cli layout
   ui_tree_generator.py IR → LVGL C 页面树（工程没有导入树时自动补）
   io_generator.py     IR → IO 表 / KV store / widget 绑定
   project.py          工程管理、IR 读写、io.json 同步
-  arch_check.py       严格单向依赖静态检查
+  arch_check.py       严格单向依赖静态检查（按层目录扫描）
   cli.py              统一入口（所有命令返回一段 JSON）
-  tests/              23 项回归测试
+  tests/              24 项回归测试
 eez-studio/           改造版 EEZ Studio（独立 git 仓库，GPL-3.0）
   packages/mvp-bridge/ 我们的桥接层：EEZ↔IR、IO 契约、SDL 会话、MCP server
   packages/main/io-window.ts  独立虚拟 IO 控制台窗口
@@ -63,11 +64,23 @@ projects/<名>/        自有工程（入库）
   project.json        IR 唯一真源
   io.json             兼容视图（由 IR 导出）
   ui/                 LVGL C 页面树（导入的或生成的）
-  mvp/                生成物
+  mvp/                生成物骨架，按层分目录（S2）
+    domain/            L1 纯类型：app_cmd.h/.c
+    model/             L2 状态：app_model.*、menu_behaviour.c、IO 表、app_model_user.h
+    presenter/         L3 纯逻辑：app_edges.c
+    view/              L4 唯一可碰 LVGL：view_bind/display/apply、ui_overrides、images.h、fonts.h、io_view.*
+    ARCHITECTURE.txt / mvp_meta.json / transitions.csv   （数据，不是代码）
+  user/               用户自己的代码（唯一落点，生成器永不触碰）
 app/                  旧 Tauri 工作台（已弃用，勿用）
 scripts/              构建链：build.ps1|sh、detect_env、gen_mvp（IO 表）、LVGL 补丁
 toolchain/            内置 MinGW / CMake / SDL2（不入库）
 ```
+
+> **与改造规格 §1.1 的偏差（S2 有意保留）**：UI 页面树仍在工程根的 `ui/`，没有搬进
+> `mvp/ui/`。`ui_tree_generator` / 导入适配器 / `packager` / EEZ 导出 / CMake 都以
+> `projects/<名>/ui/` 为根，搬动会连带改一大片且不影响分层依赖；S2 只把**生成的 MVP
+> 骨架 C** 分到 `mvp/domain|model|presenter|view/`。`core/layout.py` 是这套映射的唯一真源，
+> `python -m core.cli layout <名>` 或直接看 `mvp/ARCHITECTURE.txt` 可查每个文件属于哪层。
 
 ### 常用命令
 
@@ -89,7 +102,8 @@ python -m core.cli layout    <名>            # 打印生成物架构图
 python -m core.cli export    <名>            # 导出自包含 LVGL 组件包
 
 # 回归
-python -X utf8 -m unittest discover -s core/tests     # 23 项
+python -X utf8 -m unittest discover -s core/tests     # 24 项
+node scripts/arch_baseline.mjs verify <名>            # 分层/改名前后仿真行为基线
 
 # 冒烟（eez-studio 目录下）
 node tools/mcp-smoke.mjs      # MCP 基础 + 导出生成
@@ -97,6 +111,7 @@ node tools/mcp-ai-smoke.mjs   # AI 工具面
 node tools/sdl-smoke.mjs      # SDL 管道
 node tools/nav-smoke.mjs      # 事件流→跳页闭环（会先杀残留 sim_sdl）
 node tools/flow-smoke.mjs     # EEZ Flow 图 → IR 导航边（回归保护）
+node tools/nadir9-mcp.mjs tools/fixtures/mcp-e2e.steps.json  # MCP 从零建两页菜单（10 断言）
 ```
 
 ### MCP 配置（编码 IDE）
@@ -119,15 +134,15 @@ node tools/flow-smoke.mjs     # EEZ Flow 图 → IR 导航边（回归保护）
 
 | 类别 | IR 字段 | 生成的 C | 谁来写 |
 |---|---|---|---|
-| **控件 → 命令**（点了会发生什么） | `bindings[]` | `view_bind.c` | 从 EEZ 的 `eventHandlers` 自动推导；MCP `bind_widget_event` 可改 |
-| **命令 → 页面**（跳到哪一页） | `flows[]` | `app_edges.c` | **从 EEZ Flow 图自动推导**（动作图里的 `changeScreen` → 一条 IR 边）；MCP `add_navigation` 可再补 |
-| **模型字段 → 控件**（数据显示在哪） | `displayBinds[]` | `view_display.c` | **从 EEZ 表达式自动推导**（属性绑定到变量）；MCP 可再补 |
-| **位图资源**（图片） | `assets[]` | `ui/images/*.c` + `images.h` | **从 EEZ 的 base64 PNG 自动转换**（复用 EEZ 自带的 LVGL 转换器） |
+| **控件 → 命令**（点了会发生什么） | `bindings[]` | `mvp/view/view_bind.c` | 从 EEZ 的 `eventHandlers` 自动推导；MCP `bind_widget_event` 可改 |
+| **命令 → 页面**（跳到哪一页） | `flows[]` | `mvp/presenter/app_edges.c` | **从 EEZ Flow 图自动推导**（动作图里的 `changeScreen` → 一条 IR 边）；MCP `add_navigation` 可再补 |
+| **模型字段 → 控件**（数据显示在哪） | `displayBinds[]` | `mvp/view/view_display.c` | **从 EEZ 表达式自动推导**（属性绑定到变量）；MCP 可再补 |
+| **位图资源**（图片） | `assets[]` | `ui/images/*.c` + `mvp/view/images.h` | **从 EEZ 的 base64 PNG 自动转换**（复用 EEZ 自带的 LVGL 转换器） |
 | **样式**（颜色/对齐/圆角…） | widget `styles[]` | 页面树里的 `lv_obj_set_style_*` | **从 EEZ 的全局样式 + 本地样式自动合并** |
 | **字体** | `fonts[]` | `lv_obj_set_style_text_font` | **EEZ 内置字体 → LVGL 内置 Montserrat**（零转换） |
-| **菜单行为**（列表怎么走、怎么调） | screen `menu{}` | `menu_behaviour.c` + `app_model.h` 的 `mvp_menus[]` | **从 IR 生成**：UP/DOWN/PUSH/BACK 由生成器统一处理，工程不再手写这套 C |
+| **菜单行为**（列表怎么走、怎么调） | screen `menu{}` | `mvp/model/menu_behaviour.c` + `mvp/model/app_model.c` 的 `mvp_menus[]` | **从 IR 生成**：UP/DOWN/PUSH/BACK 由生成器统一处理，工程不再手写这套 C |
 
-菜单的**通用行为**由生成器产出（`mvp/menu_behaviour.c`），按键命令可在 IR 的 `menu.up_command` /
+菜单的**通用行为**由生成器产出（`mvp/model/menu_behaviour.c`），按键命令可在 IR 的 `menu.up_command` /
 `down_command` / `push_command` / `back_command` 里改（缺省 `UP`/`DOWN`/`PUSH`/`BACK`；未声明的命令
 映射成 `APP_CMD_NONE`，不会误触）。`model_on_cmd` 先调 `mvp_menu_handle()`，它没消费的命令才交给
 `user/app_model_hooks.c`，所以设备特有逻辑（弹窗、恢复出厂…）仍留在用户目录里。
@@ -141,11 +156,11 @@ EEZ Studio 是**设计时的事实来源**（页面、控件、事件、Flow 动
 ```
 EEZ 设计                                我们的 IR                    生成的 C
 ────────────────────────────────────────────────────────────────────────────────────────
-widget.eventHandlers                    bindings[]                  view_bind.c
+widget.eventHandlers                    bindings[]                  mvp/view/view_bind.c
   {handlerType:"flow", action:"login"}
         │
         ▼
-页面级 Flow 图 + 动作级 Flow 图           flows[]                     app_edges.c
+页面级 Flow 图 + 动作级 Flow 图           flows[]                     mvp/presenter/app_edges.c
   页面: userPages[].components            {from:"Main", on:"LOGIN",
     + connectionLines                       to:"Home", policy:"HIDE",
   动作: data.actions[]                      origin:"eez"}
@@ -153,14 +168,14 @@ widget.eventHandlers                    bindings[]                  view_bind.c
     └─ CallActionActionComponent{action}     to:"Main", policy:"HIDE"}
         │                                     origin:"eez"}
         ▼
-EEZ 变量表达式                          displayBinds[]              view_display.c
+EEZ 变量表达式                          displayBinds[]              mvp/view/view_display.c
   label.text = "greeting_str"            {screen:"Home", widget:
   label.textType = "expression"           "greeting_str", field:
                                           "greeting_str", prop:"text"}
         │
         ▼
 EEZ 位图 (base64 PNG)                    assets[]                   ui/images/*.c
-  data.bitmaps[]                          {name:"logo_lvgl",          + images.h
+  data.bitmaps[]                          {name:"logo_lvgl",          + mvp/view/images.h
                                            symbol:"ui_img_logo_lvgl"}
         │
         ▼
@@ -194,8 +209,9 @@ EEZ 自己的运行时                         presenter + 纯 C 边表         
   否则 `NAV_UNLOAD_DEL`（销毁）。
 - 翻译出来的边 `origin` 是 `"eez"`，可以在 IR 里区分「从设计来的」和「人手加的」。
 - **重新导出不会覆盖人加的东西**：新推导的优先，旧 IR 里多出来的合并保留。
-- 设计器表达不了的逻辑（`model_on_cmd`）写在 `app_model.c` 的 USER 块里，
-  生成器只搬移、不覆盖。
+- 设计器表达不了的逻辑（`model_on_cmd_user` / `view_apply_user`）写在 `user/` 的钩子文件里，
+  生成器只创建一次、此后永不覆盖；`mvp/model/app_model.c` / `mvp/view/view_apply.c` 只是转发薄壳。
+  旧工程的 `MVP_USER_BEGIN/END` 块在首次生成时自动迁移进 `user/`。
 
 ### 字体：内置的零成本，自定义的走转换
 
@@ -244,8 +260,12 @@ tree, the SDL simulator, the IO panel and the MCP tool surface are all generated
 ```
 
 - **EEZ Studio** stays a designer. One toolbar button exports the neutral IR.
-- **`project.json` is the single source of truth.** Everything in `mvp/` is regenerated;
-  the project's own code lives in `projects/<name>/user/` and is never overwritten.
+- **`project.json` is the single source of truth.** Everything in `mvp/` is regenerated
+  into layer directories `mvp/{domain,model,presenter,view}/` (the only LVGL-facing
+  layer is `view/`); the project's own code lives in `projects/<name>/user/` and is never
+  overwritten. The LVGL page tree stays at `projects/<name>/ui/` (deliberate deviation
+  from the refactor spec, to avoid touching the importers, page-tree generator, packager
+  and EEZ export). `core/layout.py` is the single source of this map.
 - **The SDL simulator** speaks a tiny text protocol on stdin/stdout, which is also what
   the IO panel, the standalone IO console and the MCP tools drive.
 - **MCP server** (`build/mvp-bridge/mcp-server.js`, 46 tools) lets an IDE agent author a

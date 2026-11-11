@@ -39,7 +39,7 @@ L6  Export       导出：自包含 LVGL 组件包
 - 文件：`projects/<名>/project.json`，`ir_version = 1`，由 `core/ir/schema.json` 校验。
 - **唯一真源**：所有 UI 微调、事件流、IO 契约、导航策略都写在这里。
 - 每个 widget 同时保存 `props`（当前值）与 `source_props`（导入时的原始快照）。
-  微调改 `props`，生成器 diff 两者产出 `ui_overrides.c`，**原始导出树保持只读**。
+  微调改 `props`，生成器 diff 两者产出 `mvp/view/ui_overrides.c`，**原始导出树保持只读**。
 - 兼容：`io.json` 继续存在，由 IR 单向同步导出，供 C 运行时与 IO 面板消费。
 - **新导入 = 新项目**。不做重导入合并，不做 overlay 叠加，不做回写设计器。
   （唯一例外是 Studio 侧 `preserveArchitecture()`：重新导出时把上一次的
@@ -50,11 +50,15 @@ L6  Export       导出：自包含 LVGL 组件包
 
 - 骨架模板放在 `core/templates/*.tpl`，纯文本 + `${PLACEHOLDER}`，**不含 Python 代码**。
 - `core/generator.py` 是唯一渲染器：`IR → C`。不解析源文件、不读 UI 状态。
+- **生成物按层物理分目录**（S2），映射的唯一真源是 `core/layout.py`：
+  `core.generator` / `core.io_generator` 通过它写入，`core.arch_check` 通过它判定层次，
+  `engine/CMakeLists.txt` 按层 `GLOB`，`mvp/ARCHITECTURE.txt` 与 `core.cli layout` 由它生成。
+  每次生成会删除 `mvp/` 顶层或层目录里「受管但本轮未产出」的 `.c/.h`（陈旧扁平文件清理），
+  `removed` 写进生成结果；`user/` 与 `ui/` 在 `mvp/` 之外，永不被扫描。
 - 生成物分两类：
-  - **可再生成**（每次覆盖）：`app_cmd.*`、`app_model.h`、`app_nav_table.c`、`app_edges.c`、
-    `view_bind.c`、`ui_overrides.c`、`app_io_*`、`io_*`、`mvp_meta.json`、`transitions.csv`
-  - **用户代码**（永不覆盖）：`app_model.c`、`view_apply.c` 的 `MVP_USER_BEGIN/END` 块，
-    以及 `projects/<名>/user/` 下的手写逻辑
+  - **可再生成**（每次覆盖）：`mvp/domain|model|presenter|view/*.c|*.h`，
+    以及 `mvp_meta.json`、`transitions.csv`、`ARCHITECTURE.txt`
+  - **用户代码**（永不覆盖）：`projects/<名>/user/` 下的手写钩子
 - **用户代码的落点**（唯一）：`projects/<名>/user/`
   - `app_model_hooks.c` → `model_on_cmd_user()` —— 命令对模型状态做什么（模型层，纯 C）
   - `app_view_hooks.c`  → `view_apply_user()`  —— 设计表达不了的视图逻辑（视图层，可用 LVGL）
@@ -62,7 +66,7 @@ L6  Export       导出：自包含 LVGL 组件包
   所以骨架可以随时重新生成。
   旧的 `MVP_USER_BEGIN/END` 块在首次生成时会被**迁移**到 `user/`（连同原来的 `#include`）。
 - **USER 块机制**：`custom/custom.c` 仍然使用 `MVP_USER_BEGIN/END`（它是导入的 UI 树的一部分，
-  不由我们生成）。`app_model.c` / `view_apply.c` 已不再使用 USER 块。
+  不由我们生成）。`mvp/model/app_model.c` / `mvp/view/view_apply.c` 已不再使用 USER 块。
 - 严格单向依赖（见 §2）。
 
 ### 1.4 运行层（L4）
@@ -70,6 +74,14 @@ L6  Export       导出：自包含 LVGL 组件包
 ```
 port/  →  view/(view_bind, view_display, view_apply, ui_overrides)  →  nav  →  presenter  →  model  →  domain
                          ↑ 只有这一层允许 include lvgl.h / ui.h / aidogui_objects.h
+
+projects/<名>/mvp/
+  domain/     app_cmd.h/.c                         纯 C
+  model/      app_model.h/.c, app_model_hooks.h, menu_behaviour.c, IO 表   纯 C
+  presenter/  app_edges.c                         纯 C
+  view/       app_nav_table.c, view_bind.c, view_display.c, view_apply.c,
+              ui_overrides.*, images.h, fonts.h, io_view.*   ← 唯一 LVGL 边界
+  ARCHITECTURE.txt / mvp_meta.json / transitions.csv        （数据，不是代码）
 ```
 
 - `domain`：纯 C。`app_screen_id_t` / `app_cmd_t` / `mvp_edge_t` / `nav_unload_policy_t`。
@@ -79,12 +91,13 @@ port/  →  view/(view_bind, view_display, view_apply, ui_overrides)  →  nav  
 - `nav` + `view`：允许依赖 LVGL 与导入的 UI 树。
   - `view_bind.c` —— 控件 → 命令（生成）
   - `view_display.c` —— 模型字段 → 控件（生成）
-  - `view_apply.c` —— 设计器表达不了的用户逻辑（USER 块，永不覆盖）
+  - `mvp/view/view_apply.c` —— 转发薄壳，真正逻辑在 `user/app_view_hooks.c`（永不覆盖）
   - 两者都由 `mvp_bridge.c::mvp_view_refresh()` 调用。
 - `port`：SDL2（PC）/ 用户板级（不在本工程实现）。
 
-**硬规则**：`domain` / `model` / `presenter` 中任何文件出现 `lvgl.h`、`ui.h`、
-`aidogui_objects.h`、`lv_obj_t` 即为架构违规，由 `core/arch_check.py` 静态检查。
+**硬规则**：`mvp/domain/` `mvp/model/` `mvp/presenter/` 中任何 `.c/.h` 出现 `lvgl.h`、
+`ui.h`、`aidogui_objects.h`、`lv_obj_t` 等即为架构违规，由 `core/arch_check.py`
+**按目录扫描**静态检查（旧扁平工程回退到文件名判定，直到重新生成）。
 
 ### 1.5 工具层（L5）
 
@@ -106,7 +119,8 @@ port/  →  view/(view_bind, view_display, view_apply, ui_overrides)  →  nav  
 
 - `core/packager.py` 产出 `dist/<Project>-ui-bundle/`：
   - `lvgl/`：工程所使用的原始 LVGL 版本完整源码（不改动）
-  - `ui/`：导入并适配后的 UI C 树 + `mvp/` 生成骨架
+  - `ui/`：导入并适配后的 UI C 树
+  - `mvp/`：`domain|model|presenter|view/` 分层生成骨架（bundle 的 CMake 同样按层 GLOB）
   - `runtime/`：domain / model / presenter / nav / view
   - `port/sdl/`：PC 参考移植（可选）
   - `lv_conf.h` / `CMakeLists.txt` / `README.txt`
@@ -138,13 +152,14 @@ core/                         Python 内核（headless，零 GUI 依赖）
   adapters/     base.py / aidogui.py
   templates/    *.tpl（纯文本骨架模板）
   generator.py  IR → C 骨架
+  layout.py     生成物布局唯一映射（文件 ↔ 层目录）；ARCHITECTURE.txt / cli layout 的来源
   ui_tree_generator.py  IR → LVGL C 页面树
   io_generator.py  IR → IO 表（当前仍委派 scripts/gen_mvp.py，见 §6）
   project.py    工程创建 / 载入 / 保存 / io.json 同步
   packager.py   导出组件包
-  arch_check.py 依赖方向静态检查
+  arch_check.py 依赖方向静态检查（按层目录扫描）
   cli.py        统一入口
-  tests/        Python 回归测试（16 项）
+  tests/        Python 回归测试（24 项）
 eez-studio/                  EEZ Studio 改造版（独立 git 仓库）
   packages/mvp-bridge/       EEZ↔IR 桥接 + MCP server
   packages/main/io-window.ts 独立 IO 控制台窗口
@@ -153,27 +168,38 @@ projects/<名>/  自有工程文件（入库）
   project.json  IR 唯一真源
   io.json       兼容视图（由 IR 生成）
   ui/           LVGL C 页面树（导入的只读，或生成的）
-  mvp/          生成物（骨架）
+  mvp/          生成物骨架（按层分目录）
+    domain/     L1 纯类型：app_cmd.h/.c
+    model/      L2 状态：app_model.h/.c、app_model_hooks.h、menu_behaviour.c、IO 表
+    presenter/  L3 纯逻辑：app_edges.c
+    view/       L4 唯一 LVGL 边界：app_nav_table.c、view_bind.c、view_display.c、
+                view_apply.c、ui_overrides.*、images.h、fonts.h、io_view.*
+    ARCHITECTURE.txt / mvp_meta.json / transitions.csv（数据，不是代码）
   user/         用户自己的代码（唯一落点，生成器永不触碰）
 scripts/        构建链：build.ps1|sh、detect_env、gen_mvp（IO 表）、LVGL 补丁
 toolchain/      内置 MinGW / CMake / SDL2（不入库）
 ```
 
+> **与 `MVP-ARCHITECTURE-PLAN.md` §1.1 的偏差（S2 有意保留）**：规格把 UI 页面树画在
+> `mvp/ui/`，实现仍放在工程根 `ui/`。原因：`ui_tree_generator`、导入适配器、`packager`、
+> EEZ 导出、`ui/CMakeLists.txt` 都以 `projects/<名>/ui/` 为根，搬进 `mvp/` 会连带改一大片
+> 且与依赖方向无关。S2 只把**生成的 MVP 骨架 C** 分层；`mvp/` 之外的内容一律不动。
+
 ## 4. IR 的三类绑定，与诊断方法
 
 | 绑定 | IR 字段 | 生成到 | 来源 |
 |---|---|---|---|
-| 控件 → 命令 | `bindings[]` | `view_bind.c` → `mvp_bind_btn()` | EEZ `eventHandlers` 自动推导；MCP `bind_widget_event` 可改 |
-| 命令 → 页面 | `flows[]` | `app_edges.c` → `mvp_edges[]` | **EEZ Flow 图自动推导**；MCP `add_navigation` 可再补 |
-| 模型字段 → 控件 | `displayBinds[]` | `view_display.c` → `mvp_view_display_apply()` | **EEZ 变量表达式自动推导**；MCP 可再补 |
-| 位图资源 | `assets[]` | `ui/images/*.c` + `images.h` | **EEZ 位图自动转换**（PNG → LVGL C 数组） |
+| 控件 → 命令 | `bindings[]` | `mvp/view/view_bind.c` → `mvp_bind_btn()` | EEZ `eventHandlers` 自动推导；MCP `bind_widget_event` 可改 |
+| 命令 → 页面 | `flows[]` | `mvp/presenter/app_edges.c` → `mvp_edges[]` | **EEZ Flow 图自动推导**；MCP `add_navigation` 可再补 |
+| 模型字段 → 控件 | `displayBinds[]` | `mvp/view/view_display.c` → `mvp_view_display_apply()` | **EEZ 变量表达式自动推导**；MCP 可再补 |
+| 位图资源 | `assets[]` | `ui/images/*.c` + `mvp/view/images.h` | **EEZ 位图自动转换**（PNG → LVGL C 数组） |
 | 样式 | widget `styles{}` | 页面树里的 `lv_obj_set_style_*` | **EEZ 全局样式 + 本地样式自动合并** |
 | 字体 | `fonts[]` | `lv_obj_set_style_text_font` | **EEZ 内置字体 → LVGL 内置字体** |
-| 菜单行为 | screen `menu{}` | `menu_behaviour.c` + `mvp_menus[]` | **从 IR 生成**（UP/DOWN/PUSH/BACK 统一处理，工程不再手写） |
+| 菜单行为 | screen `menu{}` | `mvp/model/menu_behaviour.c` + `mvp/model/app_model.c` 的 `mvp_menus[]` | **从 IR 生成**（UP/DOWN/PUSH/BACK 统一处理，工程不再手写） |
 
 菜单按键命令由 IR 声明（`up_command` / `down_command` / `push_command` / `back_command`），
 缺省为 `UP` / `DOWN` / `PUSH` / `BACK`；未声明的命令映射成 `APP_CMD_NONE`。生成器只在 IR 有菜单时
-产出 `mvp/menu_behaviour.c`，菜单删除时会同步删除该文件。`model_on_cmd` 先调 `mvp_menu_handle()`，
+产出 `mvp/model/menu_behaviour.c`，菜单删除时会同步删除该文件。`model_on_cmd` 先调 `mvp_menu_handle()`，
 未被消费的命令才进入 `user/app_model_hooks.c`。
 
 ### 4.1 EEZ 设计 → 我们的代码（已实现）
@@ -185,11 +211,11 @@ toolchain/      内置 MinGW / CMake / SDL2（不入库）
 ```
 EEZ 设计                                IR v1                        生成的 C
 ───────────────────────────────────────────────────────────────────────────────────
-widget.eventHandlers                    bindings[]                   view_bind.c
+widget.eventHandlers                    bindings[]                   mvp/view/view_bind.c
   {handlerType:"flow", action:"login"}
         │
         ▼
-页面级 Flow 图 + 动作级 Flow 图           flows[]                      app_edges.c
+页面级 Flow 图 + 动作级 Flow 图           flows[]                      mvp/presenter/app_edges.c
   页面: userPages[].components            {from, on, to, policy,
     + connectionLines                      widget, origin:"eez"}
   动作: data.actions[]
@@ -197,12 +223,12 @@ widget.eventHandlers                    bindings[]                   view_bind.c
     └─ CallActionActionComponent{action}
         │
         ▼
-label.text = "greeting_str"             displayBinds[]               view_display.c
+label.text = "greeting_str"             displayBinds[]               mvp/view/view_display.c
 label.textType = "expression"             {screen, widget, field, prop}
         │
         ▼
 EEZ 位图 (base64 PNG)                    assets[]                   ui/images/*.c
-  data.bitmaps[]                          {name:"logo_lvgl",          + images.h
+  data.bitmaps[]                          {name:"logo_lvgl",          + mvp/view/images.h
                                           symbol:"ui_img_logo_lvgl"}
         │
         ▼
@@ -277,7 +303,7 @@ EEZ 把位图以 **base64 PNG** 存在工程文件里（`data.bitmaps[]`），�
 2. 产物写到 `projects/<名>/ui/images/ui_img_<名字>.c`（与导入的 UI 树同级的**资源区**）；
 3. IR 里只记录**引用**：`assets[] = {name, kind:"image", symbol, file}`——像素留在设计文件里，
    `project.json` 不会膨胀；
-4. 生成器产出 `mvp/images.h`（`extern const lv_image_dsc_t <symbol>;`），
+4. 生成器产出 `mvp/view/images.h`（`extern const lv_image_dsc_t <symbol>;`），
    `ui_tree_generator` 在页面树里写 `lv_image_set_src(o-><widget>, &<symbol>)`，
    并把资源 `.c` 加进生成的 `ui/CMakeLists.txt`。
 
@@ -328,7 +354,7 @@ radius                     →  lv_obj_set_style_radius(obj, 4, sel)
 3. 生成器写 `lv_obj_set_style_text_font(obj, &lv_font_montserrat_20, LV_PART_MAIN)`。
 
 **自定义 TTF 字体**（EEZ 的 `assets/fonts/*.ttf`）需要 TTF → LVGL 字体的转换。
-IR 侧管道已通（`fonts[].kind == "file"` → `mvp/fonts.h` 声明 + `ui/fonts/*.c` 编译），
+IR 侧管道已通（`fonts[].kind == "file"` → `mvp/view/fonts.h` 声明 + `ui/fonts/*.c` 编译），
 但**转换器尚未实现**：EEZ 的内置字体已覆盖绝大多数设计；需要自定义字体时，
 可用 LVGL 官方的 `lv_font_conv` 离线生成后放进工程目录。
 （候选方案：从 EEZ 工程里已渲染的字形位图直接组装 LVGL 的 `lv_font_fmt_txt` 字体，
@@ -336,17 +362,18 @@ IR 侧管道已通（`fonts[].kind == "file"` → `mvp/fonts.h` 声明 + `ui/fon
 
 ### 4.4 设计器表达不了的部分
 命令的业务语义（`LOGIN` 之后模型怎么变）EEZ 没有对应物，写在
-`app_model.c` 的 USER 块里：
+`user/app_model_hooks.c`（用户代码唯一落点）：
 
 ```c
-void model_on_cmd(app_model_t * m, app_cmd_t cmd, ...) {
+void model_on_cmd_user(app_model_t * m, app_cmd_t cmd, ...) {
     case APP_CMD_LOGIN:
         snprintf(m->greeting_str, sizeof(m->greeting_str),
                  "Hello, user %d", m->selected_user_index);
 }
 ```
 
-生成器只搬移 USER 块，不覆盖它；块外的生成部分每次按 IR 刷新。
+`mvp/model/app_model.c` 只是转发薄壳，每次按 IR 重新生成；`user/` 里的文件
+生成器只创建一次、此后永不覆盖。旧工程的 `MVP_USER_BEGIN/END` 块首次生成时自动迁移进 `user/`。
 
 ### 4.5 「点了没反应」怎么诊断
 
@@ -387,7 +414,7 @@ ACK CMD LOGIN ok
 | AIDOGUI 转化层 | 已实现 `core/adapters/aidogui.py` |
 | EEZ 转化层（TS，跑在 Studio/MCP 里） | 已实现 `packages/mvp-bridge/ir.ts` |
 | EEZ Flow 图 → IR 导航边（`changeScreen` → flow） | 已实现 `packages/mvp-bridge/eez-project.ts::collectActionNavigations` |
-| EEZ 变量表达式 → IR 显示绑定（`displayBinds[]`） | 已实现 `packages/mvp-bridge/ir.ts` + `core/generator.py`（生成 `view_display.c`） |
+| EEZ 变量表达式 → IR 显示绑定（`displayBinds[]`） | 已实现 `packages/mvp-bridge/ir.ts` + `core/generator.py`（生成 `mvp/view/view_display.c`） |
 | EEZ 位图 → LVGL C 数组（`assets[]`） | 已实现 `packages/mvp-bridge/assets.ts`（复用 EEZ 的 `lv_img_conv_v9`） |
 | EEZ 样式 → `lv_obj_set_style_*` | 已实现 `packages/mvp-bridge/styles.ts` + `core/styles.py` |
 | EEZ 内置字体 → LVGL 内置字体（`lv_conf.h` 自动开字号） | 已实现 `packages/mvp-bridge/styles.ts` + `scripts/sync_project_conf.py` |
@@ -395,13 +422,14 @@ ACK CMD LOGIN ok
 | 组件类型注册表（对齐 LVGL 官方属性命名） | 已实现 `core/ir/widgets.json` |
 | 独立骨架模板 + 模板渲染器 | 已实现 `core/templates/`、`core/generator.py` |
 | USER 块搬运（用户代码保留 / 生成部分刷新） | 已实现 `core/generator.py::splice_user_block` |
-| UI 微调 → `ui_overrides.c`（原始导出树只读） | 已实现 |
+| 生成物物理分层 `mvp/{domain,model,presenter,view}/` + CMake 按层收集 + 陈旧文件清理 | 已实现 `core/layout.py`、`core/generator.py::_drop_stale()`、`engine/CMakeLists.txt`（S2） |
+| UI 微调 → `mvp/view/ui_overrides.c`（原始导出树只读） | 已实现 |
 | IR → LVGL C 页面树（无导入树的工程自动补） | 已实现 `core/ui_tree_generator.py` |
 | 严格单向依赖 + 静态检查 + 纯 C 单测 | 已实现 `core/arch_check.py`、`engine/tests/test_presenter_headless.c` |
 | 自有工程管理 / 统一 JSON CLI | 已实现 `core/project.py`、`core/cli.py` |
 | 自包含 LVGL 组件包导出 | 已实现 `core/packager.py` |
 | EEZ Studio 改造：导出 / IO 面板 / 独立 IO 窗口 / MVP 架构面板 / F7 | 已实现 `packages/mvp-bridge/` |
-| MCP server（30 工具） | 已实现 `packages/mvp-bridge/mcp-server.ts` |
+| MCP server（46 工具 / 6 组，含从零建设计与 `assert_state` 自验） | 已实现 `packages/mvp-bridge/mcp-server.ts` |
 | PC SDL 仿真 / 管道协议 / 性能统计 | 已实现 `engine/host/main_sdl.c` |
 | IO 表生成仍在 `scripts/gen_mvp.py` | **未搬迁**（`core/io_generator.py` 动态调用，最后一根反向依赖） |
 | 真实 LVGL 控件样式 / 图片 / 字体进入 IR | 未实现（当前只有几何 + 文本） |
@@ -409,13 +437,18 @@ ACK CMD LOGIN ok
 验证命令：
 
 ```
-python -X utf8 -m unittest discover -s core/tests   # 16 项，含纯 C headless 单测
-python -m core.cli check <project>                  # 依赖方向
-python -m core.cli build <project>                  # MinGW + SDL2
+python -X utf8 -m unittest discover -s core/tests   # 24 项，含纯 C headless 单测
+python -m core.cli check <project>                  # 依赖方向（按层目录扫描）
+python -m core.cli layout <project>                 # 生成物架构图（层 ↔ 文件）
+python -m core.cli build <project>                  # MinGW + SDL2（先 build 再 verify 基线）
+node scripts/arch_baseline.mjs verify <project>     # 架构改造前后仿真行为一致
 python -m core.cli export <project>                 # 导出并可用自身 CMakeLists 独立编译
+cd eez-studio && node tools/mcp-smoke.mjs           # MCP 基础 + 导出生成
+cd eez-studio && node tools/mcp-ai-smoke.mjs        # MCP AI 工具面
 cd eez-studio && node tools/nav-smoke.mjs           # 事件流→跳页闭环
 cd eez-studio && node tools/flow-smoke.mjs          # EEZ Flow 图 → IR 导航边
 cd eez-studio && node tools/sdl-smoke.mjs           # SDL 管道
+cd eez-studio && node tools/nadir9-mcp.mjs tools/fixtures/mcp-e2e.steps.json  # MCP 端到端
 ```
 
 ## 7. 已知问题
@@ -424,11 +457,11 @@ cd eez-studio && node tools/sdl-smoke.mjs           # SDL 管道
 
 | # | 任务 | 说明 | 状态 |
 |---|---|---|---|
-| 1 | **补充 MCP 的能力** | 现在的 MCP 工具面只能**读设计 + 微调 + 导出 + 仿真**。**不能新建页面/控件**，所以 AI 无法从零设计一个 UI——这是「AI 驱动设计」的第一道闸门。缺的能力大致是：`create_page` / `create_widget` / `delete_*` / `reorder` / 读回控件树。 | 待办 |
-| 2 | **优化导出的 MVP 代码架构** | 生成物的目录分层（domain/model/presenter/view 物理分层）、命名、职责边界要重做，以「易用性」为第一目标。**由用户把关架构**。 | 进行中：**S1（用户代码归位 `user/`）已完成**；S2 物理分层、S3 命名统一、S4 IO 表搬迁待做 |
+| 1 | **补充 MCP 的能力** | 从零建页面/控件/位图、读回控件树、改 IR、跑仿真、`assert_state` / `capture_screenshot` 自验。 | **已完成**：46 工具 / 6 组，`tools/fixtures/mcp-e2e.steps.json` 端到端回归全绿 |
+| 2 | **优化导出的 MVP 代码架构** | 生成物的目录分层（domain/model/presenter/view 物理分层）、命名、职责边界要重做，以「易用性」为第一目标。**由用户把关架构**。 | 进行中：**S1（用户代码归位 `user/`）、S2（物理分层 + CMake 按层收集 + 陈旧文件清理）已完成**；S3 命名统一、S4 IO 表搬迁待做 |
 
-> 任务 1 的必要性已被实测确认：让一个 AI agent 参照设计稿实现一套嵌入式菜单时，
-> 它卡住的第一步就是「MCP 建不出页面和控件」。
+> 任务 1 的必要性被实测确认：让一个 AI agent 参照设计稿实现一套嵌入式菜单时，
+> 它卡住的第一步就是「MCP 建不出页面和控件」；补齐后已可从零建两页菜单并自验。
 
 ### 7.1 MCP 里构建失败（已修）
 

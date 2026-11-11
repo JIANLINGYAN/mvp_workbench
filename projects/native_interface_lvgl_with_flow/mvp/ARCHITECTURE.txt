@@ -19,19 +19,19 @@ LAYOUT
 
   [L1] DOMAIN
       Pure C enums and value types. No LVGL, no model state, no UI.
-      files: app_cmd.h, app_cmd.c
+      files: domain/app_cmd.h, domain/app_cmd.c
 
   [L2] MODEL
-      State container + IO table. Pure C, no widgets, no navigation.
-      files: app_model.h, app_model.c, app_model_user.h, app_io_table.h, app_io_table.c, io_store.h, io_store.c
+      State container, generic menu behaviour + IO table. Pure C, no widgets, no navigation.
+      files: model/app_model.h, model/app_model.c, model/app_model_hooks.h, model/menu_behaviour.c, model/app_model_user.h, model/app_io_table.h, model/app_io_table.c, model/io_store.h, model/io_store.c
 
   [L3] PRESENTER
       Command -> model hook -> navigator -> view refresh. Pure C (headless testable).
-      files: app_edges.c
+      files: presenter/app_edges.c
 
   [L4] NAV / VIEW
       The only generated files allowed to touch lvgl.h / ui.h and widget objects.
-      files: app_nav_table.c, view_bind.c, view_apply.c, ui_overrides.h, ui_overrides.c, io_view.h, io_view.c
+      files: view/app_view_hooks.h, view/app_nav_table.c, view/view_bind.c, view/view_apply.c, view/view_display.h, view/view_display.c, view/ui_overrides.h, view/ui_overrides.c, view/images.h, view/fonts.h, view/io_view.h, view/io_view.c
 
   [L5] UI TREE (View)
       LVGL page/widget C tree. Generated from IR when no imported tree exists.
@@ -42,8 +42,8 @@ LAYOUT
       files: engine/app/runtime/mvp_domain.c, engine/app/runtime/mvp_presenter.c, engine/app/runtime/mvp_nav.c, engine/app/runtime/mvp_view.c, engine/app/runtime/mvp_bridge.c, engine/port/sdl/port_sdl.c, engine/host/main_sdl.c
 
   [USER] HANDWRITTEN  (USER CODE, never overwritten)
-      Never overwritten: MVP_USER_BEGIN/END blocks and custom/custom.c.
-      files: app_model.c (USER block), view_apply.c (USER block), ../ui/custom/custom.c
+      Never overwritten: the project's own hooks in projects/<name>/user/ and custom/custom.c.
+      files: ../user/app_model_hooks.c, ../user/app_view_hooks.c, ../ui/custom/custom.c
 
   [DATA] CONTRACT / TEST
       IR projections consumed by tooling and the scripted simulator.
@@ -52,9 +52,9 @@ LAYOUT
 RENDERERS
 ---------
   core.generator + core/templates/*.tpl
-      app_cmd.*, app_model.h, app_nav_table.c, app_edges.c, view_bind.c, view_apply.c, ui_overrides.*, transitions.csv, mvp_meta.json
+      domain/app_cmd.*, model/app_model.h, model/menu_behaviour.c, presenter/app_edges.c, view/app_nav_table.c, view/view_bind.c, view/view_apply.c, view/view_display.*, view/ui_overrides.*, transitions.csv, mvp_meta.json
   core.io_generator -> scripts/gen_mvp.py (legacy IO table)
-      app_io_table.*, io_store.*, io_view.*
+      model/app_io_table.*, model/io_store.*, view/io_view.*
   core.ui_tree_generator (IR -> LVGL C tree)
       ../ui/ui.c, ../ui/ui.h, ../ui/aidogui_objects.h, ../ui/screens/*, ../ui/CMakeLists.txt
 
