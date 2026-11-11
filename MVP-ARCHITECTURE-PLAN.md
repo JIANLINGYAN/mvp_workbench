@@ -133,7 +133,15 @@ void model_on_cmd_user(app_model_t * m, app_cmd_t cmd,
 - **迁移兼容**：现有工程的 `MVP_USER_BEGIN/END` 块在首次生成时被**抽取**到 `user/`，
   之后原文件里的块被清空（保留标记以便识别已迁移）。
 
-### 3.3 好处
+### 3.3 实际落地（S1 已完成）
+
+- `user/app_model_hooks.c` / `user/app_view_hooks.c` 由生成器创建一次，此后永不触碰。
+- 生成物里 `app_model.c` / `view_apply.c` 只剩转发用的薄壳。
+- 旧 `MVP_USER_BEGIN/END` 块首次生成时自动迁移（连同原 `#include`，保证仍能编译）。
+- `core.cli check` 现在也扫描 `user/app_model_hooks.c`：模型层不许碰 LVGL；
+  视图钩子（`app_view_hooks.c`）属于视图层，可以用 LVGL。
+
+### 3.4 好处
 
 - 「我要写业务代码 → 去 `user/`」唯一答案（F9）。
 - 用户文件不再被生成器触碰，不再需要 USER 块机制来防覆盖。
@@ -227,9 +235,9 @@ file(GLOB _MVP_VIEW_SOURCES     CONFIGURE_DEPENDS "${MVP_DIR}/view/*.c")
 
 ## 9. 执行顺序（每步独立可提交、可验证）
 
-| 步 | 内容 | 验证 | 风险 |
-|---|---|---|---|
-| **S1** | 用户代码目录 `user/`（Q2）+ 钩子薄壳 + 现有 USER 块迁移 | 17 项测试；示例工程的 `model_on_cmd` 迁到 `user/` 后行为不变 | 低 |
+| 步 | 内容 | 验证 | 风险 | 状态 |
+|---|---|---|---|---|
+| **S1** | 用户代码目录 `user/`（Q2）+ 钩子薄壳 + 现有 USER 块迁移 | 18 项测试；`arch_baseline.mjs` 比对仿真日志行为不变 | 低 | ✅ **已完成** |
 | **S2** | 物理分层目录 + CMake 按层收集（Q1） | `core.cli build` 通过；`core.cli check` 全绿 | 中 |
 | **S3** | 命名统一 `app_`（Q3）+ 符号重命名 + 陈旧文件清理（§8） | `core.cli check`；两个示例工程重新生成后行为一致 | 中 |
 | **S4** | IO 表搬迁进 `core/`（Q4） | 行为快照测试；`core/io_generator.py` 不再 import legacy | 高 |

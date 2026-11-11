@@ -55,11 +55,14 @@ L6  Export       导出：自包含 LVGL 组件包
     `view_bind.c`、`ui_overrides.c`、`app_io_*`、`io_*`、`mvp_meta.json`、`transitions.csv`
   - **用户代码**（永不覆盖）：`app_model.c`、`view_apply.c` 的 `MVP_USER_BEGIN/END` 块，
     以及 `projects/<名>/user/` 下的手写逻辑
-- **USER 块语义**：`app_model.c` / `view_apply.c` / `custom/custom.c` 里的
-  `MVP_USER_BEGIN … MVP_USER_END` 之间的内容是用户的，重生成时**整块搬运**到新模板上；
-  块**以外**的部分每次都按 IR 重新渲染。
-  （早期实现是「文件里只要有 USER 标记就整份跳过」，导致 IR 加了屏幕之后
-  `app_model.c` 的屏幕枚举永远不更新——已修正，见 `core/generator.py::splice_user_block`。）
+- **用户代码的落点**（唯一）：`projects/<名>/user/`
+  - `app_model_hooks.c` → `model_on_cmd_user()` —— 命令对模型状态做什么（模型层，纯 C）
+  - `app_view_hooks.c`  → `view_apply_user()`  —— 设计表达不了的视图逻辑（视图层，可用 LVGL）
+  生成器**只创建一次**，此后永不触碰；生成物里只留一个转发用的薄壳，
+  所以骨架可以随时重新生成。
+  旧的 `MVP_USER_BEGIN/END` 块在首次生成时会被**迁移**到 `user/`（连同原来的 `#include`）。
+- **USER 块机制**：`custom/custom.c` 仍然使用 `MVP_USER_BEGIN/END`（它是导入的 UI 树的一部分，
+  不由我们生成）。`app_model.c` / `view_apply.c` 已不再使用 USER 块。
 - 严格单向依赖（见 §2）。
 
 ### 1.4 运行层（L4）
@@ -150,7 +153,8 @@ projects/<名>/  自有工程文件（入库）
   project.json  IR 唯一真源
   io.json       兼容视图（由 IR 生成）
   ui/           LVGL C 页面树（导入的只读，或生成的）
-  mvp/          生成物
+  mvp/          生成物（骨架）
+  user/         用户自己的代码（唯一落点，生成器永不触碰）
 scripts/        构建链：build.ps1|sh、detect_env、gen_mvp（IO 表）、LVGL 补丁
 toolchain/      内置 MinGW / CMake / SDL2（不入库）
 ```
@@ -415,7 +419,7 @@ cd eez-studio && node tools/sdl-smoke.mjs           # SDL 管道
 | # | 任务 | 说明 | 状态 |
 |---|---|---|---|
 | 1 | **补充 MCP 的能力** | 现在的 MCP 工具面只能**读设计 + 微调 + 导出 + 仿真**。**不能新建页面/控件**，所以 AI 无法从零设计一个 UI——这是「AI 驱动设计」的第一道闸门。缺的能力大致是：`create_page` / `create_widget` / `delete_*` / `reorder` / 读回控件树。 | 待办 |
-| 2 | **优化导出的 MVP 代码架构** | 生成物的目录分层（domain/model/presenter/view 物理分层）、命名、职责边界要重做，以「易用性」为第一目标。**由用户把关架构**。 | 待办（架构评审中） |
+| 2 | **优化导出的 MVP 代码架构** | 生成物的目录分层（domain/model/presenter/view 物理分层）、命名、职责边界要重做，以「易用性」为第一目标。**由用户把关架构**。 | 进行中：**S1（用户代码归位 `user/`）已完成**；S2 物理分层、S3 命名统一、S4 IO 表搬迁待做 |
 
 > 任务 1 的必要性已被实测确认：让一个 AI agent 参照设计稿实现一套嵌入式菜单时，
 > 它卡住的第一步就是「MCP 建不出页面和控件」。
