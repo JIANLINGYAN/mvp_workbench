@@ -12,17 +12,9 @@ engine/build/
 engine/vendor/
 /runtime/
 
-# ---- imported UI projects (user data — import via the Workbench first) ----
+# ---- active project marker (only this file is versioned here) ----
 engine/ui_import/*/
 !engine/ui_import/.active_project
-
-# ---- legacy per-project junctions pointing into engine/ui_import ----
-# Owned projects created by `core.cli import` keep a REAL ui/ tree that must
-# be versioned, so ignore only the four old junctions instead of a wildcard.
-projects/ComplexHMI/ui/
-projects/SnakeHandheld/ui/
-projects/WATCH/ui/
-projects/lift6/ui/
 
 # ---- generated artefacts ----
 /dist/
@@ -38,6 +30,9 @@ projects/lift6/ui/
 __pycache__/
 *.pyc
 *.pyo
+
+# ---- EEZ Studio local UI state (per-machine, not versioned) ----
+*.eez-project-ui-state
 
 # ---- OS / editor ----
 Thumbs.db

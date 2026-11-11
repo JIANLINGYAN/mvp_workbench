@@ -7,9 +7,9 @@
 #include "port_sdl.h"
 #include "app_presenter.h"
 #include "app_nav.h"
-#include "mvp_view_api.h"
+#include "app_view_api.h"
 #include "view_apply.h"
-#include "mvp_view.h"
+#include "app_view.h"
 #if defined(__has_include)
 #  if __has_include("app_io_table.h")
 #    include "app_io_table.h"

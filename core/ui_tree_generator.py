@@ -16,7 +16,7 @@ Generated contract (identical to an AIDOGUI export, but pure C and minimal):
 
 Layer rules: this tree is the only place that creates LVGL objects. It never
 includes the model/presenter headers; navigation reaches it exclusively
-through the ``mvp_screen_desc_t`` vtable in app_nav_table.c.
+through the ``app_screen_desc_t`` vtable in app_nav_table.c.
 """
 
 from __future__ import annotations
@@ -112,8 +112,7 @@ def _ui_header(ir: IRProject) -> str:
         "#define MVP_UI_H",
         '#include "lvgl.h"',
         '#include "aidogui_objects.h"',
-        '#include "images.h"',
-        '#include "fonts.h"',
+        '#include "assets.h"',
         '#include "custom/custom.h"',
         f"#define SCREEN_WIDTH {w}",
         f"#define SCREEN_HEIGHT {h}",

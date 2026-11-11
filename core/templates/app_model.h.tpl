@@ -20,8 +20,8 @@ ${SCREEN_ENUM}
 typedef struct {
     app_screen_id_t screen;
 #if defined(__has_include)
-#  if __has_include("app_model_user.h")
-#    include "app_model_user.h"
+#  if __has_include("app_model_fields.h")
+#    include "app_model_fields.h"
 #  endif
 #endif
     /* The Model may forward a command to the Presenter (e.g. "PUSH" on a

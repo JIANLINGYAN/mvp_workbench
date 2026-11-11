@@ -6,7 +6,7 @@
  */
 #include <stdbool.h>
 #include "lvgl.h"
-#include "mvp_types.h"
+#include "app_types_internal.h"
 #include "app_nav_api.h"
 
 #ifdef __cplusplus
@@ -14,7 +14,7 @@ extern "C" {
 #endif
 
 lv_obj_t * nav_current_root(void);
-const mvp_screen_desc_t * nav_current_desc(void);
+const app_screen_desc_t * nav_current_desc(void);
 bool nav_is_alive(app_screen_id_t id);
 bool nav_obj_valid(app_screen_id_t id);
 

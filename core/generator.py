@@ -140,10 +140,9 @@ class Generator:
             "view_bind.c": "view_bind.c.tpl",
             "view_display.h": "view_display.h.tpl",
             "view_display.c": "view_display.c.tpl",
-            "images.h": "images.h.tpl",
-            "fonts.h": "fonts.h.tpl",
-            "ui_overrides.h": "ui_overrides.h.tpl",
-            "ui_overrides.c": "ui_overrides.c.tpl",
+            "assets.h": "assets.h.tpl",
+            "view_overrides.h": "view_overrides.h.tpl",
+            "view_overrides.c": "view_overrides.c.tpl",
         }
         for filename, tpl in always.items():
             self._emit(out, filename, render(tpl, **ctx), res)
@@ -162,29 +161,11 @@ class Generator:
             res.removed.append(relpath("menu_behaviour.c"))
 
         # The project's own code lives in projects/<name>/user/ - the single
-        # place a user has to look. The generated layer keeps only a thin
-        # shell that forwards to it, so the skeleton can be regenerated at
-        # any time without losing anything.
-        #
-        # ORDER MATTERS: a legacy USER block has to be moved into user/
-        # BEFORE the scaffolds are created, otherwise the scaffold would
-        # occupy the file name and the user's code would be lost.
+        # place a user has to look. These two generated files are thin shells
+        # that forward to the hooks, so regenerating never loses user code.
         for filename, tpl in (("app_model.c", "app_model.c.tpl"),
                               ("view_apply.c", "view_apply.c.tpl")):
-            target = out / relpath(filename)
-            # A skeleton from before the layer split still sits in mvp/; read
-            # it (it may hold the user block) before the cleanup deletes it.
-            legacy = out / filename
-            source = target if target.is_file() else legacy
-            text = render(tpl, **ctx)
-            if source.is_file() and not force_user:
-                previous = source.read_text(encoding="utf-8", errors="replace")
-                if USER_BEGIN in previous:
-                    # Legacy layout: the user code sat in a USER block of the
-                    # generated file. Move it to user/ (once), then use the
-                    # thin shell.
-                    self._migrate_user_block(previous, user_dir, filename)
-            self._emit(out, filename, text, res)
+            self._emit(out, filename, render(tpl, **ctx), res)
 
         if user_dir is not None:
             self._write_user_hooks(out, user_dir, res, force_user=force_user)
@@ -229,10 +210,9 @@ class Generator:
             render_text(self.ir), encoding="utf-8")
         res.written.append("ARCHITECTURE.txt")
 
-        # Layout migrations leave the previous generation behind: an old flat
-        # mvp/app_cmd.c next to the new mvp/domain/app_cmd.c would be compiled
-        # twice and fail with duplicate symbols. Anything the generator owns
-        # but did not write this round is stale, so remove it.
+        # A removed IR feature (e.g. a deleted menu) leaves its generated C
+        # behind. Anything the generator owns but did not write this round is
+        # stale, so remove it.
         self._drop_stale(out, res)
         return res
 
@@ -382,61 +362,6 @@ class Generator:
             target.write_text(render(tpl, GEN_BANNER=GEN_BANNER), encoding="utf-8")
             written.append(f"user/{filename}")
         return written
-
-    def _migrate_user_block(self, previous: str, user_dir: Path | None,
-                            filename: str) -> bool:
-        """Move a legacy USER block into projects/<name>/user/.
-
-        The old contract let the user write inside the generated file. The
-        block is extracted once, renamed to the hook function and written to
-        the user directory - the generated file then only keeps the shell.
-        """
-        if user_dir is None:
-            return False
-        start = previous.find(USER_BEGIN)
-        end = previous.find(USER_END)
-        if start < 0 or end < 0 or end < start:
-            return False
-        block = previous[start:end + len(USER_END)]
-
-        if filename == "app_model.c":
-            hook_file = "app_model_hooks.c"
-            hook_header = "app_model_hooks.h"
-            old_symbol = "model_on_cmd("
-            new_symbol = "model_on_cmd_user("
-        else:
-            hook_file = "app_view_hooks.c"
-            hook_header = "app_view_hooks.h"
-            old_symbol = "view_apply("
-            new_symbol = "view_apply_user("
-        if old_symbol not in block:
-            return False
-
-        target = Path(user_dir) / hook_file
-        if target.is_file():
-            # The user already has this file: do not clobber it.
-            return False
-        body = block.replace(old_symbol, new_symbol, 1)
-        # The user code may use types the generated file provided (lv_obj_t,
-        # aidogui_ui, ...). Carry its includes over, otherwise the migrated
-        # file no longer compiles.
-        includes = [line for line in previous.splitlines()
-                    if line.strip().startswith("#include")]
-        seen: set[str] = set()
-        header: list[str] = []
-        for line in includes:
-            if line in seen:
-                continue
-            seen.add(line)
-            header.append(line)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(
-            "/* Migrated from the MVP_USER block of mvp/" + filename + ".\n"
-            " * The generator no longer touches this file. */\n"
-            + "\n".join(header) + "\n\n"
-            + body + "\n",
-            encoding="utf-8")
-        return True
 
     def _image_declarations(self) -> str:
         """extern declarations for the assets imported from the design file."""

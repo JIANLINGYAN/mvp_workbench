@@ -122,10 +122,18 @@ foreach ($name in @("sim_sdl.exe", "sim_script.exe")) {
   $src = Join-Path $buildDir $name
   if (-not (Test-Path $src)) { $src = Join-Path $buildDir "Release\$name" }
   if (Test-Path $src) {
-    Copy-Item -Force $src (Join-Path $binDir $name)
+    # A running simulator locks its own exe / SDL2.dll. Staging is a
+    # convenience only - never fail an otherwise successful build over it.
+    foreach ($dst in @((Join-Path $binDir $name))) {
+      try { Copy-Item -Force $src $dst -ErrorAction Stop }
+      catch { Write-Host "[stage] WARN: $name in use, kept the previous copy" }
+    }
     if ($sdlDll) {
-      Copy-Item -Force $sdlDll (Join-Path $binDir "SDL2.dll")
-      Copy-Item -Force $sdlDll (Join-Path (Split-Path $src -Parent) "SDL2.dll")
+      foreach ($dst in @((Join-Path $binDir "SDL2.dll"),
+                         (Join-Path (Split-Path $src -Parent) "SDL2.dll"))) {
+        try { Copy-Item -Force $sdlDll $dst -ErrorAction Stop }
+        catch { Write-Host "[stage] WARN: SDL2.dll in use, kept the previous copy" }
+      }
     }
   }
 }

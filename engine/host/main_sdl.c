@@ -145,7 +145,7 @@ static void io_poll(bool * running)
                 lv_obj_send_event(root, LV_EVENT_CLICKED, NULL);
             } else {
                 /* distinguish: handle zeroed vs object deleted */
-                const mvp_screen_desc_t * cd = nav_current_desc();
+                const app_screen_desc_t * cd = nav_current_desc();
                 lv_obj_t ** rp = cd ? (cd->root_ptr ? cd->root_ptr() : NULL) : NULL;
                 printf("ERR no valid root (g_current=%s handle=%p valid_at_ptr=%s)\n",
                        app_screen_name(nav_current()), (void *)(rp ? *rp : NULL),

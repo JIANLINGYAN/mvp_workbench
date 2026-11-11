@@ -23,7 +23,7 @@ LAYOUT
 
   [L2] MODEL
       State container, generic menu behaviour + IO table. Pure C, no widgets, no navigation.
-      files: model/app_model.h, model/app_model.c, model/app_model_hooks.h, model/menu_behaviour.c, model/app_model_user.h, model/app_io_table.h, model/app_io_table.c, model/io_store.h, model/io_store.c
+      files: model/app_model.h, model/app_model.c, model/app_model_hooks.h, model/menu_behaviour.c, model/app_model_fields.h, model/app_io_table.h, model/app_io_table.c, model/io_store.h, model/io_store.c
 
   [L3] PRESENTER
       Command -> model hook -> navigator -> view refresh. Pure C (headless testable).
@@ -31,7 +31,7 @@ LAYOUT
 
   [L4] NAV / VIEW
       The only generated files allowed to touch lvgl.h / ui.h and widget objects.
-      files: view/app_view_hooks.h, view/app_nav_table.c, view/view_bind.c, view/view_apply.c, view/view_display.h, view/view_display.c, view/ui_overrides.h, view/ui_overrides.c, view/images.h, view/fonts.h, view/io_view.h, view/io_view.c
+      files: view/app_view_hooks.h, view/app_nav_table.c, view/view_bind.c, view/view_apply.c, view/view_display.h, view/view_display.c, view/view_overrides.h, view/view_overrides.c, view/assets.h, view/io_view.h, view/io_view.c
 
   [L5] UI TREE (View)
       LVGL page/widget C tree. Generated from IR when no imported tree exists.
@@ -39,7 +39,7 @@ LAYOUT
 
   [L6] RUNTIME / PORT
       Project-agnostic engine: presenter/nav/view/bridge + SDL host.
-      files: engine/app/runtime/mvp_domain.c, engine/app/runtime/mvp_presenter.c, engine/app/runtime/mvp_nav.c, engine/app/runtime/mvp_view.c, engine/app/runtime/mvp_bridge.c, engine/port/sdl/port_sdl.c, engine/host/main_sdl.c
+      files: engine/app/runtime/app_types.c, engine/app/runtime/app_presenter.c, engine/app/runtime/app_nav.c, engine/app/runtime/app_view.c, engine/app/runtime/app_bridge.c, engine/port/sdl/port_sdl.c, engine/host/main_sdl.c
 
   [USER] HANDWRITTEN  (USER CODE, never overwritten)
       Never overwritten: the project's own hooks in projects/<name>/user/ and custom/custom.c.
@@ -52,7 +52,7 @@ LAYOUT
 RENDERERS
 ---------
   core.generator + core/templates/*.tpl
-      domain/app_cmd.*, model/app_model.h, model/menu_behaviour.c, presenter/app_edges.c, view/app_nav_table.c, view/view_bind.c, view/view_apply.c, view/view_display.*, view/ui_overrides.*, transitions.csv, mvp_meta.json
+      domain/app_cmd.*, model/app_model.h, model/menu_behaviour.c, presenter/app_edges.c, view/app_nav_table.c, view/view_bind.c, view/view_apply.c, view/view_display.*, view/view_overrides.*, view/assets.h, transitions.csv, mvp_meta.json
   core.io_generator -> scripts/gen_mvp.py (legacy IO table)
       model/app_io_table.*, model/io_store.*, view/io_view.*
   core.ui_tree_generator (IR -> LVGL C tree)

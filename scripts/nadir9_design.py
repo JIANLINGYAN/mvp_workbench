@@ -33,7 +33,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lv_text_width import font as lv_font  # noqa: E402
 
-DEFAULT_OUT = Path(r"D:\work\AI_LVGL_TEST\nadir9_mini\nadir9_mini.eez-project")
+# Ship the design next to the IR so the whole demo is self-contained and can
+# be opened directly with EEZ Studio on any machine (no absolute paths).
+DEFAULT_OUT = (Path(__file__).resolve().parents[1]
+               / "projects" / "nadir9_mini" / "nadir9_mini.eez-project")
 DEFAULT_MENU_OUT = Path(__file__).resolve().parent / "nadir9_menu_specs.json"
 
 # ---------------------------------------------------------------- colours --
@@ -729,7 +732,7 @@ def build() -> dict:
                 "objID": uid(),
                 "projectVersion": "v3",
                 "projectType": "lvgl",
-                "lvglVersion": "8.4.0",
+                "lvglVersion": "9.3.0",
                 "extensions": [],
                 "imports": [],
                 "flowSupport": True,
@@ -737,7 +740,7 @@ def build() -> dict:
                 "displayHeight": 128,
                 "displayBorderRadius": 0,
                 "colorBpp": "32",
-                "bitmapColorFormat": "BGR",
+                "bitmapColorFormat": "ARGB8888",
                 "description": "NADIR-9 MINI 160x128 embedded menu",
             },
             "build": {

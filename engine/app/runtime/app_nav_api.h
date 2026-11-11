@@ -6,7 +6,7 @@
  * Headless tests link a stub implementation of these four functions.
  */
 #include <stdbool.h>
-#include "mvp_domain.h"
+#include "app_types.h"
 
 #ifdef __cplusplus
 extern "C" {

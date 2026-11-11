@@ -43,14 +43,12 @@ target_compile_definitions(lvgl PUBLIC LV_CONF_INCLUDE_SIMPLE SDL_MAIN_HANDLED)
 target_link_libraries(lvgl PUBLIC ${SDL2_LIBRARY})
 
 add_subdirectory(${BUNDLE_ROOT}/ui ui_build)
-# Generated C is split into layer directories. The flat glob keeps bundles
-# exported from a pre-S2 project buildable.
+# Generated C is split into layer directories.
 file(GLOB _MVP_SOURCES CONFIGURE_DEPENDS
   "${BUNDLE_ROOT}/mvp/domain/*.c"
   "${BUNDLE_ROOT}/mvp/model/*.c"
   "${BUNDLE_ROOT}/mvp/presenter/*.c"
   "${BUNDLE_ROOT}/mvp/view/*.c"
-  "${BUNDLE_ROOT}/mvp/*.c"
 )
 set(_MVP_INCLUDES
   ${BUNDLE_ROOT}/mvp

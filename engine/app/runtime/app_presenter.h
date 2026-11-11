@@ -2,11 +2,11 @@
 #define APP_PRESENTER_H
 
 /* Presenter contract: PURE C. Deliberately does NOT include app_nav.h or
- * mvp_types.h (those expose lv_obj_t). Headless unit tests compile this
+ * app_types_internal.h (those expose lv_obj_t). Headless unit tests compile this
  * against stub navigator / view-refresh implementations.
  */
 #include <stdbool.h>
-#include "mvp_domain.h"
+#include "app_types.h"
 #include "app_nav_api.h"
 
 #ifdef __cplusplus

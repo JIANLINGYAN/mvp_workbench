@@ -5,19 +5,13 @@ Called by scripts/build.ps1 before cmake configure, so switching projects
 via .active_project never leaves a color-depth mismatch (AIDOGUI exports
 put an #error guard in ui.c).
 
-Supports both legacy ``engine/ui_import/<name>`` trees and owned projects
-``projects/<name>/ui`` created by ``core.cli import``. The legacy scanner's
-find_engine_root() walks *up from the UI tree*, which cannot reach engine/
-for owned projects, so the depth sync is implemented locally here.
+The active project's UI tree always lives at ``projects/<name>/ui``.
 """
 import json
 import re
-import sys
 from pathlib import Path
 
 here = Path(__file__).resolve().parent
-sys.path.insert(0, str(here))
-import gen_mvp  # noqa: E402
 
 
 def sync_depth(proj: Path, engine: Path) -> None:
@@ -96,11 +90,8 @@ def main() -> int:
     if not name:
         return 0
 
-    proj = engine / "ui_import" / name
-    owned = here.parent / "projects" / name / "ui"
     project_root = here.parent / "projects" / name
-    if owned.is_dir():
-        proj = owned
+    proj = project_root / "ui"
     if not proj.is_dir():
         print(f"[sync] WARN: active project '{name}' has no UI tree")
         return 0
@@ -108,12 +99,6 @@ def main() -> int:
 
     sync_depth(proj, engine)
     sync_fonts(project_root, engine)
-    # Version auto-switch only works for legacy trees (its engine-root lookup
-    # is path based). Owned projects pin the LVGL version in project.json /
-    # the exported bundle manifest instead.
-    legacy = engine / "ui_import" / name
-    if legacy.is_dir():
-        gen_mvp.ensure_lvgl_version(legacy)
     return 0
 
 

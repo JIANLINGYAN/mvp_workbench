@@ -6,7 +6,7 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 
 set(MVP_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
 
-# Active UI project: engine/ui_import/.active_project (legacy), overridden by -DUI_PROJECT=<name>.
+# Active UI project: engine/ui_import/.active_project, overridden by -DUI_PROJECT=<name>.
 # No hard-coded project name — missing active file → FATAL.
 set(_ACTIVE_PROJECT_FILE "${MVP_ROOT}/ui_import/.active_project")
 set(_UI_PROJECT_DEFAULT "")
@@ -30,22 +30,16 @@ endif()
 # .active_project is the default: FORCE the cache so switching
 # projects only needs a re-configure (scripts/build.ps1) — no build-dir wipe.
 set(UI_PROJECT "${_UI_PROJECT_DEFAULT}" CACHE STRING "AIDOGUI UI project under ui_import/" FORCE)
-# Owned projects (created by `core.cli import`) keep their IR, UI tree and
-# generated skeleton under projects/<name>/. Legacy ui_import/<name>/ keeps
-# working unchanged when no owned project exists.
+# A project keeps its IR, UI tree and generated skeleton under
+# projects/<name>/. project.json is the only source of truth.
 set(_WB_ROOT "${MVP_ROOT}/..")
 set(_OWNED_PROJECT "${_WB_ROOT}/projects/${UI_PROJECT}")
-set(UI_DIR "${MVP_ROOT}/ui_import/${UI_PROJECT}")
-if(EXISTS "${_OWNED_PROJECT}/ui/CMakeLists.txt")
-  set(UI_DIR "${_OWNED_PROJECT}/ui")
-endif()
+set(UI_DIR "${_OWNED_PROJECT}/ui")
 if(NOT EXISTS "${UI_DIR}/CMakeLists.txt")
   message(FATAL_ERROR
     "UI project '${UI_PROJECT}' not found at:\n"
     "  ${UI_DIR}\n"
-    "Import an AIDOGUI Export first:\n"
-    "  python -m core.cli import <export_dir> --name <project>\n"
-    "Switching projects: just edit ui_import/.active_project and re-run build.")
+    "Run: python -m core.cli generate ${UI_PROJECT}")
 endif()
 message(STATUS "UI_PROJECT: ${UI_PROJECT}")
 message(STATUS "UI_DIR: ${UI_DIR}")
@@ -135,18 +129,12 @@ else()
 endif()
 
 # Project-agnostic MVP: runtime + per-project generated mvp/ sources.
-set(MVP_DIR "${UI_DIR}/mvp")
-# Owned projects generate into projects/<name>/mvp (IR is the source of truth).
-# The generated C is split into layer directories (domain/model/presenter/view);
-# a project from before that split still has the flat mvp/app_model.h.
-if(EXISTS "${_OWNED_PROJECT}/mvp/model/app_model.h" OR EXISTS "${_OWNED_PROJECT}/mvp/app_model.h")
-  set(MVP_DIR "${_OWNED_PROJECT}/mvp")
-endif()
-if(NOT EXISTS "${MVP_DIR}/model/app_model.h" AND NOT EXISTS "${MVP_DIR}/app_model.h")
+# The generated C is split into layer directories (domain/model/presenter/view).
+set(MVP_DIR "${_OWNED_PROJECT}/mvp")
+if(NOT EXISTS "${MVP_DIR}/model/app_model.h")
   message(FATAL_ERROR
     "MVP sources missing at:\n  ${MVP_DIR}\n"
-    "Run: python -m core.cli generate ${UI_PROJECT}\n"
-    "Or re-import via: python -m core.cli import <export_dir> --name <project>")
+    "Run: python -m core.cli generate ${UI_PROJECT}")
 endif()
 message(STATUS "MVP mode: project-agnostic (runtime + ${UI_PROJECT}/mvp)")
 
@@ -163,14 +151,12 @@ target_include_directories(ui PUBLIC
   ${MVP_DIR}/view
   ${UI_DIR}
 )
-# Runtime (generic) + generated per-project MVP sources. The flat glob stays
-# for a project that has not been regenerated into layers yet.
+# Runtime (generic) + generated per-project MVP sources.
 file(GLOB _MVP_PROJ_SOURCES CONFIGURE_DEPENDS
   "${MVP_DIR}/domain/*.c"
   "${MVP_DIR}/model/*.c"
   "${MVP_DIR}/presenter/*.c"
   "${MVP_DIR}/view/*.c"
-  "${MVP_DIR}/*.c"
 )
 # The project's own code (projects/<name>/user/) - the one place a user edits.
 set(_MVP_USER_DIR "${_OWNED_PROJECT}/user")
@@ -179,11 +165,11 @@ if(EXISTS "${_MVP_USER_DIR}")
   file(GLOB _MVP_USER_SOURCES CONFIGURE_DEPENDS "${_MVP_USER_DIR}/*.c")
 endif()
 target_sources(ui PRIVATE
-  ${MVP_ROOT}/app/runtime/mvp_domain.c
-  ${MVP_ROOT}/app/runtime/mvp_bridge.c
-  ${MVP_ROOT}/app/runtime/mvp_nav.c
-  ${MVP_ROOT}/app/runtime/mvp_presenter.c
-  ${MVP_ROOT}/app/runtime/mvp_view.c
+  ${MVP_ROOT}/app/runtime/app_types.c
+  ${MVP_ROOT}/app/runtime/app_bridge.c
+  ${MVP_ROOT}/app/runtime/app_nav.c
+  ${MVP_ROOT}/app/runtime/app_presenter.c
+  ${MVP_ROOT}/app/runtime/app_view.c
   ${_MVP_PROJ_SOURCES}
   ${_MVP_USER_SOURCES}
 )
@@ -227,11 +213,8 @@ endfunction()
 add_sim(sim_sdl ${MVP_ROOT}/host/main_sdl.c)
 add_sim(sim_script ${MVP_ROOT}/host/main_script.c)
 
-# Per-project smoke CSV from gen_mvp (fallback: engine tests/transitions.csv)
+# Per-project smoke CSV from gen_mvp (committed under projects/<name>/mvp).
 if(EXISTS "${MVP_DIR}/transitions.csv")
   configure_file(${MVP_DIR}/transitions.csv
-                 ${CMAKE_BINARY_DIR}/tests/transitions.csv COPYONLY)
-elseif(EXISTS "${MVP_ROOT}/tests/transitions.csv")
-  configure_file(${MVP_ROOT}/tests/transitions.csv
                  ${CMAKE_BINARY_DIR}/tests/transitions.csv COPYONLY)
 endif()

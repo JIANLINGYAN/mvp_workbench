@@ -1,9 +1,8 @@
 """Architecture map of the generated C project.
 
-The generator used to drop ~20 flat files into ``mvp/``, produced by two
-different renderers, with no indication of which layer a file belongs to or
-whether it is safe to edit. This module is the single, machine-readable
-description of that layout. It powers:
+This module is the single, machine-readable description of the generated C
+layout. A file's layer directory IS its architecture: the generator and the IO
+generator write through this map, and the architecture guard reads it. It powers:
 
   * ``mvp/ARCHITECTURE.txt`` — written on every ``core.cli generate``
   * ``core.cli layout <project>`` — JSON for tools / MCP / the workbench
@@ -37,7 +36,7 @@ LAYER_OF: dict[str, str] = {
     "app_model.c": "model",
     "app_model_hooks.h": "model",
     "menu_behaviour.c": "model",
-    "app_model_user.h": "model",
+    "app_model_fields.h": "model",
     "app_io_table.h": "model",
     "app_io_table.c": "model",
     "io_store.h": "model",
@@ -51,10 +50,9 @@ LAYER_OF: dict[str, str] = {
     "view_apply.c": "view",
     "view_display.h": "view",
     "view_display.c": "view",
-    "ui_overrides.h": "view",
-    "ui_overrides.c": "view",
-    "images.h": "view",
-    "fonts.h": "view",
+    "view_overrides.h": "view",
+    "view_overrides.c": "view",
+    "assets.h": "view",
     "io_view.h": "view",
     "io_view.c": "view",
 }
@@ -64,7 +62,6 @@ LAYER_DIRS = ("domain", "model", "presenter", "view")
 
 #: Files that stay next to the layer directories (data, not code).
 ROOT_FILES = ("ARCHITECTURE.txt", "mvp_meta.json", "transitions.csv")
-
 
 def layer_of(filename: str) -> str:
     """Layer directory of a generated file ("" when it is not generated)."""
@@ -78,7 +75,7 @@ def relpath(filename: str) -> str:
 
 
 def managed_files() -> set[str]:
-    """Every file name the generator may produce (used to drop stale files)."""
+    """Every file name the generator owns (used to drop stale files)."""
     return set(LAYER_OF) | set(ROOT_FILES)
 
 # layer id -> (label, responsibility, generated file names, editable?)
@@ -106,7 +103,7 @@ LAYERS: list[tuple[str, str, str, list[str], bool]] = [
             "model/app_model.c",
             "model/app_model_hooks.h",
             "model/menu_behaviour.c",
-            "model/app_model_user.h",
+            "model/app_model_fields.h",
             "model/app_io_table.h",
             "model/app_io_table.c",
             "model/io_store.h",
@@ -132,10 +129,9 @@ LAYERS: list[tuple[str, str, str, list[str], bool]] = [
             "view/view_apply.c",
             "view/view_display.h",
             "view/view_display.c",
-            "view/ui_overrides.h",
-            "view/ui_overrides.c",
-            "view/images.h",
-            "view/fonts.h",
+            "view/view_overrides.h",
+            "view/view_overrides.c",
+            "view/assets.h",
             "view/io_view.h",
             "view/io_view.c",
         ],
@@ -159,11 +155,11 @@ LAYERS: list[tuple[str, str, str, list[str], bool]] = [
         "RUNTIME / PORT",
         "Project-agnostic engine: presenter/nav/view/bridge + SDL host.",
         [
-            "engine/app/runtime/mvp_domain.c",
-            "engine/app/runtime/mvp_presenter.c",
-            "engine/app/runtime/mvp_nav.c",
-            "engine/app/runtime/mvp_view.c",
-            "engine/app/runtime/mvp_bridge.c",
+            "engine/app/runtime/app_types.c",
+            "engine/app/runtime/app_presenter.c",
+            "engine/app/runtime/app_nav.c",
+            "engine/app/runtime/app_view.c",
+            "engine/app/runtime/app_bridge.c",
             "engine/port/sdl/port_sdl.c",
             "engine/host/main_sdl.c",
         ],
@@ -196,7 +192,8 @@ RENDERERS = {
         "view/view_bind.c",
         "view/view_apply.c",
         "view/view_display.*",
-        "view/ui_overrides.*",
+        "view/view_overrides.*",
+        "view/assets.h",
         "transitions.csv",
         "mvp_meta.json",
     ],

@@ -4,7 +4,7 @@ Design rules (see ARCHITECTURE.md §1.2):
   * ``project.json`` is the ONLY source of truth.
   * ``props`` is the editable current state; ``source_props`` is the read-only
     snapshot taken at import time. UI fine-tuning edits ``props``; the
-    generator diffs the two into ``ui_overrides.c``. The imported C tree is
+    generator diffs the two into ``view_overrides.c``. The imported C tree is
     never modified.
   * A new import always creates a NEW project. No merge, no write-back.
 """

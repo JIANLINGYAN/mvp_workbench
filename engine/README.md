@@ -1,93 +1,57 @@
-# aidogui_mvp
+# aidogui_mvp（C 引擎）
 
-> 统一入口：Tauri 桌面端 `app/` + Python 内核 `core.cli`。本目录是 MVP + SDL **引擎**，
-> 由 `scripts/build.ps1|sh` 构建（子进程隔离 PATH）。
+工程无关的 C 运行时 + SDL2 宿主 + CMake 构建。由 `scripts/build.ps1|sh` 构建，
+工程相关的 C 从 `projects/<名>/{ui,mvp,user}` 挂进来。当前工程由
+`ui_import/.active_project` 指定（本包为 `nadir9_mini`）。
 
+- `sim_sdl.exe`：交互式键鼠 / 管道驱动（`AIDOGUI_SIM_PIPE=1`）
+- `sim_script.exe`：CSV 自动遍历切页并断言卸载策略
 
-在 AIDOGUI **Export UI Files** 之上补齐 TouchGFX 风格 **MVP**（Model / Presenter / Nav），本机 **SDL** 仿真：
-
-- `sim_sdl`：人类键鼠遍历
-- `sim_script`：CSV 自动穷举切页，并断言旧屏按策略清干净
-
-样例 UI：`ui_import/SnakeHandheld/`、`ui_import/ComplexHMI/`；自有工程骨架由
-`core/generator.py` 从 `project.json` 生成到 `projects/<名>/mvp/`，业务只改 USER 区。
-
-## 布局
+## 目录
 
 ```
-aidogui_mvp/
-  vendor/lvgl/              # LVGL 9.2.2
-  lv_conf.h                 # COLOR_DEPTH=32, LV_USE_SDL=1
-  ui_import/<Project>/      # AIDOGUI 导出 + mvp/（gen_mvp 生成）
-  app/model|presenter|nav|view
-  port/sdl/
-  host/main_sdl.c
-  host/main_script.c
-  tests/transitions.csv
-  CMakeLists.txt
+engine/
+  CMakeLists.txt          # 按层 GLOB projects/<名>/mvp/{domain,model,presenter,view}/*.c
+  lv_conf.h               # 色深与内置字号由 scripts/sync_project_conf.py 按 IR 同步
+  app/runtime/            # app_types.*, app_presenter.*, app_nav.*, app_view.*,
+                          # app_bridge.c, app_view_api.h, view_bind.h, view_apply.h
+  host/                   # main_sdl.c（管道协议 + 性能统计）、main_script.c、host_common.h
+  port/sdl/port_sdl.c     # SDL2 显示/输入移植层
+  tests/transitions.csv   # sim_script 的默认边表兜底
+  vendor/lvgl/            # LVGL 9.3.0 源码（随包，含算术补丁）
+  ui_import/.active_project
+  build/                  # sim_sdl.exe / sim_script.exe / SDL2.dll
 ```
 
-**不要**把 `app/`、`host/`、`tests/` 放进 AIDOGUI 工程。  
-`ui_import/.../custom/custom.c` 为用户维护文件（重导出默认不覆盖），内调 `nav_bootstrap()` + `view_bind()`。
+严格单向依赖：`port → view → nav → presenter → model → domain`。
+只有 `view/`、nav 与 port 可 include LVGL；`python -m core.cli check <名>` 静态强制。
 
-## 卸载策略
+## 构建与运行
 
-| 边 | 策略 |
-|----|------|
-| 默认离开上一屏 | **DEL**（`ui_*_screen_destroy`，可用 `lv_obj_is_valid` 断言已死） |
-| `GAME → PAUSE` | **HIDE**（Game 保持存活） |
-| `PAUSE → MENU` | DEL Pause，并额外 DEL 底下的 Game |
+在包根目录（不是本目录）：
 
-正式路径：**只有 `app/nav` 负责 load/unload**。  
-`view_bind` 清掉导出按钮上的 CHANGE_SCREEN，改绑 `presenter_dispatch`；每次 `screen_init` 后会再次 `view_bind`。
-
-## 构建（本机已验证）
-
-```bash
-export PATH=/workspace/tools/cmake/bin:$PATH
-cd /workspace/aidogui_mvp
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
-  -DLV_CONF_PATH=/workspace/aidogui_mvp/lv_conf.h \
-  -DLV_CONF_BUILD_DISABLE_EXAMPLES=ON \
-  -DLV_CONF_BUILD_DISABLE_DEMOS=ON \
-  -DLV_CONF_BUILD_DISABLE_THORVG_INTERNAL=ON
-cmake --build build -j$(nproc)
+```powershell
+python -m core.cli generate nadir9_mini
+python -m core.cli check    nadir9_mini
+python -m core.cli build    nadir9_mini
 ```
 
-说明：若系统 apt 不可用，CMake/SDL2 头文件可落在 `/workspace/tools/`（见该目录）；链接系统 `libSDL2.so`。
+或双击根目录 `RUN-NADIR9.bat` 一键完成。构建脚本会自动调用 `detect_env.ps1`
+注入随包工具链、`sync_project_conf.py` 同步 `lv_conf.h`、`apply_lvgl_patches.py`
+打 LVGL 算术补丁；产物在 `engine/build/`，`SDL2.dll` 与 exe 同目录。
 
-## 运行
+管道协议（`AIDOGUI_SIM_PIPE=1`）：
+`CMD <命令名>` / `SET <字段> <值>` / `STATE?` / `TAP` / `QUIT`。
 
-人类（有显示器）：
-
-```bash
-./build/sim_sdl
-# 鼠标点按钮；或按键 S/H/P/R/D/B/Esc/Q
+```powershell
+cd engine\build
+.\sim_script.exe tests\transitions.csv
+.\sim_sdl.exe
 ```
 
-脚本（无显示 CI / 本机 headless）：
+## 生成物与用户代码
 
-```bash
-SDL_VIDEODRIVER=dummy ./build/sim_script /workspace/aidogui_mvp/tests/transitions.csv
-# 或
-xvfb-run -a ./build/sim_script /workspace/aidogui_mvp/tests/transitions.csv
-```
-
-退出码 **0** = 全部 PASS（当前 CSV：20 条边，含 3 条非法 REJECT）。
-
-## 导入与生成
-
-1. `python -m core.cli import <AIDOGUI 导出目录> --name <Project>` → 新建 `projects/<Project>/`
-2. `python -m core.cli generate <Project>` → 由 IR 生成 `projects/<Project>/mvp/`
-3. `python -m core.cli build <Project>` → CMake 构建 `sim_sdl` / `sim_script`
-
-画布尺寸需与 `port_sdl`（320×280）一致。
-
-## MVP generation (project-agnostic)
-
-```bash
-python -m core.cli generate <Project>
-```
-
-`core/generator.py` 从 `projects/<Project>/project.json` 渲染 `core/templates/*.tpl`；
-业务逻辑只改生成物中 `MVP_USER_BEGIN/END` 块。`app/runtime/` 不绑定任何工程。
+`core/generator.py` 从 `projects/<名>/project.json` 渲染 `core/templates/*.tpl`，
+布局映射的唯一真源是 `core/layout.py`。业务逻辑只改 `projects/<名>/user/`
+下的钩子文件（生成器永不覆盖）。`app/runtime/` 不绑定任何工程，
+源文件统一使用 `app_` 前缀。

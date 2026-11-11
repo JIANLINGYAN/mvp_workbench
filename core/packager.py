@@ -95,8 +95,7 @@ def export_bundle(project: Project, out_root: Path) -> dict[str, Any]:
     errors = ir.validate()
     if errors:
         raise ValueError("cannot export invalid IR:\n  - " + "\n  - ".join(errors))
-    if not ((project.mvp_dir / relpath("app_model.h")).is_file()
-            or (project.mvp_dir / "app_model.h").is_file()):
+    if not (project.mvp_dir / relpath("app_model.h")).is_file():
         raise FileNotFoundError("generate the project before exporting")
 
     out = Path(out_root) / f"{project.name}-ui-bundle"

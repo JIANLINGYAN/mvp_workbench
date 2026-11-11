@@ -1,14 +1,10 @@
 #!/usr/bin/env python3
-"""Generate project-agnostic MVP sources from an AIDOGUI Export tree.
+"""IO-table renderer used by ``core.io_generator``.
 
-Usage:
-  gen_mvp.py <ui_import/ProjectDir>
-  gen_mvp.py /path/to/aidogui_mvp/ui_import/SnakeHandheld
-
-Writes into <project>/mvp/:
-  app_model.h/c, app_cmd.h/c, app_nav_table.c, app_edges.c,
-  view_bind.c, view_apply.c, mvp_meta.json, transitions.csv
-  and (if needed) rewrites custom/custom.c to bootstrap MVP.
+This module is imported as a library: it owns the IO contract scan and the
+writers for app_io_table.*, io_store.* and io_view.*. The rest of the C
+skeleton is rendered by ``core.generator`` from ``core/templates/*.tpl``.
+The standalone CLI below is kept for inspecting an IO contract directly.
 
 Preserve policy:
   - Always overwrite: app_cmd.*, app_nav_table.c, app_edges.c, view_bind.c,
@@ -552,7 +548,7 @@ def ensure_lvgl_version(proj: Path) -> str | None:
 def sync_lv_conf_depth(proj: Path) -> None:
     """AIDOGUI exports guard their color depth in ui.c (#error on mismatch).
     Follow the project: rewrite engine/lv_conf.h LV_COLOR_DEPTH when needed
-    (per-project setting — e.g. lift6=16bit RGB565, ComplexHMI=32bit)."""
+    (per-project setting, e.g. 16bit RGB565 or 32bit ARGB)."""
     ui_c = proj / "ui.c"
     if not ui_c.is_file():
         return
@@ -1065,9 +1061,9 @@ bool app_io_set_str_name(const char * name, const char * s)
 
 def resolve_btn_field(btn_field: str, available: set[str]) -> str | None:
     """Map a handler-derived button name to the REAL widget field in the
-    screen's objects struct. AIDOGUI may name buttons without the btn_
-    prefix (WATCH: button_top / watch_digital); fall back to the screen
-    root when the clickable is the whole screen."""
+    screen's objects struct. A design may name buttons without the btn_
+    prefix; fall back to the screen root when the clickable is the whole
+    screen."""
     if btn_field in available:
         return btn_field
     stem = btn_field[4:] if btn_field.startswith("btn_") else btn_field

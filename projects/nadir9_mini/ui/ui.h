@@ -4,8 +4,7 @@
 #define MVP_UI_H
 #include "lvgl.h"
 #include "aidogui_objects.h"
-#include "images.h"
-#include "fonts.h"
+#include "assets.h"
 #include "custom/custom.h"
 #define SCREEN_WIDTH 160
 #define SCREEN_HEIGHT 128

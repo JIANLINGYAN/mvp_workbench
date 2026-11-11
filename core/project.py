@@ -17,7 +17,6 @@ from typing import Any
 
 from core.adapters.base import adapter_for, detect_tool
 from core.generator import Generator
-from core.io_generator import merge_io_contract
 from core.ir.model import IRProject
 from core.layout import relpath
 
@@ -87,8 +86,7 @@ class Project:
             "flows": len(ir.flows),
             "fields": len(ir.fields),
             "overrides": len(ir.all_overrides()),
-            "generated": ((self.mvp_dir / relpath("app_model.h")).is_file()
-                          or (self.mvp_dir / "app_model.h").is_file()),
+            "generated": (self.mvp_dir / relpath("app_model.h")).is_file(),
         }
 
 
@@ -108,12 +106,6 @@ def list_projects() -> list[dict[str, Any]]:
                     out.append(load(d.name).summary())
                 except (ValueError, OSError, ProjectError):
                     out.append({"name": d.name, "error": "invalid project.json"})
-    legacy = [p.name for p in sorted(UI_IMPORT.iterdir())
-              if p.is_dir() and (p / "ui.h").is_file()
-              and not (PROJECTS / p.name / "project.json").is_file()]
-    if legacy:
-        out.append({"name": "(legacy)", "legacy_only": legacy,
-                    "hint": "import these to create owned projects"})
     return out
 
 
@@ -148,18 +140,10 @@ def create(name: str, source_dir: str | Path, tool: str | None = None) -> Projec
             f"project '{name}' already exists. A new import is a NEW project; "
             f"choose another --name.")
 
-    legacy_io = root / "io.json"
-    if legacy_io.is_file():
-        try:
-            merge_io_contract(ir, json.loads(legacy_io.read_text(encoding="utf-8")))
-        except (OSError, ValueError):
-            pass
-
     root.mkdir(parents=True, exist_ok=True)
     (root / "user").mkdir(exist_ok=True)
-    (root / "build").mkdir(exist_ok=True)
     shutil.copytree(src, root / "ui", ignore=_IGNORE)
-    ir.source.path = str(root / "ui")
+    ir.source.path = f"projects/{name}/ui"
 
     errors = ir.validate()
     if errors:

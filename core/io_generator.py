@@ -91,31 +91,24 @@ def _legacy_scan(ir: IRProject, mod) -> Any:
 
 
 def _remove_io(mvp: Path, res: IOResult) -> None:
-    """Remove the IO files from the layer directories and the legacy flat one."""
+    """Remove the IO files from their layer directories."""
     for name in IO_FILES:
-        layer = relpath(name).rsplit("/", 1)[0]
-        for candidate in (mvp / layer / name, mvp / name):
-            if candidate.is_file():
-                candidate.unlink()
-                rel = candidate.relative_to(mvp).as_posix()
-                if rel not in res.removed:
-                    res.removed.append(rel)
+        candidate = mvp / relpath(name)
+        if candidate.is_file():
+            candidate.unlink()
+            rel = candidate.relative_to(mvp).as_posix()
+            if rel not in res.removed:
+                res.removed.append(rel)
 
 
 def _write_user_header(path: Path, fields: list[dict], res: IOResult) -> None:
     """Keep the file present (app_model.h uses __has_include) but manage only
     the IO_GEN block; hand-written fields outside the block survive.
 
-    ``path`` is model/app_model_user.h. A project generated before the layer
-    split still has mvp/app_model_user.h; seed from it so fields the user
-    added outside the managed block are not lost when it moves.
+    ``path`` is model/app_model_fields.h. Hand-written fields outside the
+    IO_GEN block belong to the user and survive every regeneration.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
-    if not path.is_file():
-        legacy = path.parent.parent / path.name
-        if legacy.is_file():
-            path.write_text(legacy.read_text(encoding="utf-8", errors="replace"),
-                            encoding="utf-8")
     block = "\n".join(fields)
     text = path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
     if IO_GEN_BEGIN in text and IO_GEN_END in text:
@@ -123,7 +116,7 @@ def _write_user_header(path: Path, fields: list[dict], res: IOResult) -> None:
         _, tail = rest.split(IO_GEN_END, 1)
         text = head + IO_GEN_BEGIN + "\n" + block + "\n" + IO_GEN_END + tail
     elif text.strip():
-        # Legacy file with hand-written fields only: append a managed block.
+        # A file with hand-written fields only: append a managed block.
         text = (text.rstrip() + "\n" + IO_GEN_BEGIN + "\n" + block + "\n"
                 + IO_GEN_END + "\n")
     else:
@@ -162,7 +155,7 @@ def generate_io(mvp: Path, ir: IRProject, io_data: dict | None) -> IOResult:
 
     if not io_data:
         _remove_io(mvp, res)
-        _write_user_header(model / "app_model_user.h", [], res)
+        _write_user_header(model / "app_model_fields.h", [], res)
         return res
 
     try:
@@ -178,11 +171,11 @@ def generate_io(mvp: Path, ir: IRProject, io_data: dict | None) -> IOResult:
         fields = mod._io_fields(io_data)
         if not fields:
             _remove_io(mvp, res)
-            _write_user_header(model / "app_model_user.h", [], res)
+            _write_user_header(model / "app_model_fields.h", [], res)
             return res
 
         scan = _legacy_scan(ir, mod)
-        _write_user_header(model / "app_model_user.h", _field_decls(fields), res)
+        _write_user_header(model / "app_model_fields.h", _field_decls(fields), res)
         mod.write_io_store(model, [f for f in fields if f.get("keyed")])
         mod.write_app_io_table(model, fields)
         mod.write_io_view(view, scan, fields, io_data.get("outputs", []))

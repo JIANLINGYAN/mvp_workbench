@@ -1,0 +1,130 @@
+# MCP 使用与能力边界指南（给接手测试的 AI）
+
+本文件是**给 AI 看的**：说明如何通过 MCP 在 EEZ Studio 工作台里从零实现一套
+嵌入式小屏菜单，并明确当前能力的真实边界。界面内也有同一份说明的精简版
+（工具栏 `?` / Help → MCP 使用说明 / View → Settings → MCP Server）。
+
+---
+
+## 1. 连接方式和配置
+
+MCP server 是 **`node EEZ-Studio-MVP/resources/app/build/mvp-bridge/mcp-server.js`**，
+协议为 **stdio JSON-RPC**（`StdioServerTransport`），server 名 `eez-mvp-bridge`。
+**没有 HTTP 端口、没有 URL、没有 WebSocket**，不要在 IDE 里填地址或试 `curl`。
+诊断日志只写 stderr，不污染协议流。
+
+IDE 配置（把 `<解压目录>` 换成本包根目录，注意用正斜杠）：
+
+```json
+{
+  "mcpServers": {
+    "eez-mvp": {
+      "command": "node",
+      "args": ["<解压目录>/EEZ-Studio-MVP/resources/app/build/mvp-bridge/mcp-server.js"]
+    }
+  }
+}
+```
+
+| 前提 | 说明 |
+|---|---|
+| Node.js 18+ | 仅 MCP server 需要；EEZ Studio 界面用自带 Electron |
+| Python 3.10+ | 命令 `python` 需在 PATH；否则在配置里加 `"env": {"MVP_PYTHON": "<python.exe 绝对路径>"}` |
+| `MVP_WORKBENCH_ROOT` | 便携版导出 / F7 / MCP 定位 `core/cli.py` 用；双击 `START-EEZ-MVP.bat` 会自动设置。从 IDE 拉起 MCP 时，server 会自动向上查找 `core/cli.py` 定位根目录，通常无需显式设置 |
+| toolchain / LVGL | 随包，`kernel.js` 自动推导 `MINGW_HOME` / `CMAKE_HOME` / `SDL2_DIR` |
+
+连上后先调 `kernel_info`，确认 `kernelPresent: true`。
+
+## 2. 工具面：46 个 / 6 组
+
+| 组 | 数量 | 代表工具 |
+|---|---|---|
+| 读设计 | 13 | `kernel_info`, `list_projects`, `get_project`, `get_page`, `get_widget`, `get_flow`, `get_io_contract`, `get_io_panel`, `get_mvp_ir`, `get_architecture`, `describe_mvp_architecture`, `list_io_devices`, `list_bitmaps` |
+| 改设计文件 | 13 | `create_project`, `create_page`, `delete_page`, `create_widget`, `delete_widget`, `set_widget_props`, `set_widget_style`, `set_screen_style`, `reorder_widget`, `create_bitmap`, `delete_bitmap`, `set_io_contract`, `add_io_device` |
+| 改 IR（架构） | 7 | `add_mvp_command`, `add_navigation`, `bind_widget_event`, `expose_model_field`, `add_mvp_flow`, `add_display_bind`, `set_screen_menu` |
+| 导出与仿真 | 6 | `export_mvp`, `run_sim`, `sim_start`, `sim_send`, `sim_log`, `sim_stop` |
+| 验证 | 2 | `assert_state`, `capture_screenshot` |
+| IO 驱动 | 5 | `emit_io_event`, `set_sensor_value`, `run_io_scenario`, `observe_state`, `io_dispatch` |
+
+每个工具的参数见 [MCP-TOOLS.md](MCP-TOOLS.md)（由 `tools/gen_mcp_tools.mjs` 从 server 的
+`listTools()` 自动生成，是权威清单）。JSON 入参同时接受对象与字符串形式。
+
+## 3. 从零做一套菜单：推荐调用顺序
+
+```
+1  kernel_info
+2  create_project  { path: "<temp>/probe.eez-project" }
+3  create_page     { path, name: "HOME" }              # 可再加第二页
+4  create_widget   { path, page, type: "label", x,y,w,h, ... }
+   create_widget   { ..., type: "obj" }                # 焦点框 / 行容器
+5  set_widget_props / set_widget_style / set_screen_style
+                    # 还原字体、颜色、对齐、圆角 —— 所见即所得的关键
+6  create_bitmap   { path, name, png: "data:image/png;base64,..." }   # 可选
+7  add_mvp_command { id: "UP" | "DOWN" | "PUSH" | "BACK" | ... }
+   add_navigation  { from, on, to }                   # 命令 → 页面调度边
+   bind_widget_event{ screen, widget, command }
+   add_display_bind { screen, widget, field, prop }   # 模型字段 → 控件
+   set_screen_menu { screen, menu }                   # 菜单：行 / 焦点 / 滚动 / 值
+8  export_mvp      { path }                           # 设计 → IR → 纯 C MVP 骨架
+9  run_sim / sim_start                                # 编译并启动 SDL 仿真
+10 sim_send        { line: "CMD DOWN" } ...           # 驱动菜单
+11 assert_state    { expect: { screen: "HOME", level: "1" } }
+   capture_screenshot                                # 返回 PNG，肉眼核对样式
+12 sim_stop
+```
+
+菜单通用行为（UP / DOWN / PUSH / BACK 的焦点、滚动、进入调整态、值增减）
+由生成器产出 `mvp/model/menu_behaviour.c`；按键命令可在 IR 的
+`screen.menu.up_command / down_command / push_command / back_command` 声明，
+缺省为 `UP / DOWN / PUSH / BACK`，未声明的命令映射成 `APP_CMD_NONE`。
+`model_on_cmd` 先调 `mvp_menu_handle()`，未消费的命令才落到 `user/app_model_hooks.c`。
+
+仿真管道协议（需 `AIDOGUI_SIM_PIPE=1`，MCP 已自动设置）：
+`CMD <名>` / `SET <字段> <值>` / `STATE?` / `TAP` / `QUIT`。
+`assert_state` 会等待状态稳定，不要用固定 sleep 拼时序。
+
+## 4. 必须遵守的架构红线
+
+1. `project.json` 是**唯一真源**。C 代码全部由 IR 生成，**不要手写 C 硬做界面**。
+2. 用户代码唯一落点是 `projects/<名>/user/`，生成器永不覆盖。
+3. EEZ 的 Flow 用于事件流编排（页面级 `userPages[].components + connectionLines`
+   优先，动作级 `data.actions[]` 补充），但生成物必须是本工作台的 MVP 纯 C 骨架，
+   **不是 EEZ 导出格式**，也不含 EEZ 的 C++ flow 运行时。
+4. 严格单向依赖 `port → view → nav → presenter → model → domain`；
+   只有 view/nav/port 可 include LVGL，`python -m core.cli check <名>` 静态强制。
+5. 样式与字体必须还原：不要为了跑通用 C 骨架而丢掉 `set_widget_style` 的结果。
+
+## 5. 真实能力边界（避免误判为 bug）
+
+| 能力 | 状态 |
+|---|---|
+| 从零建 `.eez-project`、页面、控件、位图、样式 | ✅ 已实现（`create_*` / `set_*`） |
+| 读回控件树 / Flow 图 / IR / 架构 | ✅ 已实现 |
+| 改 IR 命令、导航边、绑定、菜单、模型字段 | ✅ 已实现 |
+| 导出 → 生成 C → 构建 → SDL 仿真 → 状态断言 → 截图 | ✅ 已实现闭环 |
+| 内置字体 `MONTSERRAT_n` → LVGL 内置字体（构建自动开字号） | ✅ 零转换 |
+| 图片 → LVGL C 数组（复用 EEZ `lv_img_conv_v9`） | ✅ IR 只存 `assets[]` 引用 |
+| 两级 Flow 导航翻译（页面级优先） | ✅ 已实现 |
+| **自定义 TTF 字体转换器** | ❌ 未实现。IR 管道已通（`fonts[].kind = "file"`），但 `ofs_y` 基准需逐字体验证；请先用 EEZ 内置字体 |
+| **`userWidgets[]`（自定义组件）进 IR** | ❌ 完全不进 IR |
+| **把 `project.json` 反灌回 EEZ 设计器** | ❌ 无此通道，数据流单向 `设计 → IR`。设计文件是 `.eez-project` |
+| **HTTP / 端口形式的 MCP** | ❌ 设计上不存在，只有 stdio |
+| `Titillium Web 14` 字形还原 | ⚠️ 比 Montserrat 14 窄约 18%；nadir9 行文字改用 `MONTSERRAT_12`，`›` 用 ASCII `>` |
+| 160×128 屏建议字号 | `MONTSERRAT_10 / _12 / _14` |
+
+## 6. 排错
+
+| 现象 | 处理 |
+|---|---|
+| `MVP kernel not found` | 设 `MVP_WORKBENCH_ROOT=<包根>`（含 `core/cli.py`），或用 `START-EEZ-MVP.bat` 启动 |
+| `cmake / python not found` | 确认包内 `toolchain/` 完整、`python` 在 PATH；MCP 会自动注入 `MINGW_HOME` / `CMAKE_HOME` / `SDL2_DIR` / `PATHEXT` |
+| `tools/list` 为空 | 在 `eez-studio/` 跑 `npm run build-src`（**不要**用 `npm run build`，会删 `build/`）；包内已预编译 |
+| EEZ Studio 打不开工程 | 只能打开 `.eez-project` 单文件；本包在 `projects/nadir9_mini/nadir9_mini.eez-project`，或双击 `START-EEZ-MVP.bat` |
+| 仿真器正在运行时 `build.ps1` 报文件占用 | 已加容错：staging 失败只告警，不影响构建结果 |
+| 点了按钮没反应 | 命令派发了但没有调度边，presenter 走 `(stay, model only)`；用 `add_navigation` 补边 |
+
+## 7. 参考工程
+
+包内 `projects/nadir9_mini/` 是完整可运行的参考答案：9 页菜单、14 命令、23 条 flow，
+`project.json` 即最终 IR。可以用 `get_project` / `get_mvp_ir` / `get_architecture`
+读它来对照自己从零建的结果；用 `RUN-NADIR9.bat` 可随时恢复标准构建。

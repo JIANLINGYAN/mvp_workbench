@@ -3,7 +3,7 @@
 
 Why this exists
 ---------------
-Some AIDOGUI exports (notably WATCH) ship ``lvgl-chart-arithmetic.patch``:
+Some AIDOGUI exports ship ``lvgl-chart-arithmetic.patch``:
 chart series with large integer values overflow ``int32_t`` intermediate
 coordinates, LVGL then draws at a wild coordinate and the SDL simulator dies
 with 0xC0000005 (which Windows reports as a hung/unresponsive window).
