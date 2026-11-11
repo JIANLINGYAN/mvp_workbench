@@ -235,6 +235,9 @@ class Generator:
             "BIND_BLOCKS": self._bind_blocks(),
             "OVERRIDE_BLOCKS": self._override_blocks(),
             "DISPLAY_BIND_BLOCKS": self._display_bind_blocks(),
+            "MENU_BLOCKS": self._menu_blocks(),
+            "MENU_TABLES": self._menu_tables(),
+            "MENU_DECLS": self._menu_decls(),
             "IMAGE_DECLARATIONS": self._image_declarations(),
             "FONT_DECLARATIONS": self._font_declarations(),
         }
@@ -329,15 +332,7 @@ class Generator:
             if bind.prop == "text":
                 if wtype != "label":
                     continue
-                if ctype == "string":
-                    value = field
-                else:
-                    fmt = "%d" if ctype in ("int", "bool") else "%g"
-                    buf = f"mvp_buf_{_ident(bind.field)}"
-                    lines.append(f"    char {buf}[64];")
-                    lines.append(
-                        f"    snprintf({buf}, sizeof({buf}), \"{fmt}\", {field});")
-                    value = buf
+                value = self._text_expression(bind, ctype, field, lines)
                 lines.append(
                     f"    if ({obj} && lv_obj_is_valid({obj})) "
                     f"lv_label_set_text({obj}, {value});")
@@ -355,6 +350,373 @@ class Generator:
                     f"    if ({obj} && lv_obj_is_valid({obj})) "
                     f"lv_dropdown_set_options({obj}, {field});")
         return "\n".join(lines) if lines else "    (void)m;"
+
+    def _text_expression(self, bind, ctype: str, field: str,
+                         lines: list[str]) -> str:
+        """C expression that renders a model field as label text."""
+        if bind.values:
+            # index -> text table (enums like Pre/Post, Custom/Full Range/Sub)
+            name = f"mvp_values_{_ident(bind.field)}"
+            rows = ", ".join(_c_string(v) for v in bind.values)
+            lines.append(f"    static const char * const {name}[] = {{ {rows} }};")
+            count = len(bind.values)
+            return (f"((int)({field}) >= 0 && (int)({field}) < {count} "
+                    f"? {name}[(int)({field})] : \"\")")
+
+        if ctype == "bool" and not bind.format:
+            # a switch reads as ON/OFF on an embedded menu
+            return f'({field} ? "ON" : "OFF")'
+
+        if ctype == "string":
+            return field
+
+        # numeric: optional scale/offset then a printf format
+        value = field
+        if bind.scale is not None or bind.offset is not None:
+            scale = bind.scale if bind.scale is not None else 1
+            offset = bind.offset if bind.offset is not None else 0
+            value = f"(({field}) * {scale} + {offset})"
+        if bind.format or bind.positive_format:
+            fmt = (bind.format or bind.positive_format).replace("\\", "\\\\").replace('"', '\\"')
+            buf = f"mvp_buf_{_ident(bind.field)}"
+            lines.append(f"    char {buf}[64];")
+            if bind.positive_format:
+                # The device shows a sign only for positive values ("+3 dB",
+                # "0 dB", "-20 dB"): pick the format by the sign of the value.
+                pos = bind.positive_format.replace("\\", "\\\\").replace('"', '\\"')
+                if ctype == "float":
+                    lines.append(
+                        f"    snprintf({buf}, sizeof({buf}), ({value}) > 0 ? \"{pos}\" : \"{fmt}\", "
+                        f"(double)({value}));")
+                else:
+                    lines.append(
+                        f"    snprintf({buf}, sizeof({buf}), ({value}) > 0 ? \"{pos}\" : \"{fmt}\", "
+                        f"(int)({value}));")
+                return buf
+            if ctype == "float":
+                lines.append(
+                    f"    snprintf({buf}, sizeof({buf}), \"{fmt}\", (double)({value}));")
+            else:
+                lines.append(
+                    f"    snprintf({buf}, sizeof({buf}), \"{fmt}\", (int)({value}));")
+            return buf
+
+        fmt = "%d" if ctype in ("int", "bool") else "%g"
+        buf = f"mvp_buf_{_ident(bind.field)}"
+        lines.append(f"    char {buf}[64];")
+        if ctype == "float":
+            lines.append(
+                f"    snprintf({buf}, sizeof({buf}), \"{fmt}\", (double)({value}));")
+        else:
+            lines.append(
+                f"    snprintf({buf}, sizeof({buf}), \"{fmt}\", (int)({value}));")
+        return buf
+
+    # -- menus -------------------------------------------------------------
+
+    def _menu_blocks(self) -> str:
+        """Layout of every scrollable menu screen.
+
+        The rows are ordinary widgets; what the IR adds is the *rule*: the
+        focused row's frame follows the focus, the rows scroll, and the row
+        being adjusted is highlighted.
+        """
+        blocks: list[str] = []
+        for screen in self.ir.screens:
+            menu = screen.menu
+            if not menu or not menu.items:
+                continue
+            sid = _ident(screen.id)
+            enum = screen_enum(screen.id)
+            row_h = menu.row_height or 0
+            lines: list[str] = []
+            lines.append(f"    /* menu: {screen.id} */")
+            lines.append(
+                f"    if (m->screen == {enum} && aidogui_ui.{sid}.root && "
+                f"lv_obj_is_valid(aidogui_ui.{sid}.root)) {{")
+            focus = (f"(int)m->{_ident(menu.focus_field)}"
+                     if menu.focus_field else "0")
+            scroll = (f"(int)m->{_ident(menu.scroll_field)}"
+                      if menu.scroll_field else "0")
+            lines.append(f"        const int mvp_focus = {focus};")
+            lines.append(f"        const int mvp_scroll = {scroll};")
+            lines.append(f"        const int mvp_row_h = {row_h};")
+            for index, item in enumerate(menu.items):
+                label = _ident(item.label)
+                base = self._widget_prop_y(screen, item.label)
+                lines.append(
+                    f"        lv_obj_set_y(aidogui_ui.{sid}.{label}, "
+                    f"{base} - mvp_scroll * mvp_row_h);")
+                if item.value:
+                    value = _ident(item.value)
+                    vbase = self._widget_prop_y(screen, item.value)
+                    lines.append(
+                        f"        lv_obj_set_y(aidogui_ui.{sid}.{value}, "
+                        f"{vbase} - mvp_scroll * mvp_row_h);")
+                # The list is a window: a row that scrolled out of it is not
+                # shown at all (the mock-up clips the list, LVGL has no
+                # clipping container here - so the row is hidden instead).
+                visible = menu.visible_rows or 0
+                widgets = [f"aidogui_ui.{sid}.{label}"]
+                if item.value:
+                    widgets.append(f"aidogui_ui.{sid}.{_ident(item.value)}")
+                if visible:
+                    for widget in widgets:
+                        lines.append(
+                            f"        if ({index} < mvp_scroll || "
+                            f"{index} >= mvp_scroll + {visible}) "
+                            f"lv_obj_add_flag({widget}, LV_OBJ_FLAG_HIDDEN); "
+                            f"else lv_obj_remove_flag({widget}, "
+                            "LV_OBJ_FLAG_HIDDEN);")
+                else:
+                    for widget in widgets:
+                        lines.append(
+                            f"        lv_obj_remove_flag({widget}, "
+                            "LV_OBJ_FLAG_HIDDEN);")
+            if menu.frame_widget:
+                frame = _ident(menu.frame_widget)
+                fbase = self._widget_prop_y(screen, menu.frame_widget)
+                # The frame sits on the focused ROW, and the row scrolls with
+                # the list: frame_y = row_y - 2 = base + (focus - scroll) * h.
+                lines.append(
+                    f"        lv_obj_set_y(aidogui_ui.{sid}.{frame}, "
+                    f"{fbase} + (mvp_focus - mvp_scroll) * mvp_row_h);")
+                # A plain lv_obj is scrollable by default, and LVGL then
+                # paints a scroll bar inside it - which shows up as a grey
+                # stub at the right edge of the focused row. The frame is a
+                # border, not a scroll area.
+                lines.append(
+                    f"        if (aidogui_ui.{sid}.{frame} && "
+                    f"lv_obj_is_valid(aidogui_ui.{sid}.{frame})) "
+                    f"lv_obj_clear_flag(aidogui_ui.{sid}.{frame}, "
+                    "LV_OBJ_FLAG_SCROLLABLE);")
+            # A label that is too long for its column is clipped - except on
+            # the focused row, where the mock-up scrolls it (marquee).  The
+            # long mode is only touched when it is not already right, so the
+            # scroll animation is not restarted on every refresh.
+            rows = [i for i in menu.items if i.label
+                    and (screen.widget(i.label) is not None)
+                    and screen.widget(i.label).type == "label"]
+            if rows:
+                lines.append("        lv_obj_t * mvp_focus_row = NULL;")
+                lines.append("        switch (mvp_focus) {")
+                for index, item in enumerate(menu.items):
+                    if item.label not in {r.label for r in rows}:
+                        continue
+                    lines.append(
+                        f"            case {index}: mvp_focus_row = "
+                        f"aidogui_ui.{sid}.{_ident(item.label)}; break;")
+                lines.append("            default: break;")
+                lines.append("        }")
+                lines.append(
+                    "        if (mvp_focus_row && lv_obj_is_valid(mvp_focus_row) && "
+                    "lv_label_get_long_mode(mvp_focus_row) != "
+                    "LV_LABEL_LONG_MODE_SCROLL_CIRCULAR) {")
+                for item in rows:
+                    lines.append(
+                        f"            lv_label_set_long_mode(aidogui_ui.{sid}."
+                        f"{_ident(item.label)}, LV_LABEL_LONG_MODE_CLIP);")
+                lines.append("            switch (mvp_focus) {")
+                for index, item in enumerate(menu.items):
+                    if item.label not in {r.label for r in rows}:
+                        continue
+                    lines.append(
+                        f"                case {index}: lv_label_set_long_mode("
+                        f"aidogui_ui.{sid}.{_ident(item.label)}, "
+                        "LV_LABEL_LONG_MODE_SCROLL_CIRCULAR); break;")
+                lines.append("                default: break;")
+                lines.append("            }")
+                lines.append("        }")
+            # the focused row's value label gets the "adjusting" highlight
+            values = [(_ident(i.value), i.value) for i in menu.items if i.value]
+            if values:
+                lines.append("        lv_obj_t * mvp_focus_val = NULL;")
+                lines.append("        switch (mvp_focus) {")
+                for index, item in enumerate(menu.items):
+                    if not item.value:
+                        continue
+                    lines.append(
+                        f"            case {index}: mvp_focus_val = "
+                        f"aidogui_ui.{sid}.{_ident(item.value)}; break;")
+                lines.append("            default: break;")
+                lines.append("        }")
+                lines.append("        if (mvp_focus_val) {")
+                if menu.adjust_field:
+                    lines.append(
+                        f"            if (m->{_ident(menu.adjust_field)}) {{")
+                else:
+                    lines.append("            if (0) {")
+                lines.append(
+                    "                lv_obj_set_style_bg_color(mvp_focus_val, "
+                    "lv_color_hex(0xADD1EC), LV_PART_MAIN);")
+                lines.append(
+                    "                lv_obj_set_style_bg_opa(mvp_focus_val, "
+                    "LV_OPA_COVER, LV_PART_MAIN);")
+                lines.append(
+                    "                lv_obj_set_style_text_color(mvp_focus_val, "
+                    "lv_color_hex(0x202830), LV_PART_MAIN);")
+                lines.append("            } else {")
+                lines.append(
+                    "                lv_obj_set_style_bg_opa(mvp_focus_val, "
+                    "LV_OPA_TRANSP, LV_PART_MAIN);")
+                lines.append(
+                    "                lv_obj_set_style_text_color(mvp_focus_val, "
+                    "lv_color_hex(0xFFFFFF), LV_PART_MAIN);")
+                lines.append("            }")
+                lines.append("        }")
+            lines.append("    }")
+            blocks.append("\n".join(lines))
+        return "\n\n".join(blocks) if blocks else ""
+
+    def _widget_prop_y(self, screen, widget_id: str) -> int:
+        """Design-time Y of a widget (the un-scrolled row position)."""
+        widget = screen.widget(widget_id)
+        if not widget:
+            return 0
+        try:
+            return int((widget.props or {}).get("y", 0))
+        except (TypeError, ValueError):
+            return 0
+
+    def _menu_tables(self) -> str:
+        """Menu metadata + field accessors for the Model layer (pure C).
+
+        The Model needs to know what a row does (navigate / toggle / value)
+        and which field it is bound to - that is data, so it belongs in the
+        IR and is rendered here, not hand-written in the USER block.
+        """
+        fields = [f for f in self.ir.fields if f.ctype != "string"]
+        field_index = {f.name: i for i, f in enumerate(fields)}
+        menus = [s for s in self.ir.screens if s.menu and s.menu.items]
+        if not menus:
+            return ""
+
+        lines: list[str] = []
+        lines.append("/* Menu metadata generated from the IR (pure C). */")
+        lines.append("const mvp_field_desc_t mvp_fields[] = {")
+        for f in fields:
+            code = {"float": 0, "int": 1, "bool": 2}.get(f.ctype, 1)
+            try:
+                init = float(f.init or 0)
+            except (TypeError, ValueError):
+                init = 0.0
+            init_text = (f"{init:g}")
+            lines.append(
+                f'    {{ "{f.name}", offsetof(app_model_t, {f.name}), {code}, '
+                f'{init_text} }},')
+        lines.append("};")
+        lines.append("const int mvp_field_count = "
+                     f"(int)(sizeof(mvp_fields) / sizeof(mvp_fields[0]));")
+        lines.append("")
+
+        for screen in menus:
+            menu = screen.menu
+            sid = _ident(screen.id)
+            lines.append(f"static const mvp_menu_item_t mvp_items_{sid}[] = {{")
+            for item in menu.items:
+                kind = {"plain": "MVP_ITEM_PLAIN", "nav": "MVP_ITEM_NAV",
+                        "toggle": "MVP_ITEM_TOGGLE",
+                        "value": "MVP_ITEM_VALUE"}.get(item.kind,
+                                                       "MVP_ITEM_PLAIN")
+                cmd = cmd_enum(item.command) if item.command else "APP_CMD_NONE"
+                idx = field_index.get(item.field, -1)
+                lines.append(
+                    f"    {{ {kind}, {cmd}, {idx}, {item.min}, {item.max}, "
+                    f"{item.step} }},")
+            lines.append("};")
+        lines.append("")
+        lines.append("const mvp_menu_t mvp_menus[] = {")
+        for screen in menus:
+            menu = screen.menu
+            sid = _ident(screen.id)
+            focus = field_index.get(menu.focus_field, -1)
+            scroll = field_index.get(menu.scroll_field, -1)
+            lines.append(
+                f"    {{ {screen_enum(screen.id)}, {len(menu.items)}, {focus}, "
+                f"{scroll}, {menu.visible_rows}, mvp_items_{sid} }},")
+        lines.append("};")
+        lines.append("const int mvp_menu_count = "
+                     "(int)(sizeof(mvp_menus) / sizeof(mvp_menus[0]));")
+        lines.append("")
+        lines.append("const mvp_menu_t * mvp_menu_for(app_screen_id_t screen)")
+        lines.append("{")
+        lines.append("    for (int i = 0; i < mvp_menu_count; ++i) {")
+        lines.append("        if (mvp_menus[i].screen == screen) return &mvp_menus[i];")
+        lines.append("    }")
+        lines.append("    return NULL;")
+        lines.append("}")
+        lines.append("")
+        lines.append("double mvp_field_get(const app_model_t * m, int idx)")
+        lines.append("{")
+        lines.append("    if (!m || idx < 0 || idx >= mvp_field_count) return 0.0;")
+        lines.append("    const char * base = (const char *)m;")
+        lines.append("    switch (mvp_fields[idx].ctype) {")
+        lines.append("        case 0: return (double)*(const float *)(base + mvp_fields[idx].offset);")
+        lines.append("        case 2: return (double)*(const bool *)(base + mvp_fields[idx].offset);")
+        lines.append("        default: return (double)*(const int *)(base + mvp_fields[idx].offset);")
+        lines.append("    }")
+        lines.append("}")
+        lines.append("")
+        lines.append("void mvp_field_set(app_model_t * m, int idx, double v)")
+        lines.append("{")
+        lines.append("    if (!m || idx < 0 || idx >= mvp_field_count) return;")
+        lines.append("    char * base = (char *)m;")
+        lines.append("    switch (mvp_fields[idx].ctype) {")
+        lines.append("        case 0: *(float *)(base + mvp_fields[idx].offset) = (float)v; break;")
+        lines.append("        case 2: *(bool *)(base + mvp_fields[idx].offset) = (v != 0.0); break;")
+        lines.append("        default: *(int *)(base + mvp_fields[idx].offset) = (int)v; break;")
+        lines.append("    }")
+        lines.append("}")
+        return "\n".join(lines)
+
+    def _menu_decls(self) -> str:
+        """Declarations of the generated menu metadata (pure C header)."""
+        if not any(s.menu and s.menu.items for s in self.ir.screens):
+            return ""
+        return "\n".join([
+            "",
+            "/* Menu metadata (generated from the IR's screen menus). Pure C. */",
+            "typedef enum {",
+            "    MVP_ITEM_PLAIN = 0,",
+            "    MVP_ITEM_NAV = 1,",
+            "    MVP_ITEM_TOGGLE = 2,",
+            "    MVP_ITEM_VALUE = 3",
+            "} mvp_item_kind_t;",
+            "",
+            "typedef struct {",
+            "    mvp_item_kind_t kind;",
+            "    app_cmd_t cmd;",
+            "    short field;      /* index into mvp_fields, -1 = none */",
+            "    short min;",
+            "    short max;",
+            "    short step;",
+            "} mvp_menu_item_t;",
+            "",
+            "typedef struct {",
+            "    app_screen_id_t screen;",
+            "    short item_count;",
+            "    short focus_field;",
+            "    short scroll_field;",
+            "    short visible_rows;",
+            "    const mvp_menu_item_t * items;",
+            "} mvp_menu_t;",
+            "",
+            "typedef struct {",
+            "    const char * name;",
+            "    unsigned short offset;",
+            "    unsigned char ctype;   /* 0=float 1=int 2=bool */",
+            "    double init;            /* value used by a factory reset */",
+            "} mvp_field_desc_t;",
+            "",
+            "extern const mvp_field_desc_t mvp_fields[];",
+            "extern const int mvp_field_count;",
+            "extern const mvp_menu_t mvp_menus[];",
+            "extern const int mvp_menu_count;",
+            "const mvp_menu_t * mvp_menu_for(app_screen_id_t screen);",
+            "double mvp_field_get(const app_model_t * m, int idx);",
+            "void mvp_field_set(app_model_t * m, int idx, double v);",
+        ])
+
 
     def _override_blocks(self) -> str:
         """Emit LVGL calls for properties changed in the workbench."""

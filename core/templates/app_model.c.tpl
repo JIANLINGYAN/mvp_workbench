@@ -1,5 +1,6 @@
 ${GEN_BANNER}
 #include "app_model.h"
+#include <stddef.h>
 #include <string.h>
 #include <strings.h>
 
@@ -10,6 +11,7 @@ void app_model_init(app_model_t * m)
     if (!m) m = &g_model;
     memset(m, 0, sizeof(*m));
     m->screen = ${BOOTSTRAP_SCREEN};
+    m->pending_cmd = APP_CMD_NONE;
     if (m != &g_model) g_model = *m;
 }
 
@@ -32,6 +34,8 @@ app_screen_id_t app_screen_from_name(const char * name)
 ${SCREEN_FROM_CASES}
     return APP_SCREEN_NONE;
 }
+
+${MENU_TABLES}
 
 ${USER_BEGIN}
 /* Edit model side-effects here. The generator never overwrites this block. */

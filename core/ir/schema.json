@@ -123,7 +123,41 @@
         "id": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
         "title": { "type": "string" },
         "bootstrap": { "type": "boolean" },
-        "widgets": { "type": "array", "items": { "$ref": "#/$defs/widget" } }
+        "widgets": { "type": "array", "items": { "$ref": "#/$defs/widget" } },
+        "bg_color": { "type": "string", "description": "Screen background colour (#rrggbb)" },
+        "menu": { "$ref": "#/$defs/menu" }
+      }
+    },
+    "menu": {
+      "type": "object",
+      "description": "A scrollable list of rows with a focus frame (embedded menu).",
+      "required": ["items"],
+      "additionalProperties": false,
+      "properties": {
+        "focus_field": { "type": "string", "description": "Model field holding the focused row index" },
+        "scroll_field": { "type": "string", "description": "Model field holding the first visible row index" },
+        "adjust_field": { "type": "string", "description": "Model field that is true while a row is being adjusted" },
+        "frame_widget": { "type": "string", "description": "Widget id of the focus frame" },
+        "x": { "type": "integer" },
+        "y": { "type": "integer" },
+        "row_height": { "type": "integer" },
+        "visible_rows": { "type": "integer" },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/menuItem" } }
+      }
+    },
+    "menuItem": {
+      "type": "object",
+      "required": ["label"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "type": "string", "description": "Widget id of the row text" },
+        "value": { "type": "string", "description": "Widget id of the row value" },
+        "kind": { "type": "string", "enum": ["plain", "nav", "toggle", "value"] },
+        "command": { "type": "string", "description": "Command dispatched when the row is pushed" },
+        "field": { "type": "string", "description": "Model field bound to the row" },
+        "min": { "type": "integer" },
+        "max": { "type": "integer" },
+        "step": { "type": "integer" }
       }
     },
     "command": {
@@ -169,7 +203,16 @@
         "screen": { "type": "string" },
         "widget": { "type": "string" },
         "field": { "type": "string" },
-        "prop": { "type": "string", "enum": ["text", "selected", "options"] }
+        "prop": { "type": "string", "enum": ["text", "selected", "options"] },
+        "format": { "type": "string", "description": "printf format for a numeric field" },
+        "positive_format": { "type": "string", "description": "printf format used when the value is > 0 (e.g. \"%+d dB\" vs \"%d dB\")" },
+        "scale": { "type": "number", "description": "value = value * scale + offset" },
+        "offset": { "type": "number" },
+        "values": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "index -> text table for enum-like fields"
+        }
       }
     },
     "asset": {

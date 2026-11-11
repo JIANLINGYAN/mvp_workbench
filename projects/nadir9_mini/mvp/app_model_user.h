@@ -1,0 +1,37 @@
+/* IO_GEN_BEGIN - generated from project.json. Do not edit inside. */
+int focus_mainmenu; /* io: decl */
+int scroll_mainmenu; /* io: decl */
+int focus_input; /* io: decl */
+int scroll_input; /* io: decl */
+int focus_inputch12; /* io: decl */
+int scroll_inputch12; /* io: decl */
+int focus_mixout; /* io: decl */
+int scroll_mixout; /* io: decl */
+int focus_settings; /* io: decl */
+int scroll_settings; /* io: decl */
+int focus_energy; /* io: decl */
+int scroll_energy; /* io: decl */
+int focus_nfc; /* io: decl */
+int scroll_nfc; /* io: decl */
+bool adjusting; /* io: decl */
+int popup_sel; /* io: decl */
+int gain; /* io: decl */
+int level; /* io: decl */
+bool phantom; /* io: decl */
+bool mixon; /* io: decl */
+int prepost; /* io: decl */
+int preset; /* io: decl */
+int hpf; /* io: decl */
+int lpf; /* io: decl */
+int delay_speaker; /* io: decl */
+int delay_mixout; /* io: decl */
+int mixout_level; /* io: decl */
+bool usb_charging; /* io: decl */
+bool front_led; /* io: decl */
+bool eco_mode; /* io: decl */
+bool sleep; /* io: decl */
+int sleep_time; /* io: decl */
+bool nfc; /* io: decl */
+bool pair_bt_audio; /* io: decl */
+bool pair_bt_control; /* io: decl */
+/* IO_GEN_END */

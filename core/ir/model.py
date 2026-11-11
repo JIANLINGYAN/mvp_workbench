@@ -130,25 +130,35 @@ class Screen:
     title: str = ""
     bootstrap: bool = False
     widgets: list[Widget] = field(default_factory=list)
+    menu: MenuSpec | None = None
+    bg_color: str = ""
 
     def widget(self, wid: str) -> Widget | None:
         return next((w for w in self.widgets if w.id == wid), None)
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        out: dict[str, Any] = {
             "id": self.id,
             "title": self.title,
             "bootstrap": self.bootstrap,
             "widgets": [w.to_dict() for w in self.widgets],
         }
+        if self.bg_color:
+            out["bg_color"] = self.bg_color
+        if self.menu is not None:
+            out["menu"] = self.menu.to_dict()
+        return out
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> Screen:
+        menu = d.get("menu")
         return cls(
             id=d["id"],
             title=d.get("title", ""),
             bootstrap=bool(d.get("bootstrap", False)),
             widgets=[Widget.from_dict(w) for w in d.get("widgets", [])],
+            menu=MenuSpec.from_dict(menu) if menu else None,
+            bg_color=d.get("bg_color", ""),
         )
 
 
@@ -225,20 +235,146 @@ class DisplayBind:
     ``prop`` names the widget property to update ("text", "selected",
     "options"); ``ctype`` is the model field's type, so the generator can
     pick the right LVGL setter.
+
+    ``format``/``scale``/``offset``/``values`` describe HOW the number is
+    rendered - the plain "%d" of a raw field is useless on an embedded menu
+    ("+3 dB", "620 Hz", "ON"). They are optional: without them the generator
+    keeps its historic behaviour.
     """
     screen: str
     widget: str
     field: str
     prop: str = "text"
+    format: str = ""
+    positive_format: str = ""
+    scale: float | None = None
+    offset: float | None = None
+    values: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
-        return {"screen": self.screen, "widget": self.widget,
-                "field": self.field, "prop": self.prop}
+        out: dict[str, Any] = {"screen": self.screen, "widget": self.widget,
+                               "field": self.field, "prop": self.prop}
+        if self.format:
+            out["format"] = self.format
+        if self.positive_format:
+            out["positive_format"] = self.positive_format
+        if self.scale is not None:
+            out["scale"] = self.scale
+        if self.offset is not None:
+            out["offset"] = self.offset
+        if self.values:
+            out["values"] = list(self.values)
+        return out
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> DisplayBind:
         return cls(screen=d["screen"], widget=d["widget"], field=d["field"],
-                   prop=d.get("prop", "text"))
+                   prop=d.get("prop", "text"), format=d.get("format", ""),
+                   positive_format=d.get("positive_format", ""),
+                   scale=d.get("scale"), offset=d.get("offset"),
+                   values=list(d.get("values", []) or []))
+
+
+#: How a menu row behaves when the user pushes it.
+MENU_ITEM_KINDS = ("plain", "nav", "toggle", "value")
+
+
+@dataclass
+class MenuItem:
+    """One row of a scrollable menu screen.
+
+    ``label``/``value`` are widget ids of the row text and the row value.
+    ``kind`` says what PUSH does on that row:
+
+    * ``plain``  - nothing (the value is a literal in the design file)
+    * ``nav``    - go to the screen the ``command`` points at
+    * ``toggle`` - enter adjust mode, UP/DOWN flip the boolean ``field``
+    * ``value``  - enter adjust mode, UP/DOWN change ``field`` in
+                   ``min..max`` by ``step``
+    """
+    label: str
+    value: str = ""
+    kind: str = "plain"
+    command: str = ""
+    field: str = ""
+    min: int = 0
+    max: int = 0
+    step: int = 1
+
+    def to_dict(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"label": self.label}
+        if self.value:
+            out["value"] = self.value
+        if self.kind and self.kind != "plain":
+            out["kind"] = self.kind
+        if self.command:
+            out["command"] = self.command
+        if self.field:
+            out["field"] = self.field
+        if self.kind == "value":
+            out["min"] = self.min
+            out["max"] = self.max
+            out["step"] = self.step
+        return out
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> MenuItem:
+        return cls(label=d["label"], value=d.get("value", ""),
+                   kind=d.get("kind", "plain"), command=d.get("command", ""),
+                   field=d.get("field", ""), min=int(d.get("min", 0)),
+                   max=int(d.get("max", 0)), step=int(d.get("step", 1)))
+
+
+@dataclass
+class MenuSpec:
+    """The scrollable list of a screen.
+
+    This is the piece an embedded menu needs and a plain widget tree cannot
+    express: which widget is the focused row's frame, where the list starts,
+    how tall a row is and how many rows fit - plus the per-row behaviour the
+    Model needs (kind, bound field, min/max/step).
+    """
+    focus_field: str = ""
+    scroll_field: str = ""
+    adjust_field: str = ""
+    frame_widget: str = ""
+    x: int = 0
+    y: int = 0
+    row_height: int = 0
+    visible_rows: int = 0
+    items: list[MenuItem] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        if self.focus_field:
+            out["focus_field"] = self.focus_field
+        if self.scroll_field:
+            out["scroll_field"] = self.scroll_field
+        if self.adjust_field:
+            out["adjust_field"] = self.adjust_field
+        if self.frame_widget:
+            out["frame_widget"] = self.frame_widget
+        if self.x:
+            out["x"] = self.x
+        if self.y:
+            out["y"] = self.y
+        if self.row_height:
+            out["row_height"] = self.row_height
+        if self.visible_rows:
+            out["visible_rows"] = self.visible_rows
+        out["items"] = [i.to_dict() for i in self.items]
+        return out
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> MenuSpec:
+        return cls(focus_field=d.get("focus_field", ""),
+                   scroll_field=d.get("scroll_field", ""),
+                   adjust_field=d.get("adjust_field", ""),
+                   frame_widget=d.get("frame_widget", ""),
+                   x=int(d.get("x", 0)), y=int(d.get("y", 0)),
+                   row_height=int(d.get("row_height", 0)),
+                   visible_rows=int(d.get("visible_rows", 0)),
+                   items=[MenuItem.from_dict(i) for i in d.get("items", [])])
 
 
 @dataclass
@@ -524,6 +660,40 @@ class IRProject:
                 errors.append(f"displayBind references unknown field {d.field}")
             if d.prop not in _DISPLAY_PROPS:
                 errors.append(f"displayBind prop invalid: {d.prop}")
+
+        for s in self.screens:
+            menu = s.menu
+            if not menu:
+                continue
+            if not menu.items:
+                errors.append(f"menu of screen {s.id} has no items")
+            for name in (menu.focus_field, menu.scroll_field, menu.adjust_field):
+                if name and name not in field_names:
+                    errors.append(
+                        f"menu of screen {s.id} references unknown field {name}")
+            if menu.frame_widget and not s.widget(menu.frame_widget):
+                errors.append(
+                    f"menu of screen {s.id} references unknown frame widget "
+                    f"{menu.frame_widget}")
+            for item in menu.items:
+                if item.kind not in MENU_ITEM_KINDS:
+                    errors.append(
+                        f"menu item kind invalid: {item.kind} ({s.id}.{item.label})")
+                if not s.widget(item.label):
+                    errors.append(
+                        f"menu item references unknown widget {s.id}.{item.label}")
+                if item.value and not s.widget(item.value):
+                    errors.append(
+                        f"menu item references unknown widget {s.id}.{item.value}")
+                if item.command and item.command not in cids:
+                    errors.append(
+                        f"menu item references unknown command {item.command}")
+                if item.field and item.field not in field_names:
+                    errors.append(
+                        f"menu item references unknown field {item.field}")
+                if item.kind == "value" and item.max < item.min:
+                    errors.append(
+                        f"menu item max < min ({s.id}.{item.label})")
 
         asset_names = {a.name for a in self.assets}
         for a in self.assets:

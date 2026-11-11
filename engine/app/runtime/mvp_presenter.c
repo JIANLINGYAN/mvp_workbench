@@ -62,6 +62,14 @@ bool presenter_dispatch(app_cmd_t cmd)
          * refresh the View - the UI reacts, it simply stays on this screen.
          * Real page scheduling is authored in the MVP architecture panel. */
         model_on_cmd(m, cmd, from, from);
+        /* The Model may forward the command (e.g. "PUSH" on a menu row turns
+         * into that row's own command). The Model never calls the Presenter:
+         * it only asks, and the Presenter performs the dispatch. */
+        if (m->pending_cmd != APP_CMD_NONE) {
+            app_cmd_t next = m->pending_cmd;
+            m->pending_cmd = APP_CMD_NONE;
+            return presenter_dispatch(next);
+        }
         printf("[presenter] %s --%s--> (stay, model only)\n",
                app_screen_name(from), app_cmd_name(cmd));
         mvp_view_refresh(m);
