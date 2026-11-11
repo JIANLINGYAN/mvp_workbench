@@ -1,0 +1,23 @@
+[
+  { "name": "01_mainmenu", "cmds": [] },
+  { "name": "02_mainmenu_scrolled", "cmds": ["CMD DOWN", "CMD DOWN", "CMD DOWN", "CMD DOWN"] },
+  { "name": "03_mixout", "cmds": ["CMD PUSH"] },
+  { "name": "04_mixout_toggle_on", "cmds": ["CMD PUSH", "CMD UP"] },
+  { "name": "05_mixout_hpf_40hz", "cmds": ["CMD PUSH", "CMD DOWN", "CMD DOWN", "CMD DOWN", "CMD PUSH", "CMD UP", "CMD UP"] },
+  { "name": "06_mainmenu_back", "cmds": ["CMD BACK"] },
+  { "name": "07_settings", "cmds": ["CMD DOWN", "CMD DOWN", "CMD PUSH"] },
+  { "name": "08_settings_scrolled", "cmds": ["CMD DOWN", "CMD DOWN", "CMD DOWN", "CMD DOWN", "CMD DOWN", "CMD DOWN", "CMD DOWN", "CMD DOWN", "CMD DOWN", "CMD DOWN", "CMD DOWN", "CMD DOWN", "CMD DOWN"] },
+  { "name": "09_popup_reset", "cmds": ["CMD PUSH"] },
+  { "name": "10_popup_cancel_selected", "cmds": ["CMD DOWN"] },
+  { "name": "11_settings_after_popup", "cmds": ["CMD BACK"] },
+  { "name": "12_input", "cmds": ["CMD BACK", "CMD UP", "CMD UP", "CMD UP", "CMD UP", "CMD UP", "CMD UP", "CMD PUSH"] },
+  { "name": "13_inputch12", "cmds": ["CMD PUSH"] },
+  { "name": "14_gain_plus3db", "cmds": ["CMD PUSH", "CMD UP", "CMD UP", "CMD UP"] },
+  { "name": "15_phantom_power_on", "cmds": ["CMD PUSH", "CMD DOWN", "CMD DOWN", "CMD PUSH", "CMD UP"] },
+  { "name": "16_mainmenu", "cmds": ["CMD BACK", "CMD BACK"] },
+  { "name": "17_energy", "cmds": ["CMD DOWN", "CMD DOWN", "CMD DOWN", "CMD DOWN", "CMD DOWN", "CMD DOWN", "CMD PUSH", "CMD UP", "CMD UP", "CMD UP", "CMD UP", "CMD UP", "CMD UP", "CMD UP", "CMD PUSH"] },
+  { "name": "18_energy_sleep_time", "cmds": ["CMD DOWN", "CMD DOWN", "CMD PUSH", "CMD UP"] },
+  { "name": "19_nfc", "cmds": ["CMD BACK", "CMD UP", "CMD PUSH"] },
+  { "name": "20_nfc_nfc_off", "cmds": ["CMD PUSH", "CMD DOWN"] },
+  { "name": "21_lock", "cmds": ["CMD BACK", "CMD BACK", "CMD LOCK"] }
+]

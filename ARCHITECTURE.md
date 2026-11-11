@@ -410,6 +410,16 @@ cd eez-studio && node tools/sdl-smoke.mjs           # SDL 管道
 
 ## 7. 已知问题
 
+### 7.0 后续任务队列
+
+| # | 任务 | 说明 | 状态 |
+|---|---|---|---|
+| 1 | **补充 MCP 的能力** | 现在的 MCP 工具面只能**读设计 + 微调 + 导出 + 仿真**。**不能新建页面/控件**，所以 AI 无法从零设计一个 UI——这是「AI 驱动设计」的第一道闸门。缺的能力大致是：`create_page` / `create_widget` / `delete_*` / `reorder` / 读回控件树。 | 待办 |
+| 2 | **优化导出的 MVP 代码架构** | 生成物的目录分层（domain/model/presenter/view 物理分层）、命名、职责边界要重做，以「易用性」为第一目标。**由用户把关架构**。 | 待办（架构评审中） |
+
+> 任务 1 的必要性已被实测确认：让一个 AI agent 参照设计稿实现一套嵌入式菜单时，
+> 它卡住的第一步就是「MCP 建不出页面和控件」。
+
 ### 7.1 MCP 里构建失败（已修）
 
 MCP SDK 的 `StdioClientTransport` 用 `getDefaultEnvironment()` 启动 server 进程，

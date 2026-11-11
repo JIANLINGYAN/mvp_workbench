@@ -1,0 +1,62 @@
+# MCP 工具面（eez-mvp）
+
+> 自动生成自 `eez-studio/packages/mvp-bridge/mcp-server.ts`（脚本：`eez-studio/tools/gen_mcp_tools.mjs`）。改动工具后请重新生成。
+
+共 **32** 个工具，分四组：读设计 / 改设计 / 改 IR / 导出与仿真。
+
+## 读设计
+
+| 工具 | 作用 | 必填参数 |
+|---|---|---|
+| `kernel_info` | Locate the architecture-first Python kernel (IR/generator/SDL build) used for MVP export. | — |
+| `list_projects` | Find EEZ Studio LVGL projects (*.eez-project) under a root folder. | `root` |
+| `get_project` | Summarize an EEZ project: display, pages, widgets, actions, variables and flow node counts. | `path` |
+| `get_page` | List LVGL widgets of one page with their editable properties. | `path` |
+| `get_flow` | Read EEZ Flow nodes and connection lines (design-time graph). | `path` |
+| `get_io_contract` | Read the side-car IO contract and test scenarios of a project. | `path` |
+| `get_mvp_ir` | Read the neutral IR v1 project.json generated for this EEZ project. | `path` |
+| `get_architecture` | Describe the generated MVP C architecture: layers, dependency rule, files and which ones are user-owned. | `name` |
+| `describe_mvp_architecture` | Explain the MVP architecture implied by the neutral IR: screens, commands, navigation edges and the Model fields exposed to other code. | — |
+| `list_io_devices` | List simulated hardware devices (button/encoder/switch/slider/sensor), their events and the CMD/SET lines they emit. AI agents use this to learn what can be injected into the UI. | `path` |
+| `get_io_panel` | Lay IO points out as widget-like controls (coordinates, labels, protocol lines) for a visual IO panel. | `path` |
+
+## 改设计文件
+
+| 工具 | 作用 | 必填参数 |
+|---|---|---|
+| `set_widget_props` | Fine-tune one LVGL widget. props is a JSON object with keys such as x, y, w, h, text, visible. | `path`, `page`, `widget`, `props` |
+| `set_io_contract` | Write the side-car <project>.io.json. contract is a JSON document with version 1, id, inputs[] and outputs[]. | `path`, `contract` |
+| `add_io_device` | Add a virtual peripheral. device is a JSON object {id, kind, label, field?, events:[{id, command? \| set:{field,value?}}]}. | `path`, `device` |
+
+## 改 IR（架构）
+
+| 工具 | 作用 | 必填参数 |
+|---|---|---|
+| `add_mvp_command` | Declare a UI command in the IR (regenerates app_cmd.h and the presenter hook). | `id` |
+| `add_navigation` | Define a page scheduling edge: on <command> from <from> go to <to>. This is our event flow, not EEZ Flow programming; it regenerates app_edges.c. | `from`, `on`, `to` |
+| `bind_widget_event` | Connect a UI widget event (e.g. a button click) to an IR command. Combined with add_navigation this closes the loop: widget -> command -> presenter -> screen change. Regenerates view_bind.c. | `screen`, `widget`, `command` |
+| `expose_model_field` | Expose a Model field to the rest of the C code (regenerates app_model.h). Use this to make the M layer contract explicit. | `field` |
+| `add_mvp_flow` | Author a navigation edge in the neutral IR (screen -> command -> screen). This is what the MVP C generator emits. | `path`, `from`, `on`, `to` |
+| `add_display_bind` | Bind a model field to a widget property (model -> widget). Use format/scale/offset/values to render a number the way the device shows it ("+3 dB", "620 Hz", "ON"). | `screen`, `widget`, `field` |
+| `set_screen_menu` | Describe a screen as a scrollable menu: which rows it has, where the list starts, the row height, the focus/scroll/adjust model fields, the focus frame widget and what every row does (plain / nav / toggle / value). | `screen`, `menu` |
+
+## 导出与仿真
+
+| 工具 | 作用 | 必填参数 |
+|---|---|---|
+| `export_mvp` | Convert the EEZ project + IO contract into our neutral IR v1 and generate the pure-C MVP skeleton. | `path` |
+| `run_sim` | Build the SDL simulator through the Python kernel (requires an MVP-generated ui/ tree and generated skeleton). | `path` |
+| `sim_start` | Start the native SDL2 simulator (our Full Sim replacement) and optionally rebuild it first via core.cli. | — |
+| `sim_send` | Send one IO line to the SDL simulator: CMD <NAME>, SET <field> <value>, STATE?, TAP or QUIT. | `line` |
+| `sim_log` | Read SDL simulator output (STATE/ACK/ERR lines) for IO assertions. | — |
+| `sim_stop` | Send QUIT to the SDL simulator and close its process. | — |
+
+## IO 驱动
+
+| 工具 | 作用 | 必填参数 |
+|---|---|---|
+| `emit_io_event` | Fire a device event (e.g. press / cw / ccw / toggle) and send the resulting CMD or SET line to the running SDL simulator. | `path`, `device`, `event` |
+| `set_sensor_value` | Sample a sensor / move a slider: SET its bound model field. | `path`, `device`, `value` |
+| `run_io_scenario` | Replay a sequence of device events. steps is a JSON array of {device, event?, value?, waitMs?}. | `path`, `steps` |
+| `observe_state` | Read the latest STATE line from the simulator as key/value pairs. | — |
+| `io_dispatch` | Activate one IO control: build its CMD/SET pipe line and send it to the running SDL simulator. | `path`, `input` |
