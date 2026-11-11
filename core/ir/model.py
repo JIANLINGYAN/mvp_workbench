@@ -342,6 +342,13 @@ class MenuSpec:
     y: int = 0
     row_height: int = 0
     visible_rows: int = 0
+    # Which commands walk / activate the list. Empty means the convention
+    # (UP / DOWN / PUSH / BACK), so a project that names its keys differently
+    # only has to say so once.
+    up_command: str = ""
+    down_command: str = ""
+    push_command: str = ""
+    back_command: str = ""
     items: list[MenuItem] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
@@ -362,6 +369,14 @@ class MenuSpec:
             out["row_height"] = self.row_height
         if self.visible_rows:
             out["visible_rows"] = self.visible_rows
+        if self.up_command:
+            out["up_command"] = self.up_command
+        if self.down_command:
+            out["down_command"] = self.down_command
+        if self.push_command:
+            out["push_command"] = self.push_command
+        if self.back_command:
+            out["back_command"] = self.back_command
         out["items"] = [i.to_dict() for i in self.items]
         return out
 
@@ -374,6 +389,10 @@ class MenuSpec:
                    x=int(d.get("x", 0)), y=int(d.get("y", 0)),
                    row_height=int(d.get("row_height", 0)),
                    visible_rows=int(d.get("visible_rows", 0)),
+                   up_command=d.get("up_command", ""),
+                   down_command=d.get("down_command", ""),
+                   push_command=d.get("push_command", ""),
+                   back_command=d.get("back_command", ""),
                    items=[MenuItem.from_dict(i) for i in d.get("items", [])])
 
 

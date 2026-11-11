@@ -44,5 +44,5 @@ ${MENU_TABLES}
 void model_on_cmd(app_model_t * m, app_cmd_t cmd,
                   app_screen_id_t from, app_screen_id_t to)
 {
-    model_on_cmd_user(m, cmd, from, to);
+${MODEL_ON_CMD_DISPATCH}
 }

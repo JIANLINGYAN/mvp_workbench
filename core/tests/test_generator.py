@@ -5,7 +5,16 @@ from pathlib import Path
 from core.adapters.aidogui import AIDOGUIAdapter
 from core.arch_check import check_generated, check_runtime
 from core.generator import USER_BEGIN, Generator
-from core.ir.model import DisplayBind, Field, IRProject
+from core.ir.model import (
+    Command,
+    DisplayBind,
+    Field,
+    IRProject,
+    MenuItem,
+    MenuSpec,
+    Screen,
+    Widget,
+)
 from core.packager import export_bundle
 from core.project import Project
 
@@ -166,6 +175,115 @@ class TestGenerator(unittest.TestCase):
         ir.screens = []
         with self.assertRaises(ValueError):
             Generator(ir).generate(self.out)
+
+
+class TestMenus(unittest.TestCase):
+    """The IR menu spec -> generic menu behaviour (no hand-written C)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix="wb_menu_")
+        self.out = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    @staticmethod
+    def _menu_ir(**keys):
+        ir = IRProject(
+            project="MenuTest",
+            display={"width": 160, "height": 128, "color_depth": 32},
+        )
+        ir.commands = [Command(id=c) for c in ("UP", "DOWN", "PUSH", "BACK", "GO")]
+        ir.fields = [
+            Field(name="focus", ctype="int", init=0),
+            Field(name="scroll", ctype="int", init=0),
+            Field(name="adjust", ctype="bool", init=False),
+            Field(name="level", ctype="int", init=0),
+        ]
+        screen = Screen(id="main", title="Main", bootstrap=True, widgets=[
+            Widget(id="root", type="obj", props={"w": 160, "h": 128}),
+            Widget(id="frame", type="obj", props={"x": 4, "y": 30, "w": 152, "h": 22}),
+            Widget(id="row_0", type="label",
+                   props={"x": 10, "y": 32, "w": 100, "h": 20, "text": "Go"}),
+            Widget(id="row_1", type="label",
+                   props={"x": 10, "y": 54, "w": 100, "h": 20, "text": "Level"}),
+            Widget(id="val_1", type="label",
+                   props={"x": 120, "y": 54, "w": 30, "h": 20, "text": "0"}),
+        ])
+        screen.menu = MenuSpec(
+            focus_field="focus", scroll_field="scroll", adjust_field="adjust",
+            frame_widget="frame", x=4, y=30, row_height=22, visible_rows=4,
+            up_command=keys.get("up", ""),
+            down_command=keys.get("down", ""),
+            push_command=keys.get("push", ""),
+            back_command=keys.get("back", ""),
+            items=[
+                MenuItem(label="row_0", kind="nav", command="GO"),
+                MenuItem(label="row_1", value="val_1", kind="value",
+                         field="level", min=0, max=5, step=1),
+            ],
+        )
+        ir.screens = [screen, Screen(
+            id="other", title="Other",
+            widgets=[Widget(id="root", type="obj", props={"w": 160, "h": 128})],
+        )]
+        return ir
+
+    def test_menu_behaviour_is_generated_and_runs_before_the_hook(self):
+        Generator(self._menu_ir()).generate(self.out)
+        self.assertTrue((self.out / "menu_behaviour.c").is_file())
+        model = (self.out / "app_model.c").read_text(encoding="utf-8")
+        # The generic behaviour owns the list keys; the project hook only sees
+        # what it did not consume.
+        self.assertIn("if (!mvp_menu_handle(m, cmd)) {", model)
+        self.assertIn("model_on_cmd_user(m, cmd, from, to);", model)
+        behaviour = (self.out / "menu_behaviour.c").read_text(encoding="utf-8")
+        self.assertIn("bool mvp_menu_handle(app_model_t * m, app_cmd_t cmd)", behaviour)
+        self.assertTrue(behaviour.isascii())
+
+    def test_menu_keys_default_to_the_convention(self):
+        Generator(self._menu_ir()).generate(self.out)
+        model = (self.out / "app_model.c").read_text(encoding="utf-8")
+        row = next(line for line in model.splitlines()
+                   if "APP_SCREEN_MAIN" in line and "mvp_items_main" in line)
+        self.assertIn("APP_CMD_UP", row)
+        self.assertIn("APP_CMD_DOWN", row)
+        self.assertIn("APP_CMD_PUSH", row)
+        self.assertIn("APP_CMD_BACK", row)
+
+    def test_menu_keys_come_from_the_ir_and_unknown_ones_are_none(self):
+        # A device that names its keys differently only says so in the IR; a
+        # name the project never declared must not silently match another key.
+        ir = self._menu_ir(up="UP_KEY", down="MISSING_KEY")
+        ir.commands.append(Command(id="UP_KEY"))
+        Generator(ir).generate(self.out)
+        model = (self.out / "app_model.c").read_text(encoding="utf-8")
+        row = next(line for line in model.splitlines()
+                   if "APP_SCREEN_MAIN" in line and "mvp_items_main" in line)
+        self.assertIn("APP_CMD_UP_KEY", row)
+        self.assertIn("APP_CMD_NONE", row)
+        self.assertNotIn("APP_CMD_MISSING_KEY", row)
+
+    def test_menu_spec_round_trips_through_the_schema(self):
+        ir = self._menu_ir(up="UP_KEY")
+        self.assertEqual(ir.validate(), [])
+        again = IRProject.from_dict(ir.to_dict())
+        menu = again.screens[0].menu
+        self.assertEqual(menu.up_command, "UP_KEY")
+        self.assertEqual(menu.items[1].kind, "value")
+        self.assertEqual(menu.items[1].max, 5)
+
+    def test_menu_removal_deletes_the_generated_behaviour(self):
+        ir = self._menu_ir()
+        Generator(ir).generate(self.out)
+        self.assertTrue((self.out / "menu_behaviour.c").is_file())
+
+        ir.screens[0].menu = None
+        result = Generator(ir).generate(self.out)
+        self.assertIn("menu_behaviour.c", result.removed)
+        self.assertFalse((self.out / "menu_behaviour.c").exists())
+        model = (self.out / "app_model.c").read_text(encoding="utf-8")
+        self.assertNotIn("mvp_menu_handle", model)
 
 
 class TestBundle(unittest.TestCase):

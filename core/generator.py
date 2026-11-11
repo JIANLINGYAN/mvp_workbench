@@ -148,6 +148,20 @@ class Generator:
             (out / filename).write_text(render(tpl, **ctx), encoding="utf-8")
             res.written.append(filename)
 
+        # Generic menu behaviour: generated only when the IR declares a menu.
+        # It is pure C (no LVGL) and lives in the model layer.
+        menu_source = out / "menu_behaviour.c"
+        if self._has_menus():
+            menu_source.write_text(
+                render("menu_behaviour.c.tpl", **ctx), encoding="utf-8")
+            res.written.append("menu_behaviour.c")
+        elif menu_source.is_file():
+            # The project no longer has menus. The generated file references
+            # mvp_menus[], which no longer exists - leaving it behind would
+            # break the build.
+            menu_source.unlink()
+            res.removed.append("menu_behaviour.c")
+
         # The project's own code lives in projects/<name>/user/ - the single
         # place a user has to look. The generated layer keeps only a thin
         # shell that forwards to it, so the skeleton can be regenerated at
@@ -253,9 +267,21 @@ class Generator:
             "MENU_BLOCKS": self._menu_blocks(),
             "MENU_TABLES": self._menu_tables(),
             "MENU_DECLS": self._menu_decls(),
+            "MODEL_ON_CMD_DISPATCH": (
+                "    /* The generic menu behaviour owns the list keys; the project\n"
+                "     * hook only sees the commands the menu did not consume. */\n"
+                "    if (!mvp_menu_handle(m, cmd)) {\n"
+                "        model_on_cmd_user(m, cmd, from, to);\n"
+                "    }"
+                if self._has_menus()
+                else "    model_on_cmd_user(m, cmd, from, to);"
+            ),
             "IMAGE_DECLARATIONS": self._image_declarations(),
             "FONT_DECLARATIONS": self._font_declarations(),
         }
+
+    def _has_menus(self) -> bool:
+        return any(s.menu and s.menu.items for s in self.ir.screens)
 
     @staticmethod
     def _root_accessor(screen: str) -> str:
@@ -717,14 +743,25 @@ class Generator:
             lines.append("};")
         lines.append("")
         lines.append("const mvp_menu_t mvp_menus[] = {")
+        known = {c.id for c in self.ir.commands}
+
+        def key_cmd(value: str, default: str) -> str:
+            name = value or default
+            return cmd_enum(name) if name in known else "APP_CMD_NONE"
+
         for screen in menus:
             menu = screen.menu
             sid = _ident(screen.id)
             focus = field_index.get(menu.focus_field, -1)
             scroll = field_index.get(menu.scroll_field, -1)
+            adjust = field_index.get(menu.adjust_field, -1)
             lines.append(
                 f"    {{ {screen_enum(screen.id)}, {len(menu.items)}, {focus}, "
-                f"{scroll}, {menu.visible_rows}, mvp_items_{sid} }},")
+                f"{scroll}, {adjust}, {menu.visible_rows}, "
+                f"{key_cmd(menu.up_command, 'UP')}, "
+                f"{key_cmd(menu.down_command, 'DOWN')}, "
+                f"{key_cmd(menu.push_command, 'PUSH')}, "
+                f"{key_cmd(menu.back_command, 'BACK')}, mvp_items_{sid} }},")
         lines.append("};")
         lines.append("const int mvp_menu_count = "
                      "(int)(sizeof(mvp_menus) / sizeof(mvp_menus[0]));")
@@ -788,7 +825,12 @@ class Generator:
             "    short item_count;",
             "    short focus_field;",
             "    short scroll_field;",
+            "    short adjust_field;",
             "    short visible_rows;",
+            "    app_cmd_t up_cmd;",
+            "    app_cmd_t down_cmd;",
+            "    app_cmd_t push_cmd;",
+            "    app_cmd_t back_cmd;",
             "    const mvp_menu_item_t * items;",
             "} mvp_menu_t;",
             "",
@@ -806,6 +848,13 @@ class Generator:
             "const mvp_menu_t * mvp_menu_for(app_screen_id_t screen);",
             "double mvp_field_get(const app_model_t * m, int idx);",
             "void mvp_field_set(app_model_t * m, int idx, double v);",
+            "",
+            "/* Generic menu behaviour (generated from the IR menus). Handles the",
+            " * UP/DOWN/PUSH/BACK commands of the focused list, so a menu needs no",
+            " * hand-written C: mvp_menu_handle() returns true when it consumed the",
+            " * command. mvp_menu_reset_all() restores every row field to its init. */",
+            "bool mvp_menu_handle(app_model_t * m, app_cmd_t cmd);",
+            "void mvp_menu_reset_all(app_model_t * m);",
         ])
 
 

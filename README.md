@@ -23,9 +23,9 @@ IO 契约 (<名>.io.json) ──┘                                          │
 ### 这是什么
 
 - **EEZ Studio 只是设计器**，改完页面 → 一键「导出 MVP 纯 C 骨架」→ 得到 `project.json`。
-- **`project.json` 是唯一真源**。C 代码是可再生成产物；只有 `MVP_USER_BEGIN/END` 块里的手写逻辑会被保留。
+- **`project.json` 是唯一真源**。C 代码是可再生成产物；工程自己的代码放在 `projects/<名>/user/`，生成器永不覆盖。
 - **SDL2 本地仿真**，`sim_sdl.exe` 通过一条极简文本管道对外暴露：`CMD` / `SET` / `STATE?` / `TAP` / `QUIT`。
-- **MCP server** 把这条管道暴露给 IDE 里的 AI（30 个工具），AI 可以读设计、改 IR、跑仿真、驱动虚拟外设。
+- **MCP server** 把这条管道暴露给 IDE 里的 AI（46 个工具），AI 可以读设计、**从零建页面/控件/位图**、改 IR、跑仿真、驱动虚拟外设，并用 `assert_state` / `capture_screenshot` 自己验证结果。
 
 ### 快速开始
 
@@ -48,7 +48,7 @@ core/                 Python 内核（headless，零 GUI 依赖）
   project.py          工程管理、IR 读写、io.json 同步
   arch_check.py       严格单向依赖静态检查
   cli.py              统一入口（所有命令返回一段 JSON）
-  tests/              16 项回归测试
+  tests/              23 项回归测试
 eez-studio/           改造版 EEZ Studio（独立 git 仓库，GPL-3.0）
   packages/mvp-bridge/ 我们的桥接层：EEZ↔IR、IO 契约、SDL 会话、MCP server
   packages/main/io-window.ts  独立虚拟 IO 控制台窗口
@@ -89,7 +89,7 @@ python -m core.cli layout    <名>            # 打印生成物架构图
 python -m core.cli export    <名>            # 导出自包含 LVGL 组件包
 
 # 回归
-python -X utf8 -m unittest discover -s core/tests     # 16 项
+python -X utf8 -m unittest discover -s core/tests     # 23 项
 
 # 冒烟（eez-studio 目录下）
 node tools/mcp-smoke.mjs      # MCP 基础 + 导出生成
@@ -125,6 +125,12 @@ node tools/flow-smoke.mjs     # EEZ Flow 图 → IR 导航边（回归保护）
 | **位图资源**（图片） | `assets[]` | `ui/images/*.c` + `images.h` | **从 EEZ 的 base64 PNG 自动转换**（复用 EEZ 自带的 LVGL 转换器） |
 | **样式**（颜色/对齐/圆角…） | widget `styles[]` | 页面树里的 `lv_obj_set_style_*` | **从 EEZ 的全局样式 + 本地样式自动合并** |
 | **字体** | `fonts[]` | `lv_obj_set_style_text_font` | **EEZ 内置字体 → LVGL 内置 Montserrat**（零转换） |
+| **菜单行为**（列表怎么走、怎么调） | screen `menu{}` | `menu_behaviour.c` + `app_model.h` 的 `mvp_menus[]` | **从 IR 生成**：UP/DOWN/PUSH/BACK 由生成器统一处理，工程不再手写这套 C |
+
+菜单的**通用行为**由生成器产出（`mvp/menu_behaviour.c`），按键命令可在 IR 的 `menu.up_command` /
+`down_command` / `push_command` / `back_command` 里改（缺省 `UP`/`DOWN`/`PUSH`/`BACK`；未声明的命令
+映射成 `APP_CMD_NONE`，不会误触）。`model_on_cmd` 先调 `mvp_menu_handle()`，它没消费的命令才交给
+`user/app_model_hooks.c`，所以设备特有逻辑（弹窗、恢复出厂…）仍留在用户目录里。
 
 ### EEZ 的设计怎么变成我们的代码
 
@@ -239,11 +245,12 @@ tree, the SDL simulator, the IO panel and the MCP tool surface are all generated
 
 - **EEZ Studio** stays a designer. One toolbar button exports the neutral IR.
 - **`project.json` is the single source of truth.** Everything in `mvp/` is regenerated;
-  only `MVP_USER_BEGIN/END` blocks survive regeneration.
+  the project's own code lives in `projects/<name>/user/` and is never overwritten.
 - **The SDL simulator** speaks a tiny text protocol on stdin/stdout, which is also what
   the IO panel, the standalone IO console and the MCP tools drive.
-- **MCP server** (`build/mvp-bridge/mcp-server.js`, 30 tools) lets an IDE agent read the
-  design, edit the IR, build, simulate and fire virtual-peripheral events.
+- **MCP server** (`build/mvp-bridge/mcp-server.js`, 46 tools) lets an IDE agent author a
+  screen from nothing (pages, widgets, styles, bitmaps), edit the IR, build, simulate,
+  fire virtual-peripheral events, and assert the result (`assert_state`, `capture_screenshot`).
 
 The IR distinguishes three kinds of wiring — widget→command, command→screen, and
 model-field→widget — and only the first is derived automatically from the design file.

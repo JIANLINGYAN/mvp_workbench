@@ -142,6 +142,10 @@
         "y": { "type": "integer" },
         "row_height": { "type": "integer" },
         "visible_rows": { "type": "integer" },
+        "up_command": { "type": "string", "description": "Command that moves the focus up (default UP)" },
+        "down_command": { "type": "string", "description": "Command that moves the focus down (default DOWN)" },
+        "push_command": { "type": "string", "description": "Command that activates the focused row (default PUSH)" },
+        "back_command": { "type": "string", "description": "Command that leaves adjust mode (default BACK)" },
         "items": { "type": "array", "items": { "$ref": "#/$defs/menuItem" } }
       }
     },

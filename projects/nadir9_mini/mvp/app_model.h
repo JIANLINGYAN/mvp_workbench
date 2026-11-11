@@ -69,7 +69,12 @@ typedef struct {
     short item_count;
     short focus_field;
     short scroll_field;
+    short adjust_field;
     short visible_rows;
+    app_cmd_t up_cmd;
+    app_cmd_t down_cmd;
+    app_cmd_t push_cmd;
+    app_cmd_t back_cmd;
     const mvp_menu_item_t * items;
 } mvp_menu_t;
 
@@ -87,6 +92,13 @@ extern const int mvp_menu_count;
 const mvp_menu_t * mvp_menu_for(app_screen_id_t screen);
 double mvp_field_get(const app_model_t * m, int idx);
 void mvp_field_set(app_model_t * m, int idx, double v);
+
+/* Generic menu behaviour (generated from the IR menus). Handles the
+ * UP/DOWN/PUSH/BACK commands of the focused list, so a menu needs no
+ * hand-written C: mvp_menu_handle() returns true when it consumed the
+ * command. mvp_menu_reset_all() restores every row field to its init. */
+bool mvp_menu_handle(app_model_t * m, app_cmd_t cmd);
+void mvp_menu_reset_all(app_model_t * m);
 
 #ifdef __cplusplus
 }

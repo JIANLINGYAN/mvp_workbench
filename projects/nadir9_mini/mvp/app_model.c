@@ -159,13 +159,13 @@ static const mvp_menu_item_t mvp_items_nfc[] = {
 };
 
 const mvp_menu_t mvp_menus[] = {
-    { APP_SCREEN_MAINMENU, 7, 0, 1, 4, mvp_items_mainmenu },
-    { APP_SCREEN_INPUT, 6, 2, 3, 4, mvp_items_input },
-    { APP_SCREEN_INPUTCH12, 8, 4, 5, 4, mvp_items_inputch12 },
-    { APP_SCREEN_MIXOUT, 8, 6, 7, 4, mvp_items_mixout },
-    { APP_SCREEN_SETTINGS, 14, 8, 9, 4, mvp_items_settings },
-    { APP_SCREEN_ENERGY, 5, 10, 11, 4, mvp_items_energy },
-    { APP_SCREEN_NFC, 3, 12, 13, 4, mvp_items_nfc },
+    { APP_SCREEN_MAINMENU, 7, 0, 1, 14, 4, APP_CMD_UP, APP_CMD_DOWN, APP_CMD_PUSH, APP_CMD_BACK, mvp_items_mainmenu },
+    { APP_SCREEN_INPUT, 6, 2, 3, 14, 4, APP_CMD_UP, APP_CMD_DOWN, APP_CMD_PUSH, APP_CMD_BACK, mvp_items_input },
+    { APP_SCREEN_INPUTCH12, 8, 4, 5, 14, 4, APP_CMD_UP, APP_CMD_DOWN, APP_CMD_PUSH, APP_CMD_BACK, mvp_items_inputch12 },
+    { APP_SCREEN_MIXOUT, 8, 6, 7, 14, 4, APP_CMD_UP, APP_CMD_DOWN, APP_CMD_PUSH, APP_CMD_BACK, mvp_items_mixout },
+    { APP_SCREEN_SETTINGS, 14, 8, 9, 14, 4, APP_CMD_UP, APP_CMD_DOWN, APP_CMD_PUSH, APP_CMD_BACK, mvp_items_settings },
+    { APP_SCREEN_ENERGY, 5, 10, 11, 14, 4, APP_CMD_UP, APP_CMD_DOWN, APP_CMD_PUSH, APP_CMD_BACK, mvp_items_energy },
+    { APP_SCREEN_NFC, 3, 12, 13, 14, 4, APP_CMD_UP, APP_CMD_DOWN, APP_CMD_PUSH, APP_CMD_BACK, mvp_items_nfc },
 };
 const int mvp_menu_count = (int)(sizeof(mvp_menus) / sizeof(mvp_menus[0]));
 
@@ -205,5 +205,9 @@ void mvp_field_set(app_model_t * m, int idx, double v)
 void model_on_cmd(app_model_t * m, app_cmd_t cmd,
                   app_screen_id_t from, app_screen_id_t to)
 {
-    model_on_cmd_user(m, cmd, from, to);
+    /* The generic menu behaviour owns the list keys; the project
+     * hook only sees the commands the menu did not consume. */
+    if (!mvp_menu_handle(m, cmd)) {
+        model_on_cmd_user(m, cmd, from, to);
+    }
 }

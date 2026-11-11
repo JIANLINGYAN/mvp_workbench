@@ -93,7 +93,7 @@ port/  →  view/(view_bind, view_display, view_apply, ui_overrides)  →  nav  
   `IO 面板` / `IR 页面预览` / `MVP 架构`。
 - **Python 内核** `python -m core.cli <command>`：所有命令返回**一段 JSON**，
   调用方（Studio renderer / MCP server）用子进程方式拉起，无 HTTP 服务、无 Node 后端。
-- **MCP server**：`eez-studio/build/mvp-bridge/mcp-server.js`（stdio，30 个工具）。
+- **MCP server**：`eez-studio/build/mvp-bridge/mcp-server.js`（stdio，46 个工具）。
   它是 `npm run build-src` 的**产物**（`/build` 被 gitignore），不是入库文件。
 - **仿真宿主**：`engine/host/main_sdl.c` + `engine/port/sdl/port_sdl.c`。
   管道协议 `CMD` / `SET` / `STATE?` / `TAP` / `QUIT` 由 `AIDOGUI_SIM_PIPE=1` + stdin 是管道共同开启。
@@ -169,6 +169,12 @@ toolchain/      内置 MinGW / CMake / SDL2（不入库）
 | 位图资源 | `assets[]` | `ui/images/*.c` + `images.h` | **EEZ 位图自动转换**（PNG → LVGL C 数组） |
 | 样式 | widget `styles{}` | 页面树里的 `lv_obj_set_style_*` | **EEZ 全局样式 + 本地样式自动合并** |
 | 字体 | `fonts[]` | `lv_obj_set_style_text_font` | **EEZ 内置字体 → LVGL 内置字体** |
+| 菜单行为 | screen `menu{}` | `menu_behaviour.c` + `mvp_menus[]` | **从 IR 生成**（UP/DOWN/PUSH/BACK 统一处理，工程不再手写） |
+
+菜单按键命令由 IR 声明（`up_command` / `down_command` / `push_command` / `back_command`），
+缺省为 `UP` / `DOWN` / `PUSH` / `BACK`；未声明的命令映射成 `APP_CMD_NONE`。生成器只在 IR 有菜单时
+产出 `mvp/menu_behaviour.c`，菜单删除时会同步删除该文件。`model_on_cmd` 先调 `mvp_menu_handle()`，
+未被消费的命令才进入 `user/app_model_hooks.c`。
 
 ### 4.1 EEZ 设计 → 我们的代码（已实现）
 
