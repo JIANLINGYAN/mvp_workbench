@@ -21,6 +21,7 @@ through the ``mvp_screen_desc_t`` vtable in app_nav_table.c.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -151,6 +152,15 @@ def _custom_header() -> str:
     ])
 
 
+_LVGL_LONG_MODE = {
+    "WRAP": "LV_LABEL_LONG_WRAP",
+    "DOT": "LV_LABEL_LONG_DOT",
+    "SCROLL": "LV_LABEL_LONG_SCROLL",
+    "SCROLL_CIRCULAR": "LV_LABEL_LONG_SCROLL_CIRCULAR",
+    "CLIP": "LV_LABEL_LONG_CLIP",
+}
+
+
 def _widget_code(widget: Any, asset_symbols: dict[str, str],
                  font_symbols: dict[str, str]) -> list[str]:
     wid = _ident(widget.id)
@@ -170,15 +180,24 @@ def _widget_code(widget: Any, asset_symbols: dict[str, str],
         lines.append(f"    lv_obj_set_size(o->{wid}, {w}, {h});")
 
     text = props.get("text")
-    if text is not None:
+    if widget.type == "label":
+        # LVGL's label constructor pre-fills every label with
+        # LV_LABEL_DEFAULT_TEXT ("Text"). A label whose text the design
+        # leaves empty would therefore show a stray "Text" - right aligned
+        # in a narrow value column that reads as a random glyph in the
+        # corner of the row. Always set the text, even when it is empty.
+        literal = _c_string(str(text) if text is not None else "")
+        lines.append(f"    lv_label_set_text(o->{wid}, {literal});")
+    elif text is not None:
         literal = _c_string(str(text))
-        if widget.type == "label":
-            lines.append(f"    lv_label_set_text(o->{wid}, {literal});")
-        elif widget.type in ("button", "checkbox", "switch"):
+        if widget.type in ("button", "checkbox", "switch"):
             lines.append(
                 f"    {{{{ lv_obj_t * lbl = lv_label_create(o->{wid}); "
                 f"lv_label_set_text(lbl, {literal}); lv_obj_center(lbl); }}}}"
             )
+    long_mode = _LVGL_LONG_MODE.get(str(props.get("long_mode", "")).upper())
+    if long_mode and widget.type == "label":
+        lines.append(f"    lv_label_set_long_mode(o->{wid}, {long_mode});")
     image = props.get("image")
     if image and image in asset_symbols:
         lines.append(
@@ -210,6 +229,15 @@ def _screen_source(ir: IRProject, screen: Any) -> str:
         "    o->root = lv_obj_create(NULL);",
         "    lv_obj_set_size(o->root, SCREEN_WIDTH, SCREEN_HEIGHT);",
     ]
+    bg = str(getattr(screen, "bg_color", "") or "")
+    if bg:
+        color = bg.lstrip("#")
+        if re.fullmatch(r"[0-9A-Fa-f]{6}", color):
+            lines.append(
+                "    lv_obj_set_style_bg_color(o->root, "
+                f"lv_color_hex(0x{color.upper()}), LV_PART_MAIN);")
+            lines.append(
+                "    lv_obj_set_style_bg_opa(o->root, LV_OPA_COVER, LV_PART_MAIN);")
     for widget in screen.widgets:
         lines.extend(_widget_code(widget, asset_symbols, font_symbols))
     lines += [

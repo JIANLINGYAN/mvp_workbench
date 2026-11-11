@@ -35,6 +35,10 @@ static void screen_destroy(app_screen_id_t id)
          * subsequent click is swallowed ("only the first click works"). */
         g_need_indev_reset = true;
     }
+    /* Drop the widget handles of the screen. The view layer refreshes the
+     * display binds of EVERY screen, not only the visible one; a handle
+     * that still points into a freed widget tree is a use-after-free. */
+    if (d->zero_handles) d->zero_handles();
     if (id >= 0 && id < 64) g_alive[id] = false;
     if (g_hidden_underlay == id) g_hidden_underlay = APP_SCREEN_NONE;
 }

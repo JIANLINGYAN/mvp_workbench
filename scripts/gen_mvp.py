@@ -877,8 +877,11 @@ def write_app_io_table(mvp: Path, fields: list[dict]) -> None:
         keyed = f'"{f["keyed"]}"' if f.get("keyed") else "NULL"
         is_str = f["ctype"] == "string" or f.get("keyed")
         off = f'offsetof(app_model_t, {f["name"]})' if not f.get("keyed") else "0"
+        # A Python bool would land in the C source as "True"/"False".
+        init = f.get("init", 0)
+        init = int(bool(init)) if isinstance(init, bool) else init
         return (f'    {{ "{f["name"]}", {kind_map.get(f["ctype"], "APP_IO_FLOAT")}, '
-                f'{off}, (double){f.get("init", 0) or 0}, '
+                f'{off}, (double){init or 0}, '
                 f'{"64" if is_str else "0"}, {keyed} }},')
 
     entries = "\n".join(ent_row(f) for f in fields)
