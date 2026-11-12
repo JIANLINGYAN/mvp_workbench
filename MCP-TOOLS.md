@@ -26,7 +26,7 @@
 
 | 工具 | 作用 | 必填参数 |
 |---|---|---|
-| `create_project` | Create a new, empty LVGL .eez-project with one page, so a screen can be built from nothing (no template project needed). Fails if the file already exists. | `path` |
+| `create_project` | Create a new, empty LVGL .eez-project with one page, so a screen can be built from nothing (no template project needed). Defaults to LVGL 9.3.0, the same skeleton the Studio wizard writes. Fails if the file already exists. | `path` |
 | `create_page` | Add a page (an LVGLScreenWidget) to an .eez-project. A page becomes one IR screen and one generated LVGL screen. | `path`, `name` |
 | `delete_page` | Remove a page and everything on it from the design file. | `path`, `page` |
 | `create_widget` | Add a widget to a page. type is label / obj / button / image / slider / arc / bar / switch / checkbox / dropdown / roller / chart / textarea / led. x,y,w,h are in screen pixels. Use styles (LVGL property names) for font/colour/border. | `path`, `page`, `type` |

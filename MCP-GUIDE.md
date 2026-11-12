@@ -53,7 +53,7 @@ IDE 配置（把 `<解压目录>` 换成本包根目录，注意用正斜杠）�
 
 ```
 1  kernel_info
-2  create_project  { path: "<temp>/probe.eez-project" }
+2  create_project  { path: "<temp>/probe.eez-project" }   # 默认 LVGL 9.3.0
 3  create_page     { path, name: "HOME" }              # 可再加第二页
 4  create_widget   { path, page, type: "label", x,y,w,h, ... }
    create_widget   { ..., type: "obj" }                # 焦点框 / 行容器
@@ -78,6 +78,11 @@ IDE 配置（把 `<解压目录>` 换成本包根目录，注意用正斜杠）�
 `screen.menu.up_command / down_command / push_command / back_command` 声明，
 缺省为 `UP / DOWN / PUSH / BACK`，未声明的命令映射成 `APP_CMD_NONE`。
 `model_on_cmd` 先调 `mvp_menu_handle()`，未消费的命令才落到 `user/app_model_hooks.c`。
+
+`create_project` 默认写 LVGL **9.3.0**（与 Studio 向导一致），可用 `lvgl_version`
+选 `8.4.0 / 9.2.2 / 9.3.0 / 9.4.0 / 9.5.0`。它写出的工程骨架、页面与控件默认值
+和 Studio 界面新建的完全相同；导出前 `normalizeDesignProject()` 还会再补齐一次，
+所以 MCP 建的页面与手绘页面导出结果一致。
 
 仿真管道协议（需 `AIDOGUI_SIM_PIPE=1`，MCP 已自动设置）：
 `CMD <名>` / `SET <字段> <值>` / `STATE?` / `TAP` / `QUIT`。
@@ -109,8 +114,8 @@ IDE 配置（把 `<解压目录>` 换成本包根目录，注意用正斜杠）�
 | **`userWidgets[]`（自定义组件）进 IR** | ❌ 完全不进 IR |
 | **把 `project.json` 反灌回 EEZ 设计器** | ❌ 无此通道，数据流单向 `设计 → IR`。设计文件是 `.eez-project` |
 | **HTTP / 端口形式的 MCP** | ❌ 设计上不存在，只有 stdio |
-| `Titillium Web 14` 字形还原 | ⚠️ 比 Montserrat 14 窄约 18%；nadir9 行文字改用 `MONTSERRAT_12`，`›` 用 ASCII `>` |
-| 160×128 屏建议字号 | `MONTSERRAT_10 / _12 / _14` |
+| `Titillium Web 14` 字形还原 | ⚠️ 比 Montserrat 14 窄约 18%；窄屏行文字优先 `MONTSERRAT_12`，`›` 用 ASCII `>` |
+| 小屏（如 160×128）建议字号 | `MONTSERRAT_10 / _12 / _14` |
 
 ## 6. 排错
 
@@ -119,12 +124,13 @@ IDE 配置（把 `<解压目录>` 换成本包根目录，注意用正斜杠）�
 | `MVP kernel not found` | 设 `MVP_WORKBENCH_ROOT=<包根>`（含 `core/cli.py`），或用 `START-EEZ-MVP.bat` 启动 |
 | `cmake / python not found` | 确认包内 `toolchain/` 完整、`python` 在 PATH；MCP 会自动注入 `MINGW_HOME` / `CMAKE_HOME` / `SDL2_DIR` / `PATHEXT` |
 | `tools/list` 为空 | 在 `eez-studio/` 跑 `npm run build-src`（**不要**用 `npm run build`，会删 `build/`）；包内已预编译 |
-| EEZ Studio 打不开工程 | 只能打开 `.eez-project` 单文件；本包在 `projects/nadir9_mini/nadir9_mini.eez-project`，或双击 `START-EEZ-MVP.bat` |
+| EEZ Studio 打不开工程 | 只能打开 `.eez-project` 单文件；用 `START-EEZ-MVP.bat <路径>` 或在 Studio 里 Ctrl+O 打开 `projects/<名>/<名>.eez-project` |
 | 仿真器正在运行时 `build.ps1` 报文件占用 | 已加容错：staging 失败只告警，不影响构建结果 |
 | 点了按钮没反应 | 命令派发了但没有调度边，presenter 走 `(stay, model only)`；用 `add_navigation` 补边 |
 
-## 7. 参考工程
+## 7. 第一个工程
 
-包内 `projects/nadir9_mini/` 是完整可运行的参考答案：9 页菜单、14 命令、23 条 flow，
-`project.json` 即最终 IR。可以用 `get_project` / `get_mvp_ir` / `get_architecture`
-读它来对照自己从零建的结果；用 `RUN-NADIR9.bat` 可随时恢复标准构建。
+仓库不自带示例工程，`projects/` 初始为空。推荐先按 §3 的顺序建一个最小工程
+（一页 + 一个 label + 一个导航边），跑通 `export_mvp → run_sim → assert_state`
+后再扩展。完成后工程保留在 `projects/<名>/`，可直接用
+`START-EEZ-MVP.bat projects/<名>/<名>.eez-project` 打开继续手绘。

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Exact text width of an LVGL built-in font (Montserrat N).
 
-The design of the NADIR-9 MINI puts the row value in a right-aligned column
-and lets the label take whatever is left.  To lay that out in LVGL (which has
-no flexbox) the widths have to be known at design time - guessing them is
-what makes "Phantom Power" disappear behind the value.
+A menu row often puts its value in a right-aligned column and lets the label
+take whatever is left.  To lay that out in LVGL (which has no flexbox) the
+widths have to be known at design time - guessing them is what makes a long
+caption disappear behind the value.
 
 So this parses the very font tables LVGL uses (adv_w + the kerning classes)
 and reproduces ``lv_font_get_glyph_width`` exactly.
@@ -19,7 +19,10 @@ import re
 import sys
 from pathlib import Path
 
-FONT_DIR = Path(__file__).resolve().parent.parent / "engine" / "vendor" / "lvgl_versions" / "9.3.0" / "src" / "font"
+ROOT = Path(__file__).resolve().parent.parent
+_ACTIVE_FILE = ROOT / "engine" / "vendor" / "lvgl_active.txt"
+_ACTIVE_VERSION = _ACTIVE_FILE.read_text(encoding="utf-8").strip() if _ACTIVE_FILE.exists() else "9.3.0"
+FONT_DIR = ROOT / "engine" / "vendor" / "lvgl_versions" / _ACTIVE_VERSION / "src" / "font"
 
 
 def _block(text: str, name: str) -> str:

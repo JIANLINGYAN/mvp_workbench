@@ -6,9 +6,9 @@
     The package contains everything needed on a CLEAN Windows machine:
       * the modified EEZ Studio portable Electron app
       * the Python kernel (core/), build chain (scripts/) and C engine
-      * the bundled MinGW/CMake/SDL2 toolchain and the LVGL 9.3 source tree
+      * the bundled MinGW/CMake/SDL2 toolchain and the LVGL 9 source tree
       * the compiled front-end / MCP server and its Node dependencies
-      * the single demo project projects/nadir9_mini (IR + design + generated C)
+      * every UI project in projects/ (IR + design + generated C)
 
     Paths are all relative: the archive can be unpacked to any drive/folder.
     Directory junctions (engine/vendor/lvgl, resources/app/build|node_modules)
@@ -25,7 +25,8 @@
     (use after a previous -NoZip run).
 
 .PARAMETER Rebuild
-    Run `core.cli generate` + `core.cli build` for nadir9_mini before packing.
+    Run `core.cli generate` + `core.cli build` for every project in projects/
+    before packing.
 
 .PARAMETER ZipMethod
     auto (7-Zip when available, else bsdtar), 7z, or tar.
@@ -48,7 +49,6 @@ $WbRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $PkgName = "AIDOGUI-MVP-Workbench"
 $Dist = if ($Out) { [System.IO.Path]::GetFullPath($Out) } else { Join-Path $WbRoot "dist" }
 $Stage = Join-Path $Dist $PkgName
-$Project = "nadir9_mini"
 
 function Write-Step([string]$msg) { Write-Host "[package] $msg" }
 
@@ -117,8 +117,6 @@ function New-Archive {
 # ---------------------------------------------------------------- preflight --
 Write-Step "preflight"
 Assert-Path (Join-Path $WbRoot "core\cli.py") "Python kernel"
-Assert-Path (Join-Path $WbRoot "projects\$Project\project.json") "IR"
-Assert-Path (Join-Path $WbRoot "projects\$Project\$Project.eez-project") "design file"
 Assert-Path (Join-Path $WbRoot "EEZ-Studio-MVP\EEZ Studio.exe") "portable EEZ Studio"
 Assert-Path (Join-Path $WbRoot "eez-studio\build\mvp-bridge\mcp-server.js") "MCP server"
 Assert-Path (Join-Path $WbRoot "eez-studio\build\home\mcp-guide.js") "in-app MCP guide"
@@ -128,14 +126,21 @@ Assert-Path (Join-Path $WbRoot "toolchain\cmake\bin\cmake.exe") "CMake"
 Assert-Path (Join-Path $WbRoot "toolchain\sdl2\bin\SDL2.dll") "SDL2"
 
 if ($Rebuild) {
-    Write-Step "regenerate + build $Project"
-    Push-Location $WbRoot
-    try {
-        & python -X utf8 -m core.cli generate $Project | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw "generate failed" }
-        & python -X utf8 -m core.cli build $Project --quiet | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw "build failed" }
-    } finally { Pop-Location }
+    $projects = Get-ChildItem -LiteralPath (Join-Path $WbRoot "projects") -Directory |
+        Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName "project.json") }
+    if (-not $projects) {
+        Write-Step "no projects with project.json - nothing to rebuild"
+    }
+    foreach ($p in $projects) {
+        Write-Step "regenerate + build $($p.Name)"
+        Push-Location $WbRoot
+        try {
+            & python -X utf8 -m core.cli generate $p.Name | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "generate failed: $($p.Name)" }
+            & python -X utf8 -m core.cli build $p.Name --quiet | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "build failed: $($p.Name)" }
+        } finally { Pop-Location }
+    }
 }
 
 Assert-Path (Join-Path $WbRoot "engine\build\sim_sdl.exe") "prebuilt simulator"
@@ -162,8 +167,8 @@ New-Item -ItemType Directory -Force -Path $Stage | Out-Null
 
 Write-Step "root files"
 foreach ($rel in @(
-    "START-EEZ-MVP.bat", "RUN-NADIR9.bat",
-    "README.md", "ARCHITECTURE.md", "MCP-GUIDE.md",
+    "START-EEZ-MVP.bat",
+    "README.md", "ARCHITECTURE.md", "MCP-GUIDE.md", "MCP-TOOLS.md",
     ".gitignore", ".gitattributes"
 )) { Copy-One $rel $rel }
 
@@ -194,8 +199,8 @@ if (Test-Path -LiteralPath (Join-Path $WbRoot "engine\build\tests\transitions.cs
     Copy-One "engine\build\tests\transitions.csv" "engine\build\tests\transitions.csv"
 }
 
-Write-Step "projects/$Project (IR + design + generated C + user hooks)"
-Copy-Tree (Join-Path $WbRoot "projects\$Project") (Join-Path $Stage "projects\$Project") `
+Write-Step "projects/ (IR + design + generated C + user hooks)"
+Copy-Tree (Join-Path $WbRoot "projects") (Join-Path $Stage "projects") `
     -ExcludeDirs @("__pycache__", "build")
 
 if (-not $NoToolchain) {
@@ -235,18 +240,23 @@ $example = @"
 
 $files = Get-ChildItem -LiteralPath $Stage -Recurse -File
 $total = ($files | Measure-Object -Property Length -Sum).Sum
+$projectCount = @(
+    Get-ChildItem -LiteralPath (Join-Path $WbRoot "projects") -Directory |
+        Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName "project.json") }
+).Count
 $manifest = @(
     "AIDOGUI MVP Workbench - full rebuildable package",
     "generated : $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')",
-    "project   : $Project (160x128, 9 screens)",
+    "projects  : $projectCount",
     "files     : $($files.Count)",
     ("size      : {0:N1} MB" -f ($total / 1MB)),
     "",
     "First steps",
     "  1. Unpack the WHOLE archive (keep the folder structure).",
-    "  2. Double-click START-EEZ-MVP.bat  -> EEZ Studio opens the nadir9 design.",
-    "  3. Double-click RUN-NADIR9.bat     -> generate C, build, run the simulator.",
-    "  4. For AI/MCP: see MCP-GUIDE.md and MCP-CONFIG.example.json.",
+    "  2. Double-click START-EEZ-MVP.bat -> EEZ Studio opens (LVGL 9.3 default).",
+    "  3. Create a project in Studio, or add one through MCP, then Export MVP C.",
+    "  4. python -m core.cli generate <name>; python -m core.cli build <name>",
+    "  5. For AI/MCP: see MCP-GUIDE.md, MCP-TOOLS.md and MCP-CONFIG.example.json.",
     "",
     "Requires Windows 10/11 x64, Python 3.10+ (python on PATH), Node.js 18+.",
     "The MinGW/CMake/SDL2 toolchain and LVGL 9.3 are bundled; no download needed."

@@ -2,7 +2,7 @@
 
 > 本文件是**规范性文档**，优先于任何 UI、任何设计器的默认行为。
 > 运行与打包看 [README.md](README.md)，AI 接入看 [MCP-GUIDE.md](MCP-GUIDE.md)。
-> 本包只带一个示例工程 `projects/nadir9_mini/`，但它下面的规则是工程无关的。
+> 规则与具体工程无关；仓库本身不附带示例工程。
 
 ## 1. 定位与红线
 
@@ -30,8 +30,20 @@ EEZ Studio 只做 **UI 设计输入源**。工作台把设计转成**中立的 I
 ```
 
 因此 `project.json` **不是**设计文件：EEZ Studio 的 Open 只接受 `.eez-project`
-单文件。本包把设计文件随工程一起放在 `projects/nadir9_mini/nadir9_mini.eez-project`，
-`START-EEZ-MVP.bat` 会带它启动。
+单文件。设计文件与工程放在同一个目录：`projects/<名>/<名>.eez-project`，
+`START-EEZ-MVP.bat <该文件>` 可以直接打开它。
+
+### 两条创建路径的同一性
+
+| 层 | 唯一实现 |
+|---|---|
+| 工程/页面/控件默认值 | `eez-studio/packages/mvp-bridge/eez-defaults.ts` |
+| 导出（设计 → IR → C） | `eez-studio/packages/mvp-bridge/studio-export.ts::exportMvpFromStudio()` |
+
+Studio 工具栏 **Export MVP C** 与 MCP `export_mvp` 调用同一个导出函数；导出前
+`normalizeDesignProject()` 会把设计文件补成与 Studio 新建对象相同的形状
+（默认几何、`widgetFlags`、`*Type` 字段、按钮 caption label、LVGL 版本）。
+新工程的默认 LVGL 版本为 **9.3.0**（`DEFAULT_LVGL_VERSION`）。
 
 ## 2. 生成物的物理分层
 
@@ -119,8 +131,8 @@ void model_on_cmd_user(app_model_t * m, app_cmd_t cmd, ...) {
 
 - `scripts/build.ps1` → `detect_env.ps1`（工具链）/ `sync_project_conf.py`（色深与字体）
   / `apply_lvgl_patches.py`（LVGL 算术补丁）→ CMake → `engine/build/sim_sdl.exe`。
-- `engine/ui_import/.active_project` 指定当前工程（本包为 `nadir9_mini`）。
-  CMake 只认 `projects/<名>/{ui,mvp,user}`，按层 `GLOB` 收集生成的 `.c`。
+- `engine/ui_import/.active_project` 指定当前工程目录名（新仓库为空，导入/生成第一个
+  工程后写入）。CMake 只认 `projects/<名>/{ui,mvp,user}`，按层 `GLOB` 收集生成的 `.c`。
 - `lv_conf.h` 的 `LV_COLOR_DEPTH` 与 `LV_FONT_MONTSERRAT_*` 由构建脚本按 IR 自动同步。
 - 仿真管道：`CMD <名>` / `SET <字段> <值>` / `STATE?` / `TAP` / `QUIT`，
   需 `AIDOGUI_SIM_PIPE=1`；MCP 与 IO 面板驱动的是同一条管道。
@@ -145,5 +157,5 @@ void model_on_cmd_user(app_model_t * m, app_cmd_t cmd, ...) {
 - `userWidgets[]`（自定义组件）完全不进 IR。
 - IO 表渲染仍在 `scripts/gen_mvp.py`（由 `core/io_generator.py` 动态调用），
   是内核里唯一一处对 `scripts/` 的反向依赖。
-- `Titillium Web 14` 比 Montserrat 14 窄约 18%；nadir9 行文字用 `MONTSERRAT_12`，
-  `›` 用 ASCII `>`。
+- `Titillium Web 14` 比 Montserrat 14 窄约 18%，做窄屏行文字时优先用
+  `MONTSERRAT_12`，`›` 用 ASCII `>` 代替。

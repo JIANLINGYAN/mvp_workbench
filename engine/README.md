@@ -2,7 +2,7 @@
 
 工程无关的 C 运行时 + SDL2 宿主 + CMake 构建。由 `scripts/build.ps1|sh` 构建，
 工程相关的 C 从 `projects/<名>/{ui,mvp,user}` 挂进来。当前工程由
-`ui_import/.active_project` 指定（本包为 `nadir9_mini`）。
+`ui_import/.active_project` 指定（新仓库为空，生成第一个工程后写入）。
 
 - `sim_sdl.exe`：交互式键鼠 / 管道驱动（`AIDOGUI_SIM_PIPE=1`）
 - `sim_script.exe`：CSV 自动遍历切页并断言卸载策略
@@ -31,14 +31,15 @@ engine/
 在包根目录（不是本目录）：
 
 ```powershell
-python -m core.cli generate nadir9_mini
-python -m core.cli check    nadir9_mini
-python -m core.cli build    nadir9_mini
+python -m core.cli generate <name>
+python -m core.cli check    <name>
+python -m core.cli build    <name>
 ```
 
-或双击根目录 `RUN-NADIR9.bat` 一键完成。构建脚本会自动调用 `detect_env.ps1`
-注入随包工具链、`sync_project_conf.py` 同步 `lv_conf.h`、`apply_lvgl_patches.py`
-打 LVGL 算术补丁；产物在 `engine/build/`，`SDL2.dll` 与 exe 同目录。
+也可以用 `START-EEZ-MVP.bat` 打开 Studio，在界面里 **Export MVP C**。
+构建脚本会自动调用 `detect_env.ps1` 注入随包工具链、`sync_project_conf.py`
+同步 `lv_conf.h`、`apply_lvgl_patches.py` 打 LVGL 算术补丁；产物在
+`engine/build/`，`SDL2.dll` 与 exe 同目录。
 
 管道协议（`AIDOGUI_SIM_PIPE=1`）：
 `CMD <命令名>` / `SET <字段> <值>` / `STATE?` / `TAP` / `QUIT`。
