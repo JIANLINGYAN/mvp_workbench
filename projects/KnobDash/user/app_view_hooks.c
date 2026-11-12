@@ -1,15 +1,17 @@
 /* USER CODE - the generator creates this file once and never touches it again.
  *
- * KnobDash view layer: the live part of the cluster.
+ * KnobDash view layer: runtime-only behaviour.
  *
- * The design file gives the static layout (three screens, the ring, the ticks,
- * the rpm bars); what a designer cannot express is the simulation behind it:
+ * Static look (layout, arc range/angles, knob-less ring, fonts, colours, hint
+ * bar size) lives in the design file and is emitted into ui/. This hook only
+ * owns what a static canvas cannot show:
  *
- *   - the speed needle (the arc) eases toward a drifting target, exactly like
- *     the reference demo,
+ *   - speed easing toward a drifting target (arc value + indicator colour),
  *   - gear + rpm bars follow the speed,
- *   - the status bar clock honours the 24h / 12h setting,
- *   - the backlight setting dims the whole screen with a black overlay.
+ *   - status-bar clock (24h / 12h),
+ *   - backlight dim overlay,
+ *   - settings edit affordance colours,
+ *   - contextual hint text.
  *
  * All of it runs in the View layer, so it may touch LVGL objects and ui.h;
  * the Model stays pure C. The timer writes the Model and then asks the
@@ -135,27 +137,13 @@ static void speed_text_apply(const app_model_t * m)
     }
 }
 
-/* The ring: same 240 deg sweep as the reference (150 deg start, clockwise). */
+/* Live needle: value + indicator colour only. Range/angles/knob-off come from
+ * the design / generated ui_RIDE.c. */
 static void gauge_apply(const app_model_t * m)
 {
     lv_obj_t * arc = aidogui_ui.RIDE.arc_gauge;
     if (!alive(arc)) return;
 
-    static bool configured;
-    if (!configured) {
-        lv_arc_set_range(arc, 0, 140);
-        lv_arc_set_bg_angles(arc, 150, 30);
-        lv_arc_set_rotation(arc, 0);
-        lv_obj_set_style_arc_width(arc, 5, LV_PART_INDICATOR);
-        lv_obj_set_style_arc_rounded(arc, true, LV_PART_INDICATOR);
-        lv_obj_set_style_arc_width(arc, 5, LV_PART_MAIN);
-        lv_obj_set_style_arc_rounded(arc, true, LV_PART_MAIN);
-        lv_obj_remove_flag(arc, LV_OBJ_FLAG_CLICKABLE);
-        /* The reference ring has no handle: drop the theme's round knob so the
-         * indicator reads as a plain rounded stroke. */
-        lv_obj_remove_style(arc, NULL, LV_PART_KNOB);
-        configured = true;
-    }
     int value = m->speed;
     if (value < 0) value = 0;
     if (value > 140) value = 140;
@@ -211,34 +199,6 @@ static void hint_apply(const app_model_t * m)
     if (alive(aidogui_ui.RIDE.ride_hint)) lv_label_set_text(aidogui_ui.RIDE.ride_hint, text);
     if (alive(aidogui_ui.TRIP.trip_hint)) lv_label_set_text(aidogui_ui.TRIP.trip_hint, text);
     if (alive(aidogui_ui.SETTINGS.settings_hint)) lv_label_set_text(aidogui_ui.SETTINGS.settings_hint, text);
-
-    /* The 12 px bar clips the descenders of an 8 px line (the design was
-     * authored from the reference's 5 px hints, which LVGL cannot render).
-     * Grow the bar by two pixels at the top and keep the text inside it. */
-    lv_obj_t * bars[3] = {
-        aidogui_ui.RIDE.ride_hb,
-        aidogui_ui.TRIP.trip_hb,
-        aidogui_ui.SETTINGS.settings_hb
-    };
-    for (int i = 0; i < 3; ++i) {
-        if (!alive(bars[i])) continue;
-        if (lv_obj_get_y(bars[i]) != 106) {
-            lv_obj_set_pos(bars[i], 0, 106);
-            lv_obj_set_size(bars[i], 160, 14);
-        }
-    }
-    lv_obj_t * hints[3] = {
-        aidogui_ui.RIDE.ride_hint,
-        aidogui_ui.TRIP.trip_hint,
-        aidogui_ui.SETTINGS.settings_hint
-    };
-    for (int i = 0; i < 3; ++i) {
-        if (!alive(hints[i])) continue;
-        if (lv_obj_get_y(hints[i]) != 107) {
-            lv_obj_set_pos(hints[i], 0, 107);
-            lv_obj_set_size(hints[i], 160, 12);
-        }
-    }
 }
 
 /* Edit affordance: while a row is being adjusted the reference turns it

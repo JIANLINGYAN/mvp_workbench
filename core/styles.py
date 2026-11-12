@@ -7,14 +7,19 @@ A style property becomes::
 
     lv_obj_set_style_<prop>(<obj>, <value>, <selector>)
 
-where the selector is ``LV_PART_MAIN`` plus the widget state. States other
+where the selector is ``LV_PART_<part>`` plus the widget state. States other
 than DEFAULT use ``LV_STATE_*``, so a pressed button can have its own colour.
+
+IR style shapes accepted:
+
+* legacy flat: ``{ "DEFAULT": { "bg_color": ... } }``  (= MAIN.DEFAULT)
+* part-aware:  ``{ "MAIN": { "DEFAULT": {...} }, "INDICATOR": { "DEFAULT": {...} } }``
 """
 
 from __future__ import annotations
 
 import re
-from typing import Any
+from typing import Any, Iterator
 
 # EEZ property name -> LVGL setter suffix. Only the names that differ.
 SETTER_ALIASES = {
@@ -42,7 +47,12 @@ ENUM_PREFIX = {
     "base_dir": "LV_BASE_DIR_",
     "blend_mode": "LV_BLEND_MODE_",
     "line_rounded": "LV_STROKE_ROUND_",
-    "arc_rounded": "LV_ARC_ROUND_",
+}
+
+# Boolean style props (true/false -> true/false in C).
+BOOL_PROPS = {
+    "arc_rounded",
+    "line_rounded",
 }
 
 # Properties whose value is a colour.
@@ -55,7 +65,7 @@ COLOR_PROPS = {
 OPACITY_PROPS = {
     "bg_opa", "text_opa", "border_opa", "outline_opa", "shadow_opa", "opa",
     "opa_layered", "image_opa", "image_recolor_opa", "bg_main_opa",
-    "bg_grad_opa", "text_outline_stroke_opa",
+    "bg_grad_opa", "text_outline_stroke_opa", "arc_opa",
 }
 
 # EEZ state name -> LVGL state constant.
@@ -64,6 +74,7 @@ STATE_CONSTANTS = {
     "PRESSED": "LV_STATE_PRESSED",
     "CHECKED": "LV_STATE_CHECKED",
     "FOCUS": "LV_STATE_FOCUSED",
+    "FOCUSED": "LV_STATE_FOCUSED",
     "FOCUS_KEY": "LV_STATE_FOCUS_KEY",
     "HOVER": "LV_STATE_HOVERED",
     "DISABLED": "LV_STATE_DISABLED",
@@ -73,6 +84,18 @@ STATE_CONSTANTS = {
     "USER_2": "LV_STATE_USER_2",
     "USER_3": "LV_STATE_USER_3",
     "USER_4": "LV_STATE_USER_4",
+}
+
+PART_CONSTANTS = {
+    "MAIN": "LV_PART_MAIN",
+    "SCROLLBAR": "LV_PART_SCROLLBAR",
+    "INDICATOR": "LV_PART_INDICATOR",
+    "KNOB": "LV_PART_KNOB",
+    "SELECTED": "LV_PART_SELECTED",
+    "ITEMS": "LV_PART_ITEMS",
+    "TICKS": "LV_PART_TICKS",
+    "CURSOR": "LV_PART_CURSOR",
+    "TEXTAREA_PLACEHOLDER": "LV_PART_TEXTAREA_PLACEHOLDER",
 }
 
 # Colours EEZ can name. LVGL only takes hex, so named colours are mapped.
@@ -124,6 +147,17 @@ def _number_expr(value: Any) -> str | None:
     return repr(number)
 
 
+def _bool_expr(value: Any) -> str | None:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    text = str(value).strip().lower()
+    if text in ("true", "1", "yes"):
+        return "true"
+    if text in ("false", "0", "no"):
+        return "false"
+    return None
+
+
 def value_expr(prop: str, value: Any, fonts: dict[str, str]) -> str | None:
     """C expression for one style property value."""
     if prop == "text_font":
@@ -149,6 +183,9 @@ def value_expr(prop: str, value: Any, fonts: dict[str, str]) -> str | None:
             return None
         return f"(lv_opa_t)({number})"
 
+    if prop in BOOL_PROPS:
+        return _bool_expr(value)
+
     prefix = ENUM_PREFIX.get(prop)
     if prefix:
         text = str(value).strip()
@@ -170,12 +207,58 @@ def value_expr(prop: str, value: Any, fonts: dict[str, str]) -> str | None:
     return None
 
 
-def selector_expr(state: str) -> str:
-    """LVGL style selector for a widget state."""
+def expand_pad_all(props: dict[str, Any]) -> dict[str, Any]:
+    """Expand pad_all into the four pad_* properties LVGL / EEZ share."""
+    if not isinstance(props, dict) or "pad_all" not in props:
+        return props
+    out = dict(props)
+    value = out.pop("pad_all")
+    for key in ("pad_top", "pad_bottom", "pad_left", "pad_right"):
+        if key not in out:
+            out[key] = value
+    return out
+
+
+def _is_part_aware(styles: dict[str, Any]) -> bool:
+    for key, bucket in styles.items():
+        if str(key).upper() not in PART_CONSTANTS:
+            continue
+        if not isinstance(bucket, dict):
+            continue
+        for state_props in bucket.values():
+            if isinstance(state_props, dict):
+                return True
+    return False
+
+
+def iter_style_rows(
+    styles: dict[str, Any] | None,
+) -> Iterator[tuple[str, str, dict[str, Any]]]:
+    """Yield (part, state, props) from legacy or part-aware IR styles."""
+    if not isinstance(styles, dict):
+        return
+    if _is_part_aware(styles):
+        for part, states in styles.items():
+            if not isinstance(states, dict):
+                continue
+            for state, props in states.items():
+                if not isinstance(props, dict):
+                    continue
+                yield str(part).upper(), str(state).upper(), expand_pad_all(props)
+        return
+    for state, props in styles.items():
+        if not isinstance(props, dict):
+            continue
+        yield "MAIN", str(state).upper(), expand_pad_all(props)
+
+
+def selector_expr(state: str, part: str = "MAIN") -> str:
+    """LVGL style selector for a widget part + state."""
+    part_const = PART_CONSTANTS.get(part.upper(), "LV_PART_MAIN")
     const = STATE_CONSTANTS.get(state.upper(), "")
     if not const:
-        return "LV_PART_MAIN"
-    return f"LV_PART_MAIN | {const}"
+        return part_const
+    return f"{part_const} | {const}"
 
 
 def style_statements(
@@ -185,11 +268,8 @@ def style_statements(
 ) -> list[str]:
     """C statements applying a widget's styles to an LVGL object."""
     out: list[str] = []
-    for state in sorted(styles.keys()):
-        props = styles.get(state) or {}
-        if not isinstance(props, dict):
-            continue
-        selector = selector_expr(state)
+    for part, state, props in iter_style_rows(styles):
+        selector = selector_expr(state, part)
         for prop in sorted(props.keys()):
             value = props.get(prop)
             setter = SETTER_ALIASES.get(prop, prop)

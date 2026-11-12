@@ -164,7 +164,7 @@
       "on": "UP",
       "to": "TRIP",
       "policy": "DEL",
-      "src": "user",
+      "src": "eez",
       "widget": ""
     },
     {
@@ -172,7 +172,7 @@
       "on": "DOWN",
       "to": "SETTINGS",
       "policy": "DEL",
-      "src": "user",
+      "src": "eez",
       "widget": ""
     },
     {
@@ -180,7 +180,7 @@
       "on": "PUSH",
       "to": "SETTINGS",
       "policy": "DEL",
-      "src": "user",
+      "src": "eez",
       "widget": ""
     },
     {
@@ -188,7 +188,7 @@
       "on": "UP",
       "to": "SETTINGS",
       "policy": "DEL",
-      "src": "user",
+      "src": "eez",
       "widget": ""
     },
     {
@@ -196,7 +196,7 @@
       "on": "DOWN",
       "to": "RIDE",
       "policy": "DEL",
-      "src": "user",
+      "src": "eez",
       "widget": ""
     },
     {
@@ -204,7 +204,7 @@
       "on": "PUSH",
       "to": "SETTINGS",
       "policy": "DEL",
-      "src": "user",
+      "src": "eez",
       "widget": ""
     },
     {
@@ -212,7 +212,7 @@
       "on": "BACK",
       "to": "RIDE",
       "policy": "DEL",
-      "src": "user",
+      "src": "eez",
       "widget": ""
     }
   ],

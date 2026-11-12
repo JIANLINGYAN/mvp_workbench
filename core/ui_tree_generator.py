@@ -160,6 +160,57 @@ _LVGL_LONG_MODE = {
 }
 
 
+def _size_expr(value: Any, unit: Any) -> str:
+    if str(unit or "").lower() == "content":
+        return "LV_SIZE_CONTENT"
+    try:
+        return str(max(1, int(value)))
+    except (TypeError, ValueError):
+        return "1"
+
+
+def _arc_geometry(obj: str, props: dict[str, Any]) -> list[str]:
+    """Emit lv_arc_set_* from IR props authored in the design file."""
+    lines: list[str] = []
+    if "min" in props or "max" in props:
+        try:
+            lo = int(props.get("min", 0))
+            hi = int(props.get("max", 100))
+            lines.append(f"    lv_arc_set_range({obj}, {lo}, {hi});")
+        except (TypeError, ValueError):
+            pass
+    if "bg_start_angle" in props or "bg_end_angle" in props:
+        try:
+            start = int(props.get("bg_start_angle", 135))
+            end = int(props.get("bg_end_angle", 45))
+            lines.append(f"    lv_arc_set_bg_angles({obj}, {start}, {end});")
+        except (TypeError, ValueError):
+            pass
+    if props.get("use_angle") and ("start_angle" in props or "end_angle" in props):
+        try:
+            start = int(props.get("start_angle", 135))
+            end = int(props.get("end_angle", 45))
+            lines.append(f"    lv_arc_set_angles({obj}, {start}, {end});")
+        except (TypeError, ValueError):
+            pass
+    if "rotation" in props:
+        try:
+            lines.append(f"    lv_arc_set_rotation({obj}, {int(props['rotation'])});")
+        except (TypeError, ValueError):
+            pass
+    if "value" in props:
+        try:
+            lines.append(f"    lv_arc_set_value({obj}, {int(props['value'])});")
+        except (TypeError, ValueError):
+            pass
+    mode = str(props.get("mode", "")).strip().upper()
+    if mode in ("NORMAL", "SYMMETRICAL", "REVERSE"):
+        lines.append(f"    lv_arc_set_mode({obj}, LV_ARC_MODE_{mode});")
+    if "clickable" in props and not props["clickable"]:
+        lines.append(f"    lv_obj_remove_flag({obj}, LV_OBJ_FLAG_CLICKABLE);")
+    return lines
+
+
 def _widget_code(widget: Any, asset_symbols: dict[str, str],
                  font_symbols: dict[str, str]) -> list[str]:
     wid = _ident(widget.id)
@@ -174,8 +225,8 @@ def _widget_code(widget: Any, asset_symbols: dict[str, str],
         y = int(props.get("y", 0))
         lines.append(f"    lv_obj_set_pos(o->{wid}, {x}, {y});")
     if "w" in props or "h" in props:
-        w = max(1, int(props.get("w", 0)))
-        h = max(1, int(props.get("h", 0)))
+        w = _size_expr(props.get("w", 0), props.get("width_unit"))
+        h = _size_expr(props.get("h", 0), props.get("height_unit"))
         lines.append(f"    lv_obj_set_size(o->{wid}, {w}, {h});")
 
     text = props.get("text")
@@ -201,6 +252,8 @@ def _widget_code(widget: Any, asset_symbols: dict[str, str],
     if image and image in asset_symbols:
         lines.append(
             f"    lv_image_set_src(o->{wid}, &{asset_symbols[image]});")
+    if widget.type == "arc":
+        lines.extend(_arc_geometry(f"o->{wid}", props))
     # Styles (colours, fonts, alignment, ...) come from the design file.
     lines.extend(style_statements(f"o->{wid}", getattr(widget, "styles", {}) or {},
                                   font_symbols))

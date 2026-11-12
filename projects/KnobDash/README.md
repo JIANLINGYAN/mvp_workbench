@@ -106,17 +106,51 @@ set_sensor_value {device:"fuel_sensor", value:42}  -> SET fuel 42
 > （以及 `fields`/`flows` 投影），必须把现有内容一起传进去 ——
 > `mcp-steps/steps-io-contract.json` 就是这么做的；只传 `{version,id,inputs}` 会把外设冲掉。
 
-## 6. 生成层 vs 手写层
+## 6. 设计态 = 运行态（一致性保证）
+
+早期版本里「EEZ Studio 画布看到的」和「SDL 仿真看到的」不一致：样式/弧线几何只存在于
+运行时用户代码里，Flow 面板也是空的。现在**设计文件本身就是唯一的外观与行为真源**：
+
+| 项目 | 落点 | 校验 |
+|---|---|---|
+| 尺寸 | 每个控件都是显式 px（`widthUnit/heightUnit = px`），画布与 C 用同一个盒 | `design-parity` 检查 `lv_obj_set_size` |
+| 样式 | part 级（`MAIN` / `INDICATOR` / `KNOB`）× state，`pad_all` 展开成四边 | 颜色/字体逐项比对生成 C |
+| 弧线 | `rangeMin/rangeMax/value/bgStartAngle/bgEndAngle/startAngle/endAngle/useAngle/rotation` + `knob=false` | 比对 `lv_arc_set_range/_bg_angles/_angles/_value` |
+| 事件流 | `userPages[].components`（InputAction → changeScreen）+ `connectionLines` | IR 7 条边 ↔ 设计 7 条边、4 个命令 |
+| 文本 | 标签文本、`text_align` 在固定盒内对齐 | 解码 C 字面量逐字比对 |
+
+```powershell
+node tools/design-parity.mjs KnobDash        # 266 项设计 ↔ IR ↔ C 比对
+powershell -File tools/run-knobdash-verify.ps1   # 一条命令跑完重建/迁移/导出/编译/仿真/校验
+```
+
+改过 MCP 工具（`eez-studio/packages/mvp-bridge/*.ts`）之后**必须**执行
+`scripts\sync-bridge.ps1`：它跑 `npm run build-src` 并把编译产物同步到
+`EEZ-Studio-MVP/resources/app/build/mvp-bridge/`，否则便携版 Studio 仍在用旧 bridge。
+
+手动验收（2 分钟）：`START-EEZ-MVP.bat projects\KnobDash\KnobDash.eez-project`
+
+1. RIDE 页的环形应是 240° 开口、**无旋钮**、青色指示条，刻度/档位/RPM 条与 `shots/ride.png` 同构；
+2. Flow 面板应能看到 4 个命令动作与 7 条 `InputAction → changeScreen` 连线；
+3. SETTINGS 的焦点框、三行布局与 SDL 一致。
+
+仍属**运行时**的部分（画布只显示空闲帧）：速度缓动、时钟走秒、背光遮罩、提示文案随状态变化。
+画布的空闲帧（`0 km/h` / `N`）与仿真启动帧一致，这是刻意的。
+
+## 7. 生成层 vs 手写层
 
 | 层 | 文件 | 负责 |
 |---|---|---|
-| IR 生成 | `project.json → mvp/*`、`ui/*` | 页面结构、样式、菜单焦点/调整规则、display binds |
-| 用户代码 | `user/app_view_hooks.c` | 速度仿真（弧线 + 数字 + 档位 + RPM 条）、时钟（24h/12h）、背光遮罩、提示文案、编辑态黄色高亮 |
+| 设计文件 | `KnobDash.eez-project` | 静态外观真源（含 arc 量程/角度、INDICATOR/KNOB 样式、Flow 导航图） |
+| IR 生成 | `project.json → mvp/*`、`ui/*` | 页面结构、样式、arc 几何、菜单焦点/调整规则、display binds |
+| 用户代码 | `user/app_view_hooks.c` | **仅运行时**：速度缓动（arc value + 指示色）、档位/RPM、时钟、背光遮罩、提示文案、编辑态高亮 |
 | 用户代码 | `user/app_model_hooks.c` | 进入 SETTINGS 时复位焦点、离开时退出编辑态 |
 
 用户代码只落在 `user/`，`python -m core.cli generate KnobDash` 重生成骨架时不会被覆盖。
 
-## 7. 验证结果
+**设计态 vs 运行态（诚实边界）**：Studio 画布与 SDL 的静态构图应对齐（状态栏、11 刻度、档位、5 根 RPM、三行菜单、焦点框、240° 无旋钮环）。画布用 `field.init` / `previewValue` 显示代表值；速度缓动、时钟跳动、背光遮罩、提示文案切换只存在于仿真。`add_mvp_command` / `add_navigation` 会双写进 EEZ Flow（InputAction → changeScreen），可用 `get_flow` 读回。
+
+## 8. 验证结果
 
 - `python -m core.cli validate KnobDash` → `valid: true`
 - `python -m core.cli check KnobDash` → `valid: true`（单向依赖 `port → view → nav → presenter → model → domain`）
@@ -125,7 +159,7 @@ set_sensor_value {device:"fuel_sensor", value:42}  -> SET fuel 42
   进入调整 → `units` 0→1 → BACK 回 RIDE → 再次进入 SETTINGS（焦点复位 0）→ 调整背光 80→70
 - 截图：`shots/`（160×120 原始 + `zoom_*.png` 3 倍最近邻放大）
 
-## 8. 已知差异（都是平台能力边界，不是缺陷）
+## 9. 已知差异（都是平台能力边界，不是缺陷）
 
 | 网页版 | 本工程 | 原因 |
 |---|---|---|
@@ -136,7 +170,7 @@ set_sensor_value {device:"fuel_sensor", value:42}  -> SET fuel 42
 | 触摸/点击 | 只走旋钮命令 | 本示例聚焦编码器；要加触摸用 `bind_widget_event`（CLICKED → PUSH 等） |
 | 页面循环 0→1→2→0 | SETTINGS 上旋钮被菜单消费，不翻页 | 与网页版一致（SETTINGS 上旋钮用于选行/调值） |
 
-## 9. 目录
+## 10. 目录
 
 ```
 KnobDash/

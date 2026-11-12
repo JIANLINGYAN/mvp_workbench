@@ -154,9 +154,9 @@
         "cls": "obj",
         "parent": "root",
         "x": 0,
-        "y": 108,
+        "y": 106,
         "w": 160,
-        "h": 12,
+        "h": 14,
         "text": "ride_hb"
       },
       "ride_time": {
@@ -184,13 +184,13 @@
         "y": 0,
         "w": 60,
         "h": 11,
-        "text": "FUEL 78%"
+        "text": "FUEL 78%%"
       },
       "ride_hint": {
         "cls": "label",
         "parent": "root",
         "x": 0,
-        "y": 108,
+        "y": 107,
         "w": 160,
         "h": 12,
         "text": "ROTATE: PAGE   ENTER: SETTINGS"
@@ -408,9 +408,9 @@
         "cls": "obj",
         "parent": "root",
         "x": 0,
-        "y": 108,
+        "y": 106,
         "w": 160,
-        "h": 12,
+        "h": 14,
         "text": "trip_hb"
       },
       "trip_time": {
@@ -444,7 +444,7 @@
         "cls": "label",
         "parent": "root",
         "x": 0,
-        "y": 108,
+        "y": 107,
         "w": 160,
         "h": 12,
         "text": "ROTATE: PAGE   ENTER: SETTINGS"
@@ -501,7 +501,7 @@
         "y": 35,
         "w": 64,
         "h": 16,
-        "text": "1:42"
+        "text": "1.7"
       },
       "tile_avg": {
         "cls": "obj",
@@ -528,7 +528,7 @@
         "y": 79,
         "w": 64,
         "h": 16,
-        "text": "48"
+        "text": "48 km/h"
       },
       "tile_fuel": {
         "cls": "obj",
@@ -572,9 +572,9 @@
         "cls": "obj",
         "parent": "root",
         "x": 0,
-        "y": 108,
+        "y": 106,
         "w": 160,
-        "h": 12,
+        "h": 14,
         "text": "settings_hb"
       },
       "settings_time": {
@@ -608,7 +608,7 @@
         "cls": "label",
         "parent": "root",
         "x": 0,
-        "y": 108,
+        "y": 107,
         "w": 160,
         "h": 12,
         "text": "ROTATE: SELECT   ENTER: EDIT   ESC: BACK"
@@ -638,7 +638,7 @@
         "y": 26,
         "w": 46,
         "h": 14,
-        "text": "80%"
+        "text": "80%%"
       },
       "row_units": {
         "cls": "obj",

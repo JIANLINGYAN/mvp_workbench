@@ -3,7 +3,7 @@
   "project": "KnobDash",
   "source": {
     "tool": "editor",
-    "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/KnobDash/KnobDash.eez-project",
+    "path": "projects/KnobDash/KnobDash.eez-project",
     "lvgl_version": "9.3.0",
     "color_depth": 32
   },
@@ -28,23 +28,30 @@
             "y": 0,
             "w": 160,
             "h": 11,
-            "text": "ride_sb"
+            "text": "ride_sb",
+            "clickable": true
           },
           "source_props": {
             "x": 0,
             "y": 0,
             "w": 160,
             "h": 11,
-            "text": "ride_sb"
+            "text": "ride_sb",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#0a0f16",
-              "border_width": 1,
-              "border_side": "BOTTOM",
-              "border_color": "#161d27",
-              "radius": 0,
-              "pad_all": 0
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#0a0f16",
+                "border_width": 1,
+                "border_side": "BOTTOM",
+                "border_color": "#161d27",
+                "radius": 0,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0
+              }
             }
           },
           "editable": true
@@ -55,26 +62,33 @@
           "label": "ride_hb",
           "props": {
             "x": 0,
-            "y": 108,
+            "y": 106,
             "w": 160,
-            "h": 12,
-            "text": "ride_hb"
+            "h": 14,
+            "text": "ride_hb",
+            "clickable": true
           },
           "source_props": {
             "x": 0,
-            "y": 108,
+            "y": 106,
             "w": 160,
-            "h": 12,
-            "text": "ride_hb"
+            "h": 14,
+            "text": "ride_hb",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#0a0f16",
-              "border_width": 1,
-              "border_side": "TOP",
-              "border_color": "#161d27",
-              "radius": 0,
-              "pad_all": 0
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#0a0f16",
+                "border_width": 1,
+                "border_side": "TOP",
+                "border_color": "#161d27",
+                "radius": 0,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0
+              }
             }
           },
           "editable": true
@@ -100,9 +114,11 @@
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_8",
-              "text_color": "#7d8b9c"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_8",
+                "text_color": "#7d8b9c"
+              }
             }
           },
           "editable": true
@@ -128,10 +144,12 @@
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_8",
-              "text_color": "#4a5868",
-              "text_align": "CENTER"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_8",
+                "text_color": "#4a5868",
+                "text_align": "CENTER"
+              }
             }
           },
           "editable": true
@@ -139,13 +157,13 @@
         {
           "id": "ride_fuel",
           "type": "label",
-          "label": "FUEL 78%",
+          "label": "FUEL 78%%",
           "props": {
             "x": 96,
             "y": 0,
             "w": 60,
             "h": 11,
-            "text": "FUEL 78%",
+            "text": "FUEL 78%%",
             "long_mode": "WRAP"
           },
           "source_props": {
@@ -153,14 +171,16 @@
             "y": 0,
             "w": 60,
             "h": 11,
-            "text": "FUEL 78%",
+            "text": "FUEL 78%%",
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_8",
-              "text_color": "#7d8b9c",
-              "text_align": "RIGHT"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_8",
+                "text_color": "#7d8b9c",
+                "text_align": "RIGHT"
+              }
             }
           },
           "editable": true
@@ -171,7 +191,7 @@
           "label": "ROTATE: PAGE   ENTER: SETTINGS",
           "props": {
             "x": 0,
-            "y": 108,
+            "y": 107,
             "w": 160,
             "h": 12,
             "text": "ROTATE: PAGE   ENTER: SETTINGS",
@@ -179,17 +199,19 @@
           },
           "source_props": {
             "x": 0,
-            "y": 108,
+            "y": 107,
             "w": 160,
             "h": 12,
             "text": "ROTATE: PAGE   ENTER: SETTINGS",
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_8",
-              "text_color": "#465465",
-              "text_align": "CENTER"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_8",
+                "text_color": "#465465",
+                "text_align": "CENTER"
+              }
             }
           },
           "editable": true
@@ -203,22 +225,67 @@
             "y": 21,
             "w": 76,
             "h": 76,
-            "text": "arc_gauge"
+            "text": "arc_gauge",
+            "min": 0,
+            "max": 140,
+            "value": 58,
+            "mode": "NORMAL",
+            "bg_start_angle": 150,
+            "bg_end_angle": 30,
+            "start_angle": 150,
+            "end_angle": 30,
+            "rotation": 0,
+            "use_angle": true,
+            "clickable": false
           },
           "source_props": {
             "x": 14,
             "y": 21,
             "w": 76,
             "h": 76,
-            "text": "arc_gauge"
+            "text": "arc_gauge",
+            "min": 0,
+            "max": 140,
+            "value": 58,
+            "mode": "NORMAL",
+            "bg_start_angle": 150,
+            "bg_end_angle": 30,
+            "start_angle": 150,
+            "end_angle": 30,
+            "rotation": 0,
+            "use_angle": true,
+            "clickable": false
           },
           "styles": {
-            "DEFAULT": {
-              "arc_width": 5,
-              "arc_color": "#17202b",
-              "bg_opa": "LV_OPA_TRANSP",
-              "border_width": 0,
-              "pad_all": 0
+            "MAIN": {
+              "DEFAULT": {
+                "arc_width": 5,
+                "arc_color": "#17202b",
+                "arc_rounded": true,
+                "bg_opa": "LV_OPA_TRANSP",
+                "border_width": 0,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0
+              }
+            },
+            "INDICATOR": {
+              "DEFAULT": {
+                "arc_width": 5,
+                "arc_rounded": true,
+                "arc_color": "#00d4ff"
+              }
+            },
+            "KNOB": {
+              "DEFAULT": {
+                "opa": 0,
+                "bg_opa": "LV_OPA_TRANSP",
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0
+              }
             }
           },
           "editable": true
@@ -232,22 +299,29 @@
             "y": 78,
             "w": 1,
             "h": 6,
-            "text": "tick0"
+            "text": "tick0",
+            "clickable": true
           },
           "source_props": {
             "x": 14,
             "y": 78,
             "w": 1,
             "h": 6,
-            "text": "tick0"
+            "text": "tick0",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#46586c",
-              "radius": 0,
-              "border_width": 0,
-              "pad_all": 0,
-              "transform_angle": 600
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#46586c",
+                "radius": 0,
+                "border_width": 0,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0,
+                "transform_angle": 600
+              }
             }
           },
           "editable": true
@@ -261,22 +335,29 @@
             "y": 60,
             "w": 1,
             "h": 6,
-            "text": "tick1"
+            "text": "tick1",
+            "clickable": true
           },
           "source_props": {
             "x": 9,
             "y": 60,
             "w": 1,
             "h": 6,
-            "text": "tick1"
+            "text": "tick1",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#2b3745",
-              "radius": 0,
-              "border_width": 0,
-              "pad_all": 0,
-              "transform_angle": 840
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#2b3745",
+                "radius": 0,
+                "border_width": 0,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0,
+                "transform_angle": 840
+              }
             }
           },
           "editable": true
@@ -290,22 +371,29 @@
             "y": 43,
             "w": 1,
             "h": 6,
-            "text": "tick2"
+            "text": "tick2",
+            "clickable": true
           },
           "source_props": {
             "x": 11,
             "y": 43,
             "w": 1,
             "h": 6,
-            "text": "tick2"
+            "text": "tick2",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#46586c",
-              "radius": 0,
-              "border_width": 0,
-              "pad_all": 0,
-              "transform_angle": 1080
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#46586c",
+                "radius": 0,
+                "border_width": 0,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0,
+                "transform_angle": 1080
+              }
             }
           },
           "editable": true
@@ -319,22 +407,29 @@
             "y": 27,
             "w": 1,
             "h": 6,
-            "text": "tick3"
+            "text": "tick3",
+            "clickable": true
           },
           "source_props": {
             "x": 20,
             "y": 27,
             "w": 1,
             "h": 6,
-            "text": "tick3"
+            "text": "tick3",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#2b3745",
-              "radius": 0,
-              "border_width": 0,
-              "pad_all": 0,
-              "transform_angle": 1320
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#2b3745",
+                "radius": 0,
+                "border_width": 0,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0,
+                "transform_angle": 1320
+              }
             }
           },
           "editable": true
@@ -348,22 +443,29 @@
             "y": 17,
             "w": 1,
             "h": 6,
-            "text": "tick4"
+            "text": "tick4",
+            "clickable": true
           },
           "source_props": {
             "x": 34,
             "y": 17,
             "w": 1,
             "h": 6,
-            "text": "tick4"
+            "text": "tick4",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#46586c",
-              "radius": 0,
-              "border_width": 0,
-              "pad_all": 0,
-              "transform_angle": 1560
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#46586c",
+                "radius": 0,
+                "border_width": 0,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0,
+                "transform_angle": 1560
+              }
             }
           },
           "editable": true
@@ -377,22 +479,29 @@
             "y": 13,
             "w": 1,
             "h": 6,
-            "text": "tick5"
+            "text": "tick5",
+            "clickable": true
           },
           "source_props": {
             "x": 51,
             "y": 13,
             "w": 1,
             "h": 6,
-            "text": "tick5"
+            "text": "tick5",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#2b3745",
-              "radius": 0,
-              "border_width": 0,
-              "pad_all": 0,
-              "transform_angle": 1800
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#2b3745",
+                "radius": 0,
+                "border_width": 0,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0,
+                "transform_angle": 1800
+              }
             }
           },
           "editable": true
@@ -406,22 +515,29 @@
             "y": 17,
             "w": 1,
             "h": 6,
-            "text": "tick6"
+            "text": "tick6",
+            "clickable": true
           },
           "source_props": {
             "x": 69,
             "y": 17,
             "w": 1,
             "h": 6,
-            "text": "tick6"
+            "text": "tick6",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#46586c",
-              "radius": 0,
-              "border_width": 0,
-              "pad_all": 0,
-              "transform_angle": 2040
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#46586c",
+                "radius": 0,
+                "border_width": 0,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0,
+                "transform_angle": 2040
+              }
             }
           },
           "editable": true
@@ -435,22 +551,29 @@
             "y": 27,
             "w": 1,
             "h": 6,
-            "text": "tick7"
+            "text": "tick7",
+            "clickable": true
           },
           "source_props": {
             "x": 83,
             "y": 27,
             "w": 1,
             "h": 6,
-            "text": "tick7"
+            "text": "tick7",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#2b3745",
-              "radius": 0,
-              "border_width": 0,
-              "pad_all": 0,
-              "transform_angle": 2280
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#2b3745",
+                "radius": 0,
+                "border_width": 0,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0,
+                "transform_angle": 2280
+              }
             }
           },
           "editable": true
@@ -464,22 +587,29 @@
             "y": 43,
             "w": 1,
             "h": 6,
-            "text": "tick8"
+            "text": "tick8",
+            "clickable": true
           },
           "source_props": {
             "x": 92,
             "y": 43,
             "w": 1,
             "h": 6,
-            "text": "tick8"
+            "text": "tick8",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#46586c",
-              "radius": 0,
-              "border_width": 0,
-              "pad_all": 0,
-              "transform_angle": 2520
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#46586c",
+                "radius": 0,
+                "border_width": 0,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0,
+                "transform_angle": 2520
+              }
             }
           },
           "editable": true
@@ -493,22 +623,29 @@
             "y": 60,
             "w": 1,
             "h": 6,
-            "text": "tick9"
+            "text": "tick9",
+            "clickable": true
           },
           "source_props": {
             "x": 94,
             "y": 60,
             "w": 1,
             "h": 6,
-            "text": "tick9"
+            "text": "tick9",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#2b3745",
-              "radius": 0,
-              "border_width": 0,
-              "pad_all": 0,
-              "transform_angle": 2760
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#2b3745",
+                "radius": 0,
+                "border_width": 0,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0,
+                "transform_angle": 2760
+              }
             }
           },
           "editable": true
@@ -522,22 +659,29 @@
             "y": 77,
             "w": 1,
             "h": 6,
-            "text": "tick10"
+            "text": "tick10",
+            "clickable": true
           },
           "source_props": {
             "x": 89,
             "y": 77,
             "w": 1,
             "h": 6,
-            "text": "tick10"
+            "text": "tick10",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#46586c",
-              "radius": 0,
-              "border_width": 0,
-              "pad_all": 0,
-              "transform_angle": 3000
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#46586c",
+                "radius": 0,
+                "border_width": 0,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0,
+                "transform_angle": 3000
+              }
             }
           },
           "editable": true
@@ -563,10 +707,12 @@
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_26",
-              "text_color": "#ffffff",
-              "text_align": "CENTER"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_26",
+                "text_color": "#ffffff",
+                "text_align": "CENTER"
+              }
             }
           },
           "editable": true
@@ -592,10 +738,12 @@
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_8",
-              "text_color": "#5a6a7e",
-              "text_align": "CENTER"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_8",
+                "text_color": "#5a6a7e",
+                "text_align": "CENTER"
+              }
             }
           },
           "editable": true
@@ -621,10 +769,12 @@
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_20",
-              "text_color": "#00d4ff",
-              "text_align": "CENTER"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_20",
+                "text_color": "#00d4ff",
+                "text_align": "CENTER"
+              }
             }
           },
           "editable": true
@@ -650,10 +800,12 @@
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_8",
-              "text_color": "#4a5868",
-              "text_align": "CENTER"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_8",
+                "text_color": "#4a5868",
+                "text_align": "CENTER"
+              }
             }
           },
           "editable": true
@@ -667,21 +819,28 @@
             "y": 87,
             "w": 26,
             "h": 4,
-            "text": "rpm0"
+            "text": "rpm0",
+            "clickable": true
           },
           "source_props": {
             "x": 118,
             "y": 87,
             "w": 26,
             "h": 4,
-            "text": "rpm0"
+            "text": "rpm0",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#17202b",
-              "radius": 1,
-              "border_width": 0,
-              "pad_all": 0
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#17202b",
+                "radius": 1,
+                "border_width": 0,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0
+              }
             }
           },
           "editable": true
@@ -695,21 +854,28 @@
             "y": 81,
             "w": 26,
             "h": 4,
-            "text": "rpm1"
+            "text": "rpm1",
+            "clickable": true
           },
           "source_props": {
             "x": 118,
             "y": 81,
             "w": 26,
             "h": 4,
-            "text": "rpm1"
+            "text": "rpm1",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#17202b",
-              "radius": 1,
-              "border_width": 0,
-              "pad_all": 0
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#17202b",
+                "radius": 1,
+                "border_width": 0,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0
+              }
             }
           },
           "editable": true
@@ -723,21 +889,28 @@
             "y": 75,
             "w": 26,
             "h": 4,
-            "text": "rpm2"
+            "text": "rpm2",
+            "clickable": true
           },
           "source_props": {
             "x": 118,
             "y": 75,
             "w": 26,
             "h": 4,
-            "text": "rpm2"
+            "text": "rpm2",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#17202b",
-              "radius": 1,
-              "border_width": 0,
-              "pad_all": 0
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#17202b",
+                "radius": 1,
+                "border_width": 0,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0
+              }
             }
           },
           "editable": true
@@ -751,21 +924,28 @@
             "y": 69,
             "w": 26,
             "h": 4,
-            "text": "rpm3"
+            "text": "rpm3",
+            "clickable": true
           },
           "source_props": {
             "x": 118,
             "y": 69,
             "w": 26,
             "h": 4,
-            "text": "rpm3"
+            "text": "rpm3",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#17202b",
-              "radius": 1,
-              "border_width": 0,
-              "pad_all": 0
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#17202b",
+                "radius": 1,
+                "border_width": 0,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0
+              }
             }
           },
           "editable": true
@@ -779,21 +959,28 @@
             "y": 63,
             "w": 26,
             "h": 4,
-            "text": "rpm4"
+            "text": "rpm4",
+            "clickable": true
           },
           "source_props": {
             "x": 118,
             "y": 63,
             "w": 26,
             "h": 4,
-            "text": "rpm4"
+            "text": "rpm4",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#17202b",
-              "radius": 1,
-              "border_width": 0,
-              "pad_all": 0
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#17202b",
+                "radius": 1,
+                "border_width": 0,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0
+              }
             }
           },
           "editable": true
@@ -819,10 +1006,12 @@
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_8",
-              "text_color": "#4a5868",
-              "text_align": "CENTER"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_8",
+                "text_color": "#4a5868",
+                "text_align": "CENTER"
+              }
             }
           },
           "editable": true
@@ -844,23 +1033,30 @@
             "y": 0,
             "w": 160,
             "h": 11,
-            "text": "trip_sb"
+            "text": "trip_sb",
+            "clickable": true
           },
           "source_props": {
             "x": 0,
             "y": 0,
             "w": 160,
             "h": 11,
-            "text": "trip_sb"
+            "text": "trip_sb",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#0a0f16",
-              "border_width": 1,
-              "border_side": "BOTTOM",
-              "border_color": "#161d27",
-              "radius": 0,
-              "pad_all": 0
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#0a0f16",
+                "border_width": 1,
+                "border_side": "BOTTOM",
+                "border_color": "#161d27",
+                "radius": 0,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0
+              }
             }
           },
           "editable": true
@@ -871,26 +1067,33 @@
           "label": "trip_hb",
           "props": {
             "x": 0,
-            "y": 108,
+            "y": 106,
             "w": 160,
-            "h": 12,
-            "text": "trip_hb"
+            "h": 14,
+            "text": "trip_hb",
+            "clickable": true
           },
           "source_props": {
             "x": 0,
-            "y": 108,
+            "y": 106,
             "w": 160,
-            "h": 12,
-            "text": "trip_hb"
+            "h": 14,
+            "text": "trip_hb",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#0a0f16",
-              "border_width": 1,
-              "border_side": "TOP",
-              "border_color": "#161d27",
-              "radius": 0,
-              "pad_all": 0
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#0a0f16",
+                "border_width": 1,
+                "border_side": "TOP",
+                "border_color": "#161d27",
+                "radius": 0,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0
+              }
             }
           },
           "editable": true
@@ -916,9 +1119,11 @@
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_8",
-              "text_color": "#7d8b9c"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_8",
+                "text_color": "#7d8b9c"
+              }
             }
           },
           "editable": true
@@ -944,10 +1149,12 @@
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_8",
-              "text_color": "#4a5868",
-              "text_align": "CENTER"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_8",
+                "text_color": "#4a5868",
+                "text_align": "CENTER"
+              }
             }
           },
           "editable": true
@@ -973,10 +1180,12 @@
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_8",
-              "text_color": "#7d8b9c",
-              "text_align": "RIGHT"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_8",
+                "text_color": "#7d8b9c",
+                "text_align": "RIGHT"
+              }
             }
           },
           "editable": true
@@ -987,7 +1196,7 @@
           "label": "ROTATE: PAGE   ENTER: SETTINGS",
           "props": {
             "x": 0,
-            "y": 108,
+            "y": 107,
             "w": 160,
             "h": 12,
             "text": "ROTATE: PAGE   ENTER: SETTINGS",
@@ -995,17 +1204,19 @@
           },
           "source_props": {
             "x": 0,
-            "y": 108,
+            "y": 107,
             "w": 160,
             "h": 12,
             "text": "ROTATE: PAGE   ENTER: SETTINGS",
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_8",
-              "text_color": "#465465",
-              "text_align": "CENTER"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_8",
+                "text_color": "#465465",
+                "text_align": "CENTER"
+              }
             }
           },
           "editable": true
@@ -1019,22 +1230,29 @@
             "y": 17,
             "w": 72,
             "h": 41,
-            "text": "tile_dist"
+            "text": "tile_dist",
+            "clickable": true
           },
           "source_props": {
             "x": 6,
             "y": 17,
             "w": 72,
             "h": 41,
-            "text": "tile_dist"
+            "text": "tile_dist",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#080c12",
-              "border_width": 1,
-              "border_color": "#1a222d",
-              "radius": 2,
-              "pad_all": 0
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#080c12",
+                "border_width": 1,
+                "border_color": "#1a222d",
+                "radius": 2,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0
+              }
             }
           },
           "editable": true
@@ -1060,9 +1278,11 @@
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_8",
-              "text_color": "#5a6a7e"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_8",
+                "text_color": "#5a6a7e"
+              }
             }
           },
           "editable": true
@@ -1088,9 +1308,11 @@
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_12",
-              "text_color": "#e6edf5"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_12",
+                "text_color": "#e6edf5"
+              }
             }
           },
           "editable": true
@@ -1104,22 +1326,29 @@
             "y": 17,
             "w": 72,
             "h": 41,
-            "text": "tile_time"
+            "text": "tile_time",
+            "clickable": true
           },
           "source_props": {
             "x": 81,
             "y": 17,
             "w": 72,
             "h": 41,
-            "text": "tile_time"
+            "text": "tile_time",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#080c12",
-              "border_width": 1,
-              "border_color": "#1a222d",
-              "radius": 2,
-              "pad_all": 0
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#080c12",
+                "border_width": 1,
+                "border_color": "#1a222d",
+                "radius": 2,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0
+              }
             }
           },
           "editable": true
@@ -1145,9 +1374,11 @@
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_8",
-              "text_color": "#5a6a7e"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_8",
+                "text_color": "#5a6a7e"
+              }
             }
           },
           "editable": true
@@ -1155,13 +1386,13 @@
         {
           "id": "lbl_time_val",
           "type": "label",
-          "label": "1:42",
+          "label": "1.7",
           "props": {
             "x": 85,
             "y": 35,
             "w": 64,
             "h": 16,
-            "text": "1:42",
+            "text": "1.7",
             "long_mode": "WRAP"
           },
           "source_props": {
@@ -1169,13 +1400,15 @@
             "y": 35,
             "w": 64,
             "h": 16,
-            "text": "1:42",
+            "text": "1.7",
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_12",
-              "text_color": "#e6edf5"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_12",
+                "text_color": "#e6edf5"
+              }
             }
           },
           "editable": true
@@ -1189,22 +1422,29 @@
             "y": 61,
             "w": 72,
             "h": 41,
-            "text": "tile_avg"
+            "text": "tile_avg",
+            "clickable": true
           },
           "source_props": {
             "x": 6,
             "y": 61,
             "w": 72,
             "h": 41,
-            "text": "tile_avg"
+            "text": "tile_avg",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#080c12",
-              "border_width": 1,
-              "border_color": "#1a222d",
-              "radius": 2,
-              "pad_all": 0
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#080c12",
+                "border_width": 1,
+                "border_color": "#1a222d",
+                "radius": 2,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0
+              }
             }
           },
           "editable": true
@@ -1230,9 +1470,11 @@
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_8",
-              "text_color": "#5a6a7e"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_8",
+                "text_color": "#5a6a7e"
+              }
             }
           },
           "editable": true
@@ -1240,13 +1482,13 @@
         {
           "id": "lbl_avg_val",
           "type": "label",
-          "label": "48",
+          "label": "48 km/h",
           "props": {
             "x": 10,
             "y": 79,
             "w": 64,
             "h": 16,
-            "text": "48",
+            "text": "48 km/h",
             "long_mode": "WRAP"
           },
           "source_props": {
@@ -1254,13 +1496,15 @@
             "y": 79,
             "w": 64,
             "h": 16,
-            "text": "48",
+            "text": "48 km/h",
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_12",
-              "text_color": "#e6edf5"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_12",
+                "text_color": "#e6edf5"
+              }
             }
           },
           "editable": true
@@ -1274,22 +1518,29 @@
             "y": 61,
             "w": 72,
             "h": 41,
-            "text": "tile_fuel"
+            "text": "tile_fuel",
+            "clickable": true
           },
           "source_props": {
             "x": 81,
             "y": 61,
             "w": 72,
             "h": 41,
-            "text": "tile_fuel"
+            "text": "tile_fuel",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#080c12",
-              "border_width": 1,
-              "border_color": "#1a222d",
-              "radius": 2,
-              "pad_all": 0
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#080c12",
+                "border_width": 1,
+                "border_color": "#1a222d",
+                "radius": 2,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0
+              }
             }
           },
           "editable": true
@@ -1315,9 +1566,11 @@
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_8",
-              "text_color": "#5a6a7e"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_8",
+                "text_color": "#5a6a7e"
+              }
             }
           },
           "editable": true
@@ -1343,9 +1596,11 @@
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_12",
-              "text_color": "#e6edf5"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_12",
+                "text_color": "#e6edf5"
+              }
             }
           },
           "editable": true
@@ -1367,23 +1622,30 @@
             "y": 0,
             "w": 160,
             "h": 11,
-            "text": "settings_sb"
+            "text": "settings_sb",
+            "clickable": true
           },
           "source_props": {
             "x": 0,
             "y": 0,
             "w": 160,
             "h": 11,
-            "text": "settings_sb"
+            "text": "settings_sb",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#0a0f16",
-              "border_width": 1,
-              "border_side": "BOTTOM",
-              "border_color": "#161d27",
-              "radius": 0,
-              "pad_all": 0
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#0a0f16",
+                "border_width": 1,
+                "border_side": "BOTTOM",
+                "border_color": "#161d27",
+                "radius": 0,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0
+              }
             }
           },
           "editable": true
@@ -1394,26 +1656,33 @@
           "label": "settings_hb",
           "props": {
             "x": 0,
-            "y": 108,
+            "y": 106,
             "w": 160,
-            "h": 12,
-            "text": "settings_hb"
+            "h": 14,
+            "text": "settings_hb",
+            "clickable": true
           },
           "source_props": {
             "x": 0,
-            "y": 108,
+            "y": 106,
             "w": 160,
-            "h": 12,
-            "text": "settings_hb"
+            "h": 14,
+            "text": "settings_hb",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#0a0f16",
-              "border_width": 1,
-              "border_side": "TOP",
-              "border_color": "#161d27",
-              "radius": 0,
-              "pad_all": 0
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#0a0f16",
+                "border_width": 1,
+                "border_side": "TOP",
+                "border_color": "#161d27",
+                "radius": 0,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0
+              }
             }
           },
           "editable": true
@@ -1439,9 +1708,11 @@
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_8",
-              "text_color": "#7d8b9c"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_8",
+                "text_color": "#7d8b9c"
+              }
             }
           },
           "editable": true
@@ -1467,10 +1738,12 @@
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_8",
-              "text_color": "#4a5868",
-              "text_align": "CENTER"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_8",
+                "text_color": "#4a5868",
+                "text_align": "CENTER"
+              }
             }
           },
           "editable": true
@@ -1496,10 +1769,12 @@
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_8",
-              "text_color": "#7d8b9c",
-              "text_align": "RIGHT"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_8",
+                "text_color": "#7d8b9c",
+                "text_align": "RIGHT"
+              }
             }
           },
           "editable": true
@@ -1510,7 +1785,7 @@
           "label": "ROTATE: SELECT   ENTER: EDIT   ESC: BACK",
           "props": {
             "x": 0,
-            "y": 108,
+            "y": 107,
             "w": 160,
             "h": 12,
             "text": "ROTATE: SELECT   ENTER: EDIT   ESC: BACK",
@@ -1518,17 +1793,19 @@
           },
           "source_props": {
             "x": 0,
-            "y": 108,
+            "y": 107,
             "w": 160,
             "h": 12,
             "text": "ROTATE: SELECT   ENTER: EDIT   ESC: BACK",
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_8",
-              "text_color": "#465465",
-              "text_align": "CENTER"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_8",
+                "text_color": "#465465",
+                "text_align": "CENTER"
+              }
             }
           },
           "editable": true
@@ -1542,22 +1819,29 @@
             "y": 19,
             "w": 148,
             "h": 27,
-            "text": "row_backlight"
+            "text": "row_backlight",
+            "clickable": true
           },
           "source_props": {
             "x": 6,
             "y": 19,
             "w": 148,
             "h": 27,
-            "text": "row_backlight"
+            "text": "row_backlight",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#080c12",
-              "border_width": 1,
-              "border_color": "#1a222d",
-              "radius": 2,
-              "pad_all": 0
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#080c12",
+                "border_width": 1,
+                "border_color": "#1a222d",
+                "radius": 2,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0
+              }
             }
           },
           "editable": true
@@ -1583,9 +1867,11 @@
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_10",
-              "text_color": "#8a97a8"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_10",
+                "text_color": "#8a97a8"
+              }
             }
           },
           "editable": true
@@ -1593,13 +1879,13 @@
         {
           "id": "lbl_backlight_v",
           "type": "label",
-          "label": "80%",
+          "label": "80%%",
           "props": {
             "x": 100,
             "y": 26,
             "w": 46,
             "h": 14,
-            "text": "80%",
+            "text": "80%%",
             "long_mode": "WRAP"
           },
           "source_props": {
@@ -1607,14 +1893,16 @@
             "y": 26,
             "w": 46,
             "h": 14,
-            "text": "80%",
+            "text": "80%%",
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_10",
-              "text_color": "#e6edf5",
-              "text_align": "RIGHT"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_10",
+                "text_color": "#e6edf5",
+                "text_align": "RIGHT"
+              }
             }
           },
           "editable": true
@@ -1628,22 +1916,29 @@
             "y": 46,
             "w": 148,
             "h": 27,
-            "text": "row_units"
+            "text": "row_units",
+            "clickable": true
           },
           "source_props": {
             "x": 6,
             "y": 46,
             "w": 148,
             "h": 27,
-            "text": "row_units"
+            "text": "row_units",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#080c12",
-              "border_width": 1,
-              "border_color": "#1a222d",
-              "radius": 2,
-              "pad_all": 0
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#080c12",
+                "border_width": 1,
+                "border_color": "#1a222d",
+                "radius": 2,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0
+              }
             }
           },
           "editable": true
@@ -1669,9 +1964,11 @@
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_10",
-              "text_color": "#8a97a8"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_10",
+                "text_color": "#8a97a8"
+              }
             }
           },
           "editable": true
@@ -1697,10 +1994,12 @@
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_10",
-              "text_color": "#e6edf5",
-              "text_align": "RIGHT"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_10",
+                "text_color": "#e6edf5",
+                "text_align": "RIGHT"
+              }
             }
           },
           "editable": true
@@ -1714,22 +2013,29 @@
             "y": 73,
             "w": 148,
             "h": 27,
-            "text": "row_clock"
+            "text": "row_clock",
+            "clickable": true
           },
           "source_props": {
             "x": 6,
             "y": 73,
             "w": 148,
             "h": 27,
-            "text": "row_clock"
+            "text": "row_clock",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_color": "#080c12",
-              "border_width": 1,
-              "border_color": "#1a222d",
-              "radius": 2,
-              "pad_all": 0
+            "MAIN": {
+              "DEFAULT": {
+                "bg_color": "#080c12",
+                "border_width": 1,
+                "border_color": "#1a222d",
+                "radius": 2,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0
+              }
             }
           },
           "editable": true
@@ -1755,9 +2061,11 @@
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_10",
-              "text_color": "#8a97a8"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_10",
+                "text_color": "#8a97a8"
+              }
             }
           },
           "editable": true
@@ -1783,10 +2091,12 @@
             "long_mode": "WRAP"
           },
           "styles": {
-            "DEFAULT": {
-              "text_font": "MONTSERRAT_10",
-              "text_color": "#e6edf5",
-              "text_align": "RIGHT"
+            "MAIN": {
+              "DEFAULT": {
+                "text_font": "MONTSERRAT_10",
+                "text_color": "#e6edf5",
+                "text_align": "RIGHT"
+              }
             }
           },
           "editable": true
@@ -1800,22 +2110,29 @@
             "y": 19,
             "w": 148,
             "h": 27,
-            "text": "frame"
+            "text": "frame",
+            "clickable": true
           },
           "source_props": {
             "x": 6,
             "y": 19,
             "w": 148,
             "h": 27,
-            "text": "frame"
+            "text": "frame",
+            "clickable": true
           },
           "styles": {
-            "DEFAULT": {
-              "bg_opa": "LV_OPA_TRANSP",
-              "border_width": 1,
-              "border_color": "#00d4ff",
-              "radius": 2,
-              "pad_all": 0
+            "MAIN": {
+              "DEFAULT": {
+                "bg_opa": "LV_OPA_TRANSP",
+                "border_width": 1,
+                "border_color": "#00d4ff",
+                "radius": 2,
+                "pad_top": 0,
+                "pad_bottom": 0,
+                "pad_left": 0,
+                "pad_right": 0
+              }
             }
           },
           "editable": true
@@ -1860,22 +2177,22 @@
   "commands": [
     {
       "id": "UP",
-      "label": "Rotate clockwise",
+      "label": "UP",
       "origin": "user"
     },
     {
       "id": "DOWN",
-      "label": "Rotate counter-clockwise",
+      "label": "DOWN",
       "origin": "user"
     },
     {
       "id": "PUSH",
-      "label": "Press the knob",
+      "label": "PUSH",
       "origin": "user"
     },
     {
       "id": "BACK",
-      "label": "Escape / back",
+      "label": "BACK",
       "origin": "user"
     }
   ],
@@ -1886,63 +2203,56 @@
       "on": "UP",
       "to": "TRIP",
       "policy": "DEL",
-      "param": null,
       "widget": "",
-      "origin": "user"
+      "origin": "eez"
     },
     {
       "from": "RIDE",
       "on": "DOWN",
       "to": "SETTINGS",
       "policy": "DEL",
-      "param": null,
       "widget": "",
-      "origin": "user"
+      "origin": "eez"
     },
     {
       "from": "RIDE",
       "on": "PUSH",
       "to": "SETTINGS",
       "policy": "DEL",
-      "param": null,
       "widget": "",
-      "origin": "user"
+      "origin": "eez"
     },
     {
       "from": "TRIP",
       "on": "UP",
       "to": "SETTINGS",
       "policy": "DEL",
-      "param": null,
       "widget": "",
-      "origin": "user"
+      "origin": "eez"
     },
     {
       "from": "TRIP",
       "on": "DOWN",
       "to": "RIDE",
       "policy": "DEL",
-      "param": null,
       "widget": "",
-      "origin": "user"
+      "origin": "eez"
     },
     {
       "from": "TRIP",
       "on": "PUSH",
       "to": "SETTINGS",
       "policy": "DEL",
-      "param": null,
       "widget": "",
-      "origin": "user"
+      "origin": "eez"
     },
     {
       "from": "SETTINGS",
       "on": "BACK",
       "to": "RIDE",
       "policy": "DEL",
-      "param": null,
       "widget": "",
-      "origin": "user"
+      "origin": "eez"
     }
   ],
   "displayBinds": [

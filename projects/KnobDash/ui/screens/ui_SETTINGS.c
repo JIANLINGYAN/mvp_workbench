@@ -20,16 +20,22 @@ void ui_SETTINGS_screen_init(void)
     lv_obj_set_style_border_color(o->settings_sb, lv_color_hex(0x161d27), LV_PART_MAIN);
     lv_obj_set_style_border_side(o->settings_sb, LV_BORDER_SIDE_BOTTOM, LV_PART_MAIN);
     lv_obj_set_style_border_width(o->settings_sb, 1, LV_PART_MAIN);
-    lv_obj_set_style_pad_all(o->settings_sb, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_bottom(o->settings_sb, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_left(o->settings_sb, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_right(o->settings_sb, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_top(o->settings_sb, 0, LV_PART_MAIN);
     lv_obj_set_style_radius(o->settings_sb, 0, LV_PART_MAIN);
     o->settings_hb = lv_obj_create(o->root);
-    lv_obj_set_pos(o->settings_hb, 0, 108);
-    lv_obj_set_size(o->settings_hb, 160, 12);
+    lv_obj_set_pos(o->settings_hb, 0, 106);
+    lv_obj_set_size(o->settings_hb, 160, 14);
     lv_obj_set_style_bg_color(o->settings_hb, lv_color_hex(0x0a0f16), LV_PART_MAIN);
     lv_obj_set_style_border_color(o->settings_hb, lv_color_hex(0x161d27), LV_PART_MAIN);
     lv_obj_set_style_border_side(o->settings_hb, LV_BORDER_SIDE_TOP, LV_PART_MAIN);
     lv_obj_set_style_border_width(o->settings_hb, 1, LV_PART_MAIN);
-    lv_obj_set_style_pad_all(o->settings_hb, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_bottom(o->settings_hb, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_left(o->settings_hb, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_right(o->settings_hb, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_top(o->settings_hb, 0, LV_PART_MAIN);
     lv_obj_set_style_radius(o->settings_hb, 0, LV_PART_MAIN);
     o->settings_time = lv_label_create(o->root);
     lv_obj_set_pos(o->settings_time, 5, 0);
@@ -55,7 +61,7 @@ void ui_SETTINGS_screen_init(void)
     lv_obj_set_style_text_color(o->settings_fuel, lv_color_hex(0x7d8b9c), LV_PART_MAIN);
     lv_obj_set_style_text_font(o->settings_fuel, &lv_font_montserrat_8, LV_PART_MAIN);
     o->settings_hint = lv_label_create(o->root);
-    lv_obj_set_pos(o->settings_hint, 0, 108);
+    lv_obj_set_pos(o->settings_hint, 0, 107);
     lv_obj_set_size(o->settings_hint, 160, 12);
     lv_label_set_text(o->settings_hint, "ROTATE: SELECT   ENTER: EDIT   ESC: BACK");
     lv_label_set_long_mode(o->settings_hint, LV_LABEL_LONG_WRAP);
@@ -68,7 +74,10 @@ void ui_SETTINGS_screen_init(void)
     lv_obj_set_style_bg_color(o->row_backlight, lv_color_hex(0x080c12), LV_PART_MAIN);
     lv_obj_set_style_border_color(o->row_backlight, lv_color_hex(0x1a222d), LV_PART_MAIN);
     lv_obj_set_style_border_width(o->row_backlight, 1, LV_PART_MAIN);
-    lv_obj_set_style_pad_all(o->row_backlight, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_bottom(o->row_backlight, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_left(o->row_backlight, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_right(o->row_backlight, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_top(o->row_backlight, 0, LV_PART_MAIN);
     lv_obj_set_style_radius(o->row_backlight, 2, LV_PART_MAIN);
     o->lbl_backlight = lv_label_create(o->root);
     lv_obj_set_pos(o->lbl_backlight, 15, 26);
@@ -80,7 +89,7 @@ void ui_SETTINGS_screen_init(void)
     o->lbl_backlight_v = lv_label_create(o->root);
     lv_obj_set_pos(o->lbl_backlight_v, 100, 26);
     lv_obj_set_size(o->lbl_backlight_v, 46, 14);
-    lv_label_set_text(o->lbl_backlight_v, "80%");
+    lv_label_set_text(o->lbl_backlight_v, "80%%");
     lv_label_set_long_mode(o->lbl_backlight_v, LV_LABEL_LONG_WRAP);
     lv_obj_set_style_text_align(o->lbl_backlight_v, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN);
     lv_obj_set_style_text_color(o->lbl_backlight_v, lv_color_hex(0xe6edf5), LV_PART_MAIN);
@@ -91,7 +100,10 @@ void ui_SETTINGS_screen_init(void)
     lv_obj_set_style_bg_color(o->row_units, lv_color_hex(0x080c12), LV_PART_MAIN);
     lv_obj_set_style_border_color(o->row_units, lv_color_hex(0x1a222d), LV_PART_MAIN);
     lv_obj_set_style_border_width(o->row_units, 1, LV_PART_MAIN);
-    lv_obj_set_style_pad_all(o->row_units, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_bottom(o->row_units, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_left(o->row_units, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_right(o->row_units, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_top(o->row_units, 0, LV_PART_MAIN);
     lv_obj_set_style_radius(o->row_units, 2, LV_PART_MAIN);
     o->lbl_units = lv_label_create(o->root);
     lv_obj_set_pos(o->lbl_units, 15, 53);
@@ -114,7 +126,10 @@ void ui_SETTINGS_screen_init(void)
     lv_obj_set_style_bg_color(o->row_clock, lv_color_hex(0x080c12), LV_PART_MAIN);
     lv_obj_set_style_border_color(o->row_clock, lv_color_hex(0x1a222d), LV_PART_MAIN);
     lv_obj_set_style_border_width(o->row_clock, 1, LV_PART_MAIN);
-    lv_obj_set_style_pad_all(o->row_clock, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_bottom(o->row_clock, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_left(o->row_clock, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_right(o->row_clock, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_top(o->row_clock, 0, LV_PART_MAIN);
     lv_obj_set_style_radius(o->row_clock, 2, LV_PART_MAIN);
     o->lbl_clock = lv_label_create(o->root);
     lv_obj_set_pos(o->lbl_clock, 15, 80);
@@ -137,7 +152,10 @@ void ui_SETTINGS_screen_init(void)
     lv_obj_set_style_bg_opa(o->frame, LV_OPA_TRANSP, LV_PART_MAIN);
     lv_obj_set_style_border_color(o->frame, lv_color_hex(0x00d4ff), LV_PART_MAIN);
     lv_obj_set_style_border_width(o->frame, 1, LV_PART_MAIN);
-    lv_obj_set_style_pad_all(o->frame, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_bottom(o->frame, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_left(o->frame, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_right(o->frame, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_top(o->frame, 0, LV_PART_MAIN);
     lv_obj_set_style_radius(o->frame, 2, LV_PART_MAIN);
 }
 

@@ -117,7 +117,24 @@ IDE 配置（把 `<解压目录>` 换成本包根目录，注意用正斜杠）�
 | `Titillium Web 14` 字形还原 | ⚠️ 比 Montserrat 14 窄约 18%；窄屏行文字优先 `MONTSERRAT_12`，`›` 用 ASCII `>` |
 | 小屏（如 160×128）建议字号 | `MONTSERRAT_10 / _12 / _14` |
 
-## 6. 排错
+## 6. 工具改了之后
+
+MCP 工具的源码在 `eez-studio/packages/mvp-bridge/*.ts`，便携版 Studio 跑的是
+`EEZ-Studio-MVP/resources/app/build/mvp-bridge/` 里的编译产物。改完必须同步，否则界面里
+还是旧行为：
+
+```powershell
+scripts\sync-bridge.ps1        # npm run build-src + 同步到便携版
+node tools/design-parity.mjs KnobDash   # 设计 ↔ IR ↔ C 一致性（266 项）
+```
+
+`set_widget_style` 支持 part 级样式（`part: "INDICATOR"` 等，写进设计文件的
+`localStyles.definition.<PART>.<STATE>`），弧线控件用 `min/max/value/bg_angles/start_angle/
+end_angle/use_angle/rotation/knob` 这些设计属性；`add_navigation` / `add_mvp_command` 会同时把
+导航写进 EEZ Flow（`components` + `connectionLines`），所以在 Studio 的 Flow 面板里能直接看到，
+`export_mvp` 再从 Flow 反推 IR，往返不会丢边。
+
+## 7. 排错
 
 | 现象 | 处理 |
 |---|---|
@@ -128,7 +145,7 @@ IDE 配置（把 `<解压目录>` 换成本包根目录，注意用正斜杠）�
 | 仿真器正在运行时 `build.ps1` 报文件占用 | 已加容错：staging 失败只告警，不影响构建结果 |
 | 点了按钮没反应 | 命令派发了但没有调度边，presenter 走 `(stay, model only)`；用 `add_navigation` 补边 |
 
-## 7. 第一个工程
+## 8. 第一个工程
 
 仓库自带一个示例工程 [`projects/KnobDash`](projects/KnobDash/README.md)：160×120 三页旋钮仪表，
 62 个控件全部由 MCP 从零生成，`mcp-steps/` 里保留了可重放的调用序列，可直接当模板抄：
