@@ -17,6 +17,10 @@ LAYOUT
       project.json is the only source of truth; every C file below is regenerated from it
       files: ../project.json, ../io.json, ../ui/project tree
 
+  [API] PUBLIC FACADE
+      Board integration surface: mvp_app.h (no lvgl.h) + mvp_config.h checklist. mvp_app.c wraps runtime.
+      files: mvp_app.h, mvp_app.c, mvp_config.h
+
   [L1] DOMAIN
       Pure C enums and value types. No LVGL, no model state, no UI.
       files: domain/app_cmd.h, domain/app_cmd.c
@@ -52,7 +56,7 @@ LAYOUT
 RENDERERS
 ---------
   core.generator + core/templates/*.tpl
-      domain/app_cmd.*, model/app_model.h, model/menu_behaviour.c, presenter/app_edges.c, view/app_nav_table.c, view/view_bind.c, view/view_apply.c, view/view_display.*, view/view_overrides.*, view/assets.h, transitions.csv, mvp_meta.json
+      domain/app_cmd.*, model/app_model.h, model/menu_behaviour.c, presenter/app_edges.c, view/app_nav_table.c, view/view_bind.c, view/view_apply.c, view/view_display.*, view/view_overrides.*, view/assets.h, mvp_app.h, mvp_app.c, mvp_config.h, transitions.csv, mvp_meta.json
   core.io_generator -> scripts/gen_mvp.py (legacy IO table)
       model/app_io_table.*, model/io_store.*, view/io_view.*
   core.ui_tree_generator (IR -> LVGL C tree)

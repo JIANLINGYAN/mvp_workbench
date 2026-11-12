@@ -43,6 +43,18 @@ def cmd_enum(c: str) -> str:
     return "APP_CMD_" + _ident(c).upper()
 
 
+def mvp_cmd_enum(c: str) -> str:
+    return "MVP_CMD_" + _ident(c).upper()
+
+
+def mvp_screen_enum(s: str) -> str:
+    return "MVP_SCREEN_" + _ident(s).upper()
+
+
+def mvp_var_enum(name: str) -> str:
+    return "MVP_VAR_" + _ident(name).upper()
+
+
 def _c_string(s: str) -> str:
     """C string literal, ASCII-only source: non-ASCII becomes UTF-8 octal
     escapes, so LVGL still receives the original UTF-8 text on any compiler.
@@ -145,6 +157,14 @@ class Generator:
             "view_overrides.c": "view_overrides.c.tpl",
         }
         for filename, tpl in always.items():
+            self._emit(out, filename, render(tpl, **ctx), res)
+
+        # Public board-facing facade (lives at mvp/ root, not in a layer dir).
+        for filename, tpl in (
+            ("mvp_app.h", "mvp_app.h.tpl"),
+            ("mvp_app.c", "mvp_app.c.tpl"),
+            ("mvp_config.h", "mvp_config.h.tpl"),
+        ):
             self._emit(out, filename, render(tpl, **ctx), res)
 
         # Generic menu behaviour: generated only when the IR declares a menu.
@@ -273,6 +293,7 @@ class Generator:
                 f'    if (!strcasecmp(name, "{_ident(s).upper()}")) return {screen_enum(s)};'
                 for s in screens),
             "BOOTSTRAP_SCREEN": boot,
+            "BOOTSTRAP_NAME": _ident(ir.bootstrap).upper(),
             "SCREEN_INCLUDES": "\n".join(
                 f'#include "screens/ui_{_ident(s)}.h"' for s in screens),
             "ROOT_ACCESSORS": "\n\n".join(self._root_accessor(s) for s in screens),
@@ -299,6 +320,17 @@ class Generator:
             ),
             "IMAGE_DECLARATIONS": self._image_declarations(),
             "FONT_DECLARATIONS": self._font_declarations(),
+            # Public facade / config surface (mvp_app.*, mvp_config.h)
+            "MVP_CMD_ENUM": "\n".join(f"    {mvp_cmd_enum(c)}," for c in cmds),
+            "MVP_SCREEN_ENUM": "\n".join(
+                f"    {mvp_screen_enum(s)} = {i}," for i, s in enumerate(screens)),
+            "VAR_ENUM": self._var_enum(),
+            "CMD_LABELS": self._config_cmd_labels(),
+            "BIND_TABLE": self._config_bind_table(),
+            "FIELD_TABLE": self._config_field_table(),
+            "DISPLAY_BIND_TABLE": self._config_display_bind_table(),
+            "SCREEN_TABLE": self._config_screen_table(),
+            "FLOW_TABLE": self._config_flow_table(),
         }
 
     def _has_menus(self) -> bool:
@@ -902,6 +934,89 @@ class Generator:
                     hi = int(diff.get("max", 100)) if isinstance(diff.get("max", 100), (int, float)) else 100
                     out.append(f"{setter}({obj}, (int32_t){lo}, (int32_t){hi});")
         return out
+
+    # -- public facade / config surface ------------------------------------
+    def _var_enum(self) -> str:
+        fields = self.ir.fields
+        if not fields:
+            return "    MVP_VAR_NONE = 0,"
+        return "\n".join(
+            f"    {mvp_var_enum(f.name)} = {i}," for i, f in enumerate(fields))
+
+    def _config_cmd_labels(self) -> str:
+        lines = []
+        for c in self.ir.commands:
+            label = (c.label or c.id).replace("*/", "* /")
+            lines.append(f"/* cmd {c.id}: {label} */")
+            lines.append(f"#define MVP_CMD_LABEL_{_ident(c.id).upper()} {_c_string(label)}")
+        return "\n".join(lines) if lines else "/* no commands */"
+
+    def _config_bind_table(self) -> str:
+        if not self.ir.bindings:
+            return "/* no widget->command bindings in IR — wire hardware via mvp_send_cmd */"
+        lines = ["/* screen, widget, event -> command */"]
+        for i, b in enumerate(self.ir.bindings):
+            lines.append(
+                f"#define MVP_BIND_{i}_SCREEN {_c_string(b.screen)}")
+            lines.append(
+                f"#define MVP_BIND_{i}_WIDGET {_c_string(b.widget)}")
+            lines.append(
+                f"#define MVP_BIND_{i}_EVENT {_c_string(b.event)}")
+            lines.append(
+                f"#define MVP_BIND_{i}_CMD {mvp_cmd_enum(b.command)}")
+        lines.append(f"#define MVP_BIND_COUNT {len(self.ir.bindings)}")
+        return "\n".join(lines)
+
+    def _config_field_table(self) -> str:
+        if not self.ir.fields:
+            return "/* no model fields */"
+        lines = ["/* name, C type, init value */"]
+        for f in self.ir.fields:
+            init = f.init
+            if isinstance(init, bool):
+                init_s = "1" if init else "0"
+            elif isinstance(init, float):
+                init_s = repr(float(init))
+            else:
+                init_s = str(int(init)) if isinstance(init, (int, float)) else _c_string(str(init))
+            lines.append(
+                f"/* field {f.name}: {f.ctype} init={init_s} -> {mvp_var_enum(f.name)} */")
+            lines.append(
+                f"#define MVP_FIELD_INIT_{_ident(f.name).upper()} {init_s}")
+        return "\n".join(lines)
+
+    def _config_display_bind_table(self) -> str:
+        if not self.ir.display_binds:
+            return "/* no display bindings */"
+        lines = ["/* field -> screen.widget prop [format] */"]
+        for i, d in enumerate(self.ir.display_binds):
+            fmt = d.format or ("|".join(d.values) if d.values else "")
+            lines.append(
+                f"/* {d.field} -> {d.screen}.{d.widget}.{d.prop}"
+                + (f" format={fmt}" if fmt else "")
+                + " */")
+            lines.append(f"#define MVP_DBIND_{i}_FIELD {_c_string(d.field)}")
+            lines.append(f"#define MVP_DBIND_{i}_SCREEN {_c_string(d.screen)}")
+            lines.append(f"#define MVP_DBIND_{i}_WIDGET {_c_string(d.widget)}")
+            lines.append(f"#define MVP_DBIND_{i}_PROP {_c_string(d.prop)}")
+        lines.append(f"#define MVP_DBIND_COUNT {len(self.ir.display_binds)}")
+        return "\n".join(lines)
+
+    def _config_screen_table(self) -> str:
+        lines = []
+        for i, s in enumerate(self.ir.screens):
+            boot = " BOOTSTRAP" if s.bootstrap else ""
+            lines.append(f"/* screen {s.id} = {i}{boot} */")
+        return "\n".join(lines) if lines else "/* no screens */"
+
+    def _config_flow_table(self) -> str:
+        if not self.ir.flows:
+            return "/* no navigation flows */"
+        lines = ["/* from --on--> to (policy) */"]
+        for f in self.ir.flows:
+            lines.append(
+                f"/* {f.from_screen} --{f.on}--> {f.to} ({f.policy}) */")
+        return "\n".join(lines)
 
     # -- projections -------------------------------------------------------
     def _meta(self) -> dict[str, Any]:

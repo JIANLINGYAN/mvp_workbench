@@ -204,8 +204,176 @@ def export_bundle(project: Project, out_root: Path) -> dict[str, Any]:
         f"  ./build/sim_sdl        (interactive)\n"
         f"  ./build/sim_script     (CSV scripted test, run from build/)\n\n"
         f"Board integration\n"
-        f"  Replace port/sdl/ with your display + indev driver. Only nav/view\n"
-        f"  and port depend on LVGL; domain/model/presenter are pure C.\n"
-        f"  Generated code has no extra runtime dependency.\n",
+        f"  Prefer the portable export for firmware drop-in:\n"
+        f"    python -m core.cli export {project.name} --portable\n"
+        f"  That yields dist/{project.name}-mvp/ with mvp_app.h (no SDL/host/lvgl copy).\n"
+        f"  Or replace port/sdl/ here with your display + indev driver.\n"
+        f"  Only nav/view and port depend on LVGL; domain/model/presenter are pure C.\n",
         encoding="utf-8")
-    return {"bundle": str(out), "manifest": manifest}
+    return {"bundle": str(out), "manifest": manifest, "mode": "full"}
+
+
+def _portable_cmake(project_name: str, version: str, width: Any, height: Any,
+                    depth: Any) -> str:
+    text = (TEMPLATES / "portable_cmake.tpl").read_text(encoding="utf-8")
+    for key, value in {
+        "PROJECT": project_name,
+        "LVGL_VERSION": version,
+        "WIDTH": width,
+        "HEIGHT": height,
+        "COLOR_DEPTH": depth,
+    }.items():
+        text = text.replace(f"@{key}@", str(value))
+    return text
+
+
+def _portable_example(project: Project, ir) -> str:
+    from core.generator import _ident, mvp_cmd_enum
+
+    cmd_lines = []
+    for c in ir.commands:
+        ident = _ident(c.id)
+        cmd_lines.append(
+            f'    if (!strcasecmp(name, "{ident}")) return {mvp_cmd_enum(c.id)};')
+    var_lines = []
+    for f in ir.fields:
+        var_lines.append(f'    "{_ident(f.name)}",')
+    if not var_lines:
+        var_lines.append('    NULL,')
+
+    text = (TEMPLATES / "main_portable.c.tpl").read_text(encoding="utf-8")
+    for key, value in {
+        "PROJECT": project.name,
+        "WIDTH": ir.display.get("width", 320),
+        "HEIGHT": ir.display.get("height", 280),
+        "CMD_FROM_NAME": "\n".join(cmd_lines) if cmd_lines else "    (void)name;",
+        "VAR_NAMES": "\n".join(var_lines),
+    }.items():
+        text = text.replace(f"@{key}@", str(value))
+    return text
+
+
+def _portable_integration_md(project: Project, ir, version: str) -> str:
+    from core.generator import _ident
+
+    text = (TEMPLATES / "INTEGRATION.md.tpl").read_text(encoding="utf-8")
+    for key, value in {
+        "PROJECT": project.name,
+        "LVGL_VERSION": version,
+        "WIDTH": ir.display.get("width", 320),
+        "HEIGHT": ir.display.get("height", 280),
+        "COLOR_DEPTH": ir.display.get("color_depth", 16),
+        "BOOTSTRAP": _ident(ir.bootstrap).upper(),
+    }.items():
+        text = text.replace(f"@{key}@", str(value))
+    return text
+
+
+def _portable_lv_conf(ir) -> str:
+    """Ship a board-friendly lv_conf.h: project colour depth, no SDL."""
+    src = ENGINE / "lv_conf.h"
+    text = src.read_text(encoding="utf-8", errors="replace")
+    depth = int(ir.display.get("color_depth", 16))
+    text = re.sub(r"#define\s+LV_COLOR_DEPTH\s+\d+",
+                  f"#define LV_COLOR_DEPTH {depth}", text)
+    text = re.sub(r"#define\s+LV_USE_SDL\s+\d+",
+                  "#define LV_USE_SDL              0", text)
+    # Drop the SDL-only switches entirely: LV_SDL_INCLUDE_PATH still carries
+    # "<SDL2/SDL.h>" even when the feature is disabled, and a portable tree
+    # must not mention SDL at all (the verification script refuses it).
+    text = re.sub(r"^\s*#define\s+LV_SDL_[A-Z_]+\s+.*$", "", text, flags=re.MULTILINE)
+    return text
+
+
+def export_portable(project: Project, out_root: Path) -> dict[str, Any]:
+    """Create ``<out_root>/<Project>-mvp`` — drop-in component, no SDL/LVGL copy."""
+    ir = project.load_ir()
+    errors = ir.validate()
+    if errors:
+        raise ValueError("cannot export invalid IR:\n  - " + "\n  - ".join(errors))
+    if not (project.mvp_dir / "mvp_app.h").is_file():
+        raise FileNotFoundError(
+            "generate the project before exporting (missing mvp/mvp_app.h)")
+
+    out = Path(out_root) / f"{project.name}-mvp"
+    _reset_dir(out)
+
+    active = ENGINE / "vendor" / "lvgl_active.txt"
+    version = active.read_text(encoding="utf-8").strip() if active.is_file() \
+        else ir.source.lvgl_version
+
+    counts: dict[str, int] = {}
+    counts["mvp"] = _copy(project.mvp_dir, out / "mvp")
+    # ARCHITECTURE.txt describes the workbench layers (including the SDL host);
+    # it is not part of a portable component and trips the SDL leak check.
+    stale_arch = out / "mvp" / "ARCHITECTURE.txt"
+    if stale_arch.is_file():
+        stale_arch.unlink()
+    counts["ui"] = _copy(project.ui_dir, out / "ui")
+    counts["user"] = _copy(project.user_dir, out / "user")
+    counts["runtime"] = _copy(ENGINE / "app" / "runtime", out / "runtime")
+
+    # Public config also at bundle root for the checklist the brief lists.
+    cfg = project.mvp_dir / "mvp_config.h"
+    if cfg.is_file():
+        counts["mvp_config.h"] = _copy(cfg, out / "mvp_config.h")
+
+    example_dir = out / "example"
+    example_dir.mkdir(parents=True, exist_ok=True)
+    (example_dir / "main_portable.c").write_text(
+        _portable_example(project, ir), encoding="utf-8")
+    counts["example"] = 1
+
+    (out / "CMakeLists.txt").write_text(
+        _portable_cmake(project.name, version,
+                        ir.display.get("width", 320),
+                        ir.display.get("height", 280),
+                        ir.display.get("color_depth", 16)),
+        encoding="utf-8")
+    (out / "lv_conf.h").write_text(_portable_lv_conf(ir), encoding="utf-8")
+    (out / "INTEGRATION.md").write_text(
+        _portable_integration_md(project, ir, version), encoding="utf-8")
+
+    ir.save(out / "project.json")
+    (out / "io.json").write_text(
+        json.dumps(ir.to_io_contract(), indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8")
+
+    # Fail-fast: portable tree must not drag PC host pieces.
+    for p in out.rglob("*"):
+        rel = p.relative_to(out).as_posix().lower()
+        parts = rel.split("/")
+        if parts and parts[0] in {"port", "host", "lvgl", "sdl"}:
+            raise RuntimeError(f"portable export leaked PC path: {rel}")
+        if p.is_file() and p.suffix.lower() in {".c", ".h", ".cmake"}:
+            body = p.read_text(encoding="utf-8", errors="replace")
+            if "SDL2/SDL.h" in body or "port_sdl" in body:
+                raise RuntimeError(f"portable export references SDL: {rel}")
+
+    manifest = {
+        "bundle_version": 1,
+        "mode": "portable",
+        "project": project.name,
+        "ir_version": ir.ir_version,
+        "source_tool": ir.source.tool,
+        "source_lvgl_version": ir.source.lvgl_version,
+        "expected_lvgl_version": version,
+        "color_depth": ir.display.get("color_depth", 16),
+        "display": [ir.display.get("width"), ir.display.get("height")],
+        "screens": ir.screen_ids,
+        "commands": ir.command_ids,
+        "bootstrap": ir.bootstrap,
+        "public_api": "mvp/mvp_app.h",
+        "config": "mvp/mvp_config.h",
+        "ir_sha256": _digest(project.root),
+        "files": counts,
+        "guarantees": [
+            "No bundled LVGL, SDL, port/sdl, or host/",
+            "Integrates via mvp_init / mvp_tick / mvp_send_cmd / mvp_set_var",
+            "Builds against -DLVGL_DIR=<existing LVGL 9.x>",
+        ],
+    }
+    (out / "manifest.json").write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    return {"bundle": str(out), "manifest": manifest, "mode": "portable"}

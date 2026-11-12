@@ -170,7 +170,30 @@ powershell -File tools/run-knobdash-verify.ps1   # 一条命令跑完重建/迁�
 | 触摸/点击 | 只走旋钮命令 | 本示例聚焦编码器；要加触摸用 `bind_widget_event`（CLICKED → PUSH 等） |
 | 页面循环 0→1→2→0 | SETTINGS 上旋钮被菜单消费，不翻页 | 与网页版一致（SETTINGS 上旋钮用于选行/调值） |
 
-## 10. 目录
+## 11. 移植到板端（portable export）
+
+```powershell
+python -m core.cli export KnobDash --portable --out dist\portable
+```
+
+产物 `dist/portable/KnobDash-mvp/`：`mvp/`（含公开 API `mvp_app.h` + 配置 `mvp_config.h`）、
+`ui/`、`runtime/`、`user/`、`example/main_portable.c`、`CMakeLists.txt`、`lv_conf.h`、`INTEGRATION.md`。
+**不含** `lvgl/`、`port/sdl`、`host/` —— 它是要塞进你固件的组件，不是仿真器。
+
+接入三步：
+
+1. 把 `mvp/ ui/ runtime/ user/` 加进你的构建，LVGL 用你自己的 9.x（`-DLVGL_DIR=...`，CMake 会产 `libKnobDash_mvp.a`）；
+2. `lv_init()` + 注册 display/indev 之后调 `mvp_init()`；
+3. 在你的 LVGL 定时器里调 `mvp_tick(ms)`，把按键/编码器接到 `mvp_send_cmd(MVP_CMD_UP)`。
+
+变量走 `mvp_set_var(MVP_VAR_FUEL, 42)` / `mvp_get_var(...)`；命令、字段、控件绑定的完整清单在
+`mvp/mvp_config.h`，接入说明在 `INTEGRATION.md`。`mvp_app.h` 只依赖 `stdint.h`/`stdbool.h`，
+纯 C 固件可以直接包含。
+
+验证：`powershell -File tools\verify-portable.ps1` —— 导出 → **只用 LVGL（无 SDL/engine）** 编译 →
+无窗口脚本驱动 9 条跳转断言。
+
+## 12. 目录
 
 ```
 KnobDash/

@@ -134,6 +134,16 @@ end_angle/use_angle/rotation/knob` 这些设计属性；`add_navigation` / `add_
 导航写进 EEZ Flow（`components` + `connectionLines`），所以在 Studio 的 Flow 面板里能直接看到，
 `export_mvp` 再从 Flow 反推 IR，往返不会丢边。
 
+板端交付走 CLI 的 portable 导出（`export_mvp` 仍是完整仿真包）：
+
+```powershell
+python -m core.cli export <名> --portable --out dist\portable
+```
+
+产物没有 LVGL/SDL/host，带 `mvp/mvp_app.h`（`mvp_init` / `mvp_tick` / `mvp_send_cmd` /
+`mvp_set_var`）与 `INTEGRATION.md`；`tools\verify-portable.ps1` 会只用 LVGL 编译并在无窗口下
+跑通 9 条跳转。
+
 ## 7. 排错
 
 | 现象 | 处理 |

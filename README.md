@@ -145,6 +145,7 @@ python -m core.cli check    <name>       # 依赖方向检查
 python -m core.cli layout   <name>       # 打印生成物架构图
 python -m core.cli build    <name>       # CMake → engine/build/sim_sdl.exe
 python -m core.cli export   <name>       # 导出自包含 LVGL 组件树
+python -m core.cli export   <name> --portable   # 板端可移植产物（无 LVGL/SDL，附 mvp_app.h + INTEGRATION.md）
 powershell -File scripts/package.ps1     # 重新打一个可分发的完整 ZIP
 ```
 

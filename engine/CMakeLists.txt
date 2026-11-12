@@ -153,6 +153,7 @@ target_include_directories(ui PUBLIC
 )
 # Runtime (generic) + generated per-project MVP sources.
 file(GLOB _MVP_PROJ_SOURCES CONFIGURE_DEPENDS
+  "${MVP_DIR}/*.c"
   "${MVP_DIR}/domain/*.c"
   "${MVP_DIR}/model/*.c"
   "${MVP_DIR}/presenter/*.c"

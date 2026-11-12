@@ -23,7 +23,7 @@ from typing import Any
 from core import project as pm
 from core.arch_check import check_generated, check_runtime
 from core.ir.model import IRProject, load_widget_registry
-from core.packager import export_bundle
+from core.packager import export_bundle, export_portable
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -190,6 +190,14 @@ def dispatch(args: argparse.Namespace) -> dict[str, Any]:
         p = pm.load(args.name)
         pm.generate(p)
         out = Path(args.out).resolve() if args.out else ROOT / "dist"
+        portable = bool(getattr(args, "portable", False))
+        mode = getattr(args, "mode", None)
+        if mode == "portable":
+            portable = True
+        elif mode == "full":
+            portable = False
+        if portable:
+            return _json_ok(export_portable(p, out))
         return _json_ok(export_bundle(p, out))
 
     if cmd == "build":
@@ -272,6 +280,10 @@ def build_parser() -> argparse.ArgumentParser:
     exp = sub.add_parser("export")
     exp.add_argument("name")
     exp.add_argument("--out", default=None)
+    exp.add_argument("--portable", action="store_true",
+                     help="export drop-in mvp/ (no lvgl/SDL/host); default is full PC bundle")
+    exp.add_argument("--mode", choices=["full", "portable"], default=None,
+                     help="export mode (overrides --portable when set to full)")
 
     sim = sub.add_parser("sim")
     sim.add_argument("name")

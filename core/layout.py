@@ -60,8 +60,15 @@ LAYER_OF: dict[str, str] = {
 #: Directories under ``mvp/`` that hold generated C, in dependency order.
 LAYER_DIRS = ("domain", "model", "presenter", "view")
 
-#: Files that stay next to the layer directories (data, not code).
-ROOT_FILES = ("ARCHITECTURE.txt", "mvp_meta.json", "transitions.csv")
+#: Files that stay next to the layer directories (data / public facade).
+ROOT_FILES = (
+    "ARCHITECTURE.txt",
+    "mvp_meta.json",
+    "transitions.csv",
+    "mvp_app.h",
+    "mvp_app.c",
+    "mvp_config.h",
+)
 
 def layer_of(filename: str) -> str:
     """Layer directory of a generated file ("" when it is not generated)."""
@@ -85,6 +92,13 @@ LAYERS: list[tuple[str, str, str, list[str], bool]] = [
         "SOURCE / IR",
         "project.json is the only source of truth; every C file below is regenerated from it",
         ["../project.json", "../io.json", "../ui/project tree"],
+        False,
+    ),
+    (
+        "API",
+        "PUBLIC FACADE",
+        "Board integration surface: mvp_app.h (no lvgl.h) + mvp_config.h checklist. mvp_app.c wraps runtime.",
+        ["mvp_app.h", "mvp_app.c", "mvp_config.h"],
         False,
     ),
     (
@@ -194,6 +208,9 @@ RENDERERS = {
         "view/view_display.*",
         "view/view_overrides.*",
         "view/assets.h",
+        "mvp_app.h",
+        "mvp_app.c",
+        "mvp_config.h",
         "transitions.csv",
         "mvp_meta.json",
     ],

@@ -45,6 +45,7 @@ target_link_libraries(lvgl PUBLIC ${SDL2_LIBRARY})
 add_subdirectory(${BUNDLE_ROOT}/ui ui_build)
 # Generated C is split into layer directories.
 file(GLOB _MVP_SOURCES CONFIGURE_DEPENDS
+  "${BUNDLE_ROOT}/mvp/*.c"
   "${BUNDLE_ROOT}/mvp/domain/*.c"
   "${BUNDLE_ROOT}/mvp/model/*.c"
   "${BUNDLE_ROOT}/mvp/presenter/*.c"
