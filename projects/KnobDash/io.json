@@ -1,0 +1,221 @@
+{
+  "version": 2,
+  "project": "KnobDash",
+  "fields": [
+    {
+      "name": "speed",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "gear",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "rpm",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "fuel",
+      "ctype": "int",
+      "init": 78,
+      "keyed": false
+    },
+    {
+      "name": "backlight",
+      "ctype": "int",
+      "init": 80,
+      "keyed": false
+    },
+    {
+      "name": "units",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "clock",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_settings",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_settings",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "trip_dist",
+      "ctype": "float",
+      "init": 124.6,
+      "keyed": false
+    },
+    {
+      "name": "trip_time",
+      "ctype": "float",
+      "init": 1.7,
+      "keyed": false
+    },
+    {
+      "name": "avg_speed",
+      "ctype": "int",
+      "init": 48,
+      "keyed": false
+    },
+    {
+      "name": "fuel_used",
+      "ctype": "float",
+      "init": 5.2,
+      "keyed": false
+    }
+  ],
+  "inputs": [
+    {
+      "id": "knob_cw",
+      "kind": "button",
+      "label": "ROT CW",
+      "bind": {
+        "type": "cmd",
+        "name": "UP"
+      }
+    },
+    {
+      "id": "knob_ccw",
+      "kind": "button",
+      "label": "ROT CCW",
+      "bind": {
+        "type": "cmd",
+        "name": "DOWN"
+      }
+    },
+    {
+      "id": "knob_press",
+      "kind": "button",
+      "label": "PRESS",
+      "bind": {
+        "type": "cmd",
+        "name": "PUSH"
+      }
+    },
+    {
+      "id": "btn_esc",
+      "kind": "button",
+      "label": "ESC",
+      "bind": {
+        "type": "cmd",
+        "name": "BACK"
+      }
+    },
+    {
+      "id": "fuel_sensor",
+      "kind": "sensor",
+      "label": "FUEL",
+      "bind": {
+        "type": "field",
+        "name": "fuel",
+        "step": 1
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "id": "speed",
+      "kind": "value",
+      "label": "SPEED",
+      "bind": {
+        "type": "field",
+        "name": "speed"
+      }
+    },
+    {
+      "id": "gear",
+      "kind": "value",
+      "label": "GEAR",
+      "bind": {
+        "type": "field",
+        "name": "gear"
+      }
+    },
+    {
+      "id": "backlight",
+      "kind": "value",
+      "label": "BL",
+      "bind": {
+        "type": "field",
+        "name": "backlight"
+      }
+    }
+  ],
+  "flows": [
+    {
+      "from": "RIDE",
+      "on": "UP",
+      "to": "TRIP",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "RIDE",
+      "on": "DOWN",
+      "to": "SETTINGS",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "RIDE",
+      "on": "PUSH",
+      "to": "SETTINGS",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "TRIP",
+      "on": "UP",
+      "to": "SETTINGS",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "TRIP",
+      "on": "DOWN",
+      "to": "RIDE",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "TRIP",
+      "on": "PUSH",
+      "to": "SETTINGS",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "SETTINGS",
+      "on": "BACK",
+      "to": "RIDE",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    }
+  ],
+  "layout": {},
+  "layout_v": 2
+}

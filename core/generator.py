@@ -434,12 +434,22 @@ class Generator:
                     f"lv_dropdown_set_options({obj}, {field});")
         return "\n".join(lines) if lines else "    (void)m;"
 
+    @staticmethod
+    def _bind_suffix(bind) -> str:
+        """Unique name tail for a display binding (screen + widget)."""
+        screen = _ident(getattr(bind, "screen", "") or "")
+        widget = _ident(getattr(bind, "widget", "") or "")
+        return f"_{screen}_{widget}" if (screen or widget) else ""
+
     def _text_expression(self, bind, ctype: str, field: str,
                          lines: list[str]) -> str:
         """C expression that renders a model field as label text."""
         if bind.values:
-            # index -> text table (enums like Pre/Post, Custom/Full Range/Sub)
-            name = f"mvp_values_{_ident(bind.field)}"
+            # index -> text table (enums like Pre/Post, Custom/Full Range/Sub).
+            # The table is a function-local static, so its name must be unique
+            # per BINDING: one field shown on two screens (e.g. units on RIDE
+            # and SETTINGS) would otherwise redefine the same array.
+            name = f"mvp_values_{_ident(bind.field)}{self._bind_suffix(bind)}"
             rows = ", ".join(_c_string(v) for v in bind.values)
             lines.append(f"    static const char * const {name}[] = {{ {rows} }};")
             count = len(bind.values)
@@ -461,7 +471,7 @@ class Generator:
             value = f"(({field}) * {scale} + {offset})"
         if bind.format or bind.positive_format:
             fmt = (bind.format or bind.positive_format).replace("\\", "\\\\").replace('"', '\\"')
-            buf = f"mvp_buf_{_ident(bind.field)}"
+            buf = f"mvp_buf_{_ident(bind.field)}{self._bind_suffix(bind)}"
             lines.append(f"    char {buf}[64];")
             if bind.positive_format:
                 # The device shows a sign only for positive values ("+3 dB",
@@ -485,7 +495,7 @@ class Generator:
             return buf
 
         fmt = "%d" if ctype in ("int", "bool") else "%g"
-        buf = f"mvp_buf_{_ident(bind.field)}"
+        buf = f"mvp_buf_{_ident(bind.field)}{self._bind_suffix(bind)}"
         lines.append(f"    char {buf}[64];")
         if ctype == "float":
             lines.append(

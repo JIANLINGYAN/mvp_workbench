@@ -1,0 +1,64 @@
+[
+  { "tool": "expose_model_field", "args": { "name": "KnobDash", "field": "speed", "ctype": "int", "init": 0 } },
+  { "tool": "expose_model_field", "args": { "name": "KnobDash", "field": "gear", "ctype": "int", "init": 0 } },
+  { "tool": "expose_model_field", "args": { "name": "KnobDash", "field": "rpm", "ctype": "int", "init": 0 } },
+  { "tool": "expose_model_field", "args": { "name": "KnobDash", "field": "fuel", "ctype": "int", "init": 78 } },
+  { "tool": "expose_model_field", "args": { "name": "KnobDash", "field": "backlight", "ctype": "int", "init": 80 } },
+  { "tool": "expose_model_field", "args": { "name": "KnobDash", "field": "units", "ctype": "int", "init": 0 } },
+  { "tool": "expose_model_field", "args": { "name": "KnobDash", "field": "clock", "ctype": "int", "init": 0 } },
+  { "tool": "expose_model_field", "args": { "name": "KnobDash", "field": "focus_settings", "ctype": "int", "init": 0 } },
+  { "tool": "expose_model_field", "args": { "name": "KnobDash", "field": "adjust_settings", "ctype": "int", "init": 0 } },
+  { "tool": "expose_model_field", "args": { "name": "KnobDash", "field": "trip_dist", "ctype": "float", "init": 124.6 } },
+  { "tool": "expose_model_field", "args": { "name": "KnobDash", "field": "trip_time", "ctype": "float", "init": 1.7 } },
+  { "tool": "expose_model_field", "args": { "name": "KnobDash", "field": "avg_speed", "ctype": "int", "init": 48 } },
+  { "tool": "expose_model_field", "args": { "name": "KnobDash", "field": "fuel_used", "ctype": "float", "init": 5.2 } },
+
+  { "tool": "add_mvp_command", "args": { "name": "KnobDash", "id": "UP", "label": "Rotate clockwise" } },
+  { "tool": "add_mvp_command", "args": { "name": "KnobDash", "id": "DOWN", "label": "Rotate counter-clockwise" } },
+  { "tool": "add_mvp_command", "args": { "name": "KnobDash", "id": "PUSH", "label": "Press the knob" } },
+  { "tool": "add_mvp_command", "args": { "name": "KnobDash", "id": "BACK", "label": "Escape / back" } },
+
+  { "tool": "add_navigation", "args": { "name": "KnobDash", "from": "RIDE", "on": "UP", "to": "TRIP" } },
+  { "tool": "add_navigation", "args": { "name": "KnobDash", "from": "RIDE", "on": "DOWN", "to": "SETTINGS" } },
+  { "tool": "add_navigation", "args": { "name": "KnobDash", "from": "RIDE", "on": "PUSH", "to": "SETTINGS" } },
+  { "tool": "add_navigation", "args": { "name": "KnobDash", "from": "TRIP", "on": "UP", "to": "SETTINGS" } },
+  { "tool": "add_navigation", "args": { "name": "KnobDash", "from": "TRIP", "on": "DOWN", "to": "RIDE" } },
+  { "tool": "add_navigation", "args": { "name": "KnobDash", "from": "TRIP", "on": "PUSH", "to": "SETTINGS" } },
+  { "tool": "add_navigation", "args": { "name": "KnobDash", "from": "SETTINGS", "on": "BACK", "to": "RIDE" } },
+
+  {
+    "tool": "set_screen_menu",
+    "args": {
+      "name": "KnobDash",
+      "screen": "SETTINGS",
+      "menu": {
+        "focus_field": "focus_settings",
+        "adjust_field": "adjust_settings",
+        "frame_widget": "frame",
+        "row_height": 27,
+        "visible_rows": 3,
+        "up_command": "UP",
+        "down_command": "DOWN",
+        "push_command": "PUSH",
+        "back_command": "BACK",
+        "items": [
+          { "label": "lbl_backlight", "value": "lbl_backlight_v", "kind": "value", "field": "backlight", "min": 10, "max": 100, "step": 10 },
+          { "label": "lbl_units", "value": "lbl_units_v", "kind": "toggle", "field": "units" },
+          { "label": "lbl_clock", "value": "lbl_clock_v", "kind": "toggle", "field": "clock" }
+        ]
+      }
+    }
+  },
+
+  { "tool": "add_display_bind", "args": { "name": "KnobDash", "screen": "RIDE", "widget": "lbl_speed", "field": "speed", "format": "%d" } },
+  { "tool": "add_display_bind", "args": { "name": "KnobDash", "screen": "RIDE", "widget": "lbl_unit", "field": "units", "values": ["km/h", "mph"] } },
+  { "tool": "add_display_bind", "args": { "name": "KnobDash", "screen": "RIDE", "widget": "lbl_gear", "field": "gear", "values": ["N", "1", "2", "3", "4", "5"] } },
+  { "tool": "add_display_bind", "args": { "name": "KnobDash", "screen": "RIDE", "widget": "ride_fuel", "field": "fuel", "format": "FUEL %d%%" } },
+  { "tool": "add_display_bind", "args": { "name": "KnobDash", "screen": "TRIP", "widget": "lbl_dist_val", "field": "trip_dist", "format": "%.1f km" } },
+  { "tool": "add_display_bind", "args": { "name": "KnobDash", "screen": "TRIP", "widget": "lbl_time_val", "field": "trip_time", "format": "%.1f h" } },
+  { "tool": "add_display_bind", "args": { "name": "KnobDash", "screen": "TRIP", "widget": "lbl_avg_val", "field": "avg_speed", "format": "%d km/h" } },
+  { "tool": "add_display_bind", "args": { "name": "KnobDash", "screen": "TRIP", "widget": "lbl_fuel_val", "field": "fuel_used", "format": "%.1f L" } },
+  { "tool": "add_display_bind", "args": { "name": "KnobDash", "screen": "SETTINGS", "widget": "lbl_backlight_v", "field": "backlight", "format": "%d%%" } },
+  { "tool": "add_display_bind", "args": { "name": "KnobDash", "screen": "SETTINGS", "widget": "lbl_units_v", "field": "units", "values": ["km/h", "mph"] } },
+  { "tool": "add_display_bind", "args": { "name": "KnobDash", "screen": "SETTINGS", "widget": "lbl_clock_v", "field": "clock", "values": ["24h", "12h"] } }
+]

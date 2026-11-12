@@ -130,7 +130,16 @@ IDE 配置（把 `<解压目录>` 换成本包根目录，注意用正斜杠）�
 
 ## 7. 第一个工程
 
-仓库不自带示例工程，`projects/` 初始为空。推荐先按 §3 的顺序建一个最小工程
-（一页 + 一个 label + 一个导航边），跑通 `export_mvp → run_sim → assert_state`
-后再扩展。完成后工程保留在 `projects/<名>/`，可直接用
+仓库自带一个示例工程 [`projects/KnobDash`](projects/KnobDash/README.md)：160×120 三页旋钮仪表，
+62 个控件全部由 MCP 从零生成，`mcp-steps/` 里保留了可重放的调用序列，可直接当模板抄：
+
+```
+kernel_info → create_project → create_page → create_widget ×N
+           → export_mvp → expose_model_field / add_mvp_command / add_navigation
+           → set_screen_menu / add_display_bind → generate → build
+           → sim_start → emit_io_event / sim_send → assert_state → capture_screenshot
+```
+
+手工做法：先按 §3 的顺序建一个最小工程（一页 + 一个 label + 一个导航边），跑通
+`export_mvp → run_sim → assert_state` 后再扩展。完成后工程保留在 `projects/<名>/`，可直接用
 `START-EEZ-MVP.bat projects/<名>/<名>.eez-project` 打开继续手绘。

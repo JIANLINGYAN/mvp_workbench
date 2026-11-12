@@ -1,0 +1,152 @@
+# KnobDash · 160×120 旋钮仪表（示例工程 #1）
+
+工作台的**第一个示例工程**，也是 MCP 工具面的回归用例。
+
+- **设计来源**：`deepseek_html_20261112_c1da46.html`（网页版「LVGL Demo · 160×120 · Knob Only」）
+- **复刻方式**：界面**全部由 MCP（`eez-mvp-bridge`，46 个工具）从零创建**，没有手写一行界面 C；
+  `mvp/` 与 `ui/` 都由 `project.json` 生成。
+- **屏幕**：160×120、LVGL 9.3.0、色深 32；三页 62 个控件，纯旋钮（编码器）操作。
+
+| RIDE | TRIP | SETTINGS | SETTINGS 编辑态 |
+|---|---|---|---|
+| ![RIDE](shots/zoom_ride.png) | ![TRIP](shots/zoom_trip.png) | ![SETTINGS](shots/zoom_settings.png) | ![EDIT](shots/zoom_settings_edit.png) |
+
+---
+
+## 1. 操作逻辑（与网页版一致）
+
+| 动作 | RIDE | TRIP | SETTINGS |
+|---|---|---|---|
+| 旋钮顺时针 `UP` | → TRIP | → SETTINGS | 焦点上移 / 调整态下 +1 档 |
+| 旋钮逆时针 `DOWN` | → SETTINGS | → RIDE | 焦点下移 / 调整态下 −1 档（toggle 置 0） |
+| 按下 `PUSH` | → SETTINGS | → SETTINGS | 进入/退出调整态 |
+| 返回 `BACK` | — | — | → RIDE |
+
+进入 SETTINGS 时焦点复位到第一行、退出编辑态（`user/app_model_hooks.c`）。
+`SETTINGS` 的 `UP/DOWN/PUSH` 先被通用菜单逻辑消费（`mvp/model/menu_behaviour.c`），
+所以这三条命令不会触发页面跳转。
+
+## 2. 数据流
+
+```
+KnobDash.eez-project ──export_mvp──▶ project.json（IR，唯一真源）
+                                        ├─▶ mvp/     纯 C 骨架（domain/model/presenter/view）
+                                        └─▶ ui/      LVGL 页面树
+                                                └─▶ sim_sdl.exe（SDL2 仿真）
+KnobDash.io.json     ──export_mvp──▶ IR inputs[] / outputs[]（IO 契约投影）
+```
+
+## 3. 用到的 MCP 工具（131 次调用）
+
+调用序列保存在 `mcp-steps/`，可用 `scripts/mcp-cli.mjs` 原样重放（换一个空工程目录即可）。
+
+| 阶段 | 步骤文件 | 次数 | 工具 |
+|---|---|---|---|
+| 建界面 | `mcp-steps/steps-design.json` | 65 | `create_project` ×1、`create_page` ×2、`create_widget` ×62 |
+| 导出 | `mcp-steps/steps-export.json` | 2 | `get_project`、`export_mvp` |
+| 建架构 | `mcp-steps/steps-ir.json` | 36 | `expose_model_field` ×13、`add_mvp_command` ×4、`add_navigation` ×7、`set_screen_menu` ×1、`add_display_bind` ×11 |
+| IO 契约 | `mcp-steps/steps-io-contract.json` | 1 | `set_io_contract`（5 输入 / 3 输出 / 面板布局，并保留 devices） |
+| 仿真验证 | `mcp-steps/steps-sim.json` | 26 | `add_io_device`、`sim_start`、`emit_io_event`、`sim_send`、`assert_state` ×9、`capture_screenshot` ×6、`sim_stop` |
+
+复现（PowerShell，工作台根目录）：
+
+```powershell
+node scripts/dash-steps.mjs                      # 参数化生成 62 个控件的 create_widget 序列
+node scripts/mcp-cli.mjs --steps projects/KnobDash/mcp-steps/steps-design.json --out result-design.json
+node scripts/mcp-cli.mjs --steps projects/KnobDash/mcp-steps/steps-export.json --out result-export.json
+node scripts/mcp-cli.mjs --steps projects/KnobDash/mcp-steps/steps-ir.json     --out result-ir.json
+node scripts/mcp-cli.mjs --steps projects/KnobDash/mcp-steps/steps-io-contract.json --out result-io-contract.json
+python -m core.cli build KnobDash
+node scripts/mcp-cli.mjs --steps projects/KnobDash/mcp-steps/steps-sim.json    --out result-sim.json
+```
+
+> `scripts/mcp-cli.mjs` 是一个零依赖的 stdio JSON-RPC 客户端：拉起
+> `EEZ-Studio-MVP/resources/app/build/mvp-bridge/mcp-server.js`，依次执行步骤文件里的
+> `{tool, args}`，把文本结果和 `capture_screenshot` 返回的图片落盘。
+> MCP server 本身仍是标准 stdio，没有端口。
+
+## 4. IR 结构（`project.json`）
+
+| 项 | 数量 | 内容 |
+|---|---|---|
+| screens | 3 | `RIDE`（bootstrap）/ `TRIP` / `SETTINGS` |
+| widgets | 62 | 每页 6 个框架件（状态栏、提示条、时钟/温度/油量）+ 页面内容 |
+| fields | 13 | `speed gear rpm fuel backlight units clock focus_settings adjust_settings trip_dist trip_time avg_speed fuel_used` |
+| commands | 4 | `UP` / `DOWN` / `PUSH` / `BACK` |
+| flows | 7 | RIDE↔TRIP、RIDE/TRIP→SETTINGS、SETTINGS→RIDE(BACK) |
+| menu | 1 | SETTINGS：3 行、行高 27、焦点框 `frame`、`focus_settings` / `adjust_settings` |
+| displayBinds | 11 | 数值与枚举 → 文本（`"%d km/h"`、`km/h｜mph`、`N｜1..5`、`"%d%%"` 等） |
+| inputs | 5 | 由 IO 契约投影：4 个旋钮事件 + 1 个油量传感器 |
+
+## 5. IO 契约与虚拟外设（`KnobDash.io.json`）
+
+IO 是**侧车文件**（side-car）：改 IO 不碰 `.eez-project`，也不进页面设计。
+
+| 分类 | 内容 |
+|---|---|
+| 契约头 | `version: 1`、`id: KnobDash`、`description`、`panel: 160×128 dark` |
+| inputs ×5 | `knob_cw`→`CMD UP`、`knob_ccw`→`CMD DOWN`、`knob_press`→`CMD PUSH`、`btn_esc`→`CMD BACK`（kind `key`）；`fuel_sensor`→`SET fuel`（kind `sensor`，0–100） |
+| outputs ×3 | `speed` / `gear` / `backlight`（读 `STATE?` 回显） |
+| devices ×1 | `knob`（kind `encoder`）：`cw→UP`、`ccw→DOWN`、`press→PUSH`、`escape→BACK` |
+| 面板 | 每个点带 `panel{x,y,w,h}`，`get_io_panel` 直接渲染成 8 个控件（`line` 字段就是它要发的管道行） |
+
+数据流：`KnobDash.io.json` →（`export_mvp` 投影）→ IR `inputs[]`（5 条，`kind` 变 `button`/`sensor`、
+`bind.type` 变 `cmd`/`field`）→ `core.cli generate` 写出 `io.json`（v2 投影，供 C 侧 IO 表）；
+`devices`/`scenarios` 由 `core.project.generate` 原样带过去。
+
+驱动方式（都实测过）：
+
+```text
+emit_io_event    {device:"knob", event:"cw"}       -> CMD UP      （本示例用它从 RIDE 翻到 TRIP）
+io_dispatch      {input:"knob_press"}              -> CMD PUSH
+set_sensor_value {device:"fuel_sensor", value:42}  -> SET fuel 42
+```
+
+> ⚠️ `set_io_contract` 是**整文件替换**：只写你传入的文档。要保留 `devices`/`scenarios`
+> （以及 `fields`/`flows` 投影），必须把现有内容一起传进去 ——
+> `mcp-steps/steps-io-contract.json` 就是这么做的；只传 `{version,id,inputs}` 会把外设冲掉。
+
+## 6. 生成层 vs 手写层
+
+| 层 | 文件 | 负责 |
+|---|---|---|
+| IR 生成 | `project.json → mvp/*`、`ui/*` | 页面结构、样式、菜单焦点/调整规则、display binds |
+| 用户代码 | `user/app_view_hooks.c` | 速度仿真（弧线 + 数字 + 档位 + RPM 条）、时钟（24h/12h）、背光遮罩、提示文案、编辑态黄色高亮 |
+| 用户代码 | `user/app_model_hooks.c` | 进入 SETTINGS 时复位焦点、离开时退出编辑态 |
+
+用户代码只落在 `user/`，`python -m core.cli generate KnobDash` 重生成骨架时不会被覆盖。
+
+## 7. 验证结果
+
+- `python -m core.cli validate KnobDash` → `valid: true`
+- `python -m core.cli check KnobDash` → `valid: true`（单向依赖 `port → view → nav → presenter → model → domain`）
+- IO：`get_io_contract` 返回 5 输入 / 3 输出；`get_io_panel` 返回 8 个控件；`list_io_devices` 返回 1 个外设
+- 仿真 9 条 `assert_state` 全通过：RIDE →（**IO 事件** `knob.cw`）TRIP → SETTINGS → 焦点 0→1 →
+  进入调整 → `units` 0→1 → BACK 回 RIDE → 再次进入 SETTINGS（焦点复位 0）→ 调整背光 80→70
+- 截图：`shots/`（160×120 原始 + `zoom_*.png` 3 倍最近邻放大）
+
+## 8. 已知差异（都是平台能力边界，不是缺陷）
+
+| 网页版 | 本工程 | 原因 |
+|---|---|---|
+| 状态栏 5.5 px、提示条 5 px 字 | 统一 8 px | LVGL 内置 Montserrat 最小 8 px；提示文案按状态缩短（`ROTATE:SEL ENTER:EDIT ESC:BACK`） |
+| SVG 线性渐变环（青→绿→红） | 单色随速度插值 | LVGL arc 指示器无渐变；`speed_color()` 做同样三色插值 |
+| 编辑态 `‹ 80% ›` 箭头 | 黄色边框 + 黄色数值 | 46 px 数值列放不下箭头，且生成器的菜单高亮是通用样式，由用户层覆写 |
+| 速度表刻度（SVG 11 条线） | 11 个 1×6 的 obj，`transform_angle` 旋转 | LVGL 的 arc 无内建刻度；`lv_scale` 不在控件白名单 |
+| 触摸/点击 | 只走旋钮命令 | 本示例聚焦编码器；要加触摸用 `bind_widget_event`（CLICKED → PUSH 等） |
+| 页面循环 0→1→2→0 | SETTINGS 上旋钮被菜单消费，不翻页 | 与网页版一致（SETTINGS 上旋钮用于选行/调值） |
+
+## 9. 目录
+
+```
+KnobDash/
+  KnobDash.eez-project   EEZ 设计文件（可用 START-EEZ-MVP.bat 打开继续手绘）
+  KnobDash.io.json       IO 契约 + 虚拟外设（knob 编码器 + 油量传感器 + IO 面板布局）
+  io.json                IR 的 IO 投影（v2，生成物）
+  project.json           IR，唯一真源
+  mvp/                   生成的纯 C 骨架（勿手改）
+  ui/                    生成的 LVGL 页面树（勿手改）
+  user/                  手写逻辑（唯一落点）
+  shots/                 仿真截图
+  mcp-steps/             MCP 步骤与结果（可重放）
+```

@@ -1,0 +1,60 @@
+{
+  "results": [
+    {
+      "index": 0,
+      "tool": "export_mvp",
+      "args": {
+        "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/KnobDash/KnobDash.eez-project"
+      },
+      "ok": true,
+      "ms": 2403,
+      "isError": false,
+      "text": "{\n  \"ir\": \"D:\\\\work\\\\AI_LVGL_TEST\\\\AIDOGUI_MVP_Workbench\\\\projects\\\\KnobDash\\\\project.json\",\n  \"project\": \"KnobDash\",\n  \"screens\": 3,\n  \"widgets\": 62,\n  \"commands\": 4,\n  \"inputs\": 5,\n  \"outputs\": 3,\n  \"validation\": {\n    \"ok\": true,\n    \"data\": {\n      \"valid\": true,\n      \"errors\": []\n    }\n  },\n  \"generatedFiles\": [\n    \"domain/app_cmd.h\",\n    \"domain/app_cmd.c\",\n    \"model/app_model.h\",\n    \"model/app_model_hooks.h\",\n    \"view/app_view_hooks.h\",\n    \"view/app_nav_table.c\",\n    \"presenter/app_edges.c\",\n    \"view/view_bind.c\",\n    \"view/view_display.h\",\n    \"view/view_display.c\",\n    \"view/assets.h\",\n    \"view/view_overrides.h\",\n    \"view/view_overrides.c\",\n    \"model/menu_behaviour.c\",\n    \"model/app_model.c\",\n    \"view/view_apply.c\",\n    \"mvp_meta.json\",\n    \"transitions.csv\",\n    \"custom/custom.c\",\n    \"model/app_model_fields.h\",\n    \"model/io_store.h\",\n    \"model/io_store.c\",\n    \"model/app_io_table.h\",\n    \"model/app_io_table.c\",\n    \"view/io_view.h\",\n    \"view/io_view.c\",\n    \"ARCHITECTURE.txt\"\n  ]\n}",
+      "json": {
+        "ir": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\KnobDash\\project.json",
+        "project": "KnobDash",
+        "screens": 3,
+        "widgets": 62,
+        "commands": 4,
+        "inputs": 5,
+        "outputs": 3,
+        "validation": {
+          "ok": true,
+          "data": {
+            "valid": true,
+            "errors": []
+          }
+        },
+        "generatedFiles": [
+          "domain/app_cmd.h",
+          "domain/app_cmd.c",
+          "model/app_model.h",
+          "model/app_model_hooks.h",
+          "view/app_view_hooks.h",
+          "view/app_nav_table.c",
+          "presenter/app_edges.c",
+          "view/view_bind.c",
+          "view/view_display.h",
+          "view/view_display.c",
+          "view/assets.h",
+          "view/view_overrides.h",
+          "view/view_overrides.c",
+          "model/menu_behaviour.c",
+          "model/app_model.c",
+          "view/view_apply.c",
+          "mvp_meta.json",
+          "transitions.csv",
+          "custom/custom.c",
+          "model/app_model_fields.h",
+          "model/io_store.h",
+          "model/io_store.c",
+          "model/app_io_table.h",
+          "model/app_io_table.c",
+          "view/io_view.h",
+          "view/io_view.c",
+          "ARCHITECTURE.txt"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,183 @@
+{
+  "results": [
+    {
+      "index": 0,
+      "tool": "set_io_contract",
+      "args": {
+        "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/KnobDash/KnobDash.eez-project",
+        "contract": {
+          "version": 1,
+          "id": "KnobDash",
+          "description": "160x120 knob-only vehicle cluster (RIDE / TRIP / SETTINGS)",
+          "panel": {
+            "width": 160,
+            "height": 128,
+            "theme": "dark"
+          },
+          "inputs": [
+            {
+              "id": "knob_cw",
+              "label": "ROT CW",
+              "kind": "key",
+              "mapsTo": {
+                "kind": "cmd",
+                "name": "UP"
+              },
+              "panel": {
+                "x": 6,
+                "y": 6,
+                "w": 48,
+                "h": 36
+              }
+            },
+            {
+              "id": "knob_ccw",
+              "label": "ROT CCW",
+              "kind": "key",
+              "mapsTo": {
+                "kind": "cmd",
+                "name": "DOWN"
+              },
+              "panel": {
+                "x": 58,
+                "y": 6,
+                "w": 48,
+                "h": 36
+              }
+            },
+            {
+              "id": "knob_press",
+              "label": "PRESS",
+              "kind": "key",
+              "mapsTo": {
+                "kind": "cmd",
+                "name": "PUSH"
+              },
+              "panel": {
+                "x": 110,
+                "y": 6,
+                "w": 44,
+                "h": 36
+              }
+            },
+            {
+              "id": "btn_esc",
+              "label": "ESC",
+              "kind": "key",
+              "mapsTo": {
+                "kind": "cmd",
+                "name": "BACK"
+              },
+              "panel": {
+                "x": 110,
+                "y": 46,
+                "w": 44,
+                "h": 36
+              }
+            },
+            {
+              "id": "fuel_sensor",
+              "label": "FUEL",
+              "kind": "sensor",
+              "valueType": "int",
+              "min": 0,
+              "max": 100,
+              "step": 1,
+              "default": 78,
+              "mapsTo": {
+                "kind": "var",
+                "name": "fuel"
+              },
+              "panel": {
+                "x": 6,
+                "y": 46,
+                "w": 100,
+                "h": 36
+              }
+            }
+          ],
+          "outputs": [
+            {
+              "id": "speed",
+              "label": "SPEED",
+              "valueType": "int",
+              "mapsTo": {
+                "kind": "var",
+                "name": "speed"
+              },
+              "panel": {
+                "x": 6,
+                "y": 86,
+                "w": 48,
+                "h": 28
+              }
+            },
+            {
+              "id": "gear",
+              "label": "GEAR",
+              "valueType": "int",
+              "mapsTo": {
+                "kind": "var",
+                "name": "gear"
+              },
+              "panel": {
+                "x": 58,
+                "y": 86,
+                "w": 48,
+                "h": 28
+              }
+            },
+            {
+              "id": "backlight",
+              "label": "BL",
+              "valueType": "int",
+              "mapsTo": {
+                "kind": "var",
+                "name": "backlight"
+              },
+              "panel": {
+                "x": 110,
+                "y": 86,
+                "w": 44,
+                "h": 28
+              }
+            }
+          ],
+          "devices": [
+            {
+              "events": [
+                {
+                  "id": "cw",
+                  "command": "UP"
+                },
+                {
+                  "id": "ccw",
+                  "command": "DOWN"
+                },
+                {
+                  "id": "press",
+                  "command": "PUSH"
+                },
+                {
+                  "id": "escape",
+                  "command": "BACK"
+                }
+              ],
+              "id": "knob",
+              "kind": "encoder",
+              "label": "Rotary knob"
+            }
+          ],
+          "scenarios": []
+        }
+      },
+      "ok": true,
+      "ms": 24,
+      "isError": false,
+      "text": "{\n  \"written\": \"D:\\\\work\\\\AI_LVGL_TEST\\\\AIDOGUI_MVP_Workbench\\\\projects\\\\KnobDash\\\\KnobDash.io.json\"\n}",
+      "json": {
+        "written": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\KnobDash\\KnobDash.io.json"
+      }
+    }
+  ]
+}

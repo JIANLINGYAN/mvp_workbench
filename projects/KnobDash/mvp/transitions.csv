@@ -1,0 +1,8 @@
+from,cmd,to,unload_policy,notes
+RIDE,UP,TRIP,DEL,ir flow -
+RIDE,DOWN,SETTINGS,DEL,ir flow -
+RIDE,PUSH,SETTINGS,DEL,ir flow -
+TRIP,UP,SETTINGS,DEL,ir flow -
+TRIP,DOWN,RIDE,DEL,ir flow -
+TRIP,PUSH,SETTINGS,DEL,ir flow -
+SETTINGS,BACK,RIDE,DEL,ir flow -

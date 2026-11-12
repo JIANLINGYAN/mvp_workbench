@@ -14,6 +14,10 @@
 
 > 架构规范见 [ARCHITECTURE.md](ARCHITECTURE.md)，AI 接入见 [MCP-GUIDE.md](MCP-GUIDE.md)，
 > 工具清单见 [MCP-TOOLS.md](MCP-TOOLS.md)。
+>
+> **示例工程 #1**：[`projects/KnobDash`](projects/KnobDash/README.md) —— 160×120 三页旋钮仪表
+> （RIDE / TRIP / SETTINGS），62 个控件全部由 MCP 从零生成，含 IO 契约与虚拟外设，
+> 131 次工具调用可重放。
 
 ---
 

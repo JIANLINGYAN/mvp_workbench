@@ -1,0 +1,2234 @@
+{
+  "ir_version": 1,
+  "project": "KnobDash",
+  "source": {
+    "tool": "editor",
+    "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/KnobDash/KnobDash.eez-project",
+    "lvgl_version": "9.3.0",
+    "color_depth": 32
+  },
+  "display": {
+    "width": 160,
+    "height": 120,
+    "color_depth": 32
+  },
+  "screens": [
+    {
+      "id": "RIDE",
+      "title": "RIDE",
+      "bootstrap": true,
+      "bg_color": "#05080c",
+      "widgets": [
+        {
+          "id": "ride_sb",
+          "type": "obj",
+          "label": "ride_sb",
+          "props": {
+            "x": 0,
+            "y": 0,
+            "w": 160,
+            "h": 11,
+            "text": "ride_sb"
+          },
+          "source_props": {
+            "x": 0,
+            "y": 0,
+            "w": 160,
+            "h": 11,
+            "text": "ride_sb"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#0a0f16",
+              "border_width": 1,
+              "border_side": "BOTTOM",
+              "border_color": "#161d27",
+              "radius": 0,
+              "pad_all": 0
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "ride_hb",
+          "type": "obj",
+          "label": "ride_hb",
+          "props": {
+            "x": 0,
+            "y": 108,
+            "w": 160,
+            "h": 12,
+            "text": "ride_hb"
+          },
+          "source_props": {
+            "x": 0,
+            "y": 108,
+            "w": 160,
+            "h": 12,
+            "text": "ride_hb"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#0a0f16",
+              "border_width": 1,
+              "border_side": "TOP",
+              "border_color": "#161d27",
+              "radius": 0,
+              "pad_all": 0
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "ride_time",
+          "type": "label",
+          "label": "08:42",
+          "props": {
+            "x": 5,
+            "y": 0,
+            "w": 44,
+            "h": 11,
+            "text": "08:42",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 5,
+            "y": 0,
+            "w": 44,
+            "h": 11,
+            "text": "08:42",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_8",
+              "text_color": "#7d8b9c"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "ride_temp",
+          "type": "label",
+          "label": "18 °C",
+          "props": {
+            "x": 56,
+            "y": 0,
+            "w": 48,
+            "h": 11,
+            "text": "18 °C",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 56,
+            "y": 0,
+            "w": 48,
+            "h": 11,
+            "text": "18 °C",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_8",
+              "text_color": "#4a5868",
+              "text_align": "CENTER"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "ride_fuel",
+          "type": "label",
+          "label": "FUEL 78%",
+          "props": {
+            "x": 96,
+            "y": 0,
+            "w": 60,
+            "h": 11,
+            "text": "FUEL 78%",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 96,
+            "y": 0,
+            "w": 60,
+            "h": 11,
+            "text": "FUEL 78%",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_8",
+              "text_color": "#7d8b9c",
+              "text_align": "RIGHT"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "ride_hint",
+          "type": "label",
+          "label": "ROTATE: PAGE   ENTER: SETTINGS",
+          "props": {
+            "x": 0,
+            "y": 108,
+            "w": 160,
+            "h": 12,
+            "text": "ROTATE: PAGE   ENTER: SETTINGS",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 0,
+            "y": 108,
+            "w": 160,
+            "h": 12,
+            "text": "ROTATE: PAGE   ENTER: SETTINGS",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_8",
+              "text_color": "#465465",
+              "text_align": "CENTER"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "arc_gauge",
+          "type": "arc",
+          "label": "arc_gauge",
+          "props": {
+            "x": 14,
+            "y": 21,
+            "w": 76,
+            "h": 76,
+            "text": "arc_gauge"
+          },
+          "source_props": {
+            "x": 14,
+            "y": 21,
+            "w": 76,
+            "h": 76,
+            "text": "arc_gauge"
+          },
+          "styles": {
+            "DEFAULT": {
+              "arc_width": 5,
+              "arc_color": "#17202b",
+              "bg_opa": "LV_OPA_TRANSP",
+              "border_width": 0,
+              "pad_all": 0
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "tick0",
+          "type": "obj",
+          "label": "tick0",
+          "props": {
+            "x": 14,
+            "y": 78,
+            "w": 1,
+            "h": 6,
+            "text": "tick0"
+          },
+          "source_props": {
+            "x": 14,
+            "y": 78,
+            "w": 1,
+            "h": 6,
+            "text": "tick0"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#46586c",
+              "radius": 0,
+              "border_width": 0,
+              "pad_all": 0,
+              "transform_angle": 600
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "tick1",
+          "type": "obj",
+          "label": "tick1",
+          "props": {
+            "x": 9,
+            "y": 60,
+            "w": 1,
+            "h": 6,
+            "text": "tick1"
+          },
+          "source_props": {
+            "x": 9,
+            "y": 60,
+            "w": 1,
+            "h": 6,
+            "text": "tick1"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#2b3745",
+              "radius": 0,
+              "border_width": 0,
+              "pad_all": 0,
+              "transform_angle": 840
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "tick2",
+          "type": "obj",
+          "label": "tick2",
+          "props": {
+            "x": 11,
+            "y": 43,
+            "w": 1,
+            "h": 6,
+            "text": "tick2"
+          },
+          "source_props": {
+            "x": 11,
+            "y": 43,
+            "w": 1,
+            "h": 6,
+            "text": "tick2"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#46586c",
+              "radius": 0,
+              "border_width": 0,
+              "pad_all": 0,
+              "transform_angle": 1080
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "tick3",
+          "type": "obj",
+          "label": "tick3",
+          "props": {
+            "x": 20,
+            "y": 27,
+            "w": 1,
+            "h": 6,
+            "text": "tick3"
+          },
+          "source_props": {
+            "x": 20,
+            "y": 27,
+            "w": 1,
+            "h": 6,
+            "text": "tick3"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#2b3745",
+              "radius": 0,
+              "border_width": 0,
+              "pad_all": 0,
+              "transform_angle": 1320
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "tick4",
+          "type": "obj",
+          "label": "tick4",
+          "props": {
+            "x": 34,
+            "y": 17,
+            "w": 1,
+            "h": 6,
+            "text": "tick4"
+          },
+          "source_props": {
+            "x": 34,
+            "y": 17,
+            "w": 1,
+            "h": 6,
+            "text": "tick4"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#46586c",
+              "radius": 0,
+              "border_width": 0,
+              "pad_all": 0,
+              "transform_angle": 1560
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "tick5",
+          "type": "obj",
+          "label": "tick5",
+          "props": {
+            "x": 51,
+            "y": 13,
+            "w": 1,
+            "h": 6,
+            "text": "tick5"
+          },
+          "source_props": {
+            "x": 51,
+            "y": 13,
+            "w": 1,
+            "h": 6,
+            "text": "tick5"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#2b3745",
+              "radius": 0,
+              "border_width": 0,
+              "pad_all": 0,
+              "transform_angle": 1800
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "tick6",
+          "type": "obj",
+          "label": "tick6",
+          "props": {
+            "x": 69,
+            "y": 17,
+            "w": 1,
+            "h": 6,
+            "text": "tick6"
+          },
+          "source_props": {
+            "x": 69,
+            "y": 17,
+            "w": 1,
+            "h": 6,
+            "text": "tick6"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#46586c",
+              "radius": 0,
+              "border_width": 0,
+              "pad_all": 0,
+              "transform_angle": 2040
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "tick7",
+          "type": "obj",
+          "label": "tick7",
+          "props": {
+            "x": 83,
+            "y": 27,
+            "w": 1,
+            "h": 6,
+            "text": "tick7"
+          },
+          "source_props": {
+            "x": 83,
+            "y": 27,
+            "w": 1,
+            "h": 6,
+            "text": "tick7"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#2b3745",
+              "radius": 0,
+              "border_width": 0,
+              "pad_all": 0,
+              "transform_angle": 2280
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "tick8",
+          "type": "obj",
+          "label": "tick8",
+          "props": {
+            "x": 92,
+            "y": 43,
+            "w": 1,
+            "h": 6,
+            "text": "tick8"
+          },
+          "source_props": {
+            "x": 92,
+            "y": 43,
+            "w": 1,
+            "h": 6,
+            "text": "tick8"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#46586c",
+              "radius": 0,
+              "border_width": 0,
+              "pad_all": 0,
+              "transform_angle": 2520
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "tick9",
+          "type": "obj",
+          "label": "tick9",
+          "props": {
+            "x": 94,
+            "y": 60,
+            "w": 1,
+            "h": 6,
+            "text": "tick9"
+          },
+          "source_props": {
+            "x": 94,
+            "y": 60,
+            "w": 1,
+            "h": 6,
+            "text": "tick9"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#2b3745",
+              "radius": 0,
+              "border_width": 0,
+              "pad_all": 0,
+              "transform_angle": 2760
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "tick10",
+          "type": "obj",
+          "label": "tick10",
+          "props": {
+            "x": 89,
+            "y": 77,
+            "w": 1,
+            "h": 6,
+            "text": "tick10"
+          },
+          "source_props": {
+            "x": 89,
+            "y": 77,
+            "w": 1,
+            "h": 6,
+            "text": "tick10"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#46586c",
+              "radius": 0,
+              "border_width": 0,
+              "pad_all": 0,
+              "transform_angle": 3000
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_speed",
+          "type": "label",
+          "label": "0",
+          "props": {
+            "x": 14,
+            "y": 42,
+            "w": 76,
+            "h": 24,
+            "text": "0",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 14,
+            "y": 42,
+            "w": 76,
+            "h": 24,
+            "text": "0",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_26",
+              "text_color": "#ffffff",
+              "text_align": "CENTER"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_unit",
+          "type": "label",
+          "label": "km/h",
+          "props": {
+            "x": 14,
+            "y": 66,
+            "w": 76,
+            "h": 10,
+            "text": "km/h",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 14,
+            "y": 66,
+            "w": 76,
+            "h": 10,
+            "text": "km/h",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_8",
+              "text_color": "#5a6a7e",
+              "text_align": "CENTER"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_gear",
+          "type": "label",
+          "label": "N",
+          "props": {
+            "x": 106,
+            "y": 20,
+            "w": 48,
+            "h": 22,
+            "text": "N",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 106,
+            "y": 20,
+            "w": 48,
+            "h": 22,
+            "text": "N",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_20",
+              "text_color": "#00d4ff",
+              "text_align": "CENTER"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_gear_cap",
+          "type": "label",
+          "label": "GEAR",
+          "props": {
+            "x": 106,
+            "y": 42,
+            "w": 48,
+            "h": 10,
+            "text": "GEAR",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 106,
+            "y": 42,
+            "w": 48,
+            "h": 10,
+            "text": "GEAR",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_8",
+              "text_color": "#4a5868",
+              "text_align": "CENTER"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "rpm0",
+          "type": "obj",
+          "label": "rpm0",
+          "props": {
+            "x": 118,
+            "y": 87,
+            "w": 26,
+            "h": 4,
+            "text": "rpm0"
+          },
+          "source_props": {
+            "x": 118,
+            "y": 87,
+            "w": 26,
+            "h": 4,
+            "text": "rpm0"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#17202b",
+              "radius": 1,
+              "border_width": 0,
+              "pad_all": 0
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "rpm1",
+          "type": "obj",
+          "label": "rpm1",
+          "props": {
+            "x": 118,
+            "y": 81,
+            "w": 26,
+            "h": 4,
+            "text": "rpm1"
+          },
+          "source_props": {
+            "x": 118,
+            "y": 81,
+            "w": 26,
+            "h": 4,
+            "text": "rpm1"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#17202b",
+              "radius": 1,
+              "border_width": 0,
+              "pad_all": 0
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "rpm2",
+          "type": "obj",
+          "label": "rpm2",
+          "props": {
+            "x": 118,
+            "y": 75,
+            "w": 26,
+            "h": 4,
+            "text": "rpm2"
+          },
+          "source_props": {
+            "x": 118,
+            "y": 75,
+            "w": 26,
+            "h": 4,
+            "text": "rpm2"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#17202b",
+              "radius": 1,
+              "border_width": 0,
+              "pad_all": 0
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "rpm3",
+          "type": "obj",
+          "label": "rpm3",
+          "props": {
+            "x": 118,
+            "y": 69,
+            "w": 26,
+            "h": 4,
+            "text": "rpm3"
+          },
+          "source_props": {
+            "x": 118,
+            "y": 69,
+            "w": 26,
+            "h": 4,
+            "text": "rpm3"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#17202b",
+              "radius": 1,
+              "border_width": 0,
+              "pad_all": 0
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "rpm4",
+          "type": "obj",
+          "label": "rpm4",
+          "props": {
+            "x": 118,
+            "y": 63,
+            "w": 26,
+            "h": 4,
+            "text": "rpm4"
+          },
+          "source_props": {
+            "x": 118,
+            "y": 63,
+            "w": 26,
+            "h": 4,
+            "text": "rpm4"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#17202b",
+              "radius": 1,
+              "border_width": 0,
+              "pad_all": 0
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_rpm_cap",
+          "type": "label",
+          "label": "RPM",
+          "props": {
+            "x": 106,
+            "y": 93,
+            "w": 48,
+            "h": 10,
+            "text": "RPM",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 106,
+            "y": 93,
+            "w": 48,
+            "h": 10,
+            "text": "RPM",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_8",
+              "text_color": "#4a5868",
+              "text_align": "CENTER"
+            }
+          },
+          "editable": true
+        }
+      ]
+    },
+    {
+      "id": "TRIP",
+      "title": "TRIP",
+      "bootstrap": false,
+      "bg_color": "#05080c",
+      "widgets": [
+        {
+          "id": "trip_sb",
+          "type": "obj",
+          "label": "trip_sb",
+          "props": {
+            "x": 0,
+            "y": 0,
+            "w": 160,
+            "h": 11,
+            "text": "trip_sb"
+          },
+          "source_props": {
+            "x": 0,
+            "y": 0,
+            "w": 160,
+            "h": 11,
+            "text": "trip_sb"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#0a0f16",
+              "border_width": 1,
+              "border_side": "BOTTOM",
+              "border_color": "#161d27",
+              "radius": 0,
+              "pad_all": 0
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "trip_hb",
+          "type": "obj",
+          "label": "trip_hb",
+          "props": {
+            "x": 0,
+            "y": 108,
+            "w": 160,
+            "h": 12,
+            "text": "trip_hb"
+          },
+          "source_props": {
+            "x": 0,
+            "y": 108,
+            "w": 160,
+            "h": 12,
+            "text": "trip_hb"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#0a0f16",
+              "border_width": 1,
+              "border_side": "TOP",
+              "border_color": "#161d27",
+              "radius": 0,
+              "pad_all": 0
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "trip_time",
+          "type": "label",
+          "label": "08:42",
+          "props": {
+            "x": 5,
+            "y": 0,
+            "w": 44,
+            "h": 11,
+            "text": "08:42",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 5,
+            "y": 0,
+            "w": 44,
+            "h": 11,
+            "text": "08:42",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_8",
+              "text_color": "#7d8b9c"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "trip_temp",
+          "type": "label",
+          "label": "18 °C",
+          "props": {
+            "x": 56,
+            "y": 0,
+            "w": 48,
+            "h": 11,
+            "text": "18 °C",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 56,
+            "y": 0,
+            "w": 48,
+            "h": 11,
+            "text": "18 °C",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_8",
+              "text_color": "#4a5868",
+              "text_align": "CENTER"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "trip_fuel",
+          "type": "label",
+          "label": "FUEL 78%",
+          "props": {
+            "x": 96,
+            "y": 0,
+            "w": 60,
+            "h": 11,
+            "text": "FUEL 78%",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 96,
+            "y": 0,
+            "w": 60,
+            "h": 11,
+            "text": "FUEL 78%",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_8",
+              "text_color": "#7d8b9c",
+              "text_align": "RIGHT"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "trip_hint",
+          "type": "label",
+          "label": "ROTATE: PAGE   ENTER: SETTINGS",
+          "props": {
+            "x": 0,
+            "y": 108,
+            "w": 160,
+            "h": 12,
+            "text": "ROTATE: PAGE   ENTER: SETTINGS",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 0,
+            "y": 108,
+            "w": 160,
+            "h": 12,
+            "text": "ROTATE: PAGE   ENTER: SETTINGS",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_8",
+              "text_color": "#465465",
+              "text_align": "CENTER"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "tile_dist",
+          "type": "obj",
+          "label": "tile_dist",
+          "props": {
+            "x": 6,
+            "y": 17,
+            "w": 72,
+            "h": 41,
+            "text": "tile_dist"
+          },
+          "source_props": {
+            "x": 6,
+            "y": 17,
+            "w": 72,
+            "h": 41,
+            "text": "tile_dist"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#080c12",
+              "border_width": 1,
+              "border_color": "#1a222d",
+              "radius": 2,
+              "pad_all": 0
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_dist_cap",
+          "type": "label",
+          "label": "DIST",
+          "props": {
+            "x": 10,
+            "y": 21,
+            "w": 62,
+            "h": 10,
+            "text": "DIST",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 10,
+            "y": 21,
+            "w": 62,
+            "h": 10,
+            "text": "DIST",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_8",
+              "text_color": "#5a6a7e"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_dist_val",
+          "type": "label",
+          "label": "124.6",
+          "props": {
+            "x": 10,
+            "y": 35,
+            "w": 64,
+            "h": 16,
+            "text": "124.6",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 10,
+            "y": 35,
+            "w": 64,
+            "h": 16,
+            "text": "124.6",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_12",
+              "text_color": "#e6edf5"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "tile_time",
+          "type": "obj",
+          "label": "tile_time",
+          "props": {
+            "x": 81,
+            "y": 17,
+            "w": 72,
+            "h": 41,
+            "text": "tile_time"
+          },
+          "source_props": {
+            "x": 81,
+            "y": 17,
+            "w": 72,
+            "h": 41,
+            "text": "tile_time"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#080c12",
+              "border_width": 1,
+              "border_color": "#1a222d",
+              "radius": 2,
+              "pad_all": 0
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_time_cap",
+          "type": "label",
+          "label": "TIME",
+          "props": {
+            "x": 85,
+            "y": 21,
+            "w": 62,
+            "h": 10,
+            "text": "TIME",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 85,
+            "y": 21,
+            "w": 62,
+            "h": 10,
+            "text": "TIME",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_8",
+              "text_color": "#5a6a7e"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_time_val",
+          "type": "label",
+          "label": "1:42",
+          "props": {
+            "x": 85,
+            "y": 35,
+            "w": 64,
+            "h": 16,
+            "text": "1:42",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 85,
+            "y": 35,
+            "w": 64,
+            "h": 16,
+            "text": "1:42",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_12",
+              "text_color": "#e6edf5"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "tile_avg",
+          "type": "obj",
+          "label": "tile_avg",
+          "props": {
+            "x": 6,
+            "y": 61,
+            "w": 72,
+            "h": 41,
+            "text": "tile_avg"
+          },
+          "source_props": {
+            "x": 6,
+            "y": 61,
+            "w": 72,
+            "h": 41,
+            "text": "tile_avg"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#080c12",
+              "border_width": 1,
+              "border_color": "#1a222d",
+              "radius": 2,
+              "pad_all": 0
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_avg_cap",
+          "type": "label",
+          "label": "AVG",
+          "props": {
+            "x": 10,
+            "y": 65,
+            "w": 62,
+            "h": 10,
+            "text": "AVG",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 10,
+            "y": 65,
+            "w": 62,
+            "h": 10,
+            "text": "AVG",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_8",
+              "text_color": "#5a6a7e"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_avg_val",
+          "type": "label",
+          "label": "48",
+          "props": {
+            "x": 10,
+            "y": 79,
+            "w": 64,
+            "h": 16,
+            "text": "48",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 10,
+            "y": 79,
+            "w": 64,
+            "h": 16,
+            "text": "48",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_12",
+              "text_color": "#e6edf5"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "tile_fuel",
+          "type": "obj",
+          "label": "tile_fuel",
+          "props": {
+            "x": 81,
+            "y": 61,
+            "w": 72,
+            "h": 41,
+            "text": "tile_fuel"
+          },
+          "source_props": {
+            "x": 81,
+            "y": 61,
+            "w": 72,
+            "h": 41,
+            "text": "tile_fuel"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#080c12",
+              "border_width": 1,
+              "border_color": "#1a222d",
+              "radius": 2,
+              "pad_all": 0
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_fuel_cap",
+          "type": "label",
+          "label": "FUEL",
+          "props": {
+            "x": 85,
+            "y": 65,
+            "w": 62,
+            "h": 10,
+            "text": "FUEL",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 85,
+            "y": 65,
+            "w": 62,
+            "h": 10,
+            "text": "FUEL",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_8",
+              "text_color": "#5a6a7e"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_fuel_val",
+          "type": "label",
+          "label": "5.2",
+          "props": {
+            "x": 85,
+            "y": 79,
+            "w": 64,
+            "h": 16,
+            "text": "5.2",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 85,
+            "y": 79,
+            "w": 64,
+            "h": 16,
+            "text": "5.2",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_12",
+              "text_color": "#e6edf5"
+            }
+          },
+          "editable": true
+        }
+      ]
+    },
+    {
+      "id": "SETTINGS",
+      "title": "SETTINGS",
+      "bootstrap": false,
+      "bg_color": "#05080c",
+      "widgets": [
+        {
+          "id": "settings_sb",
+          "type": "obj",
+          "label": "settings_sb",
+          "props": {
+            "x": 0,
+            "y": 0,
+            "w": 160,
+            "h": 11,
+            "text": "settings_sb"
+          },
+          "source_props": {
+            "x": 0,
+            "y": 0,
+            "w": 160,
+            "h": 11,
+            "text": "settings_sb"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#0a0f16",
+              "border_width": 1,
+              "border_side": "BOTTOM",
+              "border_color": "#161d27",
+              "radius": 0,
+              "pad_all": 0
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "settings_hb",
+          "type": "obj",
+          "label": "settings_hb",
+          "props": {
+            "x": 0,
+            "y": 108,
+            "w": 160,
+            "h": 12,
+            "text": "settings_hb"
+          },
+          "source_props": {
+            "x": 0,
+            "y": 108,
+            "w": 160,
+            "h": 12,
+            "text": "settings_hb"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#0a0f16",
+              "border_width": 1,
+              "border_side": "TOP",
+              "border_color": "#161d27",
+              "radius": 0,
+              "pad_all": 0
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "settings_time",
+          "type": "label",
+          "label": "08:42",
+          "props": {
+            "x": 5,
+            "y": 0,
+            "w": 44,
+            "h": 11,
+            "text": "08:42",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 5,
+            "y": 0,
+            "w": 44,
+            "h": 11,
+            "text": "08:42",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_8",
+              "text_color": "#7d8b9c"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "settings_temp",
+          "type": "label",
+          "label": "18 °C",
+          "props": {
+            "x": 56,
+            "y": 0,
+            "w": 48,
+            "h": 11,
+            "text": "18 °C",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 56,
+            "y": 0,
+            "w": 48,
+            "h": 11,
+            "text": "18 °C",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_8",
+              "text_color": "#4a5868",
+              "text_align": "CENTER"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "settings_fuel",
+          "type": "label",
+          "label": "FUEL 78%",
+          "props": {
+            "x": 96,
+            "y": 0,
+            "w": 60,
+            "h": 11,
+            "text": "FUEL 78%",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 96,
+            "y": 0,
+            "w": 60,
+            "h": 11,
+            "text": "FUEL 78%",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_8",
+              "text_color": "#7d8b9c",
+              "text_align": "RIGHT"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "settings_hint",
+          "type": "label",
+          "label": "ROTATE: SELECT   ENTER: EDIT   ESC: BACK",
+          "props": {
+            "x": 0,
+            "y": 108,
+            "w": 160,
+            "h": 12,
+            "text": "ROTATE: SELECT   ENTER: EDIT   ESC: BACK",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 0,
+            "y": 108,
+            "w": 160,
+            "h": 12,
+            "text": "ROTATE: SELECT   ENTER: EDIT   ESC: BACK",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_8",
+              "text_color": "#465465",
+              "text_align": "CENTER"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "row_backlight",
+          "type": "obj",
+          "label": "row_backlight",
+          "props": {
+            "x": 6,
+            "y": 19,
+            "w": 148,
+            "h": 27,
+            "text": "row_backlight"
+          },
+          "source_props": {
+            "x": 6,
+            "y": 19,
+            "w": 148,
+            "h": 27,
+            "text": "row_backlight"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#080c12",
+              "border_width": 1,
+              "border_color": "#1a222d",
+              "radius": 2,
+              "pad_all": 0
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_backlight",
+          "type": "label",
+          "label": "Backlight",
+          "props": {
+            "x": 15,
+            "y": 26,
+            "w": 90,
+            "h": 14,
+            "text": "Backlight",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 15,
+            "y": 26,
+            "w": 90,
+            "h": 14,
+            "text": "Backlight",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_10",
+              "text_color": "#8a97a8"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_backlight_v",
+          "type": "label",
+          "label": "80%",
+          "props": {
+            "x": 100,
+            "y": 26,
+            "w": 46,
+            "h": 14,
+            "text": "80%",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 100,
+            "y": 26,
+            "w": 46,
+            "h": 14,
+            "text": "80%",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_10",
+              "text_color": "#e6edf5",
+              "text_align": "RIGHT"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "row_units",
+          "type": "obj",
+          "label": "row_units",
+          "props": {
+            "x": 6,
+            "y": 46,
+            "w": 148,
+            "h": 27,
+            "text": "row_units"
+          },
+          "source_props": {
+            "x": 6,
+            "y": 46,
+            "w": 148,
+            "h": 27,
+            "text": "row_units"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#080c12",
+              "border_width": 1,
+              "border_color": "#1a222d",
+              "radius": 2,
+              "pad_all": 0
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_units",
+          "type": "label",
+          "label": "Units",
+          "props": {
+            "x": 15,
+            "y": 53,
+            "w": 90,
+            "h": 14,
+            "text": "Units",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 15,
+            "y": 53,
+            "w": 90,
+            "h": 14,
+            "text": "Units",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_10",
+              "text_color": "#8a97a8"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_units_v",
+          "type": "label",
+          "label": "km/h",
+          "props": {
+            "x": 100,
+            "y": 53,
+            "w": 46,
+            "h": 14,
+            "text": "km/h",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 100,
+            "y": 53,
+            "w": 46,
+            "h": 14,
+            "text": "km/h",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_10",
+              "text_color": "#e6edf5",
+              "text_align": "RIGHT"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "row_clock",
+          "type": "obj",
+          "label": "row_clock",
+          "props": {
+            "x": 6,
+            "y": 73,
+            "w": 148,
+            "h": 27,
+            "text": "row_clock"
+          },
+          "source_props": {
+            "x": 6,
+            "y": 73,
+            "w": 148,
+            "h": 27,
+            "text": "row_clock"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_color": "#080c12",
+              "border_width": 1,
+              "border_color": "#1a222d",
+              "radius": 2,
+              "pad_all": 0
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_clock",
+          "type": "label",
+          "label": "Clock",
+          "props": {
+            "x": 15,
+            "y": 80,
+            "w": 90,
+            "h": 14,
+            "text": "Clock",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 15,
+            "y": 80,
+            "w": 90,
+            "h": 14,
+            "text": "Clock",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_10",
+              "text_color": "#8a97a8"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "lbl_clock_v",
+          "type": "label",
+          "label": "24h",
+          "props": {
+            "x": 100,
+            "y": 80,
+            "w": 46,
+            "h": 14,
+            "text": "24h",
+            "long_mode": "WRAP"
+          },
+          "source_props": {
+            "x": 100,
+            "y": 80,
+            "w": 46,
+            "h": 14,
+            "text": "24h",
+            "long_mode": "WRAP"
+          },
+          "styles": {
+            "DEFAULT": {
+              "text_font": "MONTSERRAT_10",
+              "text_color": "#e6edf5",
+              "text_align": "RIGHT"
+            }
+          },
+          "editable": true
+        },
+        {
+          "id": "frame",
+          "type": "obj",
+          "label": "frame",
+          "props": {
+            "x": 6,
+            "y": 19,
+            "w": 148,
+            "h": 27,
+            "text": "frame"
+          },
+          "source_props": {
+            "x": 6,
+            "y": 19,
+            "w": 148,
+            "h": 27,
+            "text": "frame"
+          },
+          "styles": {
+            "DEFAULT": {
+              "bg_opa": "LV_OPA_TRANSP",
+              "border_width": 1,
+              "border_color": "#00d4ff",
+              "radius": 2,
+              "pad_all": 0
+            }
+          },
+          "editable": true
+        }
+      ],
+      "menu": {
+        "focus_field": "focus_settings",
+        "adjust_field": "adjust_settings",
+        "frame_widget": "frame",
+        "row_height": 27,
+        "visible_rows": 3,
+        "up_command": "UP",
+        "down_command": "DOWN",
+        "push_command": "PUSH",
+        "back_command": "BACK",
+        "items": [
+          {
+            "label": "lbl_backlight",
+            "value": "lbl_backlight_v",
+            "kind": "value",
+            "field": "backlight",
+            "min": 10,
+            "max": 100,
+            "step": 10
+          },
+          {
+            "label": "lbl_units",
+            "value": "lbl_units_v",
+            "kind": "toggle",
+            "field": "units"
+          },
+          {
+            "label": "lbl_clock",
+            "value": "lbl_clock_v",
+            "kind": "toggle",
+            "field": "clock"
+          }
+        ]
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "UP",
+      "label": "Rotate clockwise",
+      "origin": "user"
+    },
+    {
+      "id": "DOWN",
+      "label": "Rotate counter-clockwise",
+      "origin": "user"
+    },
+    {
+      "id": "PUSH",
+      "label": "Press the knob",
+      "origin": "user"
+    },
+    {
+      "id": "BACK",
+      "label": "Escape / back",
+      "origin": "user"
+    }
+  ],
+  "bindings": [],
+  "flows": [
+    {
+      "from": "RIDE",
+      "on": "UP",
+      "to": "TRIP",
+      "policy": "DEL",
+      "param": null,
+      "widget": "",
+      "origin": "user"
+    },
+    {
+      "from": "RIDE",
+      "on": "DOWN",
+      "to": "SETTINGS",
+      "policy": "DEL",
+      "param": null,
+      "widget": "",
+      "origin": "user"
+    },
+    {
+      "from": "RIDE",
+      "on": "PUSH",
+      "to": "SETTINGS",
+      "policy": "DEL",
+      "param": null,
+      "widget": "",
+      "origin": "user"
+    },
+    {
+      "from": "TRIP",
+      "on": "UP",
+      "to": "SETTINGS",
+      "policy": "DEL",
+      "param": null,
+      "widget": "",
+      "origin": "user"
+    },
+    {
+      "from": "TRIP",
+      "on": "DOWN",
+      "to": "RIDE",
+      "policy": "DEL",
+      "param": null,
+      "widget": "",
+      "origin": "user"
+    },
+    {
+      "from": "TRIP",
+      "on": "PUSH",
+      "to": "SETTINGS",
+      "policy": "DEL",
+      "param": null,
+      "widget": "",
+      "origin": "user"
+    },
+    {
+      "from": "SETTINGS",
+      "on": "BACK",
+      "to": "RIDE",
+      "policy": "DEL",
+      "param": null,
+      "widget": "",
+      "origin": "user"
+    }
+  ],
+  "displayBinds": [
+    {
+      "screen": "RIDE",
+      "widget": "lbl_speed",
+      "field": "speed",
+      "prop": "text",
+      "format": "%d"
+    },
+    {
+      "screen": "RIDE",
+      "widget": "lbl_unit",
+      "field": "units",
+      "prop": "text",
+      "values": [
+        "km/h",
+        "mph"
+      ]
+    },
+    {
+      "screen": "RIDE",
+      "widget": "lbl_gear",
+      "field": "gear",
+      "prop": "text",
+      "values": [
+        "N",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ]
+    },
+    {
+      "screen": "RIDE",
+      "widget": "ride_fuel",
+      "field": "fuel",
+      "prop": "text",
+      "format": "FUEL %d%%"
+    },
+    {
+      "screen": "TRIP",
+      "widget": "lbl_dist_val",
+      "field": "trip_dist",
+      "prop": "text",
+      "format": "%.1f km"
+    },
+    {
+      "screen": "TRIP",
+      "widget": "lbl_time_val",
+      "field": "trip_time",
+      "prop": "text",
+      "format": "%.1f h"
+    },
+    {
+      "screen": "TRIP",
+      "widget": "lbl_avg_val",
+      "field": "avg_speed",
+      "prop": "text",
+      "format": "%d km/h"
+    },
+    {
+      "screen": "TRIP",
+      "widget": "lbl_fuel_val",
+      "field": "fuel_used",
+      "prop": "text",
+      "format": "%.1f L"
+    },
+    {
+      "screen": "SETTINGS",
+      "widget": "lbl_backlight_v",
+      "field": "backlight",
+      "prop": "text",
+      "format": "%d%%"
+    },
+    {
+      "screen": "SETTINGS",
+      "widget": "lbl_units_v",
+      "field": "units",
+      "prop": "text",
+      "values": [
+        "km/h",
+        "mph"
+      ]
+    },
+    {
+      "screen": "SETTINGS",
+      "widget": "lbl_clock_v",
+      "field": "clock",
+      "prop": "text",
+      "values": [
+        "24h",
+        "12h"
+      ]
+    }
+  ],
+  "assets": [],
+  "fonts": [
+    {
+      "name": "MONTSERRAT_8",
+      "kind": "builtin",
+      "symbol": "lv_font_montserrat_8",
+      "size": 8
+    },
+    {
+      "name": "MONTSERRAT_26",
+      "kind": "builtin",
+      "symbol": "lv_font_montserrat_26",
+      "size": 26
+    },
+    {
+      "name": "MONTSERRAT_20",
+      "kind": "builtin",
+      "symbol": "lv_font_montserrat_20",
+      "size": 20
+    },
+    {
+      "name": "MONTSERRAT_12",
+      "kind": "builtin",
+      "symbol": "lv_font_montserrat_12",
+      "size": 12
+    },
+    {
+      "name": "MONTSERRAT_10",
+      "kind": "builtin",
+      "symbol": "lv_font_montserrat_10",
+      "size": 10
+    }
+  ],
+  "fields": [
+    {
+      "name": "speed",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "gear",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "rpm",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "fuel",
+      "ctype": "int",
+      "init": 78,
+      "keyed": false
+    },
+    {
+      "name": "backlight",
+      "ctype": "int",
+      "init": 80,
+      "keyed": false
+    },
+    {
+      "name": "units",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "clock",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_settings",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_settings",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "trip_dist",
+      "ctype": "float",
+      "init": 124.6,
+      "keyed": false
+    },
+    {
+      "name": "trip_time",
+      "ctype": "float",
+      "init": 1.7,
+      "keyed": false
+    },
+    {
+      "name": "avg_speed",
+      "ctype": "int",
+      "init": 48,
+      "keyed": false
+    },
+    {
+      "name": "fuel_used",
+      "ctype": "float",
+      "init": 5.2,
+      "keyed": false
+    }
+  ],
+  "inputs": [
+    {
+      "id": "knob_cw",
+      "kind": "button",
+      "label": "ROT CW",
+      "bind": {
+        "type": "cmd",
+        "name": "UP"
+      }
+    },
+    {
+      "id": "knob_ccw",
+      "kind": "button",
+      "label": "ROT CCW",
+      "bind": {
+        "type": "cmd",
+        "name": "DOWN"
+      }
+    },
+    {
+      "id": "knob_press",
+      "kind": "button",
+      "label": "PRESS",
+      "bind": {
+        "type": "cmd",
+        "name": "PUSH"
+      }
+    },
+    {
+      "id": "btn_esc",
+      "kind": "button",
+      "label": "ESC",
+      "bind": {
+        "type": "cmd",
+        "name": "BACK"
+      }
+    },
+    {
+      "id": "fuel_sensor",
+      "kind": "sensor",
+      "label": "FUEL",
+      "bind": {
+        "type": "field",
+        "name": "fuel",
+        "step": 1
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "id": "speed",
+      "kind": "value",
+      "label": "SPEED",
+      "bind": {
+        "type": "field",
+        "name": "speed"
+      }
+    },
+    {
+      "id": "gear",
+      "kind": "value",
+      "label": "GEAR",
+      "bind": {
+        "type": "field",
+        "name": "gear"
+      }
+    },
+    {
+      "id": "backlight",
+      "kind": "value",
+      "label": "BL",
+      "bind": {
+        "type": "field",
+        "name": "backlight"
+      }
+    }
+  ],
+  "notes": "Generated by EEZ Studio MVP bridge. Navigation edges come from the EEZ Flow graphs (changeScreen -> IR flow) and display bindings from EEZ expressions; both can be extended through MCP / the MVP architecture panel."
+}
