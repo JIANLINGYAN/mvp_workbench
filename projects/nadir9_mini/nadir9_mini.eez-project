@@ -8492,7 +8492,7 @@
       "objID": "cce95f5e-9fdb-4867-a4e6-b73d9252fcf6",
       "projectVersion": "v3",
       "projectType": "lvgl",
-      "lvglVersion": "9.3.0",
+      "lvglVersion": "8.4.0",
       "extensions": [],
       "imports": [],
       "flowSupport": true,
@@ -8500,7 +8500,7 @@
       "displayHeight": 128,
       "displayBorderRadius": 0,
       "colorBpp": "32",
-      "bitmapColorFormat": "ARGB8888",
+      "bitmapColorFormat": "BGR",
       "description": "NADIR-9 MINI 160x128 embedded menu"
     },
     "build": {

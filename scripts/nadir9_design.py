@@ -738,7 +738,12 @@ def build() -> dict:
                 "objID": uid(),
                 "projectVersion": "v3",
                 "projectType": "lvgl",
-                "lvglVersion": "9.3.0",
+                # EEZ Studio renders pages with the WASM runtime matching this
+                # version. The v8 runtime is the studio default and the one
+                # verified to render this design. The C engine is LVGL 9.3.0,
+                # but that is a separate pipeline: codegen reads project.json
+                # (the IR), never this design file.
+                "lvglVersion": "8.4.0",
                 "extensions": [],
                 "imports": [],
                 "flowSupport": True,
@@ -746,7 +751,9 @@ def build() -> dict:
                 "displayHeight": 128,
                 "displayBorderRadius": 0,
                 "colorBpp": "32",
-                "bitmapColorFormat": "ARGB8888",
+                # settings.general.bitmapColorFormat is a byte-order enum
+                # ("RGB" | "BGR"), NOT an LVGL pixel format such as ARGB8888.
+                "bitmapColorFormat": "BGR",
                 "description": "NADIR-9 MINI 160x128 embedded menu",
             },
             "build": {
