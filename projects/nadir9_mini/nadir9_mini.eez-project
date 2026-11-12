@@ -1051,7 +1051,7 @@
             },
             {
               "objID": "11c14a2b-f453-4fdd-9818-cd91eda32dae",
-              "type": "LVGLObjectWidget",
+              "type": "LVGLContainerWidget",
               "left": 6,
               "top": 34,
               "width": 146,
@@ -2061,7 +2061,7 @@
             },
             {
               "objID": "788bcf91-6133-400c-a342-7d539dbc1a74",
-              "type": "LVGLObjectWidget",
+              "type": "LVGLContainerWidget",
               "left": 6,
               "top": 34,
               "width": 146,
@@ -3213,7 +3213,7 @@
             },
             {
               "objID": "03c96793-1613-458a-b879-29e97fba78c7",
-              "type": "LVGLObjectWidget",
+              "type": "LVGLContainerWidget",
               "left": 6,
               "top": 34,
               "width": 146,
@@ -4413,7 +4413,7 @@
             },
             {
               "objID": "cd9aeeff-7a0c-48d4-a42c-d91ec2b83424",
-              "type": "LVGLObjectWidget",
+              "type": "LVGLContainerWidget",
               "left": 6,
               "top": 34,
               "width": 146,
@@ -5895,7 +5895,7 @@
             },
             {
               "objID": "dfa2b1f1-e405-4256-b2e0-eedce4884127",
-              "type": "LVGLObjectWidget",
+              "type": "LVGLContainerWidget",
               "left": 6,
               "top": 34,
               "width": 146,
@@ -6810,7 +6810,7 @@
             },
             {
               "objID": "45613a4e-c978-4a08-ab27-9cbeb2b962d0",
-              "type": "LVGLObjectWidget",
+              "type": "LVGLContainerWidget",
               "left": 6,
               "top": 34,
               "width": 146,
@@ -7535,7 +7535,7 @@
             },
             {
               "objID": "fb9340cd-def3-4d4f-9408-8a8b884c1f99",
-              "type": "LVGLObjectWidget",
+              "type": "LVGLContainerWidget",
               "left": 6,
               "top": 34,
               "width": 146,
@@ -7928,7 +7928,7 @@
             },
             {
               "objID": "b41383a9-362c-4337-9ac6-2866c480700f",
-              "type": "LVGLObjectWidget",
+              "type": "LVGLContainerWidget",
               "left": 0,
               "top": 0,
               "width": 160,
@@ -7973,7 +7973,7 @@
             },
             {
               "objID": "66214eeb-b00b-43aa-865a-1388d7c0d632",
-              "type": "LVGLObjectWidget",
+              "type": "LVGLContainerWidget",
               "left": 12,
               "top": 12,
               "width": 136,
@@ -8068,7 +8068,7 @@
             },
             {
               "objID": "bdb0bf2c-ee44-4e14-b5aa-13b36b62744d",
-              "type": "LVGLObjectWidget",
+              "type": "LVGLContainerWidget",
               "left": 12,
               "top": 95,
               "width": 68,
@@ -8163,7 +8163,7 @@
             },
             {
               "objID": "26fb08be-5eb5-4207-8f7f-7e30d002c736",
-              "type": "LVGLObjectWidget",
+              "type": "LVGLContainerWidget",
               "left": 80,
               "top": 95,
               "width": 64,

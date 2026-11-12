@@ -259,6 +259,12 @@ BITMAPS = {
 
 
 # ------------------------------------------------------------ EEZ helpers --
+# EEZ Studio registers the basic lv_obj container as "LVGLContainerWidget".
+# There is no "LVGLObjectWidget" class: a design using it renders as a
+# checkerboard with "LVGLObjectWidget NOT FOUND" in the editor.
+_EEZ_TYPE_ALIASES = {"Object": "Container"}
+
+
 def style_node(props: dict) -> dict:
     return {"objID": uid(), "definition": {"MAIN": {"DEFAULT": dict(props)}}}
 
@@ -268,7 +274,7 @@ def widget(kind: str, name: str, x: int, y: int, w: int, h: int, *,
            image: str | None = None, long_mode: str | None = None) -> dict:
     node: dict = {
         "objID": uid(),
-        "type": f"LVGL{kind}Widget",
+        "type": f"LVGL{_EEZ_TYPE_ALIASES.get(kind, kind)}Widget",
         "left": x,
         "top": y,
         "width": w,

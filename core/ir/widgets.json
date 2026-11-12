@@ -100,6 +100,9 @@
     }
   },
   "class_aliases": {
+    "object": "obj",
+    "container": "obj",
+    "panel": "obj",
     "btn": "button",
     "btnmatrix": "button",
     "img": "image",
