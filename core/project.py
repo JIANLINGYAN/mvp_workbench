@@ -170,8 +170,21 @@ def generate(project: Project, *, force_user: bool = False) -> dict[str, Any]:
     result = Generator(ir).generate(
         project.mvp_dir, ui_tree=project.ui_dir, force_user=force_user,
         io_data=ir.to_io_contract(), user_dir=project.root / "user")
+    io_data = ir.to_io_contract()
+    if project.io_path.is_file():
+        # MCP virtual peripherals (devices/scenarios) live only in the sidecar
+        # io.json, not in the IR. Carry them across the projection so a
+        # regenerate never wipes what the IO panel / an agent added.
+        try:
+            legacy = json.loads(project.io_path.read_text(encoding="utf-8"))
+            for key in ("devices", "scenarios"):
+                value = legacy.get(key)
+                if isinstance(value, list) and value:
+                    io_data[key] = value
+        except (OSError, ValueError):
+            pass
     project.io_path.write_text(
-        json.dumps(ir.to_io_contract(), indent=2, ensure_ascii=False) + "\n",
+        json.dumps(io_data, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8")
     set_active(project.name)
     data = result.as_dict()

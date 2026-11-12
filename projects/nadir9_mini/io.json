@@ -448,5 +448,159 @@
     }
   ],
   "layout": {},
-  "layout_v": 2
+  "layout_v": 2,
+  "devices": [
+    {
+      "id": "knob_1",
+      "kind": "encoder",
+      "label": "1st knob",
+      "description": "Main encoder. cw/ccw move the menu focus (or adjust the value while adjusting); push activates the focused row; hold 3 s locks the device.",
+      "events": [
+        {
+          "id": "cw",
+          "label": "顺时针",
+          "command": "DOWN"
+        },
+        {
+          "id": "ccw",
+          "label": "逆时针",
+          "command": "UP"
+        },
+        {
+          "id": "push",
+          "label": "按压",
+          "command": "PUSH"
+        },
+        {
+          "id": "hold",
+          "label": "长按 3 s",
+          "command": "LOCK"
+        }
+      ]
+    },
+    {
+      "id": "knob_2",
+      "kind": "encoder",
+      "label": "2nd knob",
+      "description": "Second encoder. cw/ccw move the menu focus (or adjust the value while adjusting); push goes one level back.",
+      "events": [
+        {
+          "id": "cw",
+          "label": "顺时针",
+          "command": "DOWN"
+        },
+        {
+          "id": "ccw",
+          "label": "逆时针",
+          "command": "UP"
+        },
+        {
+          "id": "push",
+          "label": "按压",
+          "command": "BACK"
+        }
+      ]
+    },
+    {
+      "id": "knob_3",
+      "kind": "encoder",
+      "label": "3rd knob",
+      "description": "Third encoder. cw/ccw move the menu focus (or adjust the value while adjusting); push activates the focused row; hold 3 s locks the device.",
+      "events": [
+        {
+          "id": "cw",
+          "label": "顺时针",
+          "command": "DOWN"
+        },
+        {
+          "id": "ccw",
+          "label": "逆时针",
+          "command": "UP"
+        },
+        {
+          "id": "push",
+          "label": "按压",
+          "command": "PUSH"
+        },
+        {
+          "id": "hold",
+          "label": "长按 3 s",
+          "command": "LOCK"
+        }
+      ]
+    },
+    {
+      "id": "btn_back",
+      "kind": "button",
+      "label": "Back key",
+      "description": "Dedicated back key: pops one menu level.",
+      "events": [
+        {
+          "id": "press",
+          "label": "按下",
+          "command": "BACK"
+        }
+      ]
+    },
+    {
+      "id": "btn_power",
+      "kind": "button",
+      "label": "Power key",
+      "description": "Power key: short press toggles the lock screen.",
+      "events": [
+        {
+          "id": "press",
+          "label": "按下",
+          "command": "LOCK"
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "menu_navigate",
+      "steps": [
+        {
+          "device": "knob_1",
+          "event": "cw",
+          "waitMs": 250
+        },
+        {
+          "device": "knob_1",
+          "event": "cw",
+          "waitMs": 250
+        },
+        {
+          "device": "knob_1",
+          "event": "push",
+          "waitMs": 400
+        }
+      ]
+    },
+    {
+      "name": "enter_and_back",
+      "steps": [
+        {
+          "device": "knob_1",
+          "event": "push",
+          "waitMs": 400
+        },
+        {
+          "device": "btn_back",
+          "event": "press",
+          "waitMs": 400
+        }
+      ]
+    },
+    {
+      "name": "lock_screen",
+      "steps": [
+        {
+          "device": "btn_power",
+          "event": "press",
+          "waitMs": 400
+        }
+      ]
+    }
+  ]
 }
