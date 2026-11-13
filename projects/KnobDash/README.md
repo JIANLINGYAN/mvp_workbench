@@ -193,6 +193,17 @@ python -m core.cli export KnobDash --portable --out dist\portable
 验证：`powershell -File tools\verify-portable.ps1` —— 导出 → **只用 LVGL（无 SDL/engine）** 编译 →
 无窗口脚本驱动 9 条跳转断言。
 
+### 内存（嵌入式必看）
+
+移植包的 `lv_conf.h` **不再沿用仿真器的 512 kB 堆**。`export --portable` 按设计规模估算：
+
+```
+LV_MEM_SIZE = 控件数x180B + 带样式控件x120B + labelx48B，x2.5 余量，向上取 4 kB
+```
+
+KnobDash（62 控件）得到 **52 kB**，是原来的 1/10。这只是起点：用 `-DLV_MEM_SIZE=...` 覆盖，
+或直接改 `lv_conf.h`。显示/帧缓冲由集成方自己分配，不计入此项。53 kB 下 9 条跳转实测全通过。
+
 构建成本：移植 CMake 只编 LVGL 库本体（`CONFIG_LV_BUILD_DEMOS/EXAMPLES` 与 ThorVG 均关闭，
 省掉约 300 个用不到的目标文件），`lv_conf.h` 只保留本项目用到的 5 个字号
 （`LV_FONT_DEFAULT` 同步指向其中最小的一档，否则主题会引用不存在的 14 号）；

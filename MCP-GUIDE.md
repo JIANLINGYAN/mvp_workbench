@@ -107,6 +107,7 @@ IDE 配置（把 `<解压目录>` 换成本包根目录，注意用正斜杠）�
 | `InputActionComponent` 是**被调用动作的输入端口**，不是触发器 | 运行时中断：`No parentFlowState in Input` | 页面级触发用**屏幕节点 + 事件**（`eventHandlers`）或 widget 的事件引脚，不要拿 InputAction 当起点 |
 | 连线 `output` 只有 `"@seqout"` 会被编码成序列输出，其它名字都当**数据属性引脚** | 连线不触发，或取到空值 | 顺序流一律 `output: "@seqout"`、`input: "@seqin"`；命令名放连线 `description`，不要塞进 `output` |
 | 页面 Flow 与页面设计**共用同一块画布** | Flow 节点盖住页面控件，看不清设计 | 生成节点时排在**页面右侧**（`x >= page.width + gap`），不要从 (0,0) 开始铺 |
+| `SCREEN_LOAD_START` 是**每次屏幕加载都跑**的生命周期事件，不是"按键" | 拿它做导航边的起点 = 页面一出现就跳走：RIDE→…→RIDE 死循环，执行队列塞满，预览不停乱跳 | 导航边**不要**建页面级连线。命令来自设备层（`KnobDash.io.json` 的外设 → `mvp_send_cmd()`）；设计侧只保留 `description` 标记的 changeScreen 节点，供画布展示与 IR 往返 |
 
 MCP 的 `add_navigation` / `export_mvp` 已按这三条生成与自检；手写 `.eez-project` 或写
 新的生成逻辑时按同一规则。`export_mvp` 还会修复旧数据里的这两类缺陷（悬空的

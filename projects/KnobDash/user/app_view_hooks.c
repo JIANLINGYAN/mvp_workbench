@@ -29,12 +29,21 @@
  * runtime include path into the project. */
 void mvp_view_refresh(const app_model_t * m);
 
-#define TICK_MS 50
+#define TICK_MS 200
 
 static lv_timer_t * s_tick;
 static lv_obj_t * s_dim;          /* backlight dimmer over the whole screen */
 static double s_speed;            /* eased speed, km/h */
 static double s_target = 58.0;    /* where the simulation is heading */
+/* The simulator drives speed/gear/rpm at TICK_MS. Writing those fields marks
+ * the model dirty, and every dirty write must not repaint the whole tree: the
+ * EEZ preview and the SDL host both re-run the Flow on change, so an
+ * unconditional refresh per tick turned into a repaint storm (and, together
+ * with a load-time navigation loop, filled the execution queue). Repaint only
+ * when a value the UI actually shows has changed. */
+static int s_last_speed = -1;
+static int s_last_gear = -1;
+static int s_last_rpm = -1;
 
 /* ---------------------------------------------------------------- helpers */
 
@@ -182,6 +191,15 @@ static void tick_cb(lv_timer_t * timer)
     if (lit < 0) lit = 0;
     if (lit > 5) lit = 5;
     m->rpm = lit;
+
+    /* Only the visible values matter: a tick that changes nothing must not
+     * trigger a repaint (or a Flow re-run in the preview). */
+    if (speed == s_last_speed && gear == s_last_gear && lit == s_last_rpm) {
+        return;
+    }
+    s_last_speed = speed;
+    s_last_gear = gear;
+    s_last_rpm = lit;
 
     /* The Model changed, so let the normal refresh path repaint the bindings. */
     mvp_view_refresh(m);

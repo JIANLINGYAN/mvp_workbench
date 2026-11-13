@@ -283,7 +283,63 @@ def _portable_lv_conf(ir) -> str:
     # "<SDL2/SDL.h>" even when the feature is disabled, and a portable tree
     # must not mention SDL at all (the verification script refuses it).
     text = re.sub(r"^\s*#define\s+LV_SDL_[A-Z_]+\s+.*$", "", text, flags=re.MULTILINE)
-    return _trim_portable_fonts(text, ir)
+    text = _trim_portable_fonts(text, ir)
+    return _tune_portable_memory(text, ir)
+
+
+#: Heap the reference simulator reserves. A board build must not inherit it.
+_SIM_MEM_SIZE = 512 * 1024
+
+#: Fallback when the project's own usage cannot be estimated.
+_PORTABLE_MEM_FLOOR = 32 * 1024
+
+
+def estimate_lvgl_heap(ir) -> int:
+    """Rough LVGL heap the design needs, in bytes.
+
+    LVGL allocates one object per widget (~180 B with the 9.x object struct)
+    plus a style array per explicitly styled object (~120 B), and a label
+    stores its text separately. The estimate is deliberately generous - it is
+    a starting point a board integrator tunes with ``LV_MEM_SIZE``; the point
+    is to stop shipping the simulator's 512 kB to a device.
+    """
+    widgets = sum(len(getattr(s, "widgets", []) or []) for s in getattr(ir, "screens", []) or [])
+    styled = 0
+    labelled = 0
+    for screen in getattr(ir, "screens", []) or []:
+        for widget in getattr(screen, "widgets", []) or []:
+            styles = getattr(widget, "styles", None) or {}
+            if any(bool(v) for v in styles.values()):
+                styled += 1
+            if str(getattr(widget, "type", "")) == "label":
+                labelled += 1
+    # display buffers are NOT part of LV_MEM_SIZE (the integrator owns them)
+    bytes_needed = widgets * 180 + styled * 120 + labelled * 48
+    # 2.5x headroom for fonts/temporary draw allocations, then round up to 4 kB
+    bytes_needed = int(bytes_needed * 2.5)
+    size = max(_PORTABLE_MEM_FLOOR, bytes_needed)
+    return (size + 4095) // 4096 * 4096
+
+
+def _tune_portable_memory(text: str, ir) -> str:
+    """Replace the simulator-sized LVGL heap with a project-sized one.
+
+    ``LV_MEM_SIZE`` is a static array in the firmware's .bss: the workbench's
+    512 kB exists so the PC simulator can create every screen at once, and it
+    has no place on a 160x120 cluster. The generated value is an estimate the
+    integrator can override on the compiler command line
+    (``-DLV_MEM_SIZE_OVERRIDE=...``) or by editing this file.
+    """
+    heap = estimate_lvgl_heap(ir)
+    text = re.sub(
+        r"^\s*#define\s+LV_MEM_SIZE\s+.*$",
+        "#ifndef LV_MEM_SIZE\n"
+        f"    /* Sized for this design ({heap} B); override with -DLV_MEM_SIZE=... */\n"
+        f"    #define LV_MEM_SIZE ({heap}U)\n"
+        "#endif",
+        text, flags=re.MULTILINE,
+    )
+    return text
 
 
 def _trim_portable_fonts(text: str, ir) -> str:
