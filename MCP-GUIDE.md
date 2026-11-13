@@ -109,6 +109,29 @@ IDE 配置（把 `<解压目录>` 换成本包根目录，注意用正斜杠）�
 | 页面 Flow 与页面设计**共用同一块画布** | Flow 节点盖住页面控件，看不清设计 | 生成节点时排在**页面右侧**（`x >= page.width + gap`），不要从 (0,0) 开始铺 |
 | `SCREEN_LOAD_START` 是**每次屏幕加载都跑**的生命周期事件，不是"按键" | 拿它做导航边的起点 = 页面一出现就跳走：RIDE→…→RIDE 死循环，执行队列塞满，预览不停乱跳 | 导航边**不要**建页面级连线。命令来自设备层（`KnobDash.io.json` 的外设 → `mvp_send_cmd()`）；设计侧只保留 `description` 标记的 changeScreen 节点，供画布展示与 IR 往返 |
 
+### 4.2 命令引脚：让 Studio 内置运行时也能接命令
+
+Studio 的“运行 / 调试”跑的是**内嵌 WASM 模拟器**，它没有 SDL 进程，也就没有管道。
+要让虚拟外设在这种模式下同样可用，MVP 的导航节点必须暴露一个**命令引脚**：
+
+```
+mvp:nav:<页面>.<命令>   (LVGLActionComponent)
+  customOutputs: [ { name: "mvp:cmd:<命令>" } ]   ← 命令引脚（可注入）
+  customInputs : [ { name: "@seqin" } ]
+  actions      : [ changeScreen → 目标页 ]
+  连线: mvp:cmd:<命令> ──@seqin──> 节点自身   ← 自连 = “收到命令就跑本节点”
+```
+
+Studio 侧 `WasmRuntime.executeMvpCommand(page, command)` 会把一个值传播进这个引脚，
+与 widget 事件用的是**同一套机制**（`flowPropagateValueLVGLEvent`）。IO 面板因此可以：
+
+1. 优先注入内嵌运行时（运行/调试模式）；
+2. 运行时不可用时回退到 SDL 管道（“SDL 仿真”模式）。
+
+这条链路的端到端效果是：设计里的 `mvp:nav:*` 节点既能在画布上被看见，
+又能被虚拟外设真正驱动，**且不会**因为接了生命周期事件而形成加载即跳转的死循环。
+
+
 MCP 的 `add_navigation` / `export_mvp` 已按这三条生成与自检；手写 `.eez-project` 或写
 新的生成逻辑时按同一规则。`export_mvp` 还会修复旧数据里的这两类缺陷（悬空的
 `useStyle` 全局样式引用、非法的 InputAction 触发节点）。

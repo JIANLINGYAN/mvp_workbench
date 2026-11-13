@@ -8,21 +8,17 @@
         "build": false
       },
       "ok": true,
-      "ms": 1012,
+      "ms": 1174,
       "isError": false,
-      "text": "{\n  \"process\": {\n    \"started\": true,\n    \"pid\": 8496,\n    \"exe\": \"D:\\\\work\\\\AI_LVGL_TEST\\\\AIDOGUI_MVP_Workbench\\\\engine\\\\build\\\\sim_sdl.exe\",\n    \"pipe\": true\n  },\n  \"log\": [\n    \"sim_sdl: pipe mode — CMD/SET/STATE?/QUIT accepted\",\n    \"[port_sdl] display 160x120 ready\",\n    \"STATE screen=RIDE speed=0 gear=0 rpm=0 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\"\n  ]\n}",
+      "text": "{\n  \"process\": {\n    \"started\": true,\n    \"pid\": 33264,\n    \"exe\": \"D:\\\\work\\\\AI_LVGL_TEST\\\\AIDOGUI_MVP_Workbench\\\\engine\\\\build\\\\sim_sdl.exe\",\n    \"pipe\": true\n  },\n  \"log\": []\n}",
       "json": {
         "process": {
           "started": true,
-          "pid": 8496,
+          "pid": 33264,
           "exe": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\engine\\build\\sim_sdl.exe",
           "pipe": true
         },
-        "log": [
-          "sim_sdl: pipe mode — CMD/SET/STATE?/QUIT accepted",
-          "[port_sdl] display 160x120 ready",
-          "STATE screen=RIDE speed=0 gear=0 rpm=0 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2"
-        ]
+        "log": []
       }
     },
     {
@@ -35,12 +31,12 @@
         "timeoutMs": 4000
       },
       "ok": true,
-      "ms": 3,
+      "ms": 768,
       "isError": false,
-      "text": "{\n  \"pass\": true,\n  \"waitedMs\": 0,\n  \"missing\": [],\n  \"mismatched\": [],\n  \"actual\": {\n    \"screen\": \"RIDE\",\n    \"speed\": \"0\",\n    \"gear\": \"0\",\n    \"rpm\": \"0\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"0\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"0\",\n    \"adjust_settings\": \"0\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
+      "text": "{\n  \"pass\": true,\n  \"waitedMs\": 764,\n  \"missing\": [],\n  \"mismatched\": [],\n  \"actual\": {\n    \"screen\": \"RIDE\",\n    \"speed\": \"0\",\n    \"gear\": \"0\",\n    \"rpm\": \"0\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"0\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"0\",\n    \"adjust_settings\": \"0\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
       "json": {
         "pass": true,
-        "waitedMs": 0,
+        "waitedMs": 764,
         "missing": [],
         "mismatched": [],
         "actual": {
@@ -68,14 +64,14 @@
         "out": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/KnobDash/shots/ride.png"
       },
       "ok": true,
-      "ms": 4230,
+      "ms": 10927,
       "isError": false,
-      "text": "{\n  \"file\": \"D:\\\\work\\\\AI_LVGL_TEST\\\\AIDOGUI_MVP_Workbench\\\\projects\\\\KnobDash\\\\shots\\\\ride.png\",\n  \"state\": {\n    \"screen\": \"RIDE\",\n    \"speed\": \"5\",\n    \"gear\": \"1\",\n    \"rpm\": \"1\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"0\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"0\",\n    \"adjust_settings\": \"0\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
+      "text": "{\n  \"file\": \"D:\\\\work\\\\AI_LVGL_TEST\\\\AIDOGUI_MVP_Workbench\\\\projects\\\\KnobDash\\\\shots\\\\ride.png\",\n  \"state\": {\n    \"screen\": \"RIDE\",\n    \"speed\": \"3\",\n    \"gear\": \"1\",\n    \"rpm\": \"1\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"0\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"0\",\n    \"adjust_settings\": \"0\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
       "json": {
         "file": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\KnobDash\\shots\\ride.png",
         "state": {
           "screen": "RIDE",
-          "speed": "5",
+          "speed": "3",
           "gear": "1",
           "rpm": "1",
           "fuel": "78",
@@ -101,9 +97,9 @@
         "event": "cw"
       },
       "ok": true,
-      "ms": 364,
+      "ms": 370,
       "isError": false,
-      "text": "{\n  \"device\": \"knob\",\n  \"event\": \"cw\",\n  \"line\": \"CMD UP\",\n  \"sent\": true,\n  \"log\": [\n    \"ACK CMD UP ok\",\n    \"STATE screen=TRIP speed=37 gear=3 rpm=2 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STATE screen=TRIP speed=37 gear=3 rpm=2 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STATE screen=TRIP speed=38 gear=3 rpm=2 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\"\n  ],\n  \"state\": {\n    \"screen\": \"TRIP\",\n    \"speed\": \"38\",\n    \"gear\": \"3\",\n    \"rpm\": \"2\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"0\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"0\",\n    \"adjust_settings\": \"0\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
+      "text": "{\n  \"device\": \"knob\",\n  \"event\": \"cw\",\n  \"line\": \"CMD UP\",\n  \"sent\": true,\n  \"log\": [\n    \"ACK CMD UP ok\",\n    \"STATE screen=TRIP speed=53 gear=3 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STATE screen=TRIP speed=53 gear=3 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STAT fps=154 frame_avg=0.3 frame_max=4 cpu=4 mem_used=17384 mem_total=519304 used_pct=4 frag=3\",\n    \"STATE screen=TRIP speed=53 gear=3 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\"\n  ],\n  \"state\": {\n    \"screen\": \"TRIP\",\n    \"speed\": \"53\",\n    \"gear\": \"3\",\n    \"rpm\": \"3\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"0\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"0\",\n    \"adjust_settings\": \"0\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
       "json": {
         "device": "knob",
         "event": "cw",
@@ -111,15 +107,16 @@
         "sent": true,
         "log": [
           "ACK CMD UP ok",
-          "STATE screen=TRIP speed=37 gear=3 rpm=2 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
-          "STATE screen=TRIP speed=37 gear=3 rpm=2 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
-          "STATE screen=TRIP speed=38 gear=3 rpm=2 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2"
+          "STATE screen=TRIP speed=53 gear=3 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
+          "STATE screen=TRIP speed=53 gear=3 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
+          "STAT fps=154 frame_avg=0.3 frame_max=4 cpu=4 mem_used=17384 mem_total=519304 used_pct=4 frag=3",
+          "STATE screen=TRIP speed=53 gear=3 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2"
         ],
         "state": {
           "screen": "TRIP",
-          "speed": "38",
+          "speed": "53",
           "gear": "3",
-          "rpm": "2",
+          "rpm": "3",
           "fuel": "78",
           "backlight": "80",
           "units": "0",
@@ -145,7 +142,7 @@
       "ok": true,
       "ms": 2,
       "isError": false,
-      "text": "{\n  \"pass\": true,\n  \"waitedMs\": 0,\n  \"missing\": [],\n  \"mismatched\": [],\n  \"actual\": {\n    \"screen\": \"TRIP\",\n    \"speed\": \"38\",\n    \"gear\": \"3\",\n    \"rpm\": \"2\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"0\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"0\",\n    \"adjust_settings\": \"0\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
+      "text": "{\n  \"pass\": true,\n  \"waitedMs\": 0,\n  \"missing\": [],\n  \"mismatched\": [],\n  \"actual\": {\n    \"screen\": \"TRIP\",\n    \"speed\": \"53\",\n    \"gear\": \"3\",\n    \"rpm\": \"3\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"0\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"0\",\n    \"adjust_settings\": \"0\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
       "json": {
         "pass": true,
         "waitedMs": 0,
@@ -153,9 +150,9 @@
         "mismatched": [],
         "actual": {
           "screen": "TRIP",
-          "speed": "38",
+          "speed": "53",
           "gear": "3",
-          "rpm": "2",
+          "rpm": "3",
           "fuel": "78",
           "backlight": "80",
           "units": "0",
@@ -176,16 +173,16 @@
         "out": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/KnobDash/shots/trip.png"
       },
       "ok": true,
-      "ms": 4267,
+      "ms": 5396,
       "isError": false,
-      "text": "{\n  \"file\": \"D:\\\\work\\\\AI_LVGL_TEST\\\\AIDOGUI_MVP_Workbench\\\\projects\\\\KnobDash\\\\shots\\\\trip.png\",\n  \"state\": {\n    \"screen\": \"TRIP\",\n    \"speed\": \"40\",\n    \"gear\": \"3\",\n    \"rpm\": \"2\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"0\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"0\",\n    \"adjust_settings\": \"0\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
+      "text": "{\n  \"file\": \"D:\\\\work\\\\AI_LVGL_TEST\\\\AIDOGUI_MVP_Workbench\\\\projects\\\\KnobDash\\\\shots\\\\trip.png\",\n  \"state\": {\n    \"screen\": \"TRIP\",\n    \"speed\": \"54\",\n    \"gear\": \"3\",\n    \"rpm\": \"3\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"0\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"0\",\n    \"adjust_settings\": \"0\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
       "json": {
         "file": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\KnobDash\\shots\\trip.png",
         "state": {
           "screen": "TRIP",
-          "speed": "40",
+          "speed": "54",
           "gear": "3",
-          "rpm": "2",
+          "rpm": "3",
           "fuel": "78",
           "backlight": "80",
           "units": "0",
@@ -208,19 +205,19 @@
         "waitMs": 600
       },
       "ok": true,
-      "ms": 616,
+      "ms": 617,
       "isError": false,
-      "text": "{\n  \"line\": \"CMD PUSH\",\n  \"log\": [\n    \"ACK CMD PUSH ok\",\n    \"STATE screen=SETTINGS speed=51 gear=3 rpm=2 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STATE screen=SETTINGS speed=51 gear=3 rpm=2 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STATE screen=SETTINGS speed=51 gear=3 rpm=2 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STATE screen=SETTINGS speed=52 gear=3 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\"\n  ],\n  \"totalLines\": 54,\n  \"running\": true\n}",
+      "text": "{\n  \"line\": \"CMD PUSH\",\n  \"log\": [\n    \"ACK CMD PUSH ok\",\n    \"STATE screen=SETTINGS speed=57 gear=4 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STATE screen=SETTINGS speed=57 gear=4 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STAT fps=164 frame_avg=0.3 frame_max=19 cpu=4 mem_used=16760 mem_total=519368 used_pct=4 frag=2\",\n    \"STATE screen=SETTINGS speed=57 gear=4 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\"\n  ],\n  \"totalLines\": 91,\n  \"running\": true\n}",
       "json": {
         "line": "CMD PUSH",
         "log": [
           "ACK CMD PUSH ok",
-          "STATE screen=SETTINGS speed=51 gear=3 rpm=2 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
-          "STATE screen=SETTINGS speed=51 gear=3 rpm=2 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
-          "STATE screen=SETTINGS speed=51 gear=3 rpm=2 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
-          "STATE screen=SETTINGS speed=52 gear=3 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2"
+          "STATE screen=SETTINGS speed=57 gear=4 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
+          "STATE screen=SETTINGS speed=57 gear=4 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
+          "STAT fps=164 frame_avg=0.3 frame_max=19 cpu=4 mem_used=16760 mem_total=519368 used_pct=4 frag=2",
+          "STATE screen=SETTINGS speed=57 gear=4 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2"
         ],
-        "totalLines": 54,
+        "totalLines": 91,
         "running": true
       }
     },
@@ -238,7 +235,7 @@
       "ok": true,
       "ms": 2,
       "isError": false,
-      "text": "{\n  \"pass\": true,\n  \"waitedMs\": 0,\n  \"missing\": [],\n  \"mismatched\": [],\n  \"actual\": {\n    \"screen\": \"SETTINGS\",\n    \"speed\": \"52\",\n    \"gear\": \"3\",\n    \"rpm\": \"3\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"0\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"0\",\n    \"adjust_settings\": \"0\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
+      "text": "{\n  \"pass\": true,\n  \"waitedMs\": 0,\n  \"missing\": [],\n  \"mismatched\": [],\n  \"actual\": {\n    \"screen\": \"SETTINGS\",\n    \"speed\": \"57\",\n    \"gear\": \"4\",\n    \"rpm\": \"3\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"0\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"0\",\n    \"adjust_settings\": \"0\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
       "json": {
         "pass": true,
         "waitedMs": 0,
@@ -246,8 +243,8 @@
         "mismatched": [],
         "actual": {
           "screen": "SETTINGS",
-          "speed": "52",
-          "gear": "3",
+          "speed": "57",
+          "gear": "4",
           "rpm": "3",
           "fuel": "78",
           "backlight": "80",
@@ -269,15 +266,15 @@
         "out": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/KnobDash/shots/settings.png"
       },
       "ok": true,
-      "ms": 3762,
+      "ms": 4768,
       "isError": false,
-      "text": "{\n  \"file\": \"D:\\\\work\\\\AI_LVGL_TEST\\\\AIDOGUI_MVP_Workbench\\\\projects\\\\KnobDash\\\\shots\\\\settings.png\",\n  \"state\": {\n    \"screen\": \"SETTINGS\",\n    \"speed\": \"52\",\n    \"gear\": \"3\",\n    \"rpm\": \"3\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"0\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"0\",\n    \"adjust_settings\": \"0\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
+      "text": "{\n  \"file\": \"D:\\\\work\\\\AI_LVGL_TEST\\\\AIDOGUI_MVP_Workbench\\\\projects\\\\KnobDash\\\\shots\\\\settings.png\",\n  \"state\": {\n    \"screen\": \"SETTINGS\",\n    \"speed\": \"57\",\n    \"gear\": \"4\",\n    \"rpm\": \"3\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"0\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"0\",\n    \"adjust_settings\": \"0\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
       "json": {
         "file": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\KnobDash\\shots\\settings.png",
         "state": {
           "screen": "SETTINGS",
-          "speed": "52",
-          "gear": "3",
+          "speed": "57",
+          "gear": "4",
           "rpm": "3",
           "fuel": "78",
           "backlight": "80",
@@ -301,17 +298,18 @@
         "waitMs": 400
       },
       "ok": true,
-      "ms": 411,
+      "ms": 404,
       "isError": false,
-      "text": "{\n  \"line\": \"CMD DOWN\",\n  \"log\": [\n    \"ACK CMD DOWN ok\",\n    \"STATE screen=SETTINGS speed=55 gear=3 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=1 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STATE screen=SETTINGS speed=55 gear=3 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=1 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\"\n  ],\n  \"totalLines\": 76,\n  \"running\": true\n}",
+      "text": "{\n  \"line\": \"CMD DOWN\",\n  \"log\": [\n    \"ACK CMD DOWN ok\",\n    \"STATE screen=SETTINGS speed=58 gear=4 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=1 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STAT fps=164 frame_avg=0.3 frame_max=18 cpu=4 mem_used=16744 mem_total=519368 used_pct=4 frag=2\",\n    \"STATE screen=SETTINGS speed=58 gear=4 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=1 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\"\n  ],\n  \"totalLines\": 118,\n  \"running\": true\n}",
       "json": {
         "line": "CMD DOWN",
         "log": [
           "ACK CMD DOWN ok",
-          "STATE screen=SETTINGS speed=55 gear=3 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=1 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
-          "STATE screen=SETTINGS speed=55 gear=3 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=1 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2"
+          "STATE screen=SETTINGS speed=58 gear=4 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=1 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
+          "STAT fps=164 frame_avg=0.3 frame_max=18 cpu=4 mem_used=16744 mem_total=519368 used_pct=4 frag=2",
+          "STATE screen=SETTINGS speed=58 gear=4 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=1 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2"
         ],
-        "totalLines": 76,
+        "totalLines": 118,
         "running": true
       }
     },
@@ -325,9 +323,9 @@
         "timeoutMs": 3000
       },
       "ok": true,
-      "ms": 3,
+      "ms": 4,
       "isError": false,
-      "text": "{\n  \"pass\": true,\n  \"waitedMs\": 0,\n  \"missing\": [],\n  \"mismatched\": [],\n  \"actual\": {\n    \"screen\": \"SETTINGS\",\n    \"speed\": \"55\",\n    \"gear\": \"3\",\n    \"rpm\": \"3\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"0\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"1\",\n    \"adjust_settings\": \"0\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
+      "text": "{\n  \"pass\": true,\n  \"waitedMs\": 0,\n  \"missing\": [],\n  \"mismatched\": [],\n  \"actual\": {\n    \"screen\": \"SETTINGS\",\n    \"speed\": \"58\",\n    \"gear\": \"4\",\n    \"rpm\": \"3\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"0\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"1\",\n    \"adjust_settings\": \"0\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
       "json": {
         "pass": true,
         "waitedMs": 0,
@@ -335,8 +333,8 @@
         "mismatched": [],
         "actual": {
           "screen": "SETTINGS",
-          "speed": "55",
-          "gear": "3",
+          "speed": "58",
+          "gear": "4",
           "rpm": "3",
           "fuel": "78",
           "backlight": "80",
@@ -359,19 +357,18 @@
         "waitMs": 400
       },
       "ok": true,
-      "ms": 404,
+      "ms": 418,
       "isError": false,
-      "text": "{\n  \"line\": \"CMD PUSH\",\n  \"log\": [\n    \"ACK CMD PUSH ok\",\n    \"STATE screen=SETTINGS speed=56 gear=4 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=1 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STATE screen=SETTINGS speed=56 gear=4 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=1 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STAT fps=168 frame_avg=0.2 frame_max=15 cpu=3 mem_used=16760 mem_total=519360 used_pct=4 frag=2\",\n    \"STATE screen=SETTINGS speed=56 gear=4 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=1 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\"\n  ],\n  \"totalLines\": 81,\n  \"running\": true\n}",
+      "text": "{\n  \"line\": \"CMD PUSH\",\n  \"log\": [\n    \"ACK CMD PUSH ok\",\n    \"STATE screen=SETTINGS speed=58 gear=4 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=1 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STATE screen=SETTINGS speed=58 gear=4 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=1 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STATE screen=SETTINGS speed=58 gear=4 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=1 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\"\n  ],\n  \"totalLines\": 122,\n  \"running\": true\n}",
       "json": {
         "line": "CMD PUSH",
         "log": [
           "ACK CMD PUSH ok",
-          "STATE screen=SETTINGS speed=56 gear=4 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=1 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
-          "STATE screen=SETTINGS speed=56 gear=4 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=1 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
-          "STAT fps=168 frame_avg=0.2 frame_max=15 cpu=3 mem_used=16760 mem_total=519360 used_pct=4 frag=2",
-          "STATE screen=SETTINGS speed=56 gear=4 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=1 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2"
+          "STATE screen=SETTINGS speed=58 gear=4 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=1 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
+          "STATE screen=SETTINGS speed=58 gear=4 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=1 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
+          "STATE screen=SETTINGS speed=58 gear=4 rpm=3 fuel=78 backlight=80 units=0 clock=0 focus_settings=1 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2"
         ],
-        "totalLines": 81,
+        "totalLines": 122,
         "running": true
       }
     },
@@ -387,7 +384,7 @@
       "ok": true,
       "ms": 2,
       "isError": false,
-      "text": "{\n  \"pass\": true,\n  \"waitedMs\": 0,\n  \"missing\": [],\n  \"mismatched\": [],\n  \"actual\": {\n    \"screen\": \"SETTINGS\",\n    \"speed\": \"56\",\n    \"gear\": \"4\",\n    \"rpm\": \"3\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"0\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"1\",\n    \"adjust_settings\": \"1\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
+      "text": "{\n  \"pass\": true,\n  \"waitedMs\": 0,\n  \"missing\": [],\n  \"mismatched\": [],\n  \"actual\": {\n    \"screen\": \"SETTINGS\",\n    \"speed\": \"58\",\n    \"gear\": \"4\",\n    \"rpm\": \"3\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"0\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"1\",\n    \"adjust_settings\": \"1\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
       "json": {
         "pass": true,
         "waitedMs": 0,
@@ -395,7 +392,7 @@
         "mismatched": [],
         "actual": {
           "screen": "SETTINGS",
-          "speed": "56",
+          "speed": "58",
           "gear": "4",
           "rpm": "3",
           "fuel": "78",
@@ -419,17 +416,19 @@
         "waitMs": 400
       },
       "ok": true,
-      "ms": 406,
+      "ms": 413,
       "isError": false,
-      "text": "{\n  \"line\": \"CMD UP\",\n  \"log\": [\n    \"ACK CMD UP ok\",\n    \"STATE screen=SETTINGS speed=56 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=1 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STATE screen=SETTINGS speed=56 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=1 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\"\n  ],\n  \"totalLines\": 84,\n  \"running\": true\n}",
+      "text": "{\n  \"line\": \"CMD UP\",\n  \"log\": [\n    \"ACK CMD UP ok\",\n    \"STATE screen=SETTINGS speed=58 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=1 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STATE screen=SETTINGS speed=58 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=1 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STAT fps=111 frame_avg=0.6 frame_max=12 cpu=6 mem_used=16760 mem_total=519360 used_pct=4 frag=2\",\n    \"STATE screen=SETTINGS speed=59 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=1 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\"\n  ],\n  \"totalLines\": 127,\n  \"running\": true\n}",
       "json": {
         "line": "CMD UP",
         "log": [
           "ACK CMD UP ok",
-          "STATE screen=SETTINGS speed=56 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=1 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
-          "STATE screen=SETTINGS speed=56 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=1 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2"
+          "STATE screen=SETTINGS speed=58 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=1 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
+          "STATE screen=SETTINGS speed=58 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=1 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
+          "STAT fps=111 frame_avg=0.6 frame_max=12 cpu=6 mem_used=16760 mem_total=519360 used_pct=4 frag=2",
+          "STATE screen=SETTINGS speed=59 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=1 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2"
         ],
-        "totalLines": 84,
+        "totalLines": 127,
         "running": true
       }
     },
@@ -445,7 +444,7 @@
       "ok": true,
       "ms": 1,
       "isError": false,
-      "text": "{\n  \"pass\": true,\n  \"waitedMs\": 0,\n  \"missing\": [],\n  \"mismatched\": [],\n  \"actual\": {\n    \"screen\": \"SETTINGS\",\n    \"speed\": \"56\",\n    \"gear\": \"4\",\n    \"rpm\": \"3\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"1\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"1\",\n    \"adjust_settings\": \"1\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
+      "text": "{\n  \"pass\": true,\n  \"waitedMs\": 0,\n  \"missing\": [],\n  \"mismatched\": [],\n  \"actual\": {\n    \"screen\": \"SETTINGS\",\n    \"speed\": \"59\",\n    \"gear\": \"4\",\n    \"rpm\": \"3\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"1\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"1\",\n    \"adjust_settings\": \"1\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
       "json": {
         "pass": true,
         "waitedMs": 0,
@@ -453,7 +452,7 @@
         "mismatched": [],
         "actual": {
           "screen": "SETTINGS",
-          "speed": "56",
+          "speed": "59",
           "gear": "4",
           "rpm": "3",
           "fuel": "78",
@@ -476,14 +475,14 @@
         "out": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/KnobDash/shots/settings_edit.png"
       },
       "ok": true,
-      "ms": 4027,
+      "ms": 4989,
       "isError": false,
-      "text": "{\n  \"file\": \"D:\\\\work\\\\AI_LVGL_TEST\\\\AIDOGUI_MVP_Workbench\\\\projects\\\\KnobDash\\\\shots\\\\settings_edit.png\",\n  \"state\": {\n    \"screen\": \"SETTINGS\",\n    \"speed\": \"56\",\n    \"gear\": \"4\",\n    \"rpm\": \"3\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"1\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"1\",\n    \"adjust_settings\": \"1\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
+      "text": "{\n  \"file\": \"D:\\\\work\\\\AI_LVGL_TEST\\\\AIDOGUI_MVP_Workbench\\\\projects\\\\KnobDash\\\\shots\\\\settings_edit.png\",\n  \"state\": {\n    \"screen\": \"SETTINGS\",\n    \"speed\": \"60\",\n    \"gear\": \"4\",\n    \"rpm\": \"3\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"1\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"1\",\n    \"adjust_settings\": \"1\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
       "json": {
         "file": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\KnobDash\\shots\\settings_edit.png",
         "state": {
           "screen": "SETTINGS",
-          "speed": "56",
+          "speed": "60",
           "gear": "4",
           "rpm": "3",
           "fuel": "78",
@@ -508,19 +507,18 @@
         "waitMs": 500
       },
       "ok": true,
-      "ms": 515,
+      "ms": 518,
       "isError": false,
-      "text": "{\n  \"line\": \"CMD BACK\",\n  \"log\": [\n    \"ACK CMD BACK ok\",\n    \"STATE screen=RIDE speed=57 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=1 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STATE screen=RIDE speed=57 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=1 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STATE screen=RIDE speed=57 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=1 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STAT fps=168 frame_avg=0.1 frame_max=18 cpu=2 mem_used=21176 mem_total=518864 used_pct=5 frag=2\"\n  ],\n  \"totalLines\": 109,\n  \"running\": true\n}",
+      "text": "{\n  \"line\": \"CMD BACK\",\n  \"log\": [\n    \"ACK CMD BACK ok\",\n    \"STATE screen=RIDE speed=66 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=1 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STATE screen=RIDE speed=67 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=1 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STATE screen=RIDE speed=67 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=1 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\"\n  ],\n  \"totalLines\": 155,\n  \"running\": true\n}",
       "json": {
         "line": "CMD BACK",
         "log": [
           "ACK CMD BACK ok",
-          "STATE screen=RIDE speed=57 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=1 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
-          "STATE screen=RIDE speed=57 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=1 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
-          "STATE screen=RIDE speed=57 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=1 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
-          "STAT fps=168 frame_avg=0.1 frame_max=18 cpu=2 mem_used=21176 mem_total=518864 used_pct=5 frag=2"
+          "STATE screen=RIDE speed=66 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=1 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
+          "STATE screen=RIDE speed=67 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=1 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
+          "STATE screen=RIDE speed=67 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=1 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2"
         ],
-        "totalLines": 109,
+        "totalLines": 155,
         "running": true
       }
     },
@@ -535,9 +533,9 @@
         "timeoutMs": 3000
       },
       "ok": true,
-      "ms": 1,
+      "ms": 2,
       "isError": false,
-      "text": "{\n  \"pass\": true,\n  \"waitedMs\": 0,\n  \"missing\": [],\n  \"mismatched\": [],\n  \"actual\": {\n    \"screen\": \"RIDE\",\n    \"speed\": \"57\",\n    \"gear\": \"4\",\n    \"rpm\": \"3\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"1\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"1\",\n    \"adjust_settings\": \"0\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
+      "text": "{\n  \"pass\": true,\n  \"waitedMs\": 0,\n  \"missing\": [],\n  \"mismatched\": [],\n  \"actual\": {\n    \"screen\": \"RIDE\",\n    \"speed\": \"67\",\n    \"gear\": \"4\",\n    \"rpm\": \"3\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"1\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"1\",\n    \"adjust_settings\": \"0\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
       "json": {
         "pass": true,
         "waitedMs": 0,
@@ -545,7 +543,7 @@
         "mismatched": [],
         "actual": {
           "screen": "RIDE",
-          "speed": "57",
+          "speed": "67",
           "gear": "4",
           "rpm": "3",
           "fuel": "78",
@@ -568,14 +566,14 @@
         "out": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/KnobDash/shots/ride_mph.png"
       },
       "ok": true,
-      "ms": 3826,
+      "ms": 15505,
       "isError": false,
-      "text": "{\n  \"file\": \"D:\\\\work\\\\AI_LVGL_TEST\\\\AIDOGUI_MVP_Workbench\\\\projects\\\\KnobDash\\\\shots\\\\ride_mph.png\",\n  \"state\": {\n    \"screen\": \"RIDE\",\n    \"speed\": \"57\",\n    \"gear\": \"4\",\n    \"rpm\": \"3\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"1\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"1\",\n    \"adjust_settings\": \"0\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
+      "text": "{\n  \"file\": \"D:\\\\work\\\\AI_LVGL_TEST\\\\AIDOGUI_MVP_Workbench\\\\projects\\\\KnobDash\\\\shots\\\\ride_mph.png\",\n  \"state\": {\n    \"screen\": \"RIDE\",\n    \"speed\": \"67\",\n    \"gear\": \"4\",\n    \"rpm\": \"3\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"1\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"1\",\n    \"adjust_settings\": \"0\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
       "json": {
         "file": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\KnobDash\\shots\\ride_mph.png",
         "state": {
           "screen": "RIDE",
-          "speed": "57",
+          "speed": "67",
           "gear": "4",
           "rpm": "3",
           "fuel": "78",
@@ -600,18 +598,19 @@
         "waitMs": 500
       },
       "ok": true,
-      "ms": 510,
+      "ms": 518,
       "isError": false,
-      "text": "{\n  \"line\": \"CMD PUSH\",\n  \"log\": [\n    \"ACK CMD PUSH ok\",\n    \"STATE screen=SETTINGS speed=59 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STATE screen=SETTINGS speed=59 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STATE screen=SETTINGS speed=60 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\"\n  ],\n  \"totalLines\": 132,\n  \"running\": true\n}",
+      "text": "{\n  \"line\": \"CMD PUSH\",\n  \"log\": [\n    \"ACK CMD PUSH ok\",\n    \"STATE screen=SETTINGS speed=70 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STAT fps=116 frame_avg=0.6 frame_max=28 cpu=6 mem_used=16792 mem_total=519344 used_pct=4 frag=3\",\n    \"STATE screen=SETTINGS speed=70 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STATE screen=SETTINGS speed=70 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\"\n  ],\n  \"totalLines\": 233,\n  \"running\": true\n}",
       "json": {
         "line": "CMD PUSH",
         "log": [
           "ACK CMD PUSH ok",
-          "STATE screen=SETTINGS speed=59 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
-          "STATE screen=SETTINGS speed=59 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
-          "STATE screen=SETTINGS speed=60 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2"
+          "STATE screen=SETTINGS speed=70 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
+          "STAT fps=116 frame_avg=0.6 frame_max=28 cpu=6 mem_used=16792 mem_total=519344 used_pct=4 frag=3",
+          "STATE screen=SETTINGS speed=70 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
+          "STATE screen=SETTINGS speed=70 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=0 adjust_settings=0 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2"
         ],
-        "totalLines": 132,
+        "totalLines": 233,
         "running": true
       }
     },
@@ -623,18 +622,17 @@
         "waitMs": 400
       },
       "ok": true,
-      "ms": 409,
+      "ms": 415,
       "isError": false,
-      "text": "{\n  \"line\": \"CMD PUSH\",\n  \"log\": [\n    \"ACK CMD PUSH ok\",\n    \"STATE screen=SETTINGS speed=60 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=0 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STATE screen=SETTINGS speed=60 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=0 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STATE screen=SETTINGS speed=61 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=0 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\"\n  ],\n  \"totalLines\": 136,\n  \"running\": true\n}",
+      "text": "{\n  \"line\": \"CMD PUSH\",\n  \"log\": [\n    \"ACK CMD PUSH ok\",\n    \"STATE screen=SETTINGS speed=70 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=0 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STATE screen=SETTINGS speed=70 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=0 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\"\n  ],\n  \"totalLines\": 236,\n  \"running\": true\n}",
       "json": {
         "line": "CMD PUSH",
         "log": [
           "ACK CMD PUSH ok",
-          "STATE screen=SETTINGS speed=60 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=0 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
-          "STATE screen=SETTINGS speed=60 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=0 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
-          "STATE screen=SETTINGS speed=61 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=0 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2"
+          "STATE screen=SETTINGS speed=70 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=0 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
+          "STATE screen=SETTINGS speed=70 gear=4 rpm=3 fuel=78 backlight=80 units=1 clock=0 focus_settings=0 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2"
         ],
-        "totalLines": 136,
+        "totalLines": 236,
         "running": true
       }
     },
@@ -649,9 +647,9 @@
         "timeoutMs": 3000
       },
       "ok": true,
-      "ms": 2,
+      "ms": 4,
       "isError": false,
-      "text": "{\n  \"pass\": true,\n  \"waitedMs\": 0,\n  \"missing\": [],\n  \"mismatched\": [],\n  \"actual\": {\n    \"screen\": \"SETTINGS\",\n    \"speed\": \"61\",\n    \"gear\": \"4\",\n    \"rpm\": \"3\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"1\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"0\",\n    \"adjust_settings\": \"1\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
+      "text": "{\n  \"pass\": true,\n  \"waitedMs\": 0,\n  \"missing\": [],\n  \"mismatched\": [],\n  \"actual\": {\n    \"screen\": \"SETTINGS\",\n    \"speed\": \"70\",\n    \"gear\": \"4\",\n    \"rpm\": \"3\",\n    \"fuel\": \"78\",\n    \"backlight\": \"80\",\n    \"units\": \"1\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"0\",\n    \"adjust_settings\": \"1\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
       "json": {
         "pass": true,
         "waitedMs": 0,
@@ -659,7 +657,7 @@
         "mismatched": [],
         "actual": {
           "screen": "SETTINGS",
-          "speed": "61",
+          "speed": "70",
           "gear": "4",
           "rpm": "3",
           "fuel": "78",
@@ -683,19 +681,19 @@
         "waitMs": 400
       },
       "ok": true,
-      "ms": 405,
+      "ms": 414,
       "isError": false,
-      "text": "{\n  \"line\": \"CMD DOWN\",\n  \"log\": [\n    \"ACK CMD DOWN ok\",\n    \"STATE screen=SETTINGS speed=61 gear=4 rpm=3 fuel=78 backlight=70 units=1 clock=0 focus_settings=0 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STAT fps=168 frame_avg=0.1 frame_max=2 cpu=2 mem_used=16800 mem_total=519360 used_pct=4 frag=3\",\n    \"STATE screen=SETTINGS speed=61 gear=4 rpm=3 fuel=78 backlight=70 units=1 clock=0 focus_settings=0 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STATE screen=SETTINGS speed=62 gear=4 rpm=3 fuel=78 backlight=70 units=1 clock=0 focus_settings=0 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\"\n  ],\n  \"totalLines\": 141,\n  \"running\": true\n}",
+      "text": "{\n  \"line\": \"CMD DOWN\",\n  \"log\": [\n    \"ACK CMD DOWN ok\",\n    \"STATE screen=SETTINGS speed=70 gear=4 rpm=3 fuel=78 backlight=70 units=1 clock=0 focus_settings=0 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STATE screen=SETTINGS speed=70 gear=4 rpm=3 fuel=78 backlight=70 units=1 clock=0 focus_settings=0 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\",\n    \"STAT fps=53 frame_avg=0.7 frame_max=9 cpu=3 mem_used=16800 mem_total=519360 used_pct=4 frag=3\",\n    \"STATE screen=SETTINGS speed=70 gear=4 rpm=3 fuel=78 backlight=70 units=1 clock=0 focus_settings=0 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2\"\n  ],\n  \"totalLines\": 241,\n  \"running\": true\n}",
       "json": {
         "line": "CMD DOWN",
         "log": [
           "ACK CMD DOWN ok",
-          "STATE screen=SETTINGS speed=61 gear=4 rpm=3 fuel=78 backlight=70 units=1 clock=0 focus_settings=0 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
-          "STAT fps=168 frame_avg=0.1 frame_max=2 cpu=2 mem_used=16800 mem_total=519360 used_pct=4 frag=3",
-          "STATE screen=SETTINGS speed=61 gear=4 rpm=3 fuel=78 backlight=70 units=1 clock=0 focus_settings=0 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
-          "STATE screen=SETTINGS speed=62 gear=4 rpm=3 fuel=78 backlight=70 units=1 clock=0 focus_settings=0 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2"
+          "STATE screen=SETTINGS speed=70 gear=4 rpm=3 fuel=78 backlight=70 units=1 clock=0 focus_settings=0 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
+          "STATE screen=SETTINGS speed=70 gear=4 rpm=3 fuel=78 backlight=70 units=1 clock=0 focus_settings=0 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2",
+          "STAT fps=53 frame_avg=0.7 frame_max=9 cpu=3 mem_used=16800 mem_total=519360 used_pct=4 frag=3",
+          "STATE screen=SETTINGS speed=70 gear=4 rpm=3 fuel=78 backlight=70 units=1 clock=0 focus_settings=0 adjust_settings=1 trip_dist=124.6 trip_time=1.7 avg_speed=48 fuel_used=5.2"
         ],
-        "totalLines": 141,
+        "totalLines": 241,
         "running": true
       }
     },
@@ -709,9 +707,9 @@
         "timeoutMs": 3000
       },
       "ok": true,
-      "ms": 1,
+      "ms": 2,
       "isError": false,
-      "text": "{\n  \"pass\": true,\n  \"waitedMs\": 0,\n  \"missing\": [],\n  \"mismatched\": [],\n  \"actual\": {\n    \"screen\": \"SETTINGS\",\n    \"speed\": \"62\",\n    \"gear\": \"4\",\n    \"rpm\": \"3\",\n    \"fuel\": \"78\",\n    \"backlight\": \"70\",\n    \"units\": \"1\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"0\",\n    \"adjust_settings\": \"1\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
+      "text": "{\n  \"pass\": true,\n  \"waitedMs\": 0,\n  \"missing\": [],\n  \"mismatched\": [],\n  \"actual\": {\n    \"screen\": \"SETTINGS\",\n    \"speed\": \"70\",\n    \"gear\": \"4\",\n    \"rpm\": \"3\",\n    \"fuel\": \"78\",\n    \"backlight\": \"70\",\n    \"units\": \"1\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"0\",\n    \"adjust_settings\": \"1\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
       "json": {
         "pass": true,
         "waitedMs": 0,
@@ -719,7 +717,7 @@
         "mismatched": [],
         "actual": {
           "screen": "SETTINGS",
-          "speed": "62",
+          "speed": "70",
           "gear": "4",
           "rpm": "3",
           "fuel": "78",
@@ -742,14 +740,14 @@
         "out": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/KnobDash/shots/backlight_70.png"
       },
       "ok": true,
-      "ms": 4721,
+      "ms": 10060,
       "isError": false,
-      "text": "{\n  \"file\": \"D:\\\\work\\\\AI_LVGL_TEST\\\\AIDOGUI_MVP_Workbench\\\\projects\\\\KnobDash\\\\shots\\\\backlight_70.png\",\n  \"state\": {\n    \"screen\": \"SETTINGS\",\n    \"speed\": \"62\",\n    \"gear\": \"4\",\n    \"rpm\": \"3\",\n    \"fuel\": \"78\",\n    \"backlight\": \"70\",\n    \"units\": \"1\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"0\",\n    \"adjust_settings\": \"1\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
+      "text": "{\n  \"file\": \"D:\\\\work\\\\AI_LVGL_TEST\\\\AIDOGUI_MVP_Workbench\\\\projects\\\\KnobDash\\\\shots\\\\backlight_70.png\",\n  \"state\": {\n    \"screen\": \"SETTINGS\",\n    \"speed\": \"70\",\n    \"gear\": \"4\",\n    \"rpm\": \"3\",\n    \"fuel\": \"78\",\n    \"backlight\": \"70\",\n    \"units\": \"1\",\n    \"clock\": \"0\",\n    \"focus_settings\": \"0\",\n    \"adjust_settings\": \"1\",\n    \"trip_dist\": \"124.6\",\n    \"trip_time\": \"1.7\",\n    \"avg_speed\": \"48\",\n    \"fuel_used\": \"5.2\"\n  }\n}",
       "json": {
         "file": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\KnobDash\\shots\\backlight_70.png",
         "state": {
           "screen": "SETTINGS",
-          "speed": "62",
+          "speed": "70",
           "gear": "4",
           "rpm": "3",
           "fuel": "78",
