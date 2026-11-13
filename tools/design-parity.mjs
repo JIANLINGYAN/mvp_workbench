@@ -301,6 +301,44 @@ for (const screen of ir.screens || []) {
     }
 }
 
+// ---------------------------------------------------------------------------
+// Design sanity: only LVGL widgets may carry an "identifier"
+// ---------------------------------------------------------------------------
+// EEZ stores a widget's name in "identifier". Pages, Flow components and
+// actions have their own "name" with a different meaning; copying it to
+// "identifier" there made Studio refuse to load the project. A design that
+// carries a stray identifier is broken, so it is reported as a failure.
+{
+    const isWidget = (n) =>
+        n &&
+        typeof n.type === "string" &&
+        n.type.startsWith("LVGL") &&
+        n.type.endsWith("Widget");
+
+    const walk = (node, pathLabel) => {
+        if (!node || typeof node !== "object") return;
+        if (Array.isArray(node)) {
+            node.forEach((n, i) => walk(n, `${pathLabel}[${i}]`));
+            return;
+        }
+        if (
+            !isWidget(node) &&
+            typeof node.identifier === "string" &&
+            node.identifier !== ""
+        ) {
+            fail(
+                `stray identifier "${node.identifier}" on a non-widget node (${pathLabel}) - Studio cannot load this`
+            );
+        }
+        for (const key of Object.keys(node)) {
+            if (typeof node[key] === "object") walk(node[key], `${pathLabel}.${key}`);
+        }
+    };
+    walk(design.userPages, "userPages");
+    walk(design.userWidgets, "userWidgets");
+    walk(design.actions, "actions");
+}
+
 console.log(`design-parity ${name}`);
 for (const n of notes) console.log(`  ${n}`);
 if (failures.length) {

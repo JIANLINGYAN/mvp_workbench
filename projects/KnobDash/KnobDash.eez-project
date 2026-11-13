@@ -1756,15 +1756,13 @@
           "customInputs": [
             {
               "name": "@seqin",
-              "type": "null",
-              "identifier": "@seqin"
+              "type": "null"
             }
           ],
           "customOutputs": [
             {
               "name": "mvp:cmd:UP",
-              "type": "null",
-              "identifier": "mvp:cmd:UP"
+              "type": "null"
             }
           ],
           "description": "mvp:nav:RIDE.UP",
@@ -1794,15 +1792,13 @@
           "customInputs": [
             {
               "name": "@seqin",
-              "type": "null",
-              "identifier": "@seqin"
+              "type": "null"
             }
           ],
           "customOutputs": [
             {
               "name": "mvp:cmd:DOWN",
-              "type": "null",
-              "identifier": "mvp:cmd:DOWN"
+              "type": "null"
             }
           ],
           "description": "mvp:nav:RIDE.DOWN",
@@ -1832,15 +1828,13 @@
           "customInputs": [
             {
               "name": "@seqin",
-              "type": "null",
-              "identifier": "@seqin"
+              "type": "null"
             }
           ],
           "customOutputs": [
             {
               "name": "mvp:cmd:PUSH",
-              "type": "null",
-              "identifier": "mvp:cmd:PUSH"
+              "type": "null"
             }
           ],
           "description": "mvp:nav:RIDE.PUSH",
@@ -1895,8 +1889,7 @@
       "userProperties": [],
       "createAtStart": true,
       "deleteOnScreenUnload": false,
-      "isUsedAsUserWidget": false,
-      "identifier": "RIDE"
+      "isUsedAsUserWidget": false
     },
     {
       "objID": "5b7f7eb6-eee4-451a-bcaa-d482ecde6bb7",
@@ -3014,15 +3007,13 @@
           "customInputs": [
             {
               "name": "@seqin",
-              "type": "null",
-              "identifier": "@seqin"
+              "type": "null"
             }
           ],
           "customOutputs": [
             {
               "name": "mvp:cmd:UP",
-              "type": "null",
-              "identifier": "mvp:cmd:UP"
+              "type": "null"
             }
           ],
           "description": "mvp:nav:TRIP.UP",
@@ -3052,15 +3043,13 @@
           "customInputs": [
             {
               "name": "@seqin",
-              "type": "null",
-              "identifier": "@seqin"
+              "type": "null"
             }
           ],
           "customOutputs": [
             {
               "name": "mvp:cmd:DOWN",
-              "type": "null",
-              "identifier": "mvp:cmd:DOWN"
+              "type": "null"
             }
           ],
           "description": "mvp:nav:TRIP.DOWN",
@@ -3090,15 +3079,13 @@
           "customInputs": [
             {
               "name": "@seqin",
-              "type": "null",
-              "identifier": "@seqin"
+              "type": "null"
             }
           ],
           "customOutputs": [
             {
               "name": "mvp:cmd:PUSH",
-              "type": "null",
-              "identifier": "mvp:cmd:PUSH"
+              "type": "null"
             }
           ],
           "description": "mvp:nav:TRIP.PUSH",
@@ -3153,8 +3140,7 @@
       "userProperties": [],
       "createAtStart": true,
       "deleteOnScreenUnload": false,
-      "isUsedAsUserWidget": false,
-      "identifier": "TRIP"
+      "isUsedAsUserWidget": false
     },
     {
       "objID": "825fd112-8414-4e1e-b152-36bd3a9afdb9",
@@ -4161,15 +4147,13 @@
           "customInputs": [
             {
               "name": "@seqin",
-              "type": "null",
-              "identifier": "@seqin"
+              "type": "null"
             }
           ],
           "customOutputs": [
             {
               "name": "mvp:cmd:BACK",
-              "type": "null",
-              "identifier": "mvp:cmd:BACK"
+              "type": "null"
             }
           ],
           "description": "mvp:nav:SETTINGS.BACK",
@@ -4206,8 +4190,7 @@
       "userProperties": [],
       "createAtStart": true,
       "deleteOnScreenUnload": false,
-      "isUsedAsUserWidget": false,
-      "identifier": "SETTINGS"
+      "isUsedAsUserWidget": false
     }
   ],
   "userWidgets": [],
