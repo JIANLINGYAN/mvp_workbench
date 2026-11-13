@@ -3,7 +3,7 @@
 #include "app_model_hooks.h"
 #include <stddef.h>
 #include <string.h>
-#include <strings.h>
+#include "mvp_str.h"
 
 static app_model_t g_model;
 
@@ -34,9 +34,9 @@ const char * app_screen_name(app_screen_id_t id)
 app_screen_id_t app_screen_from_name(const char * name)
 {
     if (!name) return APP_SCREEN_NONE;
-    if (!strcasecmp(name, "RIDE")) return APP_SCREEN_RIDE;
-    if (!strcasecmp(name, "TRIP")) return APP_SCREEN_TRIP;
-    if (!strcasecmp(name, "SETTINGS")) return APP_SCREEN_SETTINGS;
+    if (mvp_streq_icase(name, "RIDE")) return APP_SCREEN_RIDE;
+    if (mvp_streq_icase(name, "TRIP")) return APP_SCREEN_TRIP;
+    if (mvp_streq_icase(name, "SETTINGS")) return APP_SCREEN_SETTINGS;
     return APP_SCREEN_NONE;
 }
 

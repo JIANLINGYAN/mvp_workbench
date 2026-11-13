@@ -284,13 +284,13 @@ class Generator:
             "CMD_NAME_CASES": "\n".join(
                 f'        case {cmd_enum(c)}: return "{_ident(c)}";' for c in cmds),
             "CMD_FROM_CASES": "\n".join(
-                f'    if (!strcasecmp(name, "{_ident(c)}")) return {cmd_enum(c)};' for c in cmds),
+                f'    if (mvp_streq_icase(name, "{_ident(c)}")) return {cmd_enum(c)};' for c in cmds),
             "SCREEN_ENUM": "\n".join(
                 f"    {screen_enum(s)} = {i}," for i, s in enumerate(screens)),
             "SCREEN_NAME_CASES": "\n".join(
                 f'        case {screen_enum(s)}: return "{_ident(s).upper()}";' for s in screens),
             "SCREEN_FROM_CASES": "\n".join(
-                f'    if (!strcasecmp(name, "{_ident(s).upper()}")) return {screen_enum(s)};'
+                f'    if (mvp_streq_icase(name, "{_ident(s).upper()}")) return {screen_enum(s)};'
                 for s in screens),
             "BOOTSTRAP_SCREEN": boot,
             "BOOTSTRAP_NAME": _ident(ir.bootstrap).upper(),
@@ -340,9 +340,9 @@ class Generator:
     def _root_accessor(screen: str) -> str:
         s = _ident(screen)
         return (
-            f"static lv_obj_t ** mvp_root_{s}(void) {{ return &aidogui_ui.{s}.root; }}\n"
+            f"static lv_obj_t ** mvp_root_{s}(void) {{ return &mvp_ui.{s}.root; }}\n"
             f"static void mvp_zero_{s}(void) {{\n"
-            f"    memset(&aidogui_ui.{s}, 0, sizeof(aidogui_ui.{s}));\n"
+            f"    memset(&mvp_ui.{s}, 0, sizeof(mvp_ui.{s}));\n"
             f"}}"
         )
 
@@ -439,7 +439,7 @@ class Generator:
         for bind in self.ir.display_binds:
             screen = _ident(bind.screen)
             widget = _ident(bind.widget)
-            obj = f"aidogui_ui.{screen}.{widget}"
+            obj = f"mvp_ui.{screen}.{widget}"
             ctype = field_types.get(bind.field, "string")
             wtype = widget_types.get((bind.screen, bind.widget), "")
             field = f"m->{_ident(bind.field)}"
@@ -557,8 +557,8 @@ class Generator:
             lines: list[str] = []
             lines.append(f"    /* menu: {screen.id} */")
             lines.append(
-                f"    if (m->screen == {enum} && aidogui_ui.{sid}.root && "
-                f"lv_obj_is_valid(aidogui_ui.{sid}.root)) {{")
+                f"    if (m->screen == {enum} && mvp_ui.{sid}.root && "
+                f"lv_obj_is_valid(mvp_ui.{sid}.root)) {{")
             focus = (f"(int)m->{_ident(menu.focus_field)}"
                      if menu.focus_field else "0")
             scroll = (f"(int)m->{_ident(menu.scroll_field)}"
@@ -570,21 +570,21 @@ class Generator:
                 label = _ident(item.label)
                 base = self._widget_prop_y(screen, item.label)
                 lines.append(
-                    f"        lv_obj_set_y(aidogui_ui.{sid}.{label}, "
+                    f"        lv_obj_set_y(mvp_ui.{sid}.{label}, "
                     f"{base} - mvp_scroll * mvp_row_h);")
                 if item.value:
                     value = _ident(item.value)
                     vbase = self._widget_prop_y(screen, item.value)
                     lines.append(
-                        f"        lv_obj_set_y(aidogui_ui.{sid}.{value}, "
+                        f"        lv_obj_set_y(mvp_ui.{sid}.{value}, "
                         f"{vbase} - mvp_scroll * mvp_row_h);")
                 # The list is a window: a row that scrolled out of it is not
                 # shown at all (the mock-up clips the list, LVGL has no
                 # clipping container here - so the row is hidden instead).
                 visible = menu.visible_rows or 0
-                widgets = [f"aidogui_ui.{sid}.{label}"]
+                widgets = [f"mvp_ui.{sid}.{label}"]
                 if item.value:
-                    widgets.append(f"aidogui_ui.{sid}.{_ident(item.value)}")
+                    widgets.append(f"mvp_ui.{sid}.{_ident(item.value)}")
                 if visible:
                     for widget in widgets:
                         lines.append(
@@ -604,16 +604,16 @@ class Generator:
                 # The frame sits on the focused ROW, and the row scrolls with
                 # the list: frame_y = row_y - 2 = base + (focus - scroll) * h.
                 lines.append(
-                    f"        lv_obj_set_y(aidogui_ui.{sid}.{frame}, "
+                    f"        lv_obj_set_y(mvp_ui.{sid}.{frame}, "
                     f"{fbase} + (mvp_focus - mvp_scroll) * mvp_row_h);")
                 # A plain lv_obj is scrollable by default, and LVGL then
                 # paints a scroll bar inside it - which shows up as a grey
                 # stub at the right edge of the focused row. The frame is a
                 # border, not a scroll area.
                 lines.append(
-                    f"        if (aidogui_ui.{sid}.{frame} && "
-                    f"lv_obj_is_valid(aidogui_ui.{sid}.{frame})) "
-                    f"lv_obj_clear_flag(aidogui_ui.{sid}.{frame}, "
+                    f"        if (mvp_ui.{sid}.{frame} && "
+                    f"lv_obj_is_valid(mvp_ui.{sid}.{frame})) "
+                    f"lv_obj_clear_flag(mvp_ui.{sid}.{frame}, "
                     "LV_OBJ_FLAG_SCROLLABLE);")
             # A label that is too long for its column is clipped - except on
             # the focused row, where the mock-up scrolls it (marquee).  The
@@ -630,7 +630,7 @@ class Generator:
                         continue
                     lines.append(
                         f"            case {index}: mvp_focus_row = "
-                        f"aidogui_ui.{sid}.{_ident(item.label)}; break;")
+                        f"mvp_ui.{sid}.{_ident(item.label)}; break;")
                 lines.append("            default: break;")
                 lines.append("        }")
                 lines.append(
@@ -639,7 +639,7 @@ class Generator:
                     "LV_LABEL_LONG_MODE_SCROLL_CIRCULAR) {")
                 for item in rows:
                     lines.append(
-                        f"            lv_label_set_long_mode(aidogui_ui.{sid}."
+                        f"            lv_label_set_long_mode(mvp_ui.{sid}."
                         f"{_ident(item.label)}, LV_LABEL_LONG_MODE_CLIP);")
                 lines.append("            switch (mvp_focus) {")
                 for index, item in enumerate(menu.items):
@@ -647,7 +647,7 @@ class Generator:
                         continue
                     lines.append(
                         f"                case {index}: lv_label_set_long_mode("
-                        f"aidogui_ui.{sid}.{_ident(item.label)}, "
+                        f"mvp_ui.{sid}.{_ident(item.label)}, "
                         "LV_LABEL_LONG_MODE_SCROLL_CIRCULAR); break;")
                 lines.append("                default: break;")
                 lines.append("            }")
@@ -662,7 +662,7 @@ class Generator:
                         continue
                     lines.append(
                         f"            case {index}: mvp_focus_val = "
-                        f"aidogui_ui.{sid}.{_ident(item.value)}; break;")
+                        f"mvp_ui.{sid}.{_ident(item.value)}; break;")
                 lines.append("            default: break;")
                 lines.append("        }")
                 lines.append("        if (mvp_focus_val) {")

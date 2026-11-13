@@ -19,7 +19,7 @@ ${GEN_BANNER}
 void mvp_init(void)
 {
     /* Requires: lv_init() done and a default display already registered. */
-    aidogui_init(); /* custom_init -> presenter_init + nav_bootstrap + view_bind */
+    mvp_ui_init(); /* custom_init -> presenter_init + nav_bootstrap + view_bind */
 #ifdef MVP_APP_HAVE_IO
     app_io_init();
 #endif

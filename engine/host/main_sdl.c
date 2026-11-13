@@ -290,6 +290,6 @@ int main(int argc, char ** argv)
         SDL_Delay(d);
     }
 
-    aidogui_destroy();
+    mvp_ui_destroy();
     return 0;
 }

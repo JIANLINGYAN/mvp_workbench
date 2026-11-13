@@ -1,6 +1,6 @@
 ${GEN_BANNER}
 #include "app_cmd.h"
-#include <strings.h>
+#include "mvp_str.h"
 
 const char * app_cmd_name(app_cmd_t cmd)
 {

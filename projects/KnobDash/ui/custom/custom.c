@@ -5,9 +5,9 @@
 #include "app_nav.h"
 
 /* MVP_USER_BEGIN */
-/* AIDOGUI re-export must not wipe this file - the import script restores it.
+/* Re-export must not wipe this file - the import script restores it.
  * Boot MVP: model -> nav bootstrap -> bind presenter commands. */
-void custom_init(aidogui_ui_t * ui)
+void custom_init(mvp_ui_t * ui)
 {
     presenter_init();
     nav_bootstrap();

@@ -7,7 +7,7 @@
 
 void ui_RIDE_screen_init(void)
 {
-    aidogui_RIDE_objects_t * o = &aidogui_ui.RIDE;
+    mvp_RIDE_objects_t * o = &mvp_ui.RIDE;
     if (o->root && lv_obj_is_valid(o->root)) return;
     o->root = lv_obj_create(NULL);
     lv_obj_set_size(o->root, SCREEN_WIDTH, SCREEN_HEIGHT);
@@ -311,7 +311,7 @@ void ui_RIDE_screen_init(void)
 
 void ui_RIDE_screen_destroy(void)
 {
-    aidogui_RIDE_objects_t * o = &aidogui_ui.RIDE;
+    mvp_RIDE_objects_t * o = &mvp_ui.RIDE;
     if (o->root && lv_obj_is_valid(o->root)) lv_obj_delete(o->root);
     memset(o, 0, sizeof(*o));
 }

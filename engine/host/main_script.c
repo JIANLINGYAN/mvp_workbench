@@ -209,7 +209,7 @@ static int run_cmd_script(const char * path)
     fclose(f);
     printf("\n=== CMD result: %d ok-ish, %d fail-or-reject / %d ===\n", pass, fail, n);
     printf("final screen=%s\n", app_screen_name(nav_current()));
-    aidogui_destroy();
+    mvp_ui_destroy();
     return fail ? 1 : 0;
 }
 
@@ -277,7 +277,7 @@ static int run_csv_script(const char * csv)
     }
 
     printf("\n=== result: %d pass, %d fail / %d ===\n", pass, fail, n);
-    aidogui_destroy();
+    mvp_ui_destroy();
     return fail ? 1 : 0;
 }
 

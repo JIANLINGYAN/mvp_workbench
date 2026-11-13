@@ -5,14 +5,17 @@ their design as JSON (EEZ Studio through the MCP/Studio bridge) do not, so the
 engine's CMake build has no ``ui/`` sources. This module generates the missing
 tree from the SAME neutral IR that drives the MVP skeleton.
 
-Generated contract (identical to an AIDOGUI export, but pure C and minimal):
+Generated contract (pure C and minimal):
 
-    aidogui_ui_t / aidogui_ui       aidogui_objects.h
-    aidogui_init / _destroy         ui.c
-    SCREEN_WIDTH / SCREEN_HEIGHT    ui.h
+    mvp_ui_t / mvp_ui              mvp_objects.h
+    mvp_ui_init / _destroy         ui.c
+    SCREEN_WIDTH / SCREEN_HEIGHT   ui.h
     ui_<screen>_screen_init/destroy screens/ui_<screen>.c
-    custom_init                     custom/custom.h (custom.c comes from
-                                    core.generator's USER-block template)
+    custom_init                    custom/custom.h (custom.c comes from
+                                   core.generator's USER-block template)
+
+The ``aidogui`` prefix is a legacy name from the tool this workbench grew out
+of; exported code uses ``mvp_`` so a board integrator never sees it.
 
 Layer rules: this tree is the only place that creates LVGL objects. It never
 includes the model/presenter headers; navigation reaches it exclusively
@@ -28,6 +31,10 @@ from typing import Any
 from core.generator import GEN_BANNER, _c_string, _ident
 from core.ir.model import IRProject
 from core.styles import style_statements
+
+#: Public symbols of a generated UI tree. One place so the rename is total.
+MV_UI_PREFIX = "mvp_ui_"
+MV_UI_VAR = "mvp_ui"
 
 _LVGL_CREATE = {
     "root": "lv_obj_create",
@@ -72,9 +79,9 @@ def _objects_header(ir: IRProject) -> str:
                 continue
             members.append(f"    lv_obj_t * {wid};")
         blocks.append(
-            f"typedef struct {{\n" + "\n".join(members) + f"\n}} aidogui_{sid}_objects_t;"
+            f"typedef struct {{\n" + "\n".join(members) + f"\n}} mvp_{sid}_objects_t;"
         )
-        fields.append(f"    aidogui_{sid}_objects_t {sid};")
+        fields.append(f"    mvp_{sid}_objects_t {sid};")
 
     return "\n".join([
         GEN_BANNER,
@@ -90,9 +97,9 @@ def _objects_header(ir: IRProject) -> str:
         "",
         "typedef struct {",
         *fields,
-        "} aidogui_ui_t;",
+        "} mvp_ui_t;",
         "",
-        "extern aidogui_ui_t aidogui_ui;",
+        "extern mvp_ui_t mvp_ui;",
         "",
         "#ifdef __cplusplus",
         "}",
@@ -111,7 +118,7 @@ def _ui_header(ir: IRProject) -> str:
         "#ifndef MVP_UI_H",
         "#define MVP_UI_H",
         '#include "lvgl.h"',
-        '#include "aidogui_objects.h"',
+        '#include "mvp_objects.h"',
         '#include "assets.h"',
         '#include "custom/custom.h"',
         f"#define SCREEN_WIDTH {w}",
@@ -119,10 +126,10 @@ def _ui_header(ir: IRProject) -> str:
         "#ifdef __cplusplus",
         'extern "C" {',
         "#endif",
-        "void aidogui_init(void);",
-        "void aidogui_destroy(void);",
-        "int aidogui_get_screen_width(void);",
-        "int aidogui_get_screen_height(void);",
+        "void mvp_ui_init(void);",
+        "void mvp_ui_destroy(void);",
+        "int mvp_ui_get_screen_width(void);",
+        "int mvp_ui_get_screen_height(void);",
         "#ifdef __cplusplus",
         "}",
         "#endif",
@@ -142,7 +149,7 @@ def _custom_header() -> str:
         "#ifdef __cplusplus",
         'extern "C" {',
         "#endif",
-        "void custom_init(aidogui_ui_t * ui);",
+        "void custom_init(mvp_ui_t * ui);",
         "#ifdef __cplusplus",
         "}",
         "#endif",
@@ -276,7 +283,7 @@ def _screen_source(ir: IRProject, screen: Any) -> str:
         "",
         f"void ui_{sid}_screen_init(void)",
         "{",
-        f"    aidogui_{sid}_objects_t * o = &aidogui_ui.{sid};",
+        f"    mvp_{sid}_objects_t * o = &mvp_ui.{sid};",
         "    if (o->root && lv_obj_is_valid(o->root)) return;",
         "    o->root = lv_obj_create(NULL);",
         "    lv_obj_set_size(o->root, SCREEN_WIDTH, SCREEN_HEIGHT);",
@@ -297,7 +304,7 @@ def _screen_source(ir: IRProject, screen: Any) -> str:
         "",
         f"void ui_{sid}_screen_destroy(void)",
         "{",
-        f"    aidogui_{sid}_objects_t * o = &aidogui_ui.{sid};",
+        f"    mvp_{sid}_objects_t * o = &mvp_ui.{sid};",
         "    if (o->root && lv_obj_is_valid(o->root)) lv_obj_delete(o->root);",
         "    memset(o, 0, sizeof(*o));",
         "}",
@@ -322,9 +329,16 @@ def _screen_header(screen: Any) -> str:
 
 
 def _ui_source(ir: IRProject) -> str:
+    """ui.c: screen lifecycle only.
+
+    Only the bootstrap screen is created here. Every other screen is built on
+    first navigation by the nav layer and destroyed when it is left (DEL
+    policy), so peak RAM is one screen instead of all of them. Creating all
+    roots up front just to delete them again in nav_bootstrap() burned the
+    memory budget for nothing.
+    """
     boot = _ident(ir.bootstrap)
     includes = [f'#include "screens/ui_{_ident(s.id)}.h"' for s in ir.screens]
-    inits = [f"    ui_{_ident(s.id)}_screen_init();" for s in ir.screens]
     destroys = [
         f"    ui_{_ident(s.id)}_screen_destroy();" for s in reversed(ir.screens)
     ]
@@ -332,18 +346,22 @@ def _ui_source(ir: IRProject) -> str:
         GEN_BANNER,
         _LAYER_NOTE,
         "/* Screen lifecycle entrypoint. Navigation itself lives in the MVP",
-        " * runtime (nav layer); this file only creates/destroys LVGL roots. */",
+        " * runtime (nav layer); this file only creates/destroys LVGL roots.",
+        " *",
+        " * Only the bootstrap screen is created eagerly. The rest are created on",
+        " * first navigation (nav_goto) and destroyed when left, so RAM peaks at",
+        " * one screen rather than at the sum of all screens. */",
         '#include "ui.h"',
         "#include <string.h>",
         *includes,
         "",
         "static bool ui_initialized = false;",
-        "aidogui_ui_t aidogui_ui = {0};",
+        f"{MV_UI_VAR}_t {MV_UI_VAR} = {{0}};",
         "",
-        "int aidogui_get_screen_width(void) { return SCREEN_WIDTH; }",
-        "int aidogui_get_screen_height(void) { return SCREEN_HEIGHT; }",
+        f"int {MV_UI_PREFIX}get_screen_width(void) {{ return SCREEN_WIDTH; }}",
+        f"int {MV_UI_PREFIX}get_screen_height(void) {{ return SCREEN_HEIGHT; }}",
         "",
-        "void aidogui_init(void)",
+        "void " + MV_UI_PREFIX + "init(void)",
         "{",
         "    if (ui_initialized) return;",
         "    if (lv_display_get_default() == NULL) return;",
@@ -354,16 +372,17 @@ def _ui_source(ir: IRProject) -> str:
         "            lv_palette_main(LV_PALETTE_AMBER), false, LV_FONT_DEFAULT));",
         "#endif",
         "    ui_initialized = true;",
-        *inits,
-        f"    lv_screen_load(aidogui_ui.{boot}.root);",
-        "    custom_init(&aidogui_ui);",
+        f"    /* bootstrap screen only; the rest are created on demand */",
+        f"    ui_{boot}_screen_init();",
+        f"    lv_screen_load({MV_UI_VAR}.{boot}.root);",
+        f"    custom_init(&{MV_UI_VAR});",
         "}",
         "",
-        "void aidogui_destroy(void)",
+        "void " + MV_UI_PREFIX + "destroy(void)",
         "{",
         "    if (!ui_initialized) return;",
         *destroys,
-        "    memset(&aidogui_ui, 0, sizeof(aidogui_ui));",
+        f"    memset(&{MV_UI_VAR}, 0, sizeof({MV_UI_VAR}));",
         "    ui_initialized = false;",
         "}",
         "",
@@ -430,7 +449,7 @@ def ensure_ui_tree(ir: IRProject, ui_dir: Path) -> list[str]:
     written: list[str] = []
     _write(ui_dir / "CMakeLists.txt", _cmake(ir, ui_dir), written, ui_dir)
     _write(ui_dir / "ui.h", _ui_header(ir), written, ui_dir)
-    _write(ui_dir / "aidogui_objects.h", _objects_header(ir), written, ui_dir)
+    _write(ui_dir / "mvp_objects.h", _objects_header(ir), written, ui_dir)
     _write(ui_dir / "ui.c", _ui_source(ir), written, ui_dir)
     _write(ui_dir / "custom" / "custom.h", _custom_header(), written, ui_dir)
     for screen in ir.screens:

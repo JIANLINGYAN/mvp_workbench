@@ -16,7 +16,7 @@ PURE_C = ("app_types.h", "app_types.c", "app_nav_api.h", "app_view_api.h",
 #: The physical layout IS the architecture: everything in these directories
 #: must be pure C. ``core.layout`` is the single source of the file -> layer map.
 PURE_LAYERS = ("domain", "model", "presenter")
-FORBIDDEN = ("lvgl.h", "ui.h", "aidogui_objects.h", "lv_obj_t",
+FORBIDDEN = ("lvgl.h", "ui.h", "mvp_objects.h", "lv_obj_t",
              "lv_obj_", "lv_label_", "app_view.h", "io_view.h")
 
 

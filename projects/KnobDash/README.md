@@ -201,6 +201,17 @@ python -m core.cli export KnobDash --portable --out dist\portable
 LV_MEM_SIZE = 控件数x180B + 带样式控件x120B + labelx48B，x2.5 余量，向上取 4 kB
 ```
 
+
+导出规则只带**这个项目用得到的东西**：
+
+| 项 | 仿真器配置 | 移植包 | 说明 |
+|---|---|---|---|
+| 控件开关 | 55 项 | **2 项**（ARC / LABEL） | 日历/键盘/图表/tabview 等 29 个未使用控件关闭 |
+| 字号 | 11 个 | **5 个**（设计实际用到的） | LV_FONT_DEFAULT 指向其中最小档 |
+| LVGL 堆 | 512 kB | **53 kB** | 按控件数估算，可用 -DLV_MEM_SIZE 覆盖 |
+| demos/examples/ThorVG | 编译 | **不编译** | CONFIG_LV_BUILD_* 关闭 |
+
+裁剪清单写在生成的 lv_conf.h 注释里，需要全量时加 -DLV_BUILD_ALL_WIDGETS=1。
 KnobDash（62 控件）得到 **52 kB**，是原来的 1/10。这只是起点：用 `-DLV_MEM_SIZE=...` 覆盖，
 或直接改 `lv_conf.h`。显示/帧缓冲由集成方自己分配，不计入此项。53 kB 下 9 条跳转实测全通过。
 

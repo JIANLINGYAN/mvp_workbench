@@ -3,7 +3,7 @@ ${GEN_BANNER}
 #include "app_model_hooks.h"
 #include <stddef.h>
 #include <string.h>
-#include <strings.h>
+#include "mvp_str.h"
 
 static app_model_t g_model;
 

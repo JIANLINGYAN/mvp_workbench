@@ -1,7 +1,7 @@
 #ifndef APP_TYPES_H
 #define APP_TYPES_H
 
-/* Domain layer: PURE C. No lvgl.h, no ui.h, no aidogui_objects.h, no lv_obj_t.
+/* Domain layer: PURE C. No lvgl.h, no ui.h, no mvp_objects.h, no lv_obj_t.
  * Model, Presenter and headless unit tests include only this header.
  */
 #include <stdbool.h>

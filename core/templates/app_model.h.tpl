@@ -10,7 +10,7 @@ ${GEN_BANNER}
 extern "C" {
 #endif
 
-/* Model layer contract: PURE C. Never include lvgl.h / ui.h / aidogui_objects.h. */
+/* Model layer contract: PURE C. Never include lvgl.h / ui.h / mvp_objects.h. */
 typedef enum {
     APP_SCREEN_NONE = -1,
 ${SCREEN_ENUM}

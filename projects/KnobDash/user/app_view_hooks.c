@@ -13,6 +13,22 @@
  *   - settings edit affordance colours,
  *   - contextual hint text.
  *
+ * =====================================================================
+ *  PORTING NOTE - DEMO CODE, SAFE TO DELETE
+ * =====================================================================
+ * The sections marked [DEMO] below exist only to make the example move on a
+ * bench. A real product replaces them with its own signals:
+ *
+ *   [DEMO] speed/gear/rpm simulation  -> drive m->speed etc. from CAN/sensor
+ *   [DEMO] wall-clock status bar      -> feed your RTC, or delete clock_apply()
+ *   [DEMO] backlight dim overlay      -> map your LCD backlight PWM instead
+ *
+ * Everything in a [DEMO] block is guarded by MVP_KNOBDASH_DEMO (default 1).
+ * Build with -DMVP_KNOBDASH_DEMO=0 to drop the simulation, the wall clock and
+ * the software dimmer in one switch; the display binds and the menu keep
+ * working, they simply stop animating.
+ * =====================================================================
+ *
  * All of it runs in the View layer, so it may touch LVGL objects and ui.h;
  * the Model stays pure C. The timer writes the Model and then asks the
  * Presenter's view bridge to re-apply every display bind, so model -> widget
@@ -20,9 +36,18 @@
  */
 #include "app_view_hooks.h"
 #include "ui.h"
-#include <math.h>
+
+/* Demo switch: 1 = bench animation, 0 = product build (no simulation,
+ * no wall clock, no software dimming). */
+#ifndef MVP_KNOBDASH_DEMO
+#  define MVP_KNOBDASH_DEMO 1
+#endif
+
+#if MVP_KNOBDASH_DEMO
+#  include <math.h>
+#  include <time.h>
+#endif
 #include <stdio.h>
-#include <time.h>
 
 /* app_view_api.h lives in the runtime layer; the user block only needs the
  * one pure-C entry point, so it is declared here instead of pulling the
@@ -71,7 +96,9 @@ static bool alive(lv_obj_t * obj)
     return obj != NULL && lv_obj_is_valid(obj);
 }
 
-/* Clock in the status bar of the visible screen (24h / 12h per the model). */
+/* [DEMO] Wall clock in the status bar (24h / 12h per the model).
+ * Replace with your RTC feed, or build with -DMVP_KNOBDASH_DEMO=0 to drop it. */
+#if MVP_KNOBDASH_DEMO
 static void clock_apply(const app_model_t * m)
 {
     time_t now = time(NULL);
@@ -86,12 +113,18 @@ static void clock_apply(const app_model_t * m)
     }
     snprintf(text, sizeof(text), "%02d:%02d%s", hour, lt->tm_min, suffix);
 
-    if (alive(aidogui_ui.RIDE.ride_time)) lv_label_set_text(aidogui_ui.RIDE.ride_time, text);
-    if (alive(aidogui_ui.TRIP.trip_time)) lv_label_set_text(aidogui_ui.TRIP.trip_time, text);
-    if (alive(aidogui_ui.SETTINGS.settings_time)) lv_label_set_text(aidogui_ui.SETTINGS.settings_time, text);
+    if (alive(mvp_ui.RIDE.ride_time)) lv_label_set_text(mvp_ui.RIDE.ride_time, text);
+    if (alive(mvp_ui.TRIP.trip_time)) lv_label_set_text(mvp_ui.TRIP.trip_time, text);
+    if (alive(mvp_ui.SETTINGS.settings_time)) lv_label_set_text(mvp_ui.SETTINGS.settings_time, text);
 }
+#else
+static void clock_apply(const app_model_t * m) { (void)m; }
+#endif
 
-/* Black overlay on the top layer: backlight 10..100 -> opacity. */
+/* [DEMO] Software backlight: a black overlay on the top layer, 10..100 %.
+ * On a board drive the LCD backlight PWM instead; disabled together with the
+ * rest of the bench code (-DMVP_KNOBDASH_DEMO=0). */
+#if MVP_KNOBDASH_DEMO
 static void dimmer_apply(const app_model_t * m)
 {
     int level = m->backlight;
@@ -116,12 +149,16 @@ static void dimmer_apply(const app_model_t * m)
     lv_obj_move_foreground(s_dim);
 }
 
+#else
+static void dimmer_apply(const app_model_t * m) { (void)m; }
+#endif
+
 /* RPM bars: 0..5 lit, the top two turn red (reference: i >= 3 is "hot"). */
 static void rpm_apply(const app_model_t * m)
 {
     lv_obj_t * bars[5] = {
-        aidogui_ui.RIDE.rpm0, aidogui_ui.RIDE.rpm1, aidogui_ui.RIDE.rpm2,
-        aidogui_ui.RIDE.rpm3, aidogui_ui.RIDE.rpm4
+        mvp_ui.RIDE.rpm0, mvp_ui.RIDE.rpm1, mvp_ui.RIDE.rpm2,
+        mvp_ui.RIDE.rpm3, mvp_ui.RIDE.rpm4
     };
     for (int i = 0; i < 5; ++i) {
         if (!alive(bars[i])) continue;
@@ -135,14 +172,14 @@ static void rpm_apply(const app_model_t * m)
  * km/h, the screen shows mph when units == 1). */
 static void speed_text_apply(const app_model_t * m)
 {
-    if (!alive(aidogui_ui.RIDE.lbl_speed)) return;
+    if (!alive(mvp_ui.RIDE.lbl_speed)) return;
     if (m->units == 1) {
         char text[8];
         snprintf(text, sizeof(text), "%d", (int)(m->speed / 1.609344 + 0.5));
-        lv_label_set_text(aidogui_ui.RIDE.lbl_speed, text);
-        if (alive(aidogui_ui.RIDE.lbl_unit)) lv_label_set_text(aidogui_ui.RIDE.lbl_unit, "mph");
-    } else if (alive(aidogui_ui.RIDE.lbl_unit)) {
-        lv_label_set_text(aidogui_ui.RIDE.lbl_unit, "km/h");
+        lv_label_set_text(mvp_ui.RIDE.lbl_speed, text);
+        if (alive(mvp_ui.RIDE.lbl_unit)) lv_label_set_text(mvp_ui.RIDE.lbl_unit, "mph");
+    } else if (alive(mvp_ui.RIDE.lbl_unit)) {
+        lv_label_set_text(mvp_ui.RIDE.lbl_unit, "km/h");
     }
 }
 
@@ -150,7 +187,7 @@ static void speed_text_apply(const app_model_t * m)
  * the design / generated ui_RIDE.c. */
 static void gauge_apply(const app_model_t * m)
 {
-    lv_obj_t * arc = aidogui_ui.RIDE.arc_gauge;
+    lv_obj_t * arc = mvp_ui.RIDE.arc_gauge;
     if (!alive(arc)) return;
 
     int value = m->speed;
@@ -162,6 +199,11 @@ static void gauge_apply(const app_model_t * m)
 
 /* --------------------------------------------------------------- the tick */
 
+/* [DEMO] Speed/gear/rpm simulation: eases toward a drifting target so the
+ * bench shows a live cluster. A product feeds m->speed / m->gear / m->rpm
+ * from CAN or a sensor callback instead and never creates this timer.
+ * Build with -DMVP_KNOBDASH_DEMO=0 to remove it entirely. */
+#if MVP_KNOBDASH_DEMO
 static void tick_cb(lv_timer_t * timer)
 {
     (void)timer;
@@ -204,6 +246,7 @@ static void tick_cb(lv_timer_t * timer)
     /* The Model changed, so let the normal refresh path repaint the bindings. */
     mvp_view_refresh(m);
 }
+#endif /* MVP_KNOBDASH_DEMO */
 
 /* The hint bar has 160 px and the smallest built-in font is 8 px, so the
  * reference's 5 px hints do not fit verbatim. Keep one line per state. */
@@ -214,9 +257,9 @@ static void hint_apply(const app_model_t * m)
         text = m->adjust_settings ? "ROTATE:ADJ  ENTER:OK  ESC:BACK"
                                   : "ROTATE:SEL  ENTER:EDIT  ESC:BACK";
     }
-    if (alive(aidogui_ui.RIDE.ride_hint)) lv_label_set_text(aidogui_ui.RIDE.ride_hint, text);
-    if (alive(aidogui_ui.TRIP.trip_hint)) lv_label_set_text(aidogui_ui.TRIP.trip_hint, text);
-    if (alive(aidogui_ui.SETTINGS.settings_hint)) lv_label_set_text(aidogui_ui.SETTINGS.settings_hint, text);
+    if (alive(mvp_ui.RIDE.ride_hint)) lv_label_set_text(mvp_ui.RIDE.ride_hint, text);
+    if (alive(mvp_ui.TRIP.trip_hint)) lv_label_set_text(mvp_ui.TRIP.trip_hint, text);
+    if (alive(mvp_ui.SETTINGS.settings_hint)) lv_label_set_text(mvp_ui.SETTINGS.settings_hint, text);
 }
 
 /* Edit affordance: while a row is being adjusted the reference turns it
@@ -226,16 +269,16 @@ static void settings_edit_apply(const app_model_t * m)
 {
     if (m->screen != APP_SCREEN_SETTINGS) return;
 
-    lv_obj_t * frame = aidogui_ui.SETTINGS.frame;
+    lv_obj_t * frame = mvp_ui.SETTINGS.frame;
     if (alive(frame)) {
         lv_obj_set_style_border_color(
             frame, lv_color_hex(m->adjust_settings ? 0xffd54f : 0x00d4ff), LV_PART_MAIN);
     }
 
     lv_obj_t * values[3] = {
-        aidogui_ui.SETTINGS.lbl_backlight_v,
-        aidogui_ui.SETTINGS.lbl_units_v,
-        aidogui_ui.SETTINGS.lbl_clock_v
+        mvp_ui.SETTINGS.lbl_backlight_v,
+        mvp_ui.SETTINGS.lbl_units_v,
+        mvp_ui.SETTINGS.lbl_clock_v
     };
     for (int i = 0; i < 3; ++i) {
         if (!alive(values[i])) continue;
@@ -252,9 +295,12 @@ void view_apply_user(const app_model_t * m)
 {
     if (!m) return;
 
+#if MVP_KNOBDASH_DEMO
+    /* Bench only: start the speed simulation once. */
     if (!s_tick) {
         s_tick = lv_timer_create(tick_cb, TICK_MS, NULL);
     }
+#endif
 
     gauge_apply(m);
     speed_text_apply(m);

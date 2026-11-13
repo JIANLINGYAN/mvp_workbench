@@ -1,4 +1,5 @@
 #include "app_nav.h"
+#include "mvp_log.h"
 #include "view_bind.h"
 #include "app_view.h"
 #include "ui.h"
@@ -73,7 +74,7 @@ void nav_bootstrap(void)
 {
     app_screen_id_t boot = app_bootstrap_screen;
     if (boot < 0 || boot >= APP_SCREEN_COUNT) {
-        fprintf(stderr, "[nav] invalid bootstrap screen id %d\n", (int)boot);
+        MVP_LOG_ERROR("[nav] invalid bootstrap screen id %d", (int)boot);
         boot = (app_screen_id_t)0;
     }
 
@@ -97,14 +98,14 @@ void nav_bootstrap(void)
         boot_ok = br && *br && lv_obj_is_valid(*br);
     }
     if (!boot_ok) {
-        fprintf(stderr, "[nav] bootstrap failed for %s (screens=%d)\n",
+        MVP_LOG_ERROR("[nav] bootstrap failed for %s (screens=%d)",
                 app_screen_name(boot), app_screen_count);
         return;
     }
     g_alive[boot] = true;
     lv_screen_load(*br);
-    view_bind(&aidogui_ui);
-    fprintf(stderr, "[nav] bootstrap: current=%s screens=%d\n",
+    view_bind(&mvp_ui);
+    MVP_LOG_TRACE("[nav] bootstrap: current=%s screens=%d",
             app_screen_name(boot), app_screen_count);
 }
 
@@ -113,7 +114,7 @@ bool nav_goto(app_screen_id_t to, nav_unload_policy_t policy_for_prev)
     if (to < 0 || to >= APP_SCREEN_COUNT) return false;
     const app_screen_desc_t * td = desc_for(to);
     if (!td) {
-        fprintf(stderr, "[nav] no descriptor for %s\n", app_screen_name(to));
+        MVP_LOG_ERROR("[nav] no descriptor for %s", app_screen_name(to));
         return false;
     }
 
@@ -121,14 +122,14 @@ bool nav_goto(app_screen_id_t to, nav_unload_policy_t policy_for_prev)
     screen_init(to);
     lv_obj_t ** to_root = td->root_ptr ? td->root_ptr() : NULL;
     if (!to_root || !*to_root || !lv_obj_is_valid(*to_root)) {
-        fprintf(stderr, "[nav] failed to create %s\n", app_screen_name(to));
+        MVP_LOG_ERROR("[nav] failed to create %s", app_screen_name(to));
         return false;
     }
     if (to >= 0 && to < 64) g_alive[to] = true;
     lv_screen_load(*to_root);
     /* AIDOGUI screen_init re-registers interaction handlers on every call —
      * view_bind re-strips them and re-adds the MVP bindings. */
-    view_bind(&aidogui_ui);
+    view_bind(&mvp_ui);
 
     if (from != APP_SCREEN_NONE && from != to) {
         if (policy_for_prev == NAV_UNLOAD_HIDE) {

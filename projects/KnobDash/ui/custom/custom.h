@@ -7,7 +7,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-void custom_init(aidogui_ui_t * ui);
+void custom_init(mvp_ui_t * ui);
 #ifdef __cplusplus
 }
 #endif

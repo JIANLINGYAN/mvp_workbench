@@ -22,7 +22,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <strings.h>
+#include "mvp_str.h"
 #include <ctype.h>
 
 #ifndef SCREEN_WIDTH

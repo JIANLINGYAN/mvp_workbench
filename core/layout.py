@@ -158,7 +158,7 @@ LAYERS: list[tuple[str, str, str, list[str], bool]] = [
         [
             "../ui/ui.c",
             "../ui/ui.h",
-            "../ui/aidogui_objects.h",
+            "../ui/mvp_objects.h",
             "../ui/screens/ui_*.c",
             "../ui/custom/custom.c",
         ],
@@ -222,7 +222,7 @@ RENDERERS = {
     "core.ui_tree_generator (IR -> LVGL C tree)": [
         "../ui/ui.c",
         "../ui/ui.h",
-        "../ui/aidogui_objects.h",
+        "../ui/mvp_objects.h",
         "../ui/screens/*",
         "../ui/CMakeLists.txt",
     ],

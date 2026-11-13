@@ -125,9 +125,9 @@ def scan_buttons(objects_h: Path, screens: list[str]) -> dict[str, list[str]]:
     if not objects_h.is_file():
         return out
     text = objects_h.read_text(encoding="utf-8", errors="replace")
-    # Match each aidogui_<screen>_objects_t struct
+    # Match each mvp_<screen>_objects_t struct
     for m in re.finditer(
-        r"typedef\s+struct\s*\{(.*?)\}\s*aidogui_(\w+)_objects_t\s*;",
+        r"typedef\s+struct\s*\{(.*?)\}\s*mvp_(\w+)_objects_t\s*;",
         text,
         re.DOTALL,
     ):
@@ -148,7 +148,7 @@ def scan_widgets(objects_h: Path, screens: list[str]) -> dict[str, list[str]]:
         return out
     text = objects_h.read_text(encoding="utf-8", errors="replace")
     for m in re.finditer(
-        r"typedef\s+struct\s*\{(.*?)\}\s*aidogui_(\w+)_objects_t\s*;",
+        r"typedef\s+struct\s*\{(.*?)\}\s*mvp_(\w+)_objects_t\s*;",
         text,
         re.DOTALL,
     ):
@@ -175,8 +175,8 @@ def scan_widget_info(proj: Path, screens: list[str]) -> dict[str, dict[str, dict
     """Ground-truth widget inventory from the generated screen sources.
 
     Parses screens/ui_<screen>.c:
-      aidogui_ui.<scr>.<name> = lv_<class>_create(parent)  → class + parent
-      lv_label_set_text(aidogui_ui.<scr>.<name>, "...")    → initial text
+      mvp_ui.<scr>.<name> = lv_<class>_create(parent)  → class + parent
+      lv_label_set_text(mvp_ui.<scr>.<name>, "...")    → initial text
       lv_obj_set_size/width/height/align/x/y               → layout (preview)
     This replaces name-prefix guessing — ANY label is bindable regardless
     of what AIDOGUI named it, and the page preview can be reconstructed.
@@ -188,19 +188,19 @@ def scan_widget_info(proj: Path, screens: list[str]) -> dict[str, dict[str, dict
             continue
         text = f.read_text(encoding="utf-8", errors="replace")
         for m in re.finditer(
-            r"aidogui_ui\.(\w+)\.(\w+)\s*=\s*lv_(\w+)_create\s*\(\s*([^;\n]*?)\)",
+            r"mvp_ui\.(\w+)\.(\w+)\s*=\s*lv_(\w+)_create\s*\(\s*([^;\n]*?)\)",
             text,
         ):
             scr, name, cls, args = m.group(1), m.group(2), m.group(3), m.group(4)
             if scr not in out or name in out[scr]:
                 continue
             parent = ""
-            pm = re.search(r"aidogui_ui\.\w+\.(\w+)", args)
+            pm = re.search(r"mvp_ui\.\w+\.(\w+)", args)
             if pm:
                 parent = pm.group(1)
             out[scr][name] = {"cls": cls, "parent": parent}
         for m in re.finditer(
-            r'lv_label_set_text\s*\(\s*aidogui_ui\.(\w+)\.(\w+)\s*,\s*"((?:[^"\\]|\\.)*)"\s*\)',
+            r'lv_label_set_text\s*\(\s*mvp_ui\.(\w+)\.(\w+)\s*,\s*"((?:[^"\\]|\\.)*)"\s*\)',
             text,
         ):
             scr, name, txt = m.group(1), m.group(2), m.group(3)
@@ -211,13 +211,13 @@ def scan_widget_info(proj: Path, screens: list[str]) -> dict[str, dict[str, dict
             else:
                 out[scr][name] = {"cls": "label", "parent": "", "text": txt}
         for m in re.finditer(
-            r"lv_obj_set_size\(aidogui_ui\.(\w+)\.(\w+),\s*(-?\d+),\s*(-?\d+)\)", text
+            r"lv_obj_set_size\(mvp_ui\.(\w+)\.(\w+),\s*(-?\d+),\s*(-?\d+)\)", text
         ):
             scr, name, w, h = m.groups()
             if scr in out and name in out[scr]:
                 out[scr][name]["w"], out[scr][name]["h"] = int(w), int(h)
         for m in re.finditer(
-            r"lv_obj_set_width\(aidogui_ui\.(\w+)\.(\w+),\s*"
+            r"lv_obj_set_width\(mvp_ui\.(\w+)\.(\w+),\s*"
             r"(LV_SIZE_CONTENT|lv_pct\((\d+)\)|(-?\d+))\)", text
         ):
             scr, name, raw, pct, intv = m.group(1), m.group(2), m.group(3), m.group(4), m.group(5)
@@ -225,7 +225,7 @@ def scan_widget_info(proj: Path, screens: list[str]) -> dict[str, dict[str, dict
                 out[scr][name]["w"] = ("content" if raw == "LV_SIZE_CONTENT"
                                        else f"pct:{pct}" if pct is not None else int(intv))
         for m in re.finditer(
-            r"lv_obj_set_height\(aidogui_ui\.(\w+)\.(\w+),\s*"
+            r"lv_obj_set_height\(mvp_ui\.(\w+)\.(\w+),\s*"
             r"(LV_SIZE_CONTENT|lv_pct\((\d+)\)|(-?\d+))\)", text
         ):
             scr, name, raw, pct, intv = m.group(1), m.group(2), m.group(3), m.group(4), m.group(5)
@@ -233,31 +233,31 @@ def scan_widget_info(proj: Path, screens: list[str]) -> dict[str, dict[str, dict
                 out[scr][name]["h"] = ("content" if raw == "LV_SIZE_CONTENT"
                                        else f"pct:{pct}" if pct is not None else int(intv))
         for m in re.finditer(
-            r"lv_obj_set_style_radius\(aidogui_ui\.(\w+)\.(\w+),\s*LV_RADIUS_CIRCLE", text
+            r"lv_obj_set_style_radius\(mvp_ui\.(\w+)\.(\w+),\s*LV_RADIUS_CIRCLE", text
         ):
             scr, name = m.group(1), m.group(2)
             if scr in out and name in out[scr]:
                 out[scr][name]["round"] = True
         for m in re.finditer(
-            r"lv_obj_set_align\(aidogui_ui\.(\w+)\.(\w+),\s*LV_ALIGN_(\w+)\)", text
+            r"lv_obj_set_align\(mvp_ui\.(\w+)\.(\w+),\s*LV_ALIGN_(\w+)\)", text
         ):
             scr, name, al = m.groups()
             if scr in out and name in out[scr]:
                 out[scr][name]["align"] = al
         for m in re.finditer(
-            r"lv_obj_set_x\(aidogui_ui\.(\w+)\.(\w+),\s*(-?\d+)\)", text
+            r"lv_obj_set_x\(mvp_ui\.(\w+)\.(\w+),\s*(-?\d+)\)", text
         ):
             scr, name, x = m.groups()
             if scr in out and name in out[scr]:
                 out[scr][name]["x"] = int(x)
         for m in re.finditer(
-            r"lv_obj_set_y\(aidogui_ui\.(\w+)\.(\w+),\s*(-?\d+)\)", text
+            r"lv_obj_set_y\(mvp_ui\.(\w+)\.(\w+),\s*(-?\d+)\)", text
         ):
             scr, name, y = m.groups()
             if scr in out and name in out[scr]:
                 out[scr][name]["y"] = int(y)
         for m in re.finditer(
-            r"lv_obj_align\(aidogui_ui\.(\w+)\.(\w+),\s*LV_ALIGN_(\w+),\s*(-?\d+),\s*(-?\d+)\)",
+            r"lv_obj_align\(mvp_ui\.(\w+)\.(\w+),\s*LV_ALIGN_(\w+),\s*(-?\d+),\s*(-?\d+)\)",
             text,
         ):
             scr, name, al, x, y = m.groups()
@@ -802,7 +802,7 @@ def write_io_view(mvp: Path, scan: "ProjectScan", fields: list[dict],
 extern "C" {{
 #endif
 
-void io_view_apply(aidogui_ui_t * ui, const app_model_t * m);
+void io_view_apply(mvp_ui_t * ui, const app_model_t * m);
 
 #ifdef __cplusplus
 }}
@@ -816,7 +816,7 @@ void io_view_apply(aidogui_ui_t * ui, const app_model_t * m);
         f"""{GEN_BANNER}
 #include "io_view.h"
 {'#include "io_store.h"' if keyed_used else ''}
-void io_view_apply(aidogui_ui_t * ui, const app_model_t * m)
+void io_view_apply(mvp_ui_t * ui, const app_model_t * m)
 {{
     if (!ui || !m) return;
 {body}
@@ -1082,8 +1082,8 @@ def resolve_btn_field(btn_field: str, available: set[str]) -> str | None:
 def scan_project(proj: Path) -> ProjectScan:
     name = proj.name
     screens, bootstrap = scan_screens(proj / "ui.h", proj / "screens")
-    buttons = scan_buttons(proj / "aidogui_objects.h", screens)
-    widgets = scan_widgets(proj / "aidogui_objects.h", screens)
+    buttons = scan_buttons(proj / "mvp_objects.h", screens)
+    widgets = scan_widgets(proj / "mvp_objects.h", screens)
     widget_info = scan_widget_info(proj, screens)
     edges, binds = scan_edges(proj / "events", screens)
     # Filter edges/binds to known screens
@@ -1368,11 +1368,11 @@ def write_nav_table(scan: ProjectScan, dest: Path) -> None:
     for s in scan.screens:
         decls.append(
             f"""
-static lv_obj_t ** mvp_root_{s}(void) {{ return &aidogui_ui.{s}.root; }}
+static lv_obj_t ** mvp_root_{s}(void) {{ return &mvp_ui.{s}.root; }}
 static void mvp_zero_{s}(void) {{
     fprintf(stderr, "[probe] zero_handles({s})\\n");
     fflush(stderr);
-    memset(&aidogui_ui.{s}, 0, sizeof(aidogui_ui.{s}));
+    memset(&mvp_ui.{s}, 0, sizeof(mvp_ui.{s}));
 }}""".rstrip()
         )
         entries.append(
@@ -1447,7 +1447,7 @@ def write_view_bind(scan: ProjectScan, dest: Path) -> None:
 #include "mvp_view.h"
 #include "ui.h"
 
-void view_bind(aidogui_ui_t * ui)
+void view_bind(mvp_ui_t * ui)
 {{
     if (!ui) return;
     mvp_view_set_ui(ui);
@@ -1537,7 +1537,7 @@ def write_custom_c(proj: Path, *, force: bool = False) -> bool:
 {USER_BEGIN}
 /* AIDOGUI re-export should not wipe this file — import script restores it.
  * Boot MVP: model → nav bootstrap → bind presenter cmds (neutralize CHANGE_SCREEN). */
-void custom_init(aidogui_ui_t * ui)
+void custom_init(mvp_ui_t * ui)
 {{
     presenter_init();
     nav_bootstrap();

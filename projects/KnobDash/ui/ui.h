@@ -3,7 +3,7 @@
 #ifndef MVP_UI_H
 #define MVP_UI_H
 #include "lvgl.h"
-#include "aidogui_objects.h"
+#include "mvp_objects.h"
 #include "assets.h"
 #include "custom/custom.h"
 #define SCREEN_WIDTH 160
@@ -11,10 +11,10 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-void aidogui_init(void);
-void aidogui_destroy(void);
-int aidogui_get_screen_width(void);
-int aidogui_get_screen_height(void);
+void mvp_ui_init(void);
+void mvp_ui_destroy(void);
+int mvp_ui_get_screen_width(void);
+int mvp_ui_get_screen_height(void);
 #ifdef __cplusplus
 }
 #endif

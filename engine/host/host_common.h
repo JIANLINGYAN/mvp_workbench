@@ -31,7 +31,7 @@ static inline lv_display_t * host_boot(const char * title)
     lv_init();
     lv_display_t * disp = port_sdl_init(SCREEN_WIDTH, SCREEN_HEIGHT, title);
     if (!disp) return NULL;
-    aidogui_init(); /* custom_init → presenter_init + nav_bootstrap + view_bind */
+    mvp_ui_init(); /* custom_init → presenter_init + nav_bootstrap + view_bind */
 #ifdef HOST_HAVE_IO_TABLE
     app_io_init(); /* io.json declared defaults */
 #endif

@@ -171,6 +171,10 @@ target_sources(ui PRIVATE
   ${MVP_ROOT}/app/runtime/app_nav.c
   ${MVP_ROOT}/app/runtime/app_presenter.c
   ${MVP_ROOT}/app/runtime/app_view.c
+  # Portable helpers with no libc dependency: case-insensitive compare and a
+  # compile-time-optional log sink (empty unless MVP_LOG_LEVEL > 0).
+  ${MVP_ROOT}/app/runtime/mvp_str.c
+  ${MVP_ROOT}/app/runtime/mvp_log.c
   ${_MVP_PROJ_SOURCES}
   ${_MVP_USER_SOURCES}
 )

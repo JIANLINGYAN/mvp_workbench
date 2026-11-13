@@ -2,7 +2,7 @@
 #ifndef VIEW_OVERRIDES_H
 #define VIEW_OVERRIDES_H
 
-#include "aidogui_objects.h"
+#include "mvp_objects.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -10,7 +10,7 @@ extern "C" {
 
 /* Apply workbench fine-tuning (project.json props vs source_props) to the
  * imported UI tree. The imported C sources are NEVER modified. */
-void view_apply_overrides(aidogui_ui_t * ui);
+void view_apply_overrides(mvp_ui_t * ui);
 
 #ifdef __cplusplus
 }

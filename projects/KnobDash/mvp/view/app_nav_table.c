@@ -9,19 +9,19 @@
 #include "screens/ui_TRIP.h"
 #include "screens/ui_SETTINGS.h"
 
-static lv_obj_t ** mvp_root_RIDE(void) { return &aidogui_ui.RIDE.root; }
+static lv_obj_t ** mvp_root_RIDE(void) { return &mvp_ui.RIDE.root; }
 static void mvp_zero_RIDE(void) {
-    memset(&aidogui_ui.RIDE, 0, sizeof(aidogui_ui.RIDE));
+    memset(&mvp_ui.RIDE, 0, sizeof(mvp_ui.RIDE));
 }
 
-static lv_obj_t ** mvp_root_TRIP(void) { return &aidogui_ui.TRIP.root; }
+static lv_obj_t ** mvp_root_TRIP(void) { return &mvp_ui.TRIP.root; }
 static void mvp_zero_TRIP(void) {
-    memset(&aidogui_ui.TRIP, 0, sizeof(aidogui_ui.TRIP));
+    memset(&mvp_ui.TRIP, 0, sizeof(mvp_ui.TRIP));
 }
 
-static lv_obj_t ** mvp_root_SETTINGS(void) { return &aidogui_ui.SETTINGS.root; }
+static lv_obj_t ** mvp_root_SETTINGS(void) { return &mvp_ui.SETTINGS.root; }
 static void mvp_zero_SETTINGS(void) {
-    memset(&aidogui_ui.SETTINGS, 0, sizeof(aidogui_ui.SETTINGS));
+    memset(&mvp_ui.SETTINGS, 0, sizeof(mvp_ui.SETTINGS));
 }
 
 const app_screen_desc_t app_screens[] = {

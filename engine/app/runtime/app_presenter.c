@@ -1,8 +1,9 @@
 #include "app_presenter.h"
 #include "app_view_api.h"
+#include "mvp_log.h"
 #include <stdio.h>
 
-/* Presenter is PURE C: no lvgl.h, no ui.h, no aidogui_objects.h, no lv_obj_t.
+/* Presenter is PURE C: no lvgl.h, no ui.h, no mvp_objects.h, no lv_obj_t.
  * Navigation and view refresh go through pure-C interfaces, whose real
  * implementations live in app_nav.c / app_bridge.c (view layer). A headless
  * unit test links stubs instead.
@@ -50,7 +51,7 @@ bool presenter_dispatch(app_cmd_t cmd)
     /* A command outside the generated enum is genuinely unknown. The headless
      * presenter unit test relies on this being rejected. */
     if ((int)cmd <= (int)APP_CMD_NONE || (int)cmd >= (int)APP_CMD_COUNT) {
-        printf("[presenter] REJECT unknown cmd=%d\n", (int)cmd);
+        MVP_LOG_ERROR("[presenter] REJECT unknown cmd=%d", (int)cmd);
         return false;
     }
 
@@ -70,7 +71,7 @@ bool presenter_dispatch(app_cmd_t cmd)
             m->pending_cmd = APP_CMD_NONE;
             return presenter_dispatch(next);
         }
-        printf("[presenter] %s --%s--> (stay, model only)\n",
+        MVP_LOG_TRACE("[presenter] %s --%s--> (stay, model only)",
                app_screen_name(from), app_cmd_name(cmd));
         mvp_view_refresh(m);
         return true;
@@ -79,14 +80,14 @@ bool presenter_dispatch(app_cmd_t cmd)
     app_screen_id_t to = APP_SCREEN_NONE;
     nav_unload_policy_t pol = NAV_UNLOAD_DEL;
     if (!presenter_resolve_edge(from, cmd, &to, &pol)) {
-        printf("[presenter] REJECT cmd=%s from=%s\n",
+        MVP_LOG_ERROR("[presenter] REJECT cmd=%s from=%s",
                app_cmd_name(cmd), app_screen_name(from));
         return false;
     }
 
     model_on_cmd(m, cmd, from, to);
 
-    printf("[presenter] %s --%s/%s--> %s\n",
+    MVP_LOG_TRACE("[presenter] %s --%s/%s--> %s",
            app_screen_name(from), app_cmd_name(cmd), nav_policy_name(pol),
            app_screen_name(to));
 

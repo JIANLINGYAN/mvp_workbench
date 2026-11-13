@@ -9,7 +9,7 @@
 extern "C" {
 #endif
 
-void io_view_apply(aidogui_ui_t * ui, const app_model_t * m);
+void io_view_apply(mvp_ui_t * ui, const app_model_t * m);
 
 #ifdef __cplusplus
 }

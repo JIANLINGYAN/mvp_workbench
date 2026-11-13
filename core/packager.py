@@ -284,7 +284,99 @@ def _portable_lv_conf(ir) -> str:
     # must not mention SDL at all (the verification script refuses it).
     text = re.sub(r"^\s*#define\s+LV_SDL_[A-Z_]+\s+.*$", "", text, flags=re.MULTILINE)
     text = _trim_portable_fonts(text, ir)
+    text = _trim_portable_widgets(text, ir)
     return _tune_portable_memory(text, ir)
+
+
+#: Widget switch each design widget type needs. Types not listed here have no
+#: dedicated LVGL widget (they are plain lv_obj) or are always built in.
+WIDGET_SWITCH = {
+    "arc": "LV_USE_ARC",
+    "bar": "LV_USE_BAR",
+    "button": "LV_USE_BUTTON",
+    "checkbox": "LV_USE_CHECKBOX",
+    "chart": "LV_USE_CHART",
+    "dropdown": "LV_USE_DROPDOWN",
+    "image": "LV_USE_IMAGE",
+    "led": "LV_USE_LED",
+    "line": "LV_USE_LINE",
+    "roller": "LV_USE_ROLLER",
+    "scale": "LV_USE_SCALE",
+    "slider": "LV_USE_SLIDER",
+    "span": "LV_USE_SPAN",
+    "spinbox": "LV_USE_SPINBOX",
+    "spinner": "LV_USE_SPINNER",
+    "switch": "LV_USE_SWITCH",
+    "table": "LV_USE_TABLE",
+    "textarea": "LV_USE_TEXTAREA",
+}
+
+#: Every LVGL widget switch the export is allowed to turn off. A switch that
+#: is missing here is left exactly as the reference config has it, so an
+#: unknown/new option can never be disabled by accident.
+KNOWN_WIDGET_SWITCHES = {
+    "LV_USE_ANIMIMG", "LV_USE_ARC", "LV_USE_BAR", "LV_USE_BUTTON",
+    "LV_USE_BUTTONMATRIX", "LV_USE_CALENDAR", "LV_USE_CANVAS", "LV_USE_CHART",
+    "LV_USE_CHECKBOX", "LV_USE_DROPDOWN", "LV_USE_IMAGE", "LV_USE_IMAGEBUTTON",
+    "LV_USE_KEYBOARD", "LV_USE_LABEL", "LV_USE_LED", "LV_USE_LINE",
+    "LV_USE_LIST", "LV_USE_MENU", "LV_USE_MSGBOX", "LV_USE_ROLLER",
+    "LV_USE_SCALE", "LV_USE_SLIDER", "LV_USE_SPAN", "LV_USE_SPINBOX",
+    "LV_USE_SPINNER", "LV_USE_SWITCH", "LV_USE_TEXTAREA", "LV_USE_TABLE",
+    "LV_USE_TABVIEW", "LV_USE_TILEVIEW", "LV_USE_WIN", "LV_USE_QRCODE",
+    "LV_USE_BARCODE", "LV_USE_LOTTIE",
+}
+
+#: Widgets a bare MVP runtime always needs, even if the design does not use
+#: them directly: the theme, labels (every text), and containers.
+ALWAYS_ON_WIDGETS = {"LV_USE_LABEL", "LV_USE_THEME_DEFAULT"}
+
+
+def _trim_portable_widgets(text: str, ir) -> str:
+    """Disable the optional LVGL widgets this design does not use.
+
+    The workbench's lv_conf.h enables most of LVGL so any design builds. That
+    costs flash on a device: a 160x120 cluster that draws labels, containers
+    and one arc still linked the calendar, keyboard, chart and tabview.
+
+    Only switches listed in ``KNOWN_WIDGET_SWITCHES`` are considered, so new
+    or unrelated options are never touched. Build with
+    ``-DLV_BUILD_ALL_WIDGETS=1`` to restore the reference configuration.
+    """
+    used = set(ALWAYS_ON_WIDGETS)
+    for screen in getattr(ir, "screens", []) or []:
+        for widget in getattr(screen, "widgets", []) or []:
+            switch = WIDGET_SWITCH.get(str(getattr(widget, "type", "")))
+            if switch:
+                used.add(switch)
+
+    disabled: list[str] = []
+
+    def swap(match: "re.Match[str]") -> str:
+        name = match.group(1)
+        if name in used or name not in KNOWN_WIDGET_SWITCHES:
+            return match.group(0)
+        disabled.append(name)
+        # Keep the trailing newline: the regex must not consume the line break
+        # or the next #define gets glued onto this line and the preprocessor
+        # sees one broken statement.
+        return f"#define {name} 0\n"
+
+    # Match a whole define line WITHOUT swallowing its newline.
+    trimmed = re.sub(
+        r"^[ \t]*#define[ \t]+(LV_USE_[A-Z0-9_]+)[ \t]+1[ \t]*(?:/\*[^\n]*)?(?=\n)",
+        swap, text, flags=re.MULTILINE)
+    if not disabled:
+        return trimmed
+    disabled.sort()
+    note = (
+        "/* ---- trimmed for this design ----------------------------------\n"
+        " * The widgets below are not used by any screen. Re-enable one by\n"
+        " * setting it back to 1, or build with -DLV_BUILD_ALL_WIDGETS=1 to\n"
+        " * keep the full reference set.\n"
+        f" * disabled: {', '.join(disabled)}\n"
+        " * ------------------------------------------------------------- */\n"
+    )
+    return trimmed.replace("#define LV_USE_ARC", note + "#define LV_USE_ARC", 1)
 
 
 #: Heap the reference simulator reserves. A board build must not inherit it.

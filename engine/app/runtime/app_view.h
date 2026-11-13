@@ -12,9 +12,9 @@ extern "C" {
 void mvp_clear_events(lv_obj_t * obj);
 void mvp_bind_btn(lv_obj_t * btn, app_cmd_t cmd);
 void mvp_bound_reset(void);
-void mvp_finish_binds(aidogui_ui_t * ui);
-aidogui_ui_t * mvp_view_ui(void);
-void mvp_view_set_ui(aidogui_ui_t * ui);
+void mvp_finish_binds(mvp_ui_t * ui);
+mvp_ui_t * mvp_view_ui(void);
+void mvp_view_set_ui(mvp_ui_t * ui);
 
 #ifdef __cplusplus
 }

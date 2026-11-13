@@ -7,7 +7,7 @@
 
 void ui_TRIP_screen_init(void)
 {
-    aidogui_TRIP_objects_t * o = &aidogui_ui.TRIP;
+    mvp_TRIP_objects_t * o = &mvp_ui.TRIP;
     if (o->root && lv_obj_is_valid(o->root)) return;
     o->root = lv_obj_create(NULL);
     lv_obj_set_size(o->root, SCREEN_WIDTH, SCREEN_HEIGHT);
@@ -172,7 +172,7 @@ void ui_TRIP_screen_init(void)
 
 void ui_TRIP_screen_destroy(void)
 {
-    aidogui_TRIP_objects_t * o = &aidogui_ui.TRIP;
+    mvp_TRIP_objects_t * o = &mvp_ui.TRIP;
     if (o->root && lv_obj_is_valid(o->root)) lv_obj_delete(o->root);
     memset(o, 0, sizeof(*o));
 }

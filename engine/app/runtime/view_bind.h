@@ -1,7 +1,7 @@
 #ifndef VIEW_BIND_H
 #define VIEW_BIND_H
 
-#include "aidogui_objects.h"
+#include "mvp_objects.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -9,7 +9,7 @@ extern "C" {
 
 /* Strip AIDOGUI CHANGE_SCREEN handlers and bind Presenter commands.
  * Implementation is per-project (generated view_bind.c). */
-void view_bind(aidogui_ui_t * ui);
+void view_bind(mvp_ui_t * ui);
 
 #ifdef __cplusplus
 }

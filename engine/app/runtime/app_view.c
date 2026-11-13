@@ -4,14 +4,14 @@
 #include "src/core/lv_obj_private.h" /* obj->spec_attr (LVGL 9.3 private struct) */
 #include <stdint.h>
 
-static aidogui_ui_t * s_view_ui = NULL;
+static mvp_ui_t * s_view_ui = NULL;
 
-aidogui_ui_t * mvp_view_ui(void)
+mvp_ui_t * mvp_view_ui(void)
 {
     return s_view_ui;
 }
 
-void mvp_view_set_ui(aidogui_ui_t * ui)
+void mvp_view_set_ui(mvp_ui_t * ui)
 {
     s_view_ui = ui;
 }
@@ -50,7 +50,7 @@ static void bubble_deep(lv_obj_t * obj)
         bubble_deep(lv_obj_get_child(obj, i));
 }
 
-void mvp_finish_binds(aidogui_ui_t * ui)
+void mvp_finish_binds(mvp_ui_t * ui)
 {
     if (!ui) return;
     for (int i = 0; i < app_screen_count; ++i) {

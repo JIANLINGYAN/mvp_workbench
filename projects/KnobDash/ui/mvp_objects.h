@@ -37,7 +37,7 @@ typedef struct {
     lv_obj_t * rpm3;
     lv_obj_t * rpm4;
     lv_obj_t * lbl_rpm_cap;
-} aidogui_RIDE_objects_t;
+} mvp_RIDE_objects_t;
 typedef struct {
     lv_obj_t * root;
     lv_obj_t * trip_sb;
@@ -58,7 +58,7 @@ typedef struct {
     lv_obj_t * tile_fuel;
     lv_obj_t * lbl_fuel_cap;
     lv_obj_t * lbl_fuel_val;
-} aidogui_TRIP_objects_t;
+} mvp_TRIP_objects_t;
 typedef struct {
     lv_obj_t * root;
     lv_obj_t * settings_sb;
@@ -77,15 +77,15 @@ typedef struct {
     lv_obj_t * lbl_clock;
     lv_obj_t * lbl_clock_v;
     lv_obj_t * frame;
-} aidogui_SETTINGS_objects_t;
+} mvp_SETTINGS_objects_t;
 
 typedef struct {
-    aidogui_RIDE_objects_t RIDE;
-    aidogui_TRIP_objects_t TRIP;
-    aidogui_SETTINGS_objects_t SETTINGS;
-} aidogui_ui_t;
+    mvp_RIDE_objects_t RIDE;
+    mvp_TRIP_objects_t TRIP;
+    mvp_SETTINGS_objects_t SETTINGS;
+} mvp_ui_t;
 
-extern aidogui_ui_t aidogui_ui;
+extern mvp_ui_t mvp_ui;
 
 #ifdef __cplusplus
 }
