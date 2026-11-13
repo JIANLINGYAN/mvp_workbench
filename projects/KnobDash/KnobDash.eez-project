@@ -28,7 +28,14 @@
             "childStyles": []
           },
           "timeline": [],
-          "eventHandlers": [],
+          "eventHandlers": [
+            {
+              "eventName": "SCREEN_LOAD_START",
+              "handlerType": "flow",
+              "action": "",
+              "userData": 0
+            }
+          ],
           "leftUnit": "px",
           "topUnit": "px",
           "widthUnit": "px",
@@ -1802,7 +1809,7 @@
           "objID": "67bf693a-b715-4645-ab6d-0509592ce70d",
           "description": "mvp:edge:RIDE.UP",
           "source": "9b56f28e-2189-4fd7-a27b-9ec1bacd120c",
-          "output": "@seqout",
+          "output": "SCREEN_LOAD_START",
           "target": "a1111111-0001-4000-8000-000000000002",
           "input": "@seqin",
           "disabled": false
@@ -1811,7 +1818,7 @@
           "objID": "8ccbcb41-ce88-4afe-bcfe-74b587cbb62f",
           "description": "mvp:edge:RIDE.DOWN",
           "source": "9b56f28e-2189-4fd7-a27b-9ec1bacd120c",
-          "output": "@seqout",
+          "output": "SCREEN_LOAD_START",
           "target": "a1111111-0001-4000-8000-000000000004",
           "input": "@seqin",
           "disabled": false
@@ -1820,7 +1827,7 @@
           "objID": "b99a775a-7199-441a-9614-ecdd9e20176c",
           "description": "mvp:edge:RIDE.PUSH",
           "source": "9b56f28e-2189-4fd7-a27b-9ec1bacd120c",
-          "output": "@seqout",
+          "output": "SCREEN_LOAD_START",
           "target": "a1111111-0001-4000-8000-000000000006",
           "input": "@seqin",
           "disabled": false
@@ -1860,7 +1867,14 @@
             "childStyles": []
           },
           "timeline": [],
-          "eventHandlers": [],
+          "eventHandlers": [
+            {
+              "eventName": "SCREEN_LOAD_START",
+              "handlerType": "flow",
+              "action": "",
+              "userData": 0
+            }
+          ],
           "leftUnit": "px",
           "topUnit": "px",
           "widthUnit": "px",
@@ -3005,7 +3019,7 @@
           "objID": "a34b8e01-e268-4615-a44a-be1e54afa60e",
           "description": "mvp:edge:TRIP.UP",
           "source": "c5f6c005-1e15-45c2-ad1c-743522f05433",
-          "output": "@seqout",
+          "output": "SCREEN_LOAD_START",
           "target": "a2222222-0001-4000-8000-000000000002",
           "input": "@seqin",
           "disabled": false
@@ -3014,7 +3028,7 @@
           "objID": "7edd8e25-b9e3-407f-a0be-394050a51861",
           "description": "mvp:edge:TRIP.DOWN",
           "source": "c5f6c005-1e15-45c2-ad1c-743522f05433",
-          "output": "@seqout",
+          "output": "SCREEN_LOAD_START",
           "target": "a2222222-0001-4000-8000-000000000004",
           "input": "@seqin",
           "disabled": false
@@ -3023,7 +3037,7 @@
           "objID": "ab30422b-f34c-42d3-bd49-89ca51e01bd3",
           "description": "mvp:edge:TRIP.PUSH",
           "source": "c5f6c005-1e15-45c2-ad1c-743522f05433",
-          "output": "@seqout",
+          "output": "SCREEN_LOAD_START",
           "target": "a2222222-0001-4000-8000-000000000006",
           "input": "@seqin",
           "disabled": false
@@ -3063,7 +3077,14 @@
             "childStyles": []
           },
           "timeline": [],
-          "eventHandlers": [],
+          "eventHandlers": [
+            {
+              "eventName": "SCREEN_LOAD_START",
+              "handlerType": "flow",
+              "action": "",
+              "userData": 0
+            }
+          ],
           "leftUnit": "px",
           "topUnit": "px",
           "widthUnit": "px",
@@ -4047,7 +4068,7 @@
           "objID": "bbcc5576-ce70-43bd-94e6-05bc8e20625b",
           "description": "mvp:edge:SETTINGS.BACK",
           "source": "a5d2aad0-2174-4dfe-bae7-b6279eda831b",
-          "output": "@seqout",
+          "output": "SCREEN_LOAD_START",
           "target": "a3333333-0001-4000-8000-000000000002",
           "input": "@seqin",
           "disabled": false
@@ -4147,7 +4168,8 @@
       "displayBorderRadius": 0,
       "colorBpp": "32",
       "bitmapColorFormat": "BGR",
-      "description": "160x120 knob-only vehicle cluster (replica of the reference HTML demo)"
+      "description": "160x120 knob-only vehicle cluster (replica of the reference HTML demo)",
+      "darkTheme": true
     },
     "build": {
       "objID": "c45da791-63ca-46bc-99b5-cdbb814deda1",
