@@ -103,7 +103,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "ride_sb"
             },
             {
               "objID": "023b6e19-8f90-4a3c-a820-e71aeec960ea",
@@ -162,7 +163,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "ride_hb"
             },
             {
               "objID": "79c73cdf-d1f6-484b-9a71-4a2a5d44b0db",
@@ -218,7 +220,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "ride_time"
             },
             {
               "objID": "6833f165-055e-4643-b270-161652127efc",
@@ -275,7 +278,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "ride_temp"
             },
             {
               "objID": "794c6273-b733-4fcf-9f0d-07b28f26529b",
@@ -332,7 +336,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "ride_fuel"
             },
             {
               "objID": "747f97aa-05d9-4ec5-83d1-b19ee3efa5e6",
@@ -389,7 +394,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "ride_hint"
             },
             {
               "objID": "87540253-5f5f-4a4e-9d7b-4c574fb73e58",
@@ -490,7 +496,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "arc_gauge"
             },
             {
               "objID": "95f96759-cf4b-43cc-8ac4-96f7fbeb0e24",
@@ -548,7 +555,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "tick0"
             },
             {
               "objID": "46fbd33b-aee8-42e5-98cb-e2ee0b158742",
@@ -606,7 +614,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "tick1"
             },
             {
               "objID": "139f7fa1-1be6-47e7-b541-a04993cba80d",
@@ -664,7 +673,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "tick2"
             },
             {
               "objID": "121bb82d-f9fe-40bb-971f-af7151f47698",
@@ -722,7 +732,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "tick3"
             },
             {
               "objID": "fdec90b2-6dbd-4eaa-ac46-9a6598bf8beb",
@@ -780,7 +791,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "tick4"
             },
             {
               "objID": "e85d9a40-9c15-4d2c-bf93-0a5d6cf71402",
@@ -838,7 +850,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "tick5"
             },
             {
               "objID": "31f9227f-b637-410b-8523-dbfca76da062",
@@ -896,7 +909,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "tick6"
             },
             {
               "objID": "02aa3b09-c266-4021-85b2-b4e58dbfc610",
@@ -954,7 +968,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "tick7"
             },
             {
               "objID": "72efba9b-8bbc-43e8-8f8f-e7919af2d27f",
@@ -1012,7 +1027,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "tick8"
             },
             {
               "objID": "41f39556-9793-4839-b2a3-d370e27bc75d",
@@ -1070,7 +1086,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "tick9"
             },
             {
               "objID": "7d00f825-587d-40b6-968a-5d245b8bc3d8",
@@ -1128,7 +1145,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "tick10"
             },
             {
               "objID": "7d612bed-8e48-473c-8ff5-9a4b7f57a635",
@@ -1185,7 +1203,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "lbl_speed"
             },
             {
               "objID": "2178f377-d6b6-4c4e-b870-05740af128b4",
@@ -1242,7 +1261,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "lbl_unit"
             },
             {
               "objID": "570d2ac1-28d7-4f57-ad67-264290a4b660",
@@ -1299,7 +1319,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "lbl_gear"
             },
             {
               "objID": "62cb692f-b5e6-4423-8bab-b736774a1d0b",
@@ -1356,7 +1377,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "lbl_gear_cap"
             },
             {
               "objID": "f017c194-f705-4231-b920-e5aff6b084de",
@@ -1413,7 +1435,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "rpm0"
             },
             {
               "objID": "782555ee-334e-4495-8fcb-fa70709df606",
@@ -1470,7 +1493,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "rpm1"
             },
             {
               "objID": "55fe7df9-123c-47d5-b70d-b4ed99a53d99",
@@ -1527,7 +1551,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "rpm2"
             },
             {
               "objID": "fa03f29d-aa33-453a-abd5-db7d74e48ddd",
@@ -1584,7 +1609,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "rpm3"
             },
             {
               "objID": "d75ebca4-eab0-4387-aee0-263710a3492e",
@@ -1641,7 +1667,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "rpm4"
             },
             {
               "objID": "4e682942-77ec-4e80-b680-49b9046d3d9a",
@@ -1698,7 +1725,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "lbl_rpm_cap"
             }
           ],
           "clickableFlag": true,
@@ -1728,13 +1756,15 @@
           "customInputs": [
             {
               "name": "@seqin",
-              "type": "null"
+              "type": "null",
+              "identifier": "@seqin"
             }
           ],
           "customOutputs": [
             {
               "name": "mvp:cmd:UP",
-              "type": "null"
+              "type": "null",
+              "identifier": "mvp:cmd:UP"
             }
           ],
           "description": "mvp:nav:RIDE.UP",
@@ -1764,13 +1794,15 @@
           "customInputs": [
             {
               "name": "@seqin",
-              "type": "null"
+              "type": "null",
+              "identifier": "@seqin"
             }
           ],
           "customOutputs": [
             {
               "name": "mvp:cmd:DOWN",
-              "type": "null"
+              "type": "null",
+              "identifier": "mvp:cmd:DOWN"
             }
           ],
           "description": "mvp:nav:RIDE.DOWN",
@@ -1800,13 +1832,15 @@
           "customInputs": [
             {
               "name": "@seqin",
-              "type": "null"
+              "type": "null",
+              "identifier": "@seqin"
             }
           ],
           "customOutputs": [
             {
               "name": "mvp:cmd:PUSH",
-              "type": "null"
+              "type": "null",
+              "identifier": "mvp:cmd:PUSH"
             }
           ],
           "description": "mvp:nav:RIDE.PUSH",
@@ -1861,7 +1895,8 @@
       "userProperties": [],
       "createAtStart": true,
       "deleteOnScreenUnload": false,
-      "isUsedAsUserWidget": false
+      "isUsedAsUserWidget": false,
+      "identifier": "RIDE"
     },
     {
       "objID": "5b7f7eb6-eee4-451a-bcaa-d482ecde6bb7",
@@ -1965,7 +2000,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "trip_sb"
             },
             {
               "objID": "19b4ac88-d0cb-4cf7-89b6-4c10fff3d6a3",
@@ -2024,7 +2060,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "trip_hb"
             },
             {
               "objID": "4801af0f-2351-4c48-81a8-8fb0767743b9",
@@ -2080,7 +2117,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "trip_time"
             },
             {
               "objID": "032e31e1-5b45-41d8-a040-e83a71de2e6a",
@@ -2137,7 +2175,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "trip_temp"
             },
             {
               "objID": "2cbc8c6a-ac9c-4cd9-b38a-7dea8fbd27ae",
@@ -2194,7 +2233,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "trip_fuel"
             },
             {
               "objID": "ca3fc949-871c-4bc5-a177-34e173c2cb0a",
@@ -2251,7 +2291,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "trip_hint"
             },
             {
               "objID": "98511b59-a26a-4b1b-b9a2-3b3957ee35b3",
@@ -2309,7 +2350,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "tile_dist"
             },
             {
               "objID": "b7314c9a-9094-4b7c-b4ca-83cc5dcd48d0",
@@ -2365,7 +2407,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "lbl_dist_cap"
             },
             {
               "objID": "20f2d598-f3ac-4877-84c9-ab9c34e23a22",
@@ -2421,7 +2464,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "lbl_dist_val"
             },
             {
               "objID": "3036312f-87ef-4725-b1d0-c5859d419773",
@@ -2479,7 +2523,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "tile_time"
             },
             {
               "objID": "6dde9d32-22c3-4257-9b29-9b50b0a802cf",
@@ -2535,7 +2580,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "lbl_time_cap"
             },
             {
               "objID": "57c8ab48-bae7-4c24-83fb-1d92bb14e0e0",
@@ -2591,7 +2637,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "lbl_time_val"
             },
             {
               "objID": "a436fcbc-95d8-427e-8a3e-78a1a3c4164b",
@@ -2649,7 +2696,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "tile_avg"
             },
             {
               "objID": "f1a97501-ba66-475d-9c97-965f7ab59463",
@@ -2705,7 +2753,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "lbl_avg_cap"
             },
             {
               "objID": "273ca0fa-83e1-4630-9946-13c89d4a5b6d",
@@ -2761,7 +2810,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "lbl_avg_val"
             },
             {
               "objID": "ba67c352-c5d0-4cc3-bcfd-034cdbb3170a",
@@ -2819,7 +2869,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "tile_fuel"
             },
             {
               "objID": "21e148a4-3b1a-430f-bd1c-9d221b55766c",
@@ -2875,7 +2926,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "lbl_fuel_cap"
             },
             {
               "objID": "83afdef3-d51c-4605-81b6-7e3332956aa3",
@@ -2931,7 +2983,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "lbl_fuel_val"
             }
           ],
           "clickableFlag": true,
@@ -2961,13 +3014,15 @@
           "customInputs": [
             {
               "name": "@seqin",
-              "type": "null"
+              "type": "null",
+              "identifier": "@seqin"
             }
           ],
           "customOutputs": [
             {
               "name": "mvp:cmd:UP",
-              "type": "null"
+              "type": "null",
+              "identifier": "mvp:cmd:UP"
             }
           ],
           "description": "mvp:nav:TRIP.UP",
@@ -2997,13 +3052,15 @@
           "customInputs": [
             {
               "name": "@seqin",
-              "type": "null"
+              "type": "null",
+              "identifier": "@seqin"
             }
           ],
           "customOutputs": [
             {
               "name": "mvp:cmd:DOWN",
-              "type": "null"
+              "type": "null",
+              "identifier": "mvp:cmd:DOWN"
             }
           ],
           "description": "mvp:nav:TRIP.DOWN",
@@ -3033,13 +3090,15 @@
           "customInputs": [
             {
               "name": "@seqin",
-              "type": "null"
+              "type": "null",
+              "identifier": "@seqin"
             }
           ],
           "customOutputs": [
             {
               "name": "mvp:cmd:PUSH",
-              "type": "null"
+              "type": "null",
+              "identifier": "mvp:cmd:PUSH"
             }
           ],
           "description": "mvp:nav:TRIP.PUSH",
@@ -3094,7 +3153,8 @@
       "userProperties": [],
       "createAtStart": true,
       "deleteOnScreenUnload": false,
-      "isUsedAsUserWidget": false
+      "isUsedAsUserWidget": false,
+      "identifier": "TRIP"
     },
     {
       "objID": "825fd112-8414-4e1e-b152-36bd3a9afdb9",
@@ -3198,7 +3258,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "settings_sb"
             },
             {
               "objID": "56f6bd61-42c7-43c5-a8c2-28e5f91bd4f3",
@@ -3257,7 +3318,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "settings_hb"
             },
             {
               "objID": "925c3581-a913-4070-9fad-3cfeb4cccb1d",
@@ -3313,7 +3375,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "settings_time"
             },
             {
               "objID": "ad1b5b8a-3a7b-4356-a1d6-f34253e03202",
@@ -3370,7 +3433,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "settings_temp"
             },
             {
               "objID": "de22a067-19a8-4a84-a529-8bac49484667",
@@ -3427,7 +3491,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "settings_fuel"
             },
             {
               "objID": "61bddb24-be28-44cc-a85f-6c433517da0f",
@@ -3484,7 +3549,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "settings_hint"
             },
             {
               "objID": "dbf9e3bd-3dc0-41a7-9534-2c052a6d49a7",
@@ -3542,7 +3608,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "row_backlight"
             },
             {
               "objID": "28ed894d-20c7-4c92-9d89-c403eac9e44a",
@@ -3598,7 +3665,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "lbl_backlight"
             },
             {
               "objID": "03233fea-575e-4758-946d-7d45a78f7b71",
@@ -3655,7 +3723,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "lbl_backlight_v"
             },
             {
               "objID": "293e6780-d4db-4ba9-b9c0-c12c89b1151b",
@@ -3713,7 +3782,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "row_units"
             },
             {
               "objID": "5f746907-b80b-4a74-930d-a8d6b8c56b79",
@@ -3769,7 +3839,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "lbl_units"
             },
             {
               "objID": "d17729c4-9580-45eb-98e1-1894be65204e",
@@ -3826,7 +3897,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "lbl_units_v"
             },
             {
               "objID": "2873f268-fd82-43c2-b33c-80da428d0e0e",
@@ -3884,7 +3956,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "row_clock"
             },
             {
               "objID": "e8fea7c9-b0e2-418f-8ea9-a7b2b3a4f1fd",
@@ -3940,7 +4013,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "lbl_clock"
             },
             {
               "objID": "e73e521b-a22a-4284-a66d-ce1771f66d06",
@@ -3997,7 +4071,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "lbl_clock_v"
             },
             {
               "objID": "bc79839d-613c-404b-9769-3f0592a7fc26",
@@ -4055,7 +4130,8 @@
               "checkableFlagType": "literal",
               "scrollableFlagType": "literal",
               "click_focusableFlagType": "literal",
-              "hiddenStateType": "literal"
+              "hiddenStateType": "literal",
+              "identifier": "frame"
             }
           ],
           "clickableFlag": true,
@@ -4085,13 +4161,15 @@
           "customInputs": [
             {
               "name": "@seqin",
-              "type": "null"
+              "type": "null",
+              "identifier": "@seqin"
             }
           ],
           "customOutputs": [
             {
               "name": "mvp:cmd:BACK",
-              "type": "null"
+              "type": "null",
+              "identifier": "mvp:cmd:BACK"
             }
           ],
           "description": "mvp:nav:SETTINGS.BACK",
@@ -4128,7 +4206,8 @@
       "userProperties": [],
       "createAtStart": true,
       "deleteOnScreenUnload": false,
-      "isUsedAsUserWidget": false
+      "isUsedAsUserWidget": false,
+      "identifier": "SETTINGS"
     }
   ],
   "userWidgets": [],

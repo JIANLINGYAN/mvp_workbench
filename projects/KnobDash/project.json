@@ -96,7 +96,7 @@
         {
           "id": "ride_time",
           "type": "label",
-          "label": "08:42",
+          "label": "ride_time",
           "props": {
             "x": 5,
             "y": 0,
@@ -126,7 +126,7 @@
         {
           "id": "ride_temp",
           "type": "label",
-          "label": "18 °C",
+          "label": "ride_temp",
           "props": {
             "x": 56,
             "y": 0,
@@ -157,7 +157,7 @@
         {
           "id": "ride_fuel",
           "type": "label",
-          "label": "FUEL 78%%",
+          "label": "ride_fuel",
           "props": {
             "x": 96,
             "y": 0,
@@ -188,7 +188,7 @@
         {
           "id": "ride_hint",
           "type": "label",
-          "label": "ROTATE: PAGE   ENTER: SETTINGS",
+          "label": "ride_hint",
           "props": {
             "x": 0,
             "y": 107,
@@ -689,7 +689,7 @@
         {
           "id": "lbl_speed",
           "type": "label",
-          "label": "0",
+          "label": "lbl_speed",
           "props": {
             "x": 14,
             "y": 42,
@@ -720,7 +720,7 @@
         {
           "id": "lbl_unit",
           "type": "label",
-          "label": "km/h",
+          "label": "lbl_unit",
           "props": {
             "x": 14,
             "y": 66,
@@ -751,7 +751,7 @@
         {
           "id": "lbl_gear",
           "type": "label",
-          "label": "N",
+          "label": "lbl_gear",
           "props": {
             "x": 106,
             "y": 20,
@@ -782,7 +782,7 @@
         {
           "id": "lbl_gear_cap",
           "type": "label",
-          "label": "GEAR",
+          "label": "lbl_gear_cap",
           "props": {
             "x": 106,
             "y": 42,
@@ -988,7 +988,7 @@
         {
           "id": "lbl_rpm_cap",
           "type": "label",
-          "label": "RPM",
+          "label": "lbl_rpm_cap",
           "props": {
             "x": 106,
             "y": 93,
@@ -1101,7 +1101,7 @@
         {
           "id": "trip_time",
           "type": "label",
-          "label": "08:42",
+          "label": "trip_time",
           "props": {
             "x": 5,
             "y": 0,
@@ -1131,7 +1131,7 @@
         {
           "id": "trip_temp",
           "type": "label",
-          "label": "18 °C",
+          "label": "trip_temp",
           "props": {
             "x": 56,
             "y": 0,
@@ -1162,7 +1162,7 @@
         {
           "id": "trip_fuel",
           "type": "label",
-          "label": "FUEL 78%",
+          "label": "trip_fuel",
           "props": {
             "x": 96,
             "y": 0,
@@ -1193,7 +1193,7 @@
         {
           "id": "trip_hint",
           "type": "label",
-          "label": "ROTATE: PAGE   ENTER: SETTINGS",
+          "label": "trip_hint",
           "props": {
             "x": 0,
             "y": 107,
@@ -1260,7 +1260,7 @@
         {
           "id": "lbl_dist_cap",
           "type": "label",
-          "label": "DIST",
+          "label": "lbl_dist_cap",
           "props": {
             "x": 10,
             "y": 21,
@@ -1290,7 +1290,7 @@
         {
           "id": "lbl_dist_val",
           "type": "label",
-          "label": "124.6",
+          "label": "lbl_dist_val",
           "props": {
             "x": 10,
             "y": 35,
@@ -1356,7 +1356,7 @@
         {
           "id": "lbl_time_cap",
           "type": "label",
-          "label": "TIME",
+          "label": "lbl_time_cap",
           "props": {
             "x": 85,
             "y": 21,
@@ -1386,7 +1386,7 @@
         {
           "id": "lbl_time_val",
           "type": "label",
-          "label": "1.7",
+          "label": "lbl_time_val",
           "props": {
             "x": 85,
             "y": 35,
@@ -1452,7 +1452,7 @@
         {
           "id": "lbl_avg_cap",
           "type": "label",
-          "label": "AVG",
+          "label": "lbl_avg_cap",
           "props": {
             "x": 10,
             "y": 65,
@@ -1482,7 +1482,7 @@
         {
           "id": "lbl_avg_val",
           "type": "label",
-          "label": "48 km/h",
+          "label": "lbl_avg_val",
           "props": {
             "x": 10,
             "y": 79,
@@ -1548,7 +1548,7 @@
         {
           "id": "lbl_fuel_cap",
           "type": "label",
-          "label": "FUEL",
+          "label": "lbl_fuel_cap",
           "props": {
             "x": 85,
             "y": 65,
@@ -1578,7 +1578,7 @@
         {
           "id": "lbl_fuel_val",
           "type": "label",
-          "label": "5.2",
+          "label": "lbl_fuel_val",
           "props": {
             "x": 85,
             "y": 79,
@@ -1690,7 +1690,7 @@
         {
           "id": "settings_time",
           "type": "label",
-          "label": "08:42",
+          "label": "settings_time",
           "props": {
             "x": 5,
             "y": 0,
@@ -1720,7 +1720,7 @@
         {
           "id": "settings_temp",
           "type": "label",
-          "label": "18 °C",
+          "label": "settings_temp",
           "props": {
             "x": 56,
             "y": 0,
@@ -1751,7 +1751,7 @@
         {
           "id": "settings_fuel",
           "type": "label",
-          "label": "FUEL 78%",
+          "label": "settings_fuel",
           "props": {
             "x": 96,
             "y": 0,
@@ -1782,7 +1782,7 @@
         {
           "id": "settings_hint",
           "type": "label",
-          "label": "ROTATE: SELECT   ENTER: EDIT   ESC: BACK",
+          "label": "settings_hint",
           "props": {
             "x": 0,
             "y": 107,
@@ -1849,7 +1849,7 @@
         {
           "id": "lbl_backlight",
           "type": "label",
-          "label": "Backlight",
+          "label": "lbl_backlight",
           "props": {
             "x": 15,
             "y": 26,
@@ -1879,7 +1879,7 @@
         {
           "id": "lbl_backlight_v",
           "type": "label",
-          "label": "80%%",
+          "label": "lbl_backlight_v",
           "props": {
             "x": 100,
             "y": 26,
@@ -1946,7 +1946,7 @@
         {
           "id": "lbl_units",
           "type": "label",
-          "label": "Units",
+          "label": "lbl_units",
           "props": {
             "x": 15,
             "y": 53,
@@ -1976,7 +1976,7 @@
         {
           "id": "lbl_units_v",
           "type": "label",
-          "label": "km/h",
+          "label": "lbl_units_v",
           "props": {
             "x": 100,
             "y": 53,
@@ -2043,7 +2043,7 @@
         {
           "id": "lbl_clock",
           "type": "label",
-          "label": "Clock",
+          "label": "lbl_clock",
           "props": {
             "x": 15,
             "y": 80,
@@ -2073,7 +2073,7 @@
         {
           "id": "lbl_clock_v",
           "type": "label",
-          "label": "24h",
+          "label": "lbl_clock_v",
           "props": {
             "x": 100,
             "y": 80,
