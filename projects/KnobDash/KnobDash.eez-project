@@ -23,7 +23,7 @@
           "customOutputs": [],
           "style": {
             "objID": "bc1b799c-d7e1-498d-8bfa-7c57c1c3bd7c",
-            "useStyle": "default",
+            "useStyle": "",
             "conditionalStyles": [],
             "childStyles": []
           },
@@ -57,7 +57,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "3d7cc971-dc55-4392-ba32-5271955cb69a",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -99,7 +99,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "023b6e19-8f90-4a3c-a820-e71aeec960ea",
@@ -112,7 +116,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "282f8e96-7edf-41f6-bf80-d618972e0b95",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -154,7 +158,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "79c73cdf-d1f6-484b-9a71-4a2a5d44b0db",
@@ -167,7 +175,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "421467c8-5b8c-477e-99ef-0eae97aecaad",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -206,7 +214,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "6833f165-055e-4643-b270-161652127efc",
@@ -219,7 +231,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "15039f9a-8c8e-445a-b9f8-4e55de8d2e03",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -259,7 +271,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "794c6273-b733-4fcf-9f0d-07b28f26529b",
@@ -272,7 +288,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "8a183a3a-6e8b-4d01-8ecb-bbfa45127ad5",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -312,7 +328,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "747f97aa-05d9-4ec5-83d1-b19ee3efa5e6",
@@ -325,7 +345,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "d27bf39d-1ff4-401e-84c1-eee567d7e65b",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -365,7 +385,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "87540253-5f5f-4a4e-9d7b-4c574fb73e58",
@@ -378,7 +402,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "d9703aec-9abc-4515-ba63-90a6b8127e3c",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -462,7 +486,11 @@
                   }
                 }
               },
-              "use_angle": true
+              "use_angle": true,
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "95f96759-cf4b-43cc-8ac4-96f7fbeb0e24",
@@ -475,7 +503,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "eb941c80-3f64-4b33-b072-37ea9c24e449",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -516,7 +544,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "46fbd33b-aee8-42e5-98cb-e2ee0b158742",
@@ -529,7 +561,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "0b4a9f8f-4d3b-4bc1-b581-1259924da3bd",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -570,7 +602,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "139f7fa1-1be6-47e7-b541-a04993cba80d",
@@ -583,7 +619,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "17332929-76d0-4942-9718-d08ea9fa5c95",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -624,7 +660,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "121bb82d-f9fe-40bb-971f-af7151f47698",
@@ -637,7 +677,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "8b2a757e-3280-4696-b8a8-e9538795a9dd",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -678,7 +718,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "fdec90b2-6dbd-4eaa-ac46-9a6598bf8beb",
@@ -691,7 +735,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "77e9eaf8-a7d1-4893-9b05-4cc1ad0438d9",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -732,7 +776,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "e85d9a40-9c15-4d2c-bf93-0a5d6cf71402",
@@ -745,7 +793,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "359aa0cd-dbbc-47fd-bf9d-85d1e1ac050d",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -786,7 +834,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "31f9227f-b637-410b-8523-dbfca76da062",
@@ -799,7 +851,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "b8a5ea1b-065f-4e60-a521-307859685d94",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -840,7 +892,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "02aa3b09-c266-4021-85b2-b4e58dbfc610",
@@ -853,7 +909,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "7840dd40-74ec-4a60-a3ba-42825cf4088b",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -894,7 +950,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "72efba9b-8bbc-43e8-8f8f-e7919af2d27f",
@@ -907,7 +967,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "06f83729-ca34-4a13-9054-3871a0de53ff",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -948,7 +1008,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "41f39556-9793-4839-b2a3-d370e27bc75d",
@@ -961,7 +1025,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "21d63dfd-46ed-4dba-97fd-63b3ef49dbed",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -1002,7 +1066,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "7d00f825-587d-40b6-968a-5d245b8bc3d8",
@@ -1015,7 +1083,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "7927ef33-399f-4c3c-9d24-6460f17838bf",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -1056,7 +1124,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "7d612bed-8e48-473c-8ff5-9a4b7f57a635",
@@ -1069,7 +1141,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "ad35e615-c64c-434f-a986-6393c8e29a50",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -1109,7 +1181,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "2178f377-d6b6-4c4e-b870-05740af128b4",
@@ -1122,7 +1198,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "cc6286ef-7e6d-4c74-9fc3-5e2497ccc42f",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -1162,7 +1238,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "570d2ac1-28d7-4f57-ad67-264290a4b660",
@@ -1175,7 +1255,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "8f4cd663-7378-4ed4-b8b4-3fcf229ec176",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -1215,7 +1295,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "62cb692f-b5e6-4423-8bab-b736774a1d0b",
@@ -1228,7 +1312,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "9338cd63-d124-42be-a230-06082f322858",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -1268,7 +1352,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "f017c194-f705-4231-b920-e5aff6b084de",
@@ -1281,7 +1369,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "d9ebfdc7-4f21-4397-80dd-bd2036eeba67",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -1321,7 +1409,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "782555ee-334e-4495-8fcb-fa70709df606",
@@ -1334,7 +1426,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "86885c6f-d90d-4073-a56c-af63d4c00db4",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -1374,7 +1466,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "55fe7df9-123c-47d5-b70d-b4ed99a53d99",
@@ -1387,7 +1483,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "2a7f408a-6bb7-44e6-8d83-a3e461354c42",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -1427,7 +1523,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "fa03f29d-aa33-453a-abd5-db7d74e48ddd",
@@ -1440,7 +1540,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "3404b2b5-64c8-4f01-a5b5-6b2b12fa9047",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -1480,7 +1580,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "d75ebca4-eab0-4387-aee0-263710a3492e",
@@ -1493,7 +1597,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "4a062140-cc43-4861-bcf2-511435f20f74",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -1533,7 +1637,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "4e682942-77ec-4e80-b680-49b9046d3d9a",
@@ -1546,7 +1654,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "d912fd68-9ae5-454e-b899-5ec24d288da8",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -1586,7 +1694,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             }
           ],
           "clickableFlag": true,
@@ -1600,26 +1712,17 @@
                 }
               }
             }
-          }
-        },
-        {
-          "objID": "a1111111-0001-4000-8000-000000000001",
-          "type": "InputActionComponent",
-          "left": 40,
-          "top": 40,
-          "width": 160,
-          "height": 32,
-          "customInputs": [],
-          "customOutputs": [],
-          "name": "UP",
-          "inputType": "null",
-          "description": "mvp:input:RIDE.UP"
+          },
+          "checkableFlagType": "literal",
+          "scrollableFlagType": "literal",
+          "click_focusableFlagType": "literal",
+          "hiddenStateType": "literal"
         },
         {
           "objID": "a1111111-0001-4000-8000-000000000002",
           "type": "LVGLActionComponent",
-          "left": 260,
-          "top": 40,
+          "left": 280,
+          "top": 20,
           "width": 200,
           "height": 56,
           "customInputs": [],
@@ -1642,23 +1745,10 @@
           ]
         },
         {
-          "objID": "a1111111-0001-4000-8000-000000000003",
-          "type": "InputActionComponent",
-          "left": 40,
-          "top": 130,
-          "width": 160,
-          "height": 32,
-          "customInputs": [],
-          "customOutputs": [],
-          "name": "DOWN",
-          "inputType": "null",
-          "description": "mvp:input:RIDE.DOWN"
-        },
-        {
           "objID": "a1111111-0001-4000-8000-000000000004",
           "type": "LVGLActionComponent",
-          "left": 260,
-          "top": 130,
+          "left": 280,
+          "top": 110,
           "width": 200,
           "height": 56,
           "customInputs": [],
@@ -1681,23 +1771,10 @@
           ]
         },
         {
-          "objID": "a1111111-0001-4000-8000-000000000005",
-          "type": "InputActionComponent",
-          "left": 40,
-          "top": 220,
-          "width": 160,
-          "height": 32,
-          "customInputs": [],
-          "customOutputs": [],
-          "name": "PUSH",
-          "inputType": "null",
-          "description": "mvp:input:RIDE.PUSH"
-        },
-        {
           "objID": "a1111111-0001-4000-8000-000000000006",
           "type": "LVGLActionComponent",
-          "left": 260,
-          "top": 220,
+          "left": 280,
+          "top": 200,
           "width": 200,
           "height": 56,
           "customInputs": [],
@@ -1722,27 +1799,27 @@
       ],
       "connectionLines": [
         {
-          "objID": "b1111111-0001-4000-8000-000000000001",
+          "objID": "67bf693a-b715-4645-ab6d-0509592ce70d",
           "description": "mvp:edge:RIDE.UP",
-          "source": "a1111111-0001-4000-8000-000000000001",
+          "source": "9b56f28e-2189-4fd7-a27b-9ec1bacd120c",
           "output": "@seqout",
           "target": "a1111111-0001-4000-8000-000000000002",
           "input": "@seqin",
           "disabled": false
         },
         {
-          "objID": "b1111111-0001-4000-8000-000000000002",
+          "objID": "8ccbcb41-ce88-4afe-bcfe-74b587cbb62f",
           "description": "mvp:edge:RIDE.DOWN",
-          "source": "a1111111-0001-4000-8000-000000000003",
+          "source": "9b56f28e-2189-4fd7-a27b-9ec1bacd120c",
           "output": "@seqout",
           "target": "a1111111-0001-4000-8000-000000000004",
           "input": "@seqin",
           "disabled": false
         },
         {
-          "objID": "b1111111-0001-4000-8000-000000000003",
+          "objID": "b99a775a-7199-441a-9614-ecdd9e20176c",
           "description": "mvp:edge:RIDE.PUSH",
-          "source": "a1111111-0001-4000-8000-000000000005",
+          "source": "9b56f28e-2189-4fd7-a27b-9ec1bacd120c",
           "output": "@seqout",
           "target": "a1111111-0001-4000-8000-000000000006",
           "input": "@seqin",
@@ -1778,7 +1855,7 @@
           "customOutputs": [],
           "style": {
             "objID": "59f9ce9a-c431-4fee-a929-e84556af5fad",
-            "useStyle": "default",
+            "useStyle": "",
             "conditionalStyles": [],
             "childStyles": []
           },
@@ -1812,7 +1889,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "589fec3c-020c-412c-8655-2f2d2e6d0ffd",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -1854,7 +1931,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "19b4ac88-d0cb-4cf7-89b6-4c10fff3d6a3",
@@ -1867,7 +1948,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "17a22712-906e-4657-a767-18bba2a4e53b",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -1909,7 +1990,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "4801af0f-2351-4c48-81a8-8fb0767743b9",
@@ -1922,7 +2007,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "18dec92c-5834-43d9-9966-16a8d49f6c52",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -1961,7 +2046,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "032e31e1-5b45-41d8-a040-e83a71de2e6a",
@@ -1974,7 +2063,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "41dfbd52-0ffa-400c-9edd-ea587c540294",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -2014,7 +2103,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "2cbc8c6a-ac9c-4cd9-b38a-7dea8fbd27ae",
@@ -2027,7 +2120,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "e763173c-e6d2-45bd-b15c-d150d8f3bf0c",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -2067,7 +2160,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "ca3fc949-871c-4bc5-a177-34e173c2cb0a",
@@ -2080,7 +2177,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "e125403d-ba31-49e7-bf58-75d63f5c1045",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -2120,7 +2217,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "98511b59-a26a-4b1b-b9a2-3b3957ee35b3",
@@ -2133,7 +2234,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "b82b211e-7114-45de-b46d-cb87cff34a7d",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -2174,7 +2275,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "b7314c9a-9094-4b7c-b4ca-83cc5dcd48d0",
@@ -2187,7 +2292,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "a0b6d55e-cb4b-416a-a1f9-b10a1a819f0d",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -2226,7 +2331,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "20f2d598-f3ac-4877-84c9-ab9c34e23a22",
@@ -2239,7 +2348,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "29ec8fa7-2866-4c44-874b-2c47e0f6d03d",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -2278,7 +2387,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "3036312f-87ef-4725-b1d0-c5859d419773",
@@ -2291,7 +2404,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "a731d6ac-1bd0-4060-9d1b-3f3b1e6d19c4",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -2332,7 +2445,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "6dde9d32-22c3-4257-9b29-9b50b0a802cf",
@@ -2345,7 +2462,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "935e0bc3-3a96-488a-977a-d9514312c523",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -2384,7 +2501,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "57c8ab48-bae7-4c24-83fb-1d92bb14e0e0",
@@ -2397,7 +2518,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "8c6a4f6e-b7df-4a0a-9c6e-e06a8b0a2864",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -2436,7 +2557,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "a436fcbc-95d8-427e-8a3e-78a1a3c4164b",
@@ -2449,7 +2574,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "a6b508c0-cebb-4031-8157-6367ed822c8f",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -2490,7 +2615,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "f1a97501-ba66-475d-9c97-965f7ab59463",
@@ -2503,7 +2632,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "6be6814b-691e-42a2-9930-e051c0741e1e",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -2542,7 +2671,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "273ca0fa-83e1-4630-9946-13c89d4a5b6d",
@@ -2555,7 +2688,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "8b806d16-bd9e-4d71-a6c5-98540ff761ad",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -2594,7 +2727,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "ba67c352-c5d0-4cc3-bcfd-034cdbb3170a",
@@ -2607,7 +2744,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "67250730-40ce-41f3-9333-2ff587d8afc4",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -2648,7 +2785,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "21e148a4-3b1a-430f-bd1c-9d221b55766c",
@@ -2661,7 +2802,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "925b5f7b-116b-4eae-8ac0-3f4e3dc1c87b",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -2700,7 +2841,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "83afdef3-d51c-4605-81b6-7e3332956aa3",
@@ -2713,7 +2858,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "266d46f2-f291-4e0c-9764-882bb2fb29c6",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -2752,7 +2897,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             }
           ],
           "clickableFlag": true,
@@ -2766,26 +2915,17 @@
                 }
               }
             }
-          }
-        },
-        {
-          "objID": "a2222222-0001-4000-8000-000000000001",
-          "type": "InputActionComponent",
-          "left": 40,
-          "top": 40,
-          "width": 160,
-          "height": 32,
-          "customInputs": [],
-          "customOutputs": [],
-          "name": "UP",
-          "inputType": "null",
-          "description": "mvp:input:TRIP.UP"
+          },
+          "checkableFlagType": "literal",
+          "scrollableFlagType": "literal",
+          "click_focusableFlagType": "literal",
+          "hiddenStateType": "literal"
         },
         {
           "objID": "a2222222-0001-4000-8000-000000000002",
           "type": "LVGLActionComponent",
-          "left": 260,
-          "top": 40,
+          "left": 280,
+          "top": 20,
           "width": 200,
           "height": 56,
           "customInputs": [],
@@ -2808,23 +2948,10 @@
           ]
         },
         {
-          "objID": "a2222222-0001-4000-8000-000000000003",
-          "type": "InputActionComponent",
-          "left": 40,
-          "top": 130,
-          "width": 160,
-          "height": 32,
-          "customInputs": [],
-          "customOutputs": [],
-          "name": "DOWN",
-          "inputType": "null",
-          "description": "mvp:input:TRIP.DOWN"
-        },
-        {
           "objID": "a2222222-0001-4000-8000-000000000004",
           "type": "LVGLActionComponent",
-          "left": 260,
-          "top": 130,
+          "left": 280,
+          "top": 110,
           "width": 200,
           "height": 56,
           "customInputs": [],
@@ -2847,23 +2974,10 @@
           ]
         },
         {
-          "objID": "a2222222-0001-4000-8000-000000000005",
-          "type": "InputActionComponent",
-          "left": 40,
-          "top": 220,
-          "width": 160,
-          "height": 32,
-          "customInputs": [],
-          "customOutputs": [],
-          "name": "PUSH",
-          "inputType": "null",
-          "description": "mvp:input:TRIP.PUSH"
-        },
-        {
           "objID": "a2222222-0001-4000-8000-000000000006",
           "type": "LVGLActionComponent",
-          "left": 260,
-          "top": 220,
+          "left": 280,
+          "top": 200,
           "width": 200,
           "height": 56,
           "customInputs": [],
@@ -2888,27 +3002,27 @@
       ],
       "connectionLines": [
         {
-          "objID": "b2222222-0001-4000-8000-000000000001",
+          "objID": "a34b8e01-e268-4615-a44a-be1e54afa60e",
           "description": "mvp:edge:TRIP.UP",
-          "source": "a2222222-0001-4000-8000-000000000001",
+          "source": "c5f6c005-1e15-45c2-ad1c-743522f05433",
           "output": "@seqout",
           "target": "a2222222-0001-4000-8000-000000000002",
           "input": "@seqin",
           "disabled": false
         },
         {
-          "objID": "b2222222-0001-4000-8000-000000000002",
+          "objID": "7edd8e25-b9e3-407f-a0be-394050a51861",
           "description": "mvp:edge:TRIP.DOWN",
-          "source": "a2222222-0001-4000-8000-000000000003",
+          "source": "c5f6c005-1e15-45c2-ad1c-743522f05433",
           "output": "@seqout",
           "target": "a2222222-0001-4000-8000-000000000004",
           "input": "@seqin",
           "disabled": false
         },
         {
-          "objID": "b2222222-0001-4000-8000-000000000003",
+          "objID": "ab30422b-f34c-42d3-bd49-89ca51e01bd3",
           "description": "mvp:edge:TRIP.PUSH",
-          "source": "a2222222-0001-4000-8000-000000000005",
+          "source": "c5f6c005-1e15-45c2-ad1c-743522f05433",
           "output": "@seqout",
           "target": "a2222222-0001-4000-8000-000000000006",
           "input": "@seqin",
@@ -2944,7 +3058,7 @@
           "customOutputs": [],
           "style": {
             "objID": "51de4a0a-2434-4df0-bf67-40573a1253f4",
-            "useStyle": "default",
+            "useStyle": "",
             "conditionalStyles": [],
             "childStyles": []
           },
@@ -2978,7 +3092,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "08f3b36b-bc61-4ad2-9dd1-d9462e50825c",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -3020,7 +3134,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "56f6bd61-42c7-43c5-a8c2-28e5f91bd4f3",
@@ -3033,7 +3151,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "2776cc12-e8eb-4bba-a26d-9f9aba005da6",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -3075,7 +3193,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "925c3581-a913-4070-9fad-3cfeb4cccb1d",
@@ -3088,7 +3210,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "f9bb56be-080a-464a-8921-cae41132a91f",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -3127,7 +3249,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "ad1b5b8a-3a7b-4356-a1d6-f34253e03202",
@@ -3140,7 +3266,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "3352f89c-8f90-44db-9076-ad6d97bf3d81",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -3180,7 +3306,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "de22a067-19a8-4a84-a529-8bac49484667",
@@ -3193,7 +3323,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "41bb1355-7f89-4ff4-b906-dccac8c72010",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -3233,7 +3363,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "61bddb24-be28-44cc-a85f-6c433517da0f",
@@ -3246,7 +3380,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "6794d0bf-ea94-4804-9e1a-29001987ff87",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -3286,7 +3420,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "dbf9e3bd-3dc0-41a7-9534-2c052a6d49a7",
@@ -3299,7 +3437,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "a90fe620-2232-449d-805d-9695f8c5d72c",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -3340,7 +3478,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "28ed894d-20c7-4c92-9d89-c403eac9e44a",
@@ -3353,7 +3495,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "11466227-7d03-4fa8-b73a-d4689f03c1cc",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -3392,7 +3534,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "03233fea-575e-4758-946d-7d45a78f7b71",
@@ -3405,7 +3551,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "112d0f81-6326-4dc2-9fbc-3b4e37676891",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -3445,7 +3591,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "293e6780-d4db-4ba9-b9c0-c12c89b1151b",
@@ -3458,7 +3608,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "bcf90b59-d3c3-4216-8567-ec7d3fa53039",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -3499,7 +3649,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "5f746907-b80b-4a74-930d-a8d6b8c56b79",
@@ -3512,7 +3666,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "eb184249-7387-4865-a5d9-fdb9d8b05551",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -3551,7 +3705,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "d17729c4-9580-45eb-98e1-1894be65204e",
@@ -3564,7 +3722,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "f3d2e6d1-55c9-4575-a8b7-2606f44b47ad",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -3604,7 +3762,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "2873f268-fd82-43c2-b33c-80da428d0e0e",
@@ -3617,7 +3779,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "96113837-b460-4251-b20d-4c180386d92f",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -3658,7 +3820,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "e8fea7c9-b0e2-418f-8ea9-a7b2b3a4f1fd",
@@ -3671,7 +3837,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "6817a0d3-249f-4473-8287-9de0f086830c",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -3710,7 +3876,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "e73e521b-a22a-4284-a66d-ce1771f66d06",
@@ -3723,7 +3893,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "38b5a490-a85c-4a80-9e80-64513f57de63",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -3763,7 +3933,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             },
             {
               "objID": "bc79839d-613c-404b-9769-3f0592a7fc26",
@@ -3776,7 +3950,7 @@
               "customOutputs": [],
               "style": {
                 "objID": "fe31e979-1e83-41a7-9aab-f3e3d5a67259",
-                "useStyle": "default",
+                "useStyle": "",
                 "conditionalStyles": [],
                 "childStyles": []
               },
@@ -3817,7 +3991,11 @@
                     }
                   }
                 }
-              }
+              },
+              "checkableFlagType": "literal",
+              "scrollableFlagType": "literal",
+              "click_focusableFlagType": "literal",
+              "hiddenStateType": "literal"
             }
           ],
           "clickableFlag": true,
@@ -3831,26 +4009,17 @@
                 }
               }
             }
-          }
-        },
-        {
-          "objID": "a3333333-0001-4000-8000-000000000001",
-          "type": "InputActionComponent",
-          "left": 40,
-          "top": 40,
-          "width": 160,
-          "height": 32,
-          "customInputs": [],
-          "customOutputs": [],
-          "name": "BACK",
-          "inputType": "null",
-          "description": "mvp:input:SETTINGS.BACK"
+          },
+          "checkableFlagType": "literal",
+          "scrollableFlagType": "literal",
+          "click_focusableFlagType": "literal",
+          "hiddenStateType": "literal"
         },
         {
           "objID": "a3333333-0001-4000-8000-000000000002",
           "type": "LVGLActionComponent",
-          "left": 260,
-          "top": 40,
+          "left": 280,
+          "top": 20,
           "width": 200,
           "height": 56,
           "customInputs": [],
@@ -3875,9 +4044,9 @@
       ],
       "connectionLines": [
         {
-          "objID": "b3333333-0001-4000-8000-000000000001",
+          "objID": "bbcc5576-ce70-43bd-94e6-05bc8e20625b",
           "description": "mvp:edge:SETTINGS.BACK",
-          "source": "a3333333-0001-4000-8000-000000000001",
+          "source": "a5d2aad0-2174-4dfe-bae7-b6279eda831b",
           "output": "@seqout",
           "target": "a3333333-0001-4000-8000-000000000002",
           "input": "@seqin",

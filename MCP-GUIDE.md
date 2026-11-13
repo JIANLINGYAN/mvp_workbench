@@ -50,7 +50,6 @@ IDE 配置（把 `<解压目录>` 换成本包根目录，注意用正斜杠）�
 `listTools()` 自动生成，是权威清单）。JSON 入参同时接受对象与字符串形式。
 
 ## 3. 从零做一套菜单：推荐调用顺序
-
 ```
 1  kernel_info
 2  create_project  { path: "<temp>/probe.eez-project" }   # 默认 LVGL 9.3.0
@@ -99,6 +98,21 @@ IDE 配置（把 `<解压目录>` 换成本包根目录，注意用正斜杠）�
    只有 view/nav/port 可 include LVGL，`python -m core.cli check <名>` 静态强制。
 5. 样式与字体必须还原：不要为了跑通用 C 骨架而丢掉 `set_widget_style` 的结果。
 
+### 4.1 画 Flow 的三条硬约束（写之前先读）
+
+这些是 EEZ Flow 运行时的语义，违反后**画布能画出来、但一运行就报错**：
+
+| 约束 | 违反的后果 | 正确做法 |
+|---|---|---|
+| `InputActionComponent` 是**被调用动作的输入端口**，不是触发器 | 运行时中断：`No parentFlowState in Input` | 页面级触发用**屏幕节点 + 事件**（`eventHandlers`）或 widget 的事件引脚，不要拿 InputAction 当起点 |
+| 连线 `output` 只有 `"@seqout"` 会被编码成序列输出，其它名字都当**数据属性引脚** | 连线不触发，或取到空值 | 顺序流一律 `output: "@seqout"`、`input: "@seqin"`；命令名放连线 `description`，不要塞进 `output` |
+| 页面 Flow 与页面设计**共用同一块画布** | Flow 节点盖住页面控件，看不清设计 | 生成节点时排在**页面右侧**（`x >= page.width + gap`），不要从 (0,0) 开始铺 |
+
+MCP 的 `add_navigation` / `export_mvp` 已按这三条生成与自检；手写 `.eez-project` 或写
+新的生成逻辑时按同一规则。`export_mvp` 还会修复旧数据里的这两类缺陷（悬空的
+`useStyle` 全局样式引用、非法的 InputAction 触发节点）。
+
+
 ## 5. 真实能力边界（避免误判为 bug）
 
 | 能力 | 状态 |
@@ -134,7 +148,13 @@ end_angle/use_angle/rotation/knob` 这些设计属性；`add_navigation` / `add_
 导航写进 EEZ Flow（`components` + `connectionLines`），所以在 Studio 的 Flow 面板里能直接看到，
 `export_mvp` 再从 Flow 反推 IR，往返不会丢边。
 
-板端交付走 CLI 的 portable 导出（`export_mvp` 亦可，传 `mode`）：
+板端交付有三种入口，GUI 与工具面保持一致（不再是只有 CLI 才知道）：
+
+| 入口 | 用法 |
+|---|---|
+| Studio 工具栏 **Export MVP C** | 设计 → IR → 生成 C 骨架（默认导出，等同于 `export_mvp` 不带 mode） |
+| Studio 工具栏 **Export MVP bundle** | 弹框选 `portable` / `full`，产出可分发产物 |
+| CLI / MCP | `python -m core.cli export <名> --portable --out ...`；MCP 见下 |
 
 ```powershell
 python -m core.cli export <名> --portable --out dist\portable
