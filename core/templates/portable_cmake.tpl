@@ -22,6 +22,12 @@ if(NOT EXISTS "${LVGL_DIR}/lvgl.h" AND NOT EXISTS "${LVGL_DIR}/lvgl/lvgl.h")
 endif()
 
 set(LV_CONF_PATH "${MVP_ROOT}/lv_conf.h" CACHE STRING "" FORCE)
+# A portable component needs the LVGL *library* only. LVGL's desktop CMake
+# glues demos, examples and ThorVG in by default; those are hundreds of
+# objects the firmware will never link (and ThorVG is a C++ dependency).
+set(CONFIG_LV_BUILD_DEMOS OFF CACHE BOOL "" FORCE)
+set(CONFIG_LV_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(CONFIG_LV_USE_THORVG_INTERNAL OFF CACHE BOOL "" FORCE)
 add_subdirectory(${LVGL_DIR} lvgl_build)
 target_include_directories(lvgl PUBLIC ${MVP_ROOT})
 target_compile_definitions(lvgl PUBLIC LV_CONF_INCLUDE_SIMPLE)

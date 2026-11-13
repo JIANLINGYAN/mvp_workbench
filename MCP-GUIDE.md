@@ -134,10 +134,14 @@ end_angle/use_angle/rotation/knob` 这些设计属性；`add_navigation` / `add_
 导航写进 EEZ Flow（`components` + `connectionLines`），所以在 Studio 的 Flow 面板里能直接看到，
 `export_mvp` 再从 Flow 反推 IR，往返不会丢边。
 
-板端交付走 CLI 的 portable 导出（`export_mvp` 仍是完整仿真包）：
+板端交付走 CLI 的 portable 导出（`export_mvp` 亦可，传 `mode`）：
 
 ```powershell
 python -m core.cli export <名> --portable --out dist\portable
+# 或在 MCP 里一步到位（IR + 生成 + 打包）：
+#   export_mvp { path, mode: "portable" }   板端可移植组件
+#   export_mvp { path, mode: "full" }       自包含 PC 仿真包
+#   export_mvp { path }                     只重建 IR 与 C 骨架（默认，行为不变）
 ```
 
 产物没有 LVGL/SDL/host，带 `mvp/mvp_app.h`（`mvp_init` / `mvp_tick` / `mvp_send_cmd` /

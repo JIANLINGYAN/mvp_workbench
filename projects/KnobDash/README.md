@@ -193,6 +193,12 @@ python -m core.cli export KnobDash --portable --out dist\portable
 验证：`powershell -File tools\verify-portable.ps1` —— 导出 → **只用 LVGL（无 SDL/engine）** 编译 →
 无窗口脚本驱动 9 条跳转断言。
 
+构建成本：移植 CMake 只编 LVGL 库本体（`CONFIG_LV_BUILD_DEMOS/EXAMPLES` 与 ThorVG 均关闭，
+省掉约 300 个用不到的目标文件），`lv_conf.h` 只保留本项目用到的 5 个字号
+（`LV_FONT_DEFAULT` 同步指向其中最小的一档，否则主题会引用不存在的 14 号）；
+脚本默认按 CPU 核数 `--parallel` 编译，可用 `MVP_JOBS` 覆盖。首次全量约 7 分钟，
+之后增量 10 秒左右。
+
 ## 12. 目录
 
 ```

@@ -31,8 +31,8 @@
 | `delete_page` | Remove a page and everything on it from the design file. | `path`, `page` |
 | `create_widget` | Add a widget to a page. type is label / obj / button / image / slider / arc / bar / switch / checkbox / dropdown / roller / chart / textarea / led. x,y,w,h are in screen pixels. Use styles (LVGL property names) for font/colour/border. | `path`, `page`, `type` |
 | `delete_widget` | Remove one widget from a page. | `path`, `page`, `widget` |
-| `set_widget_props` | Fine-tune one LVGL widget. props is a JSON object with keys such as x, y, w, h, text, visible, long_mode, image. For colours/fonts/borders use set_widget_style. | `path`, `page`, `widget`, `props` |
-| `set_widget_style` | Merge visual style properties into one widget (LVGL names: text_font, text_color, text_align, bg_color, bg_opa, border_width, border_color, radius, pad_*). state is DEFAULT / PRESSED / FOCUSED / CHECKED / DISABLED. | `path`, `page`, `widget`, `styles` |
+| `set_widget_props` | Fine-tune one LVGL widget. props is a JSON object with keys such as x, y, w, h, text, visible, long_mode, image, and arc fields (min, max, value, bg_start_angle, bg_end_angle, bg_angles, rotation, knob). For colours/fonts/borders use set_widget_style. | `path`, `page`, `widget`, `props` |
+| `set_widget_style` | Merge visual style properties into one widget (LVGL names: text_font, text_color, text_align, bg_color, bg_opa, border_width, border_color, radius, pad_*). part is MAIN / INDICATOR / KNOB / ...; state is DEFAULT / PRESSED / FOCUSED / CHECKED / DISABLED. | `path`, `page`, `widget`, `styles` |
 | `set_screen_style` | Merge style properties into a page's root (background colour, padding, border). Use this instead of a full-screen object when the page itself is the background. | `path`, `page`, `styles` |
 | `reorder_widget` | Change a widget's sibling order. LVGL draws later siblings on top, so "front" brings it above its siblings and "back" sends it behind them. | `path`, `page`, `widget` |
 | `create_bitmap` | Add a bitmap to the design file. Pass png as a data:image/png;base64 URL, or file as a path to a PNG. The export converts it to an LVGL C array; an image widget then refers to it by name. | `path`, `name` |
@@ -45,7 +45,7 @@
 | 工具 | 作用 | 必填参数 |
 |---|---|---|
 | `add_mvp_command` | Declare a UI command in the IR (regenerates app_cmd.h and the presenter hook). | `id` |
-| `add_navigation` | Define a page scheduling edge: on <command> from <from> go to <to>. This is our event flow, not EEZ Flow programming; it regenerates app_edges.c. | `from`, `on`, `to` |
+| `add_navigation` | Define a page scheduling edge: on <command> from <from> go to <to>. Writes the IR edge (app_edges.c) and mirrors it into EEZ Flow (InputAction -> changeScreen) so Studio's Flow tab shows the graph. | `from`, `on`, `to` |
 | `bind_widget_event` | Connect a UI widget event (e.g. a button click) to an IR command. Combined with add_navigation this closes the loop: widget -> command -> presenter -> screen change. Regenerates view_bind.c. | `screen`, `widget`, `command` |
 | `expose_model_field` | Expose a Model field to the rest of the C code (regenerates app_model.h). Use this to make the M layer contract explicit. | `field` |
 | `add_mvp_flow` | Author a navigation edge in the neutral IR (screen -> command -> screen). This is what the MVP C generator emits. | `path`, `from`, `on`, `to` |
@@ -56,7 +56,7 @@
 
 | 工具 | 作用 | 必填参数 |
 |---|---|---|
-| `export_mvp` | Convert the EEZ project + IO contract into our neutral IR v1 and generate the pure-C MVP skeleton. | `path` |
+| `export_mvp` | Export the project: design -> neutral IR -> generated pure-C MVP, and (with mode) the deliverable bundle. mode=portable writes the drop-in firmware component (mvp/ + ui/ + runtime/ + example/, no LVGL/SDL copy); mode=full writes the self-contained PC simulation bundle. Omit mode to only regenerate the IR + skeleton. | `path` |
 | `run_sim` | Build the SDL simulator through the Python kernel (requires an MVP-generated ui/ tree and generated skeleton). | `path` |
 | `sim_start` | Start the native SDL2 simulator (our Full Sim replacement) and optionally rebuild it first via core.cli. | — |
 | `sim_send` | Send one IO line to the SDL simulator: CMD <NAME>, SET <field> <value>, STATE?, TAP or QUIT. | `line` |

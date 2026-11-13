@@ -270,7 +270,8 @@ def _portable_integration_md(project: Project, ir, version: str) -> str:
 
 
 def _portable_lv_conf(ir) -> str:
-    """Ship a board-friendly lv_conf.h: project colour depth, no SDL."""
+    """Ship a board-friendly lv_conf.h: project colour depth, no SDL, only the
+    fonts the design actually uses."""
     src = ENGINE / "lv_conf.h"
     text = src.read_text(encoding="utf-8", errors="replace")
     depth = int(ir.display.get("color_depth", 16))
@@ -282,6 +283,44 @@ def _portable_lv_conf(ir) -> str:
     # "<SDL2/SDL.h>" even when the feature is disabled, and a portable tree
     # must not mention SDL at all (the verification script refuses it).
     text = re.sub(r"^\s*#define\s+LV_SDL_[A-Z_]+\s+.*$", "", text, flags=re.MULTILINE)
+    return _trim_portable_fonts(text, ir)
+
+
+def _trim_portable_fonts(text: str, ir) -> str:
+    """Enable exactly the built-in Montserrat sizes the design uses.
+
+    The workbench's lv_conf.h enables a handful of sizes for the simulator;
+    every enabled size compiles a full glyph table into the firmware. A
+    portable component should ship only what its screens reference, so all
+    other LV_FONT_MONTSERRAT_* are switched off.
+    """
+    wanted: set[str] = set()
+    for font in getattr(ir, "fonts", []) or []:
+        name = str(getattr(font, "name", "") or "").upper()
+        if getattr(font, "kind", "") == "builtin" and name.startswith("MONTSERRAT_"):
+            wanted.add(name)
+    if not wanted:
+        return text
+
+    def swap(match: "re.Match[str]") -> str:
+        symbol, size = match.group(1), match.group(2)
+        value = "1" if f"MONTSERRAT_{size}" in wanted else "0"
+        return f"#define {symbol} {value}"
+
+    text = re.sub(r"^\s*#define\s+(LV_FONT_MONTSERRAT_(\d+))\s+\d+",
+                  swap, text, flags=re.MULTILINE)
+
+    # LVGL's default theme falls back to LV_FONT_DEFAULT, which points at size
+    # 14 in the workbench config. Once unused sizes are disabled that symbol no
+    # longer exists, so point it at the smallest font this design does use.
+    sizes = sorted(
+        int(name.rsplit("_", 1)[1]) for name in wanted
+        if name.rsplit("_", 1)[-1].isdigit())
+    if sizes:
+        default = sizes[0]
+        text = re.sub(r"#define\s+LV_FONT_DEFAULT\s+&lv_font_montserrat_\d+",
+                      f"#define LV_FONT_DEFAULT &lv_font_montserrat_{default}",
+                      text)
     return text
 
 

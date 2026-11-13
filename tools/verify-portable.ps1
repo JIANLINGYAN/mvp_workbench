@@ -62,9 +62,16 @@ $buildCmake = ConvertTo-CmakePath $BuildDir
 $genArgs = @()
 if ($env:CMAKE_GENERATOR) { $genArgs += @("-G", $env:CMAKE_GENERATOR) }
 
+# LVGL core is ~450 translation units; a serial build takes 15+ minutes.
+# LVGL is C only and its objects are independent, so parallel is safe here.
+$jobs = [Environment]::ProcessorCount
+if ($env:MVP_JOBS) { $jobs = [int]$env:MVP_JOBS }
+if ($jobs -lt 1) { $jobs = 1 }
+Write-Host "  building with -j $jobs"
+
 & cmake -S $bundleCmake -B $buildCmake @genArgs "-DLVGL_DIR=$lvglCmake" -DCMAKE_BUILD_TYPE=Release
 if ($LASTEXITCODE -ne 0) { Fail "cmake configure failed" }
-& cmake --build $buildCmake --config Release
+& cmake --build $buildCmake --config Release --parallel $jobs
 if ($LASTEXITCODE -ne 0) { Fail "cmake build failed" }
 
 $exe = Join-Path $BuildDir "KnobDash_portable_example.exe"
