@@ -18,27 +18,34 @@
       "cmd": "UP",
       "to": "TRIP",
       "policy": "DEL",
-      "btn": ""
-    },
-    {
-      "from": "RIDE",
-      "cmd": "DOWN",
-      "to": "SETTINGS",
-      "policy": "DEL",
-      "btn": ""
-    },
-    {
-      "from": "RIDE",
-      "cmd": "PUSH",
-      "to": "SETTINGS",
-      "policy": "DEL",
-      "btn": ""
+      "btn": "ride_sb"
     },
     {
       "from": "TRIP",
       "cmd": "UP",
       "to": "SETTINGS",
       "policy": "DEL",
+      "btn": "trip_sb"
+    },
+    {
+      "from": "SETTINGS",
+      "cmd": "BACK",
+      "to": "RIDE",
+      "policy": "DEL",
+      "btn": "settings_sb"
+    },
+    {
+      "from": "RIDE",
+      "cmd": "DOWN",
+      "to": "SETTINGS",
+      "policy": "DEL",
+      "btn": ""
+    },
+    {
+      "from": "RIDE",
+      "cmd": "PUSH",
+      "to": "SETTINGS",
+      "policy": "DEL",
       "btn": ""
     },
     {
@@ -52,13 +59,6 @@
       "from": "TRIP",
       "cmd": "PUSH",
       "to": "SETTINGS",
-      "policy": "DEL",
-      "btn": ""
-    },
-    {
-      "from": "SETTINGS",
-      "cmd": "BACK",
-      "to": "RIDE",
       "policy": "DEL",
       "btn": ""
     }

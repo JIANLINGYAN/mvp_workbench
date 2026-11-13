@@ -369,7 +369,14 @@
                 "childStyles": []
               },
               "timeline": [],
-              "eventHandlers": [],
+              "eventHandlers": [
+                {
+                  "eventName": "CLICKED",
+                  "handlerType": "flow",
+                  "action": "",
+                  "userData": 0
+                }
+              ],
               "leftUnit": "px",
               "topUnit": "px",
               "widthUnit": "px",
@@ -1914,6 +1921,15 @@
           "target": "a1111111-0001-4000-8000-000000000002",
           "input": "@seqin",
           "disabled": false
+        },
+        {
+          "objID": "8b86b913-5528-45b3-bd28-b8b188190756",
+          "description": "mvp:bind:RIDE.ride_hint.CLICKED:line",
+          "source": "747f97aa-05d9-4ec5-83d1-b19ee3efa5e6",
+          "output": "CLICKED",
+          "target": "a1111111-0001-4000-8000-000000000002",
+          "input": "@seqin",
+          "disabled": false
         }
       ],
       "localVariables": [],
@@ -2291,7 +2307,14 @@
                 "childStyles": []
               },
               "timeline": [],
-              "eventHandlers": [],
+              "eventHandlers": [
+                {
+                  "eventName": "CLICKED",
+                  "handlerType": "flow",
+                  "action": "",
+                  "userData": 0
+                }
+              ],
               "leftUnit": "px",
               "topUnit": "px",
               "widthUnit": "px",
@@ -3197,6 +3220,15 @@
           "target": "a2222222-0001-4000-8000-000000000002",
           "input": "@seqin",
           "disabled": false
+        },
+        {
+          "objID": "1755f15c-a6de-4538-832a-5b23494e4e99",
+          "description": "mvp:bind:TRIP.trip_hint.CLICKED:line",
+          "source": "ca3fc949-871c-4bc5-a177-34e173c2cb0a",
+          "output": "CLICKED",
+          "target": "a2222222-0001-4000-8000-000000000002",
+          "input": "@seqin",
+          "disabled": false
         }
       ],
       "localVariables": [],
@@ -3574,7 +3606,14 @@
                 "childStyles": []
               },
               "timeline": [],
-              "eventHandlers": [],
+              "eventHandlers": [
+                {
+                  "eventName": "CLICKED",
+                  "handlerType": "flow",
+                  "action": "",
+                  "userData": 0
+                }
+              ],
               "leftUnit": "px",
               "topUnit": "px",
               "widthUnit": "px",
@@ -4275,6 +4314,15 @@
           "objID": "b3333333-0001-4000-8000-000000000002",
           "description": "mvp:bind:SETTINGS.settings_hb.CLICKED:line",
           "source": "56f6bd61-42c7-43c5-a8c2-28e5f91bd4f3",
+          "output": "CLICKED",
+          "target": "a3333333-0001-4000-8000-000000000002",
+          "input": "@seqin",
+          "disabled": false
+        },
+        {
+          "objID": "ee636beb-baba-4c17-b131-8498861a2f47",
+          "description": "mvp:bind:SETTINGS.settings_hint.CLICKED:line",
+          "source": "61bddb24-be28-44cc-a85f-6c433517da0f",
           "output": "CLICKED",
           "target": "a3333333-0001-4000-8000-000000000002",
           "input": "@seqin",

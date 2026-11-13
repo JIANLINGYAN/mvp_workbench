@@ -142,12 +142,12 @@ extern "C" {
 /* Navigation edges (from, on, to) — author in IR; listed here for the board. */
 /* from --on--> to (policy) */
 /* RIDE --UP--> TRIP (DEL) */
+/* TRIP --UP--> SETTINGS (DEL) */
+/* SETTINGS --BACK--> RIDE (DEL) */
 /* RIDE --DOWN--> SETTINGS (DEL) */
 /* RIDE --PUSH--> SETTINGS (DEL) */
-/* TRIP --UP--> SETTINGS (DEL) */
 /* TRIP --DOWN--> RIDE (DEL) */
 /* TRIP --PUSH--> SETTINGS (DEL) */
-/* SETTINGS --BACK--> RIDE (DEL) */
 
 #ifdef __cplusplus
 }

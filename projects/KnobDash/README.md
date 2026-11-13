@@ -170,6 +170,11 @@ powershell -File tools/run-knobdash-verify.ps1   # 一条命令跑完重建/迁�
 | 触摸/点击 | 只走旋钮命令 | 本示例聚焦编码器；要加触摸用 `bind_widget_event`（CLICKED → PUSH 等） |
 | 页面循环 0→1→2→0 | SETTINGS 上旋钮被菜单消费，不翻页 | 与网页版一致（SETTINGS 上旋钮用于选行/调值） |
 
+**Studio 运行/调试 vs SDL 仿真**：运行/调试用 EEZ 内嵌 LVGL——在画面上点击或按键，走的是
+widget 事件（如 `CLICKED`）连到导航节点 `@seqin` 的 EEZ Flow。SDL 仿真（F7）打开独立
+「虚拟 IO 控制台」，外设事件发 `CMD <NAME>`，注入同一导航节点的 `mvp:cmd:<CMD>` 引脚。
+两条入口并存，都要能翻页；IO 面板只属于 SDL 控制台，不在运行/调试布局里。
+
 ## 11. 移植到板端（portable export）
 
 ```powershell

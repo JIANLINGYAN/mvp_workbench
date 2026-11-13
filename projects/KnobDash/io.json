@@ -165,23 +165,7 @@
       "to": "TRIP",
       "policy": "DEL",
       "src": "eez",
-      "widget": ""
-    },
-    {
-      "from": "RIDE",
-      "on": "DOWN",
-      "to": "SETTINGS",
-      "policy": "DEL",
-      "src": "eez",
-      "widget": ""
-    },
-    {
-      "from": "RIDE",
-      "on": "PUSH",
-      "to": "SETTINGS",
-      "policy": "DEL",
-      "src": "eez",
-      "widget": ""
+      "widget": "ride_sb"
     },
     {
       "from": "TRIP",
@@ -189,6 +173,30 @@
       "to": "SETTINGS",
       "policy": "DEL",
       "src": "eez",
+      "widget": "trip_sb"
+    },
+    {
+      "from": "SETTINGS",
+      "on": "BACK",
+      "to": "RIDE",
+      "policy": "DEL",
+      "src": "eez",
+      "widget": "settings_sb"
+    },
+    {
+      "from": "RIDE",
+      "on": "DOWN",
+      "to": "SETTINGS",
+      "policy": "DEL",
+      "src": "eez",
+      "widget": ""
+    },
+    {
+      "from": "RIDE",
+      "on": "PUSH",
+      "to": "SETTINGS",
+      "policy": "DEL",
+      "src": "eez",
       "widget": ""
     },
     {
@@ -203,14 +211,6 @@
       "from": "TRIP",
       "on": "PUSH",
       "to": "SETTINGS",
-      "policy": "DEL",
-      "src": "eez",
-      "widget": ""
-    },
-    {
-      "from": "SETTINGS",
-      "on": "BACK",
-      "to": "RIDE",
       "policy": "DEL",
       "src": "eez",
       "widget": ""

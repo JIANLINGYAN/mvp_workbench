@@ -123,18 +123,26 @@ mvp:nav:<页面>.<命令>   (LVGLActionComponent)
 ```
 
 Studio 侧 `WasmRuntime.executeMvpCommand(page, command)` 会把一个值传播进这个引脚，
-与 widget 事件用的是**同一套机制**（`flowPropagateValueLVGLEvent`）。IO 面板因此可以：
+与 widget 事件用的是**同一套机制**（`flowPropagateValueLVGLEvent`）。
 
-1. 优先注入内嵌运行时（运行/调试模式）；
-2. 运行时不可用时回退到 SDL 管道（“SDL 仿真”模式）。
+### 4.3 触摸 / 事件流：两条入口，同一导航节点
 
-这条链路的端到端效果是：设计里的 `mvp:nav:*` 节点既能在画布上被看见，
-又能被虚拟外设真正驱动，**且不会**因为接了生命周期事件而形成加载即跳转的死循环。
+EEZ「运行 / 调试」与 MVP/SDL 仿真走的是**同一批** `mvp:nav:*` 导航节点，但入口不同，
+两条都必须保持可用：
 
+| 入口 | 谁用 | 怎么接到导航 |
+|---|---|---|
+| Widget 事件（如 `CLICKED`） | Studio 运行/调试里人手点 LVGL 画面 | 控件事件引脚 → 导航节点的 `@seqin`（`bind_widget_event` / EEZ Flow 连线） |
+| `mvp:cmd:<CMD>` 命令引脚 | MVP/SDL 与虚拟 IO 控制台 | `CMD <NAME>` → `executeMvpCommand` / `mvp_send_cmd` 注入同一节点的 `mvp:cmd:<NAME>` |
 
-MCP 的 `add_navigation` / `export_mvp` 已按这三条生成与自检；手写 `.eez-project` 或写
-新的生成逻辑时按同一规则。`export_mvp` 还会修复旧数据里的这两类缺陷（悬空的
-`useStyle` 全局样式引用、非法的 InputAction 触发节点）。
+产品分工：
+
+- **运行 / 调试**：看 LVGL 内部（翻页、事件流是否对）。画面全宽可点；虚拟外设不在这里。
+- **SDL 仿真**（工具栏「SDL 仿真」/ F7）：拉起独立「虚拟 IO 控制台」——加删外设、点事件、跑场景、看 M 层状态与日志。IO 面板属于这条工作流。
+
+MCP 的 `add_navigation` / `export_mvp` / `bind_widget_event` 已按上述规则生成与自检；手写
+`.eez-project` 或写新的生成逻辑时按同一规则。`export_mvp` 还会修复旧数据里的悬空
+`useStyle` 引用与非法的 InputAction 触发节点。
 
 
 ## 5. 真实能力边界（避免误判为 bug）
