@@ -176,8 +176,9 @@ static void io_poll(bool * running)
                 *sp = 0;
                 char * val = trim(sp + 1);
 #ifdef HAVE_APP_IO
-                bool ok = app_io_set_str_name(rest, val);
-                if (!ok) ok = app_io_set_name(rest, atof(val));
+                /* host_set_field writes the model field AND repaints, so a SET
+                 * is visible even when the bench simulation is switched off. */
+                bool ok = host_set_field(rest, val);
                 printf("ACK SET %s %s\n", rest, ok ? "ok" : "no-field");
 #else
                 printf("ERR no io table (design I/O then rebuild)\n");

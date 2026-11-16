@@ -2,6 +2,7 @@
 #define HOST_COMMON_H
 
 #include <stdio.h>
+#include <stdlib.h>
 #include "lvgl.h"
 #include "ui.h"
 #include "port_sdl.h"
@@ -41,6 +42,31 @@ static inline lv_display_t * host_boot(const char * title)
 #endif
     mvp_view_refresh(app_model_get()); /* generated display binds + user hook */
     return disp;
+}
+
+/* Apply a SET line: write the model field, then repaint.
+ *
+ * The Model must not know about the View, so the two steps are joined here -
+ * the host owns the composition. Without the refresh a SET was invisible: in
+ * this app only the demo timer used to call mvp_view_refresh() periodically,
+ * so switching the bench simulation off froze the screen even though the model
+ * was being updated correctly.
+ *
+ * Returns false when the field name is unknown. */
+static inline bool host_set_field(const char * name, const char * raw)
+{
+    bool ok = false;
+#ifdef HOST_HAVE_IO_TABLE
+    ok = app_io_set_str_name(name, raw);
+    if (!ok) ok = app_io_set_name(name, atof(raw));
+#else
+    (void)name;
+    (void)raw;
+#endif
+    if (ok) {
+        mvp_view_refresh(app_model_get()); /* bindings + the project's user hook */
+    }
+    return ok;
 }
 
 static inline void host_tick_ms(uint32_t ms)
