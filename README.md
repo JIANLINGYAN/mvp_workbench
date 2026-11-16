@@ -18,6 +18,10 @@
 > **示例工程 #1**：[`projects/KnobDash`](projects/KnobDash/README.md) —— 160×120 三页旋钮仪表
 > （RIDE / TRIP / SETTINGS），62 个控件全部由 MCP 从零生成，含 IO 契约与虚拟外设，
 > 131 次工具调用可重放。
+>
+> **示例工程 #2**：[projects/TymphanyPA](projects/TymphanyPA/README.md) —— 160×128 PA / 调音台 LCD，
+> 对照 HTML 原型复刻全部 **104 个页面**：76 个屏幕 + 28 个 popup 覆盖层，
+> 1054 个控件、272 个 Model 字段、73 个命令、224 条导航边。
 
 ---
 

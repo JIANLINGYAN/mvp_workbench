@@ -1,0 +1,2672 @@
+[
+ {
+  "tool": "create_page",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "name": "peqBand",
+   "bg_color": "#202830"
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "peqBand",
+   "type": "obj",
+   "id": "frame",
+   "x": 6,
+   "y": 36,
+   "w": 146,
+   "h": 22,
+   "styles": {
+    "bg_opa": 0,
+    "border_width": 2,
+    "border_color": "#ADD1EC",
+    "radius": 0,
+    "pad_all": 0,
+    "border_side": "FULL"
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "peqBand",
+   "type": "label",
+   "id": "r0_l",
+   "x": 10,
+   "y": 39,
+   "w": 100,
+   "h": 16,
+   "text": "Gain",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "peqBand",
+   "type": "label",
+   "id": "r0_v",
+   "x": 110,
+   "y": 39,
+   "w": 40,
+   "h": 16,
+   "text": "0.0 dB",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "peqBand",
+   "type": "label",
+   "id": "r1_l",
+   "x": 10,
+   "y": 61,
+   "w": 100,
+   "h": 16,
+   "text": "Freq",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "peqBand",
+   "type": "label",
+   "id": "r1_v",
+   "x": 110,
+   "y": 61,
+   "w": 40,
+   "h": 16,
+   "text": "80 Hz",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "peqBand",
+   "type": "label",
+   "id": "r2_l",
+   "x": 10,
+   "y": 83,
+   "w": 100,
+   "h": 16,
+   "text": "Q",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "peqBand",
+   "type": "label",
+   "id": "r2_v",
+   "x": 110,
+   "y": 83,
+   "w": 40,
+   "h": 16,
+   "text": "1.00 ",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "peqBand",
+   "type": "label",
+   "id": "n_sup",
+   "x": 8,
+   "y": 20,
+   "w": 80,
+   "h": 14,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "peqBand",
+   "type": "label",
+   "id": "n_sub",
+   "x": 74,
+   "y": 20,
+   "w": 78,
+   "h": 14,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "peqBand",
+   "type": "label",
+   "id": "hint",
+   "x": 0,
+   "y": 128,
+   "w": 160,
+   "h": 12,
+   "text": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+   "styles": {
+    "text_font": "MONTSERRAT_8",
+    "text_color": "#9aa6b6",
+    "text_align": "CENTER",
+    "pad_all": 0,
+    "bg_color": "#16191f",
+    "bg_opa": 255
+   }
+  }
+ },
+ {
+  "tool": "create_page",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "name": "eqHPF",
+   "bg_color": "#202830"
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "eqHPF",
+   "type": "obj",
+   "id": "frame",
+   "x": 6,
+   "y": 36,
+   "w": 146,
+   "h": 22,
+   "styles": {
+    "bg_opa": 0,
+    "border_width": 2,
+    "border_color": "#ADD1EC",
+    "radius": 0,
+    "pad_all": 0,
+    "border_side": "FULL"
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "eqHPF",
+   "type": "label",
+   "id": "r0_l",
+   "x": 10,
+   "y": 39,
+   "w": 100,
+   "h": 16,
+   "text": "Freq",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "eqHPF",
+   "type": "label",
+   "id": "r0_v",
+   "x": 110,
+   "y": 39,
+   "w": 40,
+   "h": 16,
+   "text": "20 Hz",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "eqHPF",
+   "type": "label",
+   "id": "r1_l",
+   "x": 10,
+   "y": 61,
+   "w": 100,
+   "h": 16,
+   "text": "Slope",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "eqHPF",
+   "type": "label",
+   "id": "r1_v",
+   "x": 110,
+   "y": 61,
+   "w": 40,
+   "h": 16,
+   "text": "12 dB",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "eqHPF",
+   "type": "label",
+   "id": "n_sup",
+   "x": 8,
+   "y": 20,
+   "w": 80,
+   "h": 14,
+   "text": "EQ",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "eqHPF",
+   "type": "label",
+   "id": "n_sub",
+   "x": 74,
+   "y": 20,
+   "w": 78,
+   "h": 14,
+   "text": "HPF",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "eqHPF",
+   "type": "label",
+   "id": "hint",
+   "x": 0,
+   "y": 128,
+   "w": 160,
+   "h": 12,
+   "text": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+   "styles": {
+    "text_font": "MONTSERRAT_8",
+    "text_color": "#9aa6b6",
+    "text_align": "CENTER",
+    "pad_all": 0,
+    "bg_color": "#16191f",
+    "bg_opa": 255
+   }
+  }
+ },
+ {
+  "tool": "create_page",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "name": "channelEQPresets",
+   "bg_color": "#202830"
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQPresets",
+   "type": "obj",
+   "id": "frame",
+   "x": 6,
+   "y": 36,
+   "w": 146,
+   "h": 22,
+   "styles": {
+    "bg_opa": 0,
+    "border_width": 2,
+    "border_color": "#ADD1EC",
+    "radius": 0,
+    "pad_all": 0,
+    "border_side": "FULL"
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQPresets",
+   "type": "label",
+   "id": "r0_l",
+   "x": 10,
+   "y": 39,
+   "w": 100,
+   "h": 16,
+   "text": "Load Preset",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQPresets",
+   "type": "label",
+   "id": "r0_v",
+   "x": 110,
+   "y": 39,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQPresets",
+   "type": "label",
+   "id": "r1_l",
+   "x": 10,
+   "y": 61,
+   "w": 100,
+   "h": 16,
+   "text": "Save Preset",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQPresets",
+   "type": "label",
+   "id": "r1_v",
+   "x": 110,
+   "y": 61,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQPresets",
+   "type": "label",
+   "id": "r2_l",
+   "x": 10,
+   "y": 83,
+   "w": 100,
+   "h": 16,
+   "text": "Delete Preset",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQPresets",
+   "type": "label",
+   "id": "r2_v",
+   "x": 110,
+   "y": 83,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQPresets",
+   "type": "label",
+   "id": "n_sup",
+   "x": 8,
+   "y": 20,
+   "w": 80,
+   "h": 14,
+   "text": "EQ",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQPresets",
+   "type": "label",
+   "id": "n_sub",
+   "x": 74,
+   "y": 20,
+   "w": 78,
+   "h": 14,
+   "text": "Presets",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQPresets",
+   "type": "label",
+   "id": "hint",
+   "x": 0,
+   "y": 128,
+   "w": 160,
+   "h": 12,
+   "text": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+   "styles": {
+    "text_font": "MONTSERRAT_8",
+    "text_color": "#9aa6b6",
+    "text_align": "CENTER",
+    "pad_all": 0,
+    "bg_color": "#16191f",
+    "bg_opa": 255
+   }
+  }
+ },
+ {
+  "tool": "create_page",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "name": "channelEQLoad",
+   "bg_color": "#202830"
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQLoad",
+   "type": "obj",
+   "id": "frame",
+   "x": 6,
+   "y": 36,
+   "w": 146,
+   "h": 22,
+   "styles": {
+    "bg_opa": 0,
+    "border_width": 2,
+    "border_color": "#ADD1EC",
+    "radius": 0,
+    "pad_all": 0,
+    "border_side": "FULL"
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQLoad",
+   "type": "label",
+   "id": "r0_l",
+   "x": 10,
+   "y": 39,
+   "w": 100,
+   "h": 16,
+   "text": "Speech",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQLoad",
+   "type": "label",
+   "id": "r0_v",
+   "x": 110,
+   "y": 39,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQLoad",
+   "type": "label",
+   "id": "r1_l",
+   "x": 10,
+   "y": 61,
+   "w": 100,
+   "h": 16,
+   "text": "Female Vocal",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQLoad",
+   "type": "label",
+   "id": "r1_v",
+   "x": 110,
+   "y": 61,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQLoad",
+   "type": "label",
+   "id": "r2_l",
+   "x": 10,
+   "y": 83,
+   "w": 100,
+   "h": 16,
+   "text": "Male Vocal",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQLoad",
+   "type": "label",
+   "id": "r2_v",
+   "x": 110,
+   "y": 83,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQLoad",
+   "type": "label",
+   "id": "r3_l",
+   "x": 10,
+   "y": 105,
+   "w": 100,
+   "h": 16,
+   "text": "Female Ballad",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQLoad",
+   "type": "label",
+   "id": "r3_v",
+   "x": 110,
+   "y": 105,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQLoad",
+   "type": "label",
+   "id": "r4_l",
+   "x": 10,
+   "y": 127,
+   "w": 100,
+   "h": 16,
+   "text": "Male Ballad",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQLoad",
+   "type": "label",
+   "id": "r4_v",
+   "x": 110,
+   "y": 127,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQLoad",
+   "type": "label",
+   "id": "r5_l",
+   "x": 10,
+   "y": 149,
+   "w": 100,
+   "h": 16,
+   "text": "Acoustic GTR",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQLoad",
+   "type": "label",
+   "id": "r5_v",
+   "x": 110,
+   "y": 149,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQLoad",
+   "type": "label",
+   "id": "r6_l",
+   "x": 10,
+   "y": 171,
+   "w": 100,
+   "h": 16,
+   "text": "User 1",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQLoad",
+   "type": "label",
+   "id": "r6_v",
+   "x": 110,
+   "y": 171,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQLoad",
+   "type": "label",
+   "id": "r7_l",
+   "x": 10,
+   "y": 193,
+   "w": 100,
+   "h": 16,
+   "text": "User 2",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQLoad",
+   "type": "label",
+   "id": "r7_v",
+   "x": 110,
+   "y": 193,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQLoad",
+   "type": "label",
+   "id": "r8_l",
+   "x": 10,
+   "y": 215,
+   "w": 100,
+   "h": 16,
+   "text": "User 3",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQLoad",
+   "type": "label",
+   "id": "r8_v",
+   "x": 110,
+   "y": 215,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQLoad",
+   "type": "label",
+   "id": "r9_l",
+   "x": 10,
+   "y": 237,
+   "w": 100,
+   "h": 16,
+   "text": "User 4",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQLoad",
+   "type": "label",
+   "id": "r9_v",
+   "x": 110,
+   "y": 237,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQLoad",
+   "type": "label",
+   "id": "n_sup",
+   "x": 8,
+   "y": 20,
+   "w": 80,
+   "h": 14,
+   "text": "Presets",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQLoad",
+   "type": "label",
+   "id": "n_sub",
+   "x": 74,
+   "y": 20,
+   "w": 78,
+   "h": 14,
+   "text": "Load Preset",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQLoad",
+   "type": "label",
+   "id": "hint",
+   "x": 0,
+   "y": 128,
+   "w": 160,
+   "h": 12,
+   "text": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+   "styles": {
+    "text_font": "MONTSERRAT_8",
+    "text_color": "#9aa6b6",
+    "text_align": "CENTER",
+    "pad_all": 0,
+    "bg_color": "#16191f",
+    "bg_opa": 255
+   }
+  }
+ },
+ {
+  "tool": "create_page",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "name": "channelEQSave",
+   "bg_color": "#202830"
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQSave",
+   "type": "obj",
+   "id": "frame",
+   "x": 6,
+   "y": 36,
+   "w": 146,
+   "h": 22,
+   "styles": {
+    "bg_opa": 0,
+    "border_width": 2,
+    "border_color": "#ADD1EC",
+    "radius": 0,
+    "pad_all": 0,
+    "border_side": "FULL"
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQSave",
+   "type": "label",
+   "id": "r0_l",
+   "x": 10,
+   "y": 39,
+   "w": 100,
+   "h": 16,
+   "text": "User 1",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQSave",
+   "type": "label",
+   "id": "r0_v",
+   "x": 110,
+   "y": 39,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQSave",
+   "type": "label",
+   "id": "r1_l",
+   "x": 10,
+   "y": 61,
+   "w": 100,
+   "h": 16,
+   "text": "User 2",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQSave",
+   "type": "label",
+   "id": "r1_v",
+   "x": 110,
+   "y": 61,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQSave",
+   "type": "label",
+   "id": "r2_l",
+   "x": 10,
+   "y": 83,
+   "w": 100,
+   "h": 16,
+   "text": "User 3",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQSave",
+   "type": "label",
+   "id": "r2_v",
+   "x": 110,
+   "y": 83,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQSave",
+   "type": "label",
+   "id": "r3_l",
+   "x": 10,
+   "y": 105,
+   "w": 100,
+   "h": 16,
+   "text": "User 4",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQSave",
+   "type": "label",
+   "id": "r3_v",
+   "x": 110,
+   "y": 105,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQSave",
+   "type": "label",
+   "id": "n_sup",
+   "x": 8,
+   "y": 20,
+   "w": 80,
+   "h": 14,
+   "text": "Presets",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQSave",
+   "type": "label",
+   "id": "n_sub",
+   "x": 74,
+   "y": 20,
+   "w": 78,
+   "h": 14,
+   "text": "Save Preset",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQSave",
+   "type": "label",
+   "id": "hint",
+   "x": 0,
+   "y": 128,
+   "w": 160,
+   "h": 12,
+   "text": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+   "styles": {
+    "text_font": "MONTSERRAT_8",
+    "text_color": "#9aa6b6",
+    "text_align": "CENTER",
+    "pad_all": 0,
+    "bg_color": "#16191f",
+    "bg_opa": 255
+   }
+  }
+ },
+ {
+  "tool": "create_page",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "name": "channelEQDelete",
+   "bg_color": "#202830"
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQDelete",
+   "type": "obj",
+   "id": "frame",
+   "x": 6,
+   "y": 36,
+   "w": 146,
+   "h": 22,
+   "styles": {
+    "bg_opa": 0,
+    "border_width": 2,
+    "border_color": "#ADD1EC",
+    "radius": 0,
+    "pad_all": 0,
+    "border_side": "FULL"
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQDelete",
+   "type": "label",
+   "id": "r0_l",
+   "x": 10,
+   "y": 39,
+   "w": 100,
+   "h": 16,
+   "text": "User 1",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#585858",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQDelete",
+   "type": "label",
+   "id": "r0_v",
+   "x": 110,
+   "y": 39,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#585858",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQDelete",
+   "type": "label",
+   "id": "r1_l",
+   "x": 10,
+   "y": 61,
+   "w": 100,
+   "h": 16,
+   "text": "User 2",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#585858",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQDelete",
+   "type": "label",
+   "id": "r1_v",
+   "x": 110,
+   "y": 61,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#585858",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQDelete",
+   "type": "label",
+   "id": "r2_l",
+   "x": 10,
+   "y": 83,
+   "w": 100,
+   "h": 16,
+   "text": "User 3",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#585858",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQDelete",
+   "type": "label",
+   "id": "r2_v",
+   "x": 110,
+   "y": 83,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#585858",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQDelete",
+   "type": "label",
+   "id": "r3_l",
+   "x": 10,
+   "y": 105,
+   "w": 100,
+   "h": 16,
+   "text": "User 4",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#585858",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQDelete",
+   "type": "label",
+   "id": "r3_v",
+   "x": 110,
+   "y": 105,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#585858",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQDelete",
+   "type": "label",
+   "id": "n_sup",
+   "x": 8,
+   "y": 20,
+   "w": 80,
+   "h": 14,
+   "text": "Presets",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQDelete",
+   "type": "label",
+   "id": "n_sub",
+   "x": 74,
+   "y": 20,
+   "w": 78,
+   "h": 14,
+   "text": "Delete Preset",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelEQDelete",
+   "type": "label",
+   "id": "hint",
+   "x": 0,
+   "y": 128,
+   "w": 160,
+   "h": 12,
+   "text": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+   "styles": {
+    "text_font": "MONTSERRAT_8",
+    "text_color": "#9aa6b6",
+    "text_align": "CENTER",
+    "pad_all": 0,
+    "bg_color": "#16191f",
+    "bg_opa": 255
+   }
+  }
+ },
+ {
+  "tool": "create_page",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "name": "channelFX",
+   "bg_color": "#202830"
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelFX",
+   "type": "obj",
+   "id": "frame",
+   "x": 6,
+   "y": 36,
+   "w": 146,
+   "h": 22,
+   "styles": {
+    "bg_opa": 0,
+    "border_width": 2,
+    "border_color": "#ADD1EC",
+    "radius": 0,
+    "pad_all": 0,
+    "border_side": "FULL"
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelFX",
+   "type": "label",
+   "id": "r0_l",
+   "x": 10,
+   "y": 39,
+   "w": 100,
+   "h": 16,
+   "text": "Reverb",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelFX",
+   "type": "label",
+   "id": "r0_v",
+   "x": 110,
+   "y": 39,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelFX",
+   "type": "label",
+   "id": "r1_l",
+   "x": 10,
+   "y": 61,
+   "w": 100,
+   "h": 16,
+   "text": "Chorus",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelFX",
+   "type": "label",
+   "id": "r1_v",
+   "x": 110,
+   "y": 61,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelFX",
+   "type": "label",
+   "id": "r2_l",
+   "x": 10,
+   "y": 83,
+   "w": 100,
+   "h": 16,
+   "text": "Delay",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelFX",
+   "type": "label",
+   "id": "r2_v",
+   "x": 110,
+   "y": 83,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelFX",
+   "type": "label",
+   "id": "r3_l",
+   "x": 10,
+   "y": 105,
+   "w": 100,
+   "h": 16,
+   "text": "Subsynth",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelFX",
+   "type": "label",
+   "id": "r3_v",
+   "x": 110,
+   "y": 105,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelFX",
+   "type": "label",
+   "id": "r4_l",
+   "x": 10,
+   "y": 127,
+   "w": 100,
+   "h": 16,
+   "text": "Echo",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelFX",
+   "type": "label",
+   "id": "r4_v",
+   "x": 110,
+   "y": 127,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelFX",
+   "type": "label",
+   "id": "n_sup",
+   "x": 8,
+   "y": 20,
+   "w": 80,
+   "h": 14,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelFX",
+   "type": "label",
+   "id": "n_sub",
+   "x": 74,
+   "y": 20,
+   "w": 78,
+   "h": 14,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelFX",
+   "type": "label",
+   "id": "hint",
+   "x": 0,
+   "y": 128,
+   "w": 160,
+   "h": 12,
+   "text": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+   "styles": {
+    "text_font": "MONTSERRAT_8",
+    "text_color": "#9aa6b6",
+    "text_align": "CENTER",
+    "pad_all": 0,
+    "bg_color": "#16191f",
+    "bg_opa": 255
+   }
+  }
+ },
+ {
+  "tool": "create_page",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "name": "channelFXSub",
+   "bg_color": "#202830"
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelFXSub",
+   "type": "obj",
+   "id": "frame",
+   "x": 6,
+   "y": 36,
+   "w": 146,
+   "h": 22,
+   "styles": {
+    "bg_opa": 0,
+    "border_width": 2,
+    "border_color": "#ADD1EC",
+    "radius": 0,
+    "pad_all": 0,
+    "border_side": "FULL"
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelFXSub",
+   "type": "label",
+   "id": "r0_l",
+   "x": 10,
+   "y": 39,
+   "w": 100,
+   "h": 16,
+   "text": "Reverb",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelFXSub",
+   "type": "label",
+   "id": "r0_v",
+   "x": 110,
+   "y": 39,
+   "w": 40,
+   "h": 16,
+   "text": "OFF",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelFXSub",
+   "type": "label",
+   "id": "r1_l",
+   "x": 10,
+   "y": 61,
+   "w": 100,
+   "h": 16,
+   "text": "Level",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelFXSub",
+   "type": "label",
+   "id": "r1_v",
+   "x": 110,
+   "y": 61,
+   "w": 40,
+   "h": 16,
+   "text": "0 dB",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelFXSub",
+   "type": "label",
+   "id": "n_sup",
+   "x": 8,
+   "y": 20,
+   "w": 80,
+   "h": 14,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelFXSub",
+   "type": "label",
+   "id": "n_sub",
+   "x": 74,
+   "y": 20,
+   "w": 78,
+   "h": 14,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelFXSub",
+   "type": "label",
+   "id": "hint",
+   "x": 0,
+   "y": 128,
+   "w": 160,
+   "h": 12,
+   "text": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+   "styles": {
+    "text_font": "MONTSERRAT_8",
+    "text_color": "#9aa6b6",
+    "text_align": "CENTER",
+    "pad_all": 0,
+    "bg_color": "#16191f",
+    "bg_opa": 255
+   }
+  }
+ },
+ {
+  "tool": "create_page",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "name": "channelGate",
+   "bg_color": "#202830"
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelGate",
+   "type": "obj",
+   "id": "frame",
+   "x": 6,
+   "y": 36,
+   "w": 146,
+   "h": 22,
+   "styles": {
+    "bg_opa": 0,
+    "border_width": 2,
+    "border_color": "#ADD1EC",
+    "radius": 0,
+    "pad_all": 0,
+    "border_side": "FULL"
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelGate",
+   "type": "label",
+   "id": "r0_l",
+   "x": 10,
+   "y": 39,
+   "w": 100,
+   "h": 16,
+   "text": "Gate",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelGate",
+   "type": "label",
+   "id": "r0_v",
+   "x": 110,
+   "y": 39,
+   "w": 40,
+   "h": 16,
+   "text": "OFF",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelGate",
+   "type": "label",
+   "id": "r1_l",
+   "x": 10,
+   "y": 61,
+   "w": 100,
+   "h": 16,
+   "text": "Threshold",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelGate",
+   "type": "label",
+   "id": "r1_v",
+   "x": 110,
+   "y": 61,
+   "w": 40,
+   "h": 16,
+   "text": "-40dB",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelGate",
+   "type": "label",
+   "id": "r2_l",
+   "x": 10,
+   "y": 83,
+   "w": 100,
+   "h": 16,
+   "text": "Depth",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelGate",
+   "type": "label",
+   "id": "r2_v",
+   "x": 110,
+   "y": 83,
+   "w": 40,
+   "h": 16,
+   "text": "-60dB",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelGate",
+   "type": "label",
+   "id": "r3_l",
+   "x": 10,
+   "y": 105,
+   "w": 100,
+   "h": 16,
+   "text": "Attack",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelGate",
+   "type": "label",
+   "id": "r3_v",
+   "x": 110,
+   "y": 105,
+   "w": 40,
+   "h": 16,
+   "text": "5ms",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelGate",
+   "type": "label",
+   "id": "r4_l",
+   "x": 10,
+   "y": 127,
+   "w": 100,
+   "h": 16,
+   "text": "Hold",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelGate",
+   "type": "label",
+   "id": "r4_v",
+   "x": 110,
+   "y": 127,
+   "w": 40,
+   "h": 16,
+   "text": "50ms",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelGate",
+   "type": "label",
+   "id": "r5_l",
+   "x": 10,
+   "y": 149,
+   "w": 100,
+   "h": 16,
+   "text": "Release",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelGate",
+   "type": "label",
+   "id": "r5_v",
+   "x": 110,
+   "y": 149,
+   "w": 40,
+   "h": 16,
+   "text": "200ms",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelGate",
+   "type": "label",
+   "id": "r6_l",
+   "x": 10,
+   "y": 171,
+   "w": 100,
+   "h": 16,
+   "text": "Reset",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelGate",
+   "type": "label",
+   "id": "r6_v",
+   "x": 110,
+   "y": 171,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelGate",
+   "type": "label",
+   "id": "r7_l",
+   "x": 10,
+   "y": 193,
+   "w": 100,
+   "h": 16,
+   "text": "Presets",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelGate",
+   "type": "label",
+   "id": "r7_v",
+   "x": 110,
+   "y": 193,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelGate",
+   "type": "label",
+   "id": "n_sup",
+   "x": 8,
+   "y": 20,
+   "w": 80,
+   "h": 14,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelGate",
+   "type": "label",
+   "id": "n_sub",
+   "x": 74,
+   "y": 20,
+   "w": 78,
+   "h": 14,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "channelGate",
+   "type": "label",
+   "id": "hint",
+   "x": 0,
+   "y": 128,
+   "w": 160,
+   "h": 12,
+   "text": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+   "styles": {
+    "text_font": "MONTSERRAT_8",
+    "text_color": "#9aa6b6",
+    "text_align": "CENTER",
+    "pad_all": 0,
+    "bg_color": "#16191f",
+    "bg_opa": 255
+   }
+  }
+ },
+ {
+  "tool": "create_page",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "name": "gatePresets",
+   "bg_color": "#202830"
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "gatePresets",
+   "type": "obj",
+   "id": "frame",
+   "x": 6,
+   "y": 36,
+   "w": 146,
+   "h": 22,
+   "styles": {
+    "bg_opa": 0,
+    "border_width": 2,
+    "border_color": "#ADD1EC",
+    "radius": 0,
+    "pad_all": 0,
+    "border_side": "FULL"
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "gatePresets",
+   "type": "label",
+   "id": "r0_l",
+   "x": 10,
+   "y": 39,
+   "w": 100,
+   "h": 16,
+   "text": "Load Preset",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "gatePresets",
+   "type": "label",
+   "id": "r0_v",
+   "x": 110,
+   "y": 39,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "gatePresets",
+   "type": "label",
+   "id": "r1_l",
+   "x": 10,
+   "y": 61,
+   "w": 100,
+   "h": 16,
+   "text": "Save Preset",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "gatePresets",
+   "type": "label",
+   "id": "r1_v",
+   "x": 110,
+   "y": 61,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "gatePresets",
+   "type": "label",
+   "id": "r2_l",
+   "x": 10,
+   "y": 83,
+   "w": 100,
+   "h": 16,
+   "text": "Delete Preset",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "gatePresets",
+   "type": "label",
+   "id": "r2_v",
+   "x": 110,
+   "y": 83,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "gatePresets",
+   "type": "label",
+   "id": "n_sup",
+   "x": 8,
+   "y": 20,
+   "w": 80,
+   "h": 14,
+   "text": "Gate",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "gatePresets",
+   "type": "label",
+   "id": "n_sub",
+   "x": 74,
+   "y": 20,
+   "w": 78,
+   "h": 14,
+   "text": "Presets",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "gatePresets",
+   "type": "label",
+   "id": "hint",
+   "x": 0,
+   "y": 128,
+   "w": 160,
+   "h": 12,
+   "text": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+   "styles": {
+    "text_font": "MONTSERRAT_8",
+    "text_color": "#9aa6b6",
+    "text_align": "CENTER",
+    "pad_all": 0,
+    "bg_color": "#16191f",
+    "bg_opa": 255
+   }
+  }
+ }
+]

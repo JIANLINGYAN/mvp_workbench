@@ -170,10 +170,28 @@ function colorToHex(value) {
     return null;
 }
 
+/**
+ * The generated C of ONE screen.
+ *
+ * Every list page names its rows r0_l / r0_v ..., so widget ids are only unique
+ * inside a page. Searching a concatenation of all screens would compare a page
+ * against another page's text; the checks must stay screen-scoped.
+ */
+function readUiSourceFor(screenId) {
+    const file = path.join(projectDir, "ui", "screens", `ui_${screenId}.c`);
+    if (!fs.existsSync(file)) return null;
+    return fs.readFileSync(file, "utf8");
+}
+
 const pages = Array.isArray(design.userPages) ? design.userPages : [];
 let checkedProps = 0;
 for (const page of pages) {
     const screenId = String(page.name || "");
+    const uiC = readUiSourceFor(screenId) || "";
+    if (!uiC) {
+        fail(`${screenId}: no generated ui/screens/ui_${screenId}.c`);
+        continue;
+    }
     for (const widget of collectWidgets(page)) {
         const wid = widget.id;
         const props = widget.props || {};

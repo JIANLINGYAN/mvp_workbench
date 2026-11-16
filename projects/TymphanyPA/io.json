@@ -1,0 +1,3477 @@
+{
+  "version": 2,
+  "project": "TymphanyPA",
+  "fields": [
+    {
+      "name": "focus_mainMenu",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_mainMenu",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_input",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_input",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_inputCH12",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_inputCH12",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_inputCH12",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_inputCH12_0",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_inputCH12_1",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_inputCHOthers",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_inputCHOthers",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_inputCHOthers",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_inputCHOthers_0",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_channelEQ",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_channelEQ",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_eqTone",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_eqTone",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_eqTone",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_eqTone_0",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_eqTone_1",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_eqTone_2",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_eqPEQ",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_eqPEQ",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_peqBand",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_peqBand",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_peqBand",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_peqBand_0",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_peqBand_1",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_peqBand_2",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_eqHPF",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_eqHPF",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_eqHPF",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_eqHPF_0",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_eqHPF_1",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_channelEQPresets",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_channelEQPresets",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_channelEQLoad",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_channelEQLoad",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_channelEQSave",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_channelEQSave",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_channelEQDelete",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_channelEQDelete",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_channelFX",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_channelFX",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_channelFXSub",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_channelFXSub",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_channelFXSub",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_channelFXSub_1",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_channelGate",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_channelGate",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_channelGate",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_channelGate_1",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_channelGate_2",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_channelGate_3",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_channelGate_4",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_channelGate_5",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_gatePresets",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_gatePresets",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_gateLoad",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_gateLoad",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_gateSave",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_gateSave",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_gateDelete",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_gateDelete",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_channelCompressor",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_channelCompressor",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_channelCompressor",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_channelCompressor_1",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_channelCompressor_2",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_channelCompressor_4",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_channelCompressor_5",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_channelCompressor_6",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_channelCompressor_7",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_compPresets",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_compPresets",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_compLoad",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_compLoad",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_compSave",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_compSave",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_compDelete",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_compDelete",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_ducking",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_ducking",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_ducking",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_ducking_3",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_ducking_4",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_duckingSensor",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_duckingSensor",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_duckingThreshold",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_duckingThreshold",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_duckingThreshold",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_duckingThreshold_0",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_duckingThreshold_1",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_duckingThreshold_2",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_duckingThreshold_3",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_duckingThreshold_4",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_output",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_output",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_outputEQ",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_outputEQ",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_outputBandSelect",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_outputBandSelect",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_outputEQBand",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_outputEQBand",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_outputEQBand",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_outputEQBand_0",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_outputEQBand_1",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_outputEQBand_2",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_outputEQPresets",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_outputEQPresets",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_outputEQLoad",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_outputEQLoad",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_outputEQSave",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_outputEQSave",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_outputEQDelete",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_outputEQDelete",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_limiter",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_limiter",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_limiter",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_limiter_1",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_limiter_2",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_limiter_3",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_limiter_4",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_limiter_5",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_limiterPresets",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_limiterPresets",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_limiterLoad",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_limiterLoad",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_limiterSave",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_limiterSave",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_limiterDelete",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_limiterDelete",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_mixout",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_mixout",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_mixout",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_mixout_2",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_mixout_3",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_mixout_4",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_mixout_5",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_mixout_6",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_mixout_7",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_fx",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_fx",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_fx",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fx_7",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_fxReturns",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_fxReturns",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_fxReturns",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxReturns_0",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxReturns_1",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxReturns_2",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxReturns_3",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxReturns_4",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_fxReverb",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_fxReverb",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_fxReverb",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxReverb_1",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxReverb_2",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxReverb_3",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxReverb_4",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxReverb_5",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_fxChorus",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_fxChorus",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_fxChorus",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxChorus_1",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxChorus_2",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxChorus_3",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxChorus_4",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_fxDelay",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_fxDelay",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_fxDelay",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxDelay_1",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxDelay_2",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxDelay_3",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxDelay_4",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxDelay_5",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxDelay_6",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_fxSubsynth",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_fxSubsynth",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_fxSubsynth",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxSubsynth_1",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_fxEcho",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_fxEcho",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_fxEcho",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxEcho_1",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_fxReverbPresets",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_fxReverbPresets",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_fxReverbLoad",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_fxReverbLoad",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_fxReverbSave",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_fxReverbSave",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_fxReverbDelete",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_fxReverbDelete",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_fxChorusPresets",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_fxChorusPresets",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_fxChorusLoad",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_fxChorusLoad",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_fxChorusSave",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_fxChorusSave",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_fxChorusDelete",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_fxChorusDelete",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_fxDelayPresets",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_fxDelayPresets",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_fxDelayLoad",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_fxDelayLoad",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_fxDelaySave",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_fxDelaySave",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_fxDelayDelete",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_fxDelayDelete",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_settings",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_settings",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_settingsTWS",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_settingsTWS",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_settingsNFC",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_settingsNFC",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_settingsEnergy",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_settingsEnergy",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_settingsEnergy",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_settingsEnergy_2",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_settingsScreen",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_settingsScreen",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_settingsScreen",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_settingsScreen_0",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_settingsPbSource",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_settingsPbSource",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_settingsWireless",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_settingsWireless",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_wirelessStatus1",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_wirelessStatus1",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus_wirelessStatus2",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "scroll_wirelessStatus2",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "master_vol",
+      "ctype": "int",
+      "init": 32,
+      "keyed": false
+    },
+    {
+      "name": "popup",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "master_db",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "focus",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "ch_vol",
+      "ctype": "int",
+      "init": 32,
+      "keyed": false
+    },
+    {
+      "name": "popup_yes",
+      "ctype": "int",
+      "init": 1,
+      "keyed": false
+    },
+    {
+      "name": "adj_inputCH12_2",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_inputCH12_3",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_channelEQ",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_channelEQ_0",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_channelFXSub_0",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_channelGate_0",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_channelCompressor_0",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_ducking_0",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_duckingSensor",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_duckingSensor_0",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_duckingSensor_1",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_duckingSensor_2",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_duckingSensor_3",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_duckingSensor_4",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_output",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_output_1",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_outputEQ",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_outputEQ_0",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_limiter_0",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_limiter_6",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_mixout_0",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fx_0",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxReverb_0",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxChorus_0",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxDelay_0",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxSubsynth_0",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_fxEcho_0",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_settings",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_settings_9",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_settings_10",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adjust_settingsNFC",
+      "ctype": "int",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_settingsNFC_0",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_settingsNFC_1",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_settingsNFC_2",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    },
+    {
+      "name": "adj_settingsEnergy_0",
+      "ctype": "bool",
+      "init": 0,
+      "keyed": false
+    }
+  ],
+  "inputs": [
+    {
+      "id": "back",
+      "kind": "button",
+      "label": "BACK",
+      "bind": {
+        "type": "cmd",
+        "name": "BACK"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "id": "focus",
+      "kind": "value",
+      "label": "FOCUS",
+      "bind": {
+        "type": "field",
+        "name": "focus"
+      }
+    },
+    {
+      "id": "popup",
+      "kind": "value",
+      "label": "POPUP",
+      "bind": {
+        "type": "field",
+        "name": "popup"
+      }
+    },
+    {
+      "id": "master_db",
+      "kind": "value",
+      "label": "MASTER dB",
+      "bind": {
+        "type": "field",
+        "name": "master_db"
+      }
+    }
+  ],
+  "flows": [
+    {
+      "from": "mainMenu",
+      "on": "GO_INPUT",
+      "to": "input",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "mainMenu",
+      "on": "GO_DUCKING",
+      "to": "ducking",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "mainMenu",
+      "on": "GO_OUTPUT",
+      "to": "output",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "mainMenu",
+      "on": "GO_LIMITER",
+      "to": "limiter",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "mainMenu",
+      "on": "GO_MIXOUT",
+      "to": "mixout",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "mainMenu",
+      "on": "GO_FX",
+      "to": "fx",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "mainMenu",
+      "on": "GO_SETTINGS",
+      "to": "settings",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "mainMenu",
+      "on": "BACK",
+      "to": "startup",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelVolume",
+      "on": "BACK",
+      "to": "startup",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "input",
+      "on": "GO_INPUTCH12",
+      "to": "inputCH12",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "input",
+      "on": "GO_INPUTCHOTHERS",
+      "to": "inputCHOthers",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "input",
+      "on": "BACK",
+      "to": "mainMenu",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "inputCH12",
+      "on": "GO_CHANNELEQ",
+      "to": "channelEQ",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "inputCH12",
+      "on": "GO_CHANNELFX",
+      "to": "channelFX",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "inputCH12",
+      "on": "GO_CHANNELGATE",
+      "to": "channelGate",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "inputCH12",
+      "on": "GO_CHANNELCOMPRESSOR",
+      "to": "channelCompressor",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "inputCH12",
+      "on": "BACK",
+      "to": "input",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "inputCHOthers",
+      "on": "GO_CHANNELEQ",
+      "to": "channelEQ",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "inputCHOthers",
+      "on": "GO_CHANNELFX",
+      "to": "channelFX",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "inputCHOthers",
+      "on": "GO_CHANNELGATE",
+      "to": "channelGate",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "inputCHOthers",
+      "on": "GO_CHANNELCOMPRESSOR",
+      "to": "channelCompressor",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "inputCHOthers",
+      "on": "BACK",
+      "to": "input",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelEQ",
+      "on": "GO_EQTONE",
+      "to": "eqTone",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelEQ",
+      "on": "GO_EQPEQ",
+      "to": "eqPEQ",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelEQ",
+      "on": "GO_EQHPF",
+      "to": "eqHPF",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelEQ",
+      "on": "GO_CHANNELEQPRESETS",
+      "to": "channelEQPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelEQ",
+      "on": "BACK",
+      "to": "inputCH12",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "eqTone",
+      "on": "BACK",
+      "to": "channelEQ",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "eqPEQ",
+      "on": "GO_PEQBAND",
+      "to": "peqBand",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "eqPEQ",
+      "on": "BACK",
+      "to": "channelEQ",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "peqBand",
+      "on": "BACK",
+      "to": "eqPEQ",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "eqHPF",
+      "on": "BACK",
+      "to": "channelEQ",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelEQPresets",
+      "on": "GO_CHANNELEQLOAD",
+      "to": "channelEQLoad",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelEQPresets",
+      "on": "GO_CHANNELEQSAVE",
+      "to": "channelEQSave",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelEQPresets",
+      "on": "GO_CHANNELEQDELETE",
+      "to": "channelEQDelete",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelEQPresets",
+      "on": "BACK",
+      "to": "channelEQ",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelEQLoad",
+      "on": "BACK",
+      "to": "channelEQPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelEQSave",
+      "on": "BACK",
+      "to": "channelEQPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelEQDelete",
+      "on": "BACK",
+      "to": "channelEQPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelFX",
+      "on": "GO_CHANNELFXSUB",
+      "to": "channelFXSub",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelFX",
+      "on": "BACK",
+      "to": "inputCH12",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelFXSub",
+      "on": "BACK",
+      "to": "channelFX",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelGate",
+      "on": "GO_GATEPRESETS",
+      "to": "gatePresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelGate",
+      "on": "BACK",
+      "to": "inputCH12",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "gatePresets",
+      "on": "GO_GATELOAD",
+      "to": "gateLoad",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "gatePresets",
+      "on": "GO_GATESAVE",
+      "to": "gateSave",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "gatePresets",
+      "on": "GO_GATEDELETE",
+      "to": "gateDelete",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "gatePresets",
+      "on": "BACK",
+      "to": "channelGate",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "gateLoad",
+      "on": "BACK",
+      "to": "gatePresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "gateSave",
+      "on": "BACK",
+      "to": "gatePresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "gateDelete",
+      "on": "BACK",
+      "to": "gatePresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelCompressor",
+      "on": "GO_COMPPRESETS",
+      "to": "compPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelCompressor",
+      "on": "BACK",
+      "to": "inputCH12",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "compPresets",
+      "on": "GO_COMPLOAD",
+      "to": "compLoad",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "compPresets",
+      "on": "GO_COMPSAVE",
+      "to": "compSave",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "compPresets",
+      "on": "GO_COMPDELETE",
+      "to": "compDelete",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "compPresets",
+      "on": "BACK",
+      "to": "channelCompressor",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "compLoad",
+      "on": "BACK",
+      "to": "compPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "compSave",
+      "on": "BACK",
+      "to": "compPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "compDelete",
+      "on": "BACK",
+      "to": "compPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "ducking",
+      "on": "GO_DUCKINGSENSOR",
+      "to": "duckingSensor",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "ducking",
+      "on": "GO_DUCKINGTHRESHOLD",
+      "to": "duckingThreshold",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "ducking",
+      "on": "BACK",
+      "to": "mainMenu",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "duckingSensor",
+      "on": "BACK",
+      "to": "ducking",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "duckingThreshold",
+      "on": "BACK",
+      "to": "ducking",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "output",
+      "on": "GO_OUTPUTEQ",
+      "to": "outputEQ",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "output",
+      "on": "BACK",
+      "to": "mainMenu",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "outputEQ",
+      "on": "GO_OUTPUTBANDSELECT",
+      "to": "outputBandSelect",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "outputEQ",
+      "on": "GO_OUTPUTEQPRESETS",
+      "to": "outputEQPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "outputEQ",
+      "on": "BACK",
+      "to": "output",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "outputBandSelect",
+      "on": "GO_OUTPUTEQBAND",
+      "to": "outputEQBand",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "outputBandSelect",
+      "on": "BACK",
+      "to": "outputEQ",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "outputEQBand",
+      "on": "BACK",
+      "to": "outputBandSelect",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "outputEQPresets",
+      "on": "GO_OUTPUTEQLOAD",
+      "to": "outputEQLoad",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "outputEQPresets",
+      "on": "GO_OUTPUTEQSAVE",
+      "to": "outputEQSave",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "outputEQPresets",
+      "on": "GO_OUTPUTEQDELETE",
+      "to": "outputEQDelete",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "outputEQPresets",
+      "on": "BACK",
+      "to": "outputEQ",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "outputEQLoad",
+      "on": "BACK",
+      "to": "outputEQPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "outputEQSave",
+      "on": "BACK",
+      "to": "outputEQPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "outputEQDelete",
+      "on": "BACK",
+      "to": "outputEQPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "limiter",
+      "on": "GO_LIMITERPRESETS",
+      "to": "limiterPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "limiter",
+      "on": "BACK",
+      "to": "mainMenu",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "limiterPresets",
+      "on": "GO_LIMITERLOAD",
+      "to": "limiterLoad",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "limiterPresets",
+      "on": "GO_LIMITERSAVE",
+      "to": "limiterSave",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "limiterPresets",
+      "on": "GO_LIMITERDELETE",
+      "to": "limiterDelete",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "limiterPresets",
+      "on": "BACK",
+      "to": "limiter",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "limiterLoad",
+      "on": "BACK",
+      "to": "limiterPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "limiterSave",
+      "on": "BACK",
+      "to": "limiterPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "limiterDelete",
+      "on": "BACK",
+      "to": "limiterPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "mixout",
+      "on": "BACK",
+      "to": "mainMenu",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fx",
+      "on": "GO_FXRETURNS",
+      "to": "fxReturns",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fx",
+      "on": "GO_FXREVERB",
+      "to": "fxReverb",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fx",
+      "on": "GO_FXCHORUS",
+      "to": "fxChorus",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fx",
+      "on": "GO_FXDELAY",
+      "to": "fxDelay",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fx",
+      "on": "GO_FXSUBSYNTH",
+      "to": "fxSubsynth",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fx",
+      "on": "GO_FXECHO",
+      "to": "fxEcho",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fx",
+      "on": "BACK",
+      "to": "mainMenu",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxReturns",
+      "on": "BACK",
+      "to": "fx",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxReverb",
+      "on": "GO_FXREVERBPRESETS",
+      "to": "fxReverbPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxReverb",
+      "on": "BACK",
+      "to": "fx",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxChorus",
+      "on": "GO_FXCHORUSPRESETS",
+      "to": "fxChorusPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxChorus",
+      "on": "BACK",
+      "to": "fx",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxDelay",
+      "on": "GO_FXDELAYPRESETS",
+      "to": "fxDelayPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxDelay",
+      "on": "BACK",
+      "to": "fx",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxSubsynth",
+      "on": "BACK",
+      "to": "fx",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxEcho",
+      "on": "BACK",
+      "to": "fx",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxReverbPresets",
+      "on": "GO_FXREVERBLOAD",
+      "to": "fxReverbLoad",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxReverbPresets",
+      "on": "GO_FXREVERBSAVE",
+      "to": "fxReverbSave",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxReverbPresets",
+      "on": "GO_FXREVERBDELETE",
+      "to": "fxReverbDelete",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxReverbPresets",
+      "on": "BACK",
+      "to": "fxReverb",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxReverbLoad",
+      "on": "BACK",
+      "to": "fxReverbPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxReverbSave",
+      "on": "BACK",
+      "to": "fxReverbPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxReverbDelete",
+      "on": "BACK",
+      "to": "fxReverbPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxChorusPresets",
+      "on": "GO_FXCHORUSLOAD",
+      "to": "fxChorusLoad",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxChorusPresets",
+      "on": "GO_FXCHORUSSAVE",
+      "to": "fxChorusSave",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxChorusPresets",
+      "on": "GO_FXCHORUSDELETE",
+      "to": "fxChorusDelete",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxChorusPresets",
+      "on": "BACK",
+      "to": "fxChorus",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxChorusLoad",
+      "on": "BACK",
+      "to": "fxChorusPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxChorusSave",
+      "on": "BACK",
+      "to": "fxChorusPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxChorusDelete",
+      "on": "BACK",
+      "to": "fxChorusPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxDelayPresets",
+      "on": "GO_FXDELAYLOAD",
+      "to": "fxDelayLoad",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxDelayPresets",
+      "on": "GO_FXDELAYSAVE",
+      "to": "fxDelaySave",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxDelayPresets",
+      "on": "GO_FXDELAYDELETE",
+      "to": "fxDelayDelete",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxDelayPresets",
+      "on": "BACK",
+      "to": "fxDelay",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxDelayLoad",
+      "on": "BACK",
+      "to": "fxDelayPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxDelaySave",
+      "on": "BACK",
+      "to": "fxDelayPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxDelayDelete",
+      "on": "BACK",
+      "to": "fxDelayPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "settings",
+      "on": "GO_SETTINGSTWS",
+      "to": "settingsTWS",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "settings",
+      "on": "GO_SETTINGSWIRELESS",
+      "to": "settingsWireless",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "settings",
+      "on": "GO_SETTINGSNFC",
+      "to": "settingsNFC",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "settings",
+      "on": "GO_SETTINGSENERGY",
+      "to": "settingsEnergy",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "settings",
+      "on": "GO_SETTINGSSCREEN",
+      "to": "settingsScreen",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "settings",
+      "on": "GO_SETTINGSPBSOURCE",
+      "to": "settingsPbSource",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "settings",
+      "on": "BACK",
+      "to": "mainMenu",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "settingsTWS",
+      "on": "BACK",
+      "to": "settings",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "settingsNFC",
+      "on": "BACK",
+      "to": "settings",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "settingsEnergy",
+      "on": "BACK",
+      "to": "settings",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "settingsScreen",
+      "on": "GO_LOCK",
+      "to": "lock",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "settingsScreen",
+      "on": "BACK",
+      "to": "settings",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "settingsPbSource",
+      "on": "BACK",
+      "to": "settings",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "settingsWireless",
+      "on": "BACK",
+      "to": "settings",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "wirelessStatus1",
+      "on": "GO_SETTINGSWIRELESS",
+      "to": "settingsWireless",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "wirelessStatus1",
+      "on": "BACK",
+      "to": "settingsWireless",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "wirelessStatus2",
+      "on": "GO_SETTINGSWIRELESS",
+      "to": "settingsWireless",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "wirelessStatus2",
+      "on": "BACK",
+      "to": "settingsWireless",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "soundcheck",
+      "on": "BACK",
+      "to": "startup",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "soundcheckSum",
+      "on": "BACK",
+      "to": "startup",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "knobSnake",
+      "on": "BACK",
+      "to": "startup",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "mainMenu",
+      "on": "NAV_BACK",
+      "to": "startup",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelVolume",
+      "on": "NAV_BACK",
+      "to": "startup",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "input",
+      "on": "NAV_BACK",
+      "to": "mainMenu",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "inputCH12",
+      "on": "NAV_BACK",
+      "to": "input",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "inputCHOthers",
+      "on": "NAV_BACK",
+      "to": "input",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelEQ",
+      "on": "NAV_BACK",
+      "to": "inputCH12",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "eqTone",
+      "on": "NAV_BACK",
+      "to": "channelEQ",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "eqPEQ",
+      "on": "NAV_BACK",
+      "to": "channelEQ",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "peqBand",
+      "on": "NAV_BACK",
+      "to": "eqPEQ",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "eqHPF",
+      "on": "NAV_BACK",
+      "to": "channelEQ",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelEQPresets",
+      "on": "NAV_BACK",
+      "to": "channelEQ",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelEQLoad",
+      "on": "NAV_BACK",
+      "to": "channelEQPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelEQSave",
+      "on": "NAV_BACK",
+      "to": "channelEQPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelEQDelete",
+      "on": "NAV_BACK",
+      "to": "channelEQPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelFX",
+      "on": "NAV_BACK",
+      "to": "inputCH12",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelFXSub",
+      "on": "NAV_BACK",
+      "to": "channelFX",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelGate",
+      "on": "NAV_BACK",
+      "to": "inputCH12",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "gatePresets",
+      "on": "NAV_BACK",
+      "to": "channelGate",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "gateLoad",
+      "on": "NAV_BACK",
+      "to": "gatePresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "gateSave",
+      "on": "NAV_BACK",
+      "to": "gatePresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "gateDelete",
+      "on": "NAV_BACK",
+      "to": "gatePresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelCompressor",
+      "on": "NAV_BACK",
+      "to": "inputCH12",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "compPresets",
+      "on": "NAV_BACK",
+      "to": "channelCompressor",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "compLoad",
+      "on": "NAV_BACK",
+      "to": "compPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "compSave",
+      "on": "NAV_BACK",
+      "to": "compPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "compDelete",
+      "on": "NAV_BACK",
+      "to": "compPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "ducking",
+      "on": "NAV_BACK",
+      "to": "mainMenu",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "duckingSensor",
+      "on": "NAV_BACK",
+      "to": "ducking",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "duckingThreshold",
+      "on": "NAV_BACK",
+      "to": "ducking",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "output",
+      "on": "NAV_BACK",
+      "to": "mainMenu",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "outputEQ",
+      "on": "NAV_BACK",
+      "to": "output",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "outputBandSelect",
+      "on": "NAV_BACK",
+      "to": "outputEQ",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "outputEQBand",
+      "on": "NAV_BACK",
+      "to": "outputBandSelect",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "outputEQPresets",
+      "on": "NAV_BACK",
+      "to": "outputEQ",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "outputEQLoad",
+      "on": "NAV_BACK",
+      "to": "outputEQPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "outputEQSave",
+      "on": "NAV_BACK",
+      "to": "outputEQPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "outputEQDelete",
+      "on": "NAV_BACK",
+      "to": "outputEQPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "limiter",
+      "on": "NAV_BACK",
+      "to": "mainMenu",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "limiterPresets",
+      "on": "NAV_BACK",
+      "to": "limiter",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "limiterLoad",
+      "on": "NAV_BACK",
+      "to": "limiterPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "limiterSave",
+      "on": "NAV_BACK",
+      "to": "limiterPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "limiterDelete",
+      "on": "NAV_BACK",
+      "to": "limiterPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "mixout",
+      "on": "NAV_BACK",
+      "to": "mainMenu",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fx",
+      "on": "NAV_BACK",
+      "to": "mainMenu",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxReturns",
+      "on": "NAV_BACK",
+      "to": "fx",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxReverb",
+      "on": "NAV_BACK",
+      "to": "fx",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxChorus",
+      "on": "NAV_BACK",
+      "to": "fx",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxDelay",
+      "on": "NAV_BACK",
+      "to": "fx",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxSubsynth",
+      "on": "NAV_BACK",
+      "to": "fx",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxEcho",
+      "on": "NAV_BACK",
+      "to": "fx",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxReverbPresets",
+      "on": "NAV_BACK",
+      "to": "fxReverb",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxReverbLoad",
+      "on": "NAV_BACK",
+      "to": "fxReverbPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxReverbSave",
+      "on": "NAV_BACK",
+      "to": "fxReverbPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxReverbDelete",
+      "on": "NAV_BACK",
+      "to": "fxReverbPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxChorusPresets",
+      "on": "NAV_BACK",
+      "to": "fxChorus",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxChorusLoad",
+      "on": "NAV_BACK",
+      "to": "fxChorusPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxChorusSave",
+      "on": "NAV_BACK",
+      "to": "fxChorusPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxChorusDelete",
+      "on": "NAV_BACK",
+      "to": "fxChorusPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxDelayPresets",
+      "on": "NAV_BACK",
+      "to": "fxDelay",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxDelayLoad",
+      "on": "NAV_BACK",
+      "to": "fxDelayPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxDelaySave",
+      "on": "NAV_BACK",
+      "to": "fxDelayPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "fxDelayDelete",
+      "on": "NAV_BACK",
+      "to": "fxDelayPresets",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "settings",
+      "on": "NAV_BACK",
+      "to": "mainMenu",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "settingsTWS",
+      "on": "NAV_BACK",
+      "to": "settings",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "settingsNFC",
+      "on": "NAV_BACK",
+      "to": "settings",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "settingsEnergy",
+      "on": "NAV_BACK",
+      "to": "settings",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "settingsScreen",
+      "on": "NAV_BACK",
+      "to": "settings",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "settingsPbSource",
+      "on": "NAV_BACK",
+      "to": "settings",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "settingsWireless",
+      "on": "NAV_BACK",
+      "to": "settings",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "wirelessStatus1",
+      "on": "NAV_BACK",
+      "to": "settingsWireless",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "wirelessStatus2",
+      "on": "NAV_BACK",
+      "to": "settingsWireless",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "soundcheck",
+      "on": "NAV_BACK",
+      "to": "startup",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "soundcheckSum",
+      "on": "NAV_BACK",
+      "to": "startup",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "knobSnake",
+      "on": "NAV_BACK",
+      "to": "startup",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "startup",
+      "on": "PUSH",
+      "to": "mainMenu",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    },
+    {
+      "from": "channelVolume",
+      "on": "PUSH",
+      "to": "startup",
+      "policy": "DEL",
+      "src": "user",
+      "widget": ""
+    }
+  ],
+  "layout": {},
+  "layout_v": 2,
+  "demo": {
+    "simulation": false
+  }
+}

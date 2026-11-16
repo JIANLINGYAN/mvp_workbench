@@ -38,3 +38,7 @@ __pycache__/
 Thumbs.db
 .DS_Store
 *.tmp
+
+# ---- EEZ Studio / MVP build side-car written next to the design ----
+*.eez-project-build
+mcp-result.json

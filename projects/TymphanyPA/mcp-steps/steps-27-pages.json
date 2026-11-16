@@ -1,0 +1,1185 @@
+[
+ {
+  "tool": "create_page",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "name": "settingsWireless",
+   "bg_color": "#202830"
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "settingsWireless",
+   "type": "obj",
+   "id": "frame",
+   "x": 6,
+   "y": 36,
+   "w": 146,
+   "h": 22,
+   "styles": {
+    "bg_opa": 0,
+    "border_width": 2,
+    "border_color": "#ADD1EC",
+    "radius": 0,
+    "pad_all": 0,
+    "border_side": "FULL"
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "settingsWireless",
+   "type": "label",
+   "id": "r0_l",
+   "x": 10,
+   "y": 39,
+   "w": 100,
+   "h": 16,
+   "text": "Wireless: ",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "settingsWireless",
+   "type": "label",
+   "id": "r0_v",
+   "x": 110,
+   "y": 39,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "settingsWireless",
+   "type": "label",
+   "id": "r1_l",
+   "x": 10,
+   "y": 61,
+   "w": 100,
+   "h": 16,
+   "text": "Wireless 1",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "settingsWireless",
+   "type": "label",
+   "id": "r1_v",
+   "x": 110,
+   "y": 61,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "settingsWireless",
+   "type": "label",
+   "id": "r2_l",
+   "x": 10,
+   "y": 83,
+   "w": 100,
+   "h": 16,
+   "text": "Wireless 2",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "settingsWireless",
+   "type": "label",
+   "id": "r2_v",
+   "x": 110,
+   "y": 83,
+   "w": 40,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "settingsWireless",
+   "type": "label",
+   "id": "n_sup",
+   "x": 8,
+   "y": 20,
+   "w": 80,
+   "h": 14,
+   "text": "Settings",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "settingsWireless",
+   "type": "label",
+   "id": "n_sub",
+   "x": 74,
+   "y": 20,
+   "w": 78,
+   "h": 14,
+   "text": "Wireless Devices",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "settingsWireless",
+   "type": "label",
+   "id": "hint",
+   "x": 0,
+   "y": 128,
+   "w": 160,
+   "h": 12,
+   "text": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+   "styles": {
+    "text_font": "MONTSERRAT_8",
+    "text_color": "#9aa6b6",
+    "text_align": "CENTER",
+    "pad_all": 0,
+    "bg_color": "#16191f",
+    "bg_opa": 255
+   }
+  }
+ },
+ {
+  "tool": "create_page",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "name": "wirelessStatus1",
+   "bg_color": "#202830"
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus1",
+   "type": "obj",
+   "id": "frame",
+   "x": 6,
+   "y": 36,
+   "w": 146,
+   "h": 22,
+   "styles": {
+    "bg_opa": 0,
+    "border_width": 2,
+    "border_color": "#ADD1EC",
+    "radius": 0,
+    "pad_all": 0,
+    "border_side": "FULL"
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus1",
+   "type": "label",
+   "id": "r0_l",
+   "x": 10,
+   "y": 39,
+   "w": 100,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus1",
+   "type": "label",
+   "id": "r0_v",
+   "x": 110,
+   "y": 39,
+   "w": 40,
+   "h": 16,
+   "text": "UNPAIR",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus1",
+   "type": "label",
+   "id": "r1_l",
+   "x": 10,
+   "y": 61,
+   "w": 100,
+   "h": 16,
+   "text": "NAME",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus1",
+   "type": "label",
+   "id": "r1_v",
+   "x": 110,
+   "y": 61,
+   "w": 40,
+   "h": 16,
+   "text": "—",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus1",
+   "type": "label",
+   "id": "r2_l",
+   "x": 10,
+   "y": 83,
+   "w": 100,
+   "h": 16,
+   "text": "Battery lvl",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus1",
+   "type": "label",
+   "id": "r2_v",
+   "x": 110,
+   "y": 83,
+   "w": 40,
+   "h": 16,
+   "text": "—",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus1",
+   "type": "label",
+   "id": "r3_l",
+   "x": 10,
+   "y": 105,
+   "w": 100,
+   "h": 16,
+   "text": "Tx Version",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus1",
+   "type": "label",
+   "id": "r3_v",
+   "x": 110,
+   "y": 105,
+   "w": 40,
+   "h": 16,
+   "text": "—",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus1",
+   "type": "label",
+   "id": "r4_l",
+   "x": 10,
+   "y": 127,
+   "w": 100,
+   "h": 16,
+   "text": "Signal strength",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus1",
+   "type": "label",
+   "id": "r4_v",
+   "x": 110,
+   "y": 127,
+   "w": 40,
+   "h": 16,
+   "text": "—",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus1",
+   "type": "label",
+   "id": "n_sup",
+   "x": 8,
+   "y": 20,
+   "w": 80,
+   "h": 14,
+   "text": "Wireless",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus1",
+   "type": "label",
+   "id": "n_sub",
+   "x": 74,
+   "y": 20,
+   "w": 78,
+   "h": 14,
+   "text": "W1",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus1",
+   "type": "label",
+   "id": "hint",
+   "x": 0,
+   "y": 128,
+   "w": 160,
+   "h": 12,
+   "text": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+   "styles": {
+    "text_font": "MONTSERRAT_8",
+    "text_color": "#9aa6b6",
+    "text_align": "CENTER",
+    "pad_all": 0,
+    "bg_color": "#16191f",
+    "bg_opa": 255
+   }
+  }
+ },
+ {
+  "tool": "create_page",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "name": "wirelessStatus2",
+   "bg_color": "#202830"
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus2",
+   "type": "obj",
+   "id": "frame",
+   "x": 6,
+   "y": 36,
+   "w": 146,
+   "h": 22,
+   "styles": {
+    "bg_opa": 0,
+    "border_width": 2,
+    "border_color": "#ADD1EC",
+    "radius": 0,
+    "pad_all": 0,
+    "border_side": "FULL"
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus2",
+   "type": "label",
+   "id": "r0_l",
+   "x": 10,
+   "y": 39,
+   "w": 100,
+   "h": 16,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus2",
+   "type": "label",
+   "id": "r0_v",
+   "x": 110,
+   "y": 39,
+   "w": 40,
+   "h": 16,
+   "text": "UNPAIR",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus2",
+   "type": "label",
+   "id": "r1_l",
+   "x": 10,
+   "y": 61,
+   "w": 100,
+   "h": 16,
+   "text": "NAME",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus2",
+   "type": "label",
+   "id": "r1_v",
+   "x": 110,
+   "y": 61,
+   "w": 40,
+   "h": 16,
+   "text": "—",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus2",
+   "type": "label",
+   "id": "r2_l",
+   "x": 10,
+   "y": 83,
+   "w": 100,
+   "h": 16,
+   "text": "Battery lvl",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus2",
+   "type": "label",
+   "id": "r2_v",
+   "x": 110,
+   "y": 83,
+   "w": 40,
+   "h": 16,
+   "text": "—",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus2",
+   "type": "label",
+   "id": "r3_l",
+   "x": 10,
+   "y": 105,
+   "w": 100,
+   "h": 16,
+   "text": "Tx Version",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus2",
+   "type": "label",
+   "id": "r3_v",
+   "x": 110,
+   "y": 105,
+   "w": 40,
+   "h": 16,
+   "text": "—",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus2",
+   "type": "label",
+   "id": "r4_l",
+   "x": 10,
+   "y": 127,
+   "w": 100,
+   "h": 16,
+   "text": "Signal strength",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus2",
+   "type": "label",
+   "id": "r4_v",
+   "x": 110,
+   "y": 127,
+   "w": 40,
+   "h": 16,
+   "text": "—",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus2",
+   "type": "label",
+   "id": "n_sup",
+   "x": 8,
+   "y": 20,
+   "w": 80,
+   "h": 14,
+   "text": "Wireless",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus2",
+   "type": "label",
+   "id": "n_sub",
+   "x": 74,
+   "y": 20,
+   "w": 78,
+   "h": 14,
+   "text": "W2",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "wirelessStatus2",
+   "type": "label",
+   "id": "hint",
+   "x": 0,
+   "y": 128,
+   "w": 160,
+   "h": 12,
+   "text": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+   "styles": {
+    "text_font": "MONTSERRAT_8",
+    "text_color": "#9aa6b6",
+    "text_align": "CENTER",
+    "pad_all": 0,
+    "bg_color": "#16191f",
+    "bg_opa": 255
+   }
+  }
+ },
+ {
+  "tool": "create_page",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "name": "soundcheck",
+   "bg_color": "#202830"
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "soundcheck",
+   "type": "label",
+   "id": "sc_title",
+   "x": 8,
+   "y": 20,
+   "w": 144,
+   "h": 16,
+   "text": "SOUNDCHECK Channel 1",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "soundcheck",
+   "type": "label",
+   "id": "sc_db",
+   "x": 10,
+   "y": 48,
+   "w": 140,
+   "h": 28,
+   "text": "-18 dB",
+   "styles": {
+    "text_font": "MONTSERRAT_16",
+    "text_color": "#ffffff",
+    "text_align": "CENTER",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "soundcheck",
+   "type": "label",
+   "id": "sc_sub",
+   "x": 8,
+   "y": 84,
+   "w": 144,
+   "h": 32,
+   "text": "Channel 1   G:0dB",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "CENTER",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "soundcheck",
+   "type": "label",
+   "id": "n_sup",
+   "x": 8,
+   "y": 20,
+   "w": 80,
+   "h": 14,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "soundcheck",
+   "type": "label",
+   "id": "n_sub",
+   "x": 74,
+   "y": 20,
+   "w": 78,
+   "h": 14,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "soundcheck",
+   "type": "label",
+   "id": "hint",
+   "x": 0,
+   "y": 128,
+   "w": 160,
+   "h": 12,
+   "text": "ROTATE: LEVEL   ENTER: SUMMARY   ESC: STARTUP",
+   "styles": {
+    "text_font": "MONTSERRAT_8",
+    "text_color": "#9aa6b6",
+    "text_align": "CENTER",
+    "pad_all": 0,
+    "bg_color": "#16191f",
+    "bg_opa": 255
+   }
+  }
+ },
+ {
+  "tool": "create_page",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "name": "soundcheckSum",
+   "bg_color": "#202830"
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "soundcheckSum",
+   "type": "label",
+   "id": "sc_title",
+   "x": 8,
+   "y": 20,
+   "w": 144,
+   "h": 16,
+   "text": "CH1 Summary",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "soundcheckSum",
+   "type": "label",
+   "id": "sum0",
+   "x": 10,
+   "y": 36,
+   "w": 140,
+   "h": 22,
+   "text": "Gain 0 dB",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "soundcheckSum",
+   "type": "label",
+   "id": "sum1",
+   "x": 10,
+   "y": 58,
+   "w": 140,
+   "h": 22,
+   "text": "DSP level 0 dB",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "soundcheckSum",
+   "type": "label",
+   "id": "sum2",
+   "x": 10,
+   "y": 80,
+   "w": 140,
+   "h": 22,
+   "text": "Phantom power OFF",
+   "styles": {
+    "text_font": "MONTSERRAT_14",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "soundcheckSum",
+   "type": "label",
+   "id": "n_sup",
+   "x": 8,
+   "y": 20,
+   "w": 80,
+   "h": 14,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "soundcheckSum",
+   "type": "label",
+   "id": "n_sub",
+   "x": 74,
+   "y": 20,
+   "w": 78,
+   "h": 14,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "soundcheckSum",
+   "type": "label",
+   "id": "hint",
+   "x": 0,
+   "y": 128,
+   "w": 160,
+   "h": 12,
+   "text": "ENTER / ESC: STARTUP",
+   "styles": {
+    "text_font": "MONTSERRAT_8",
+    "text_color": "#9aa6b6",
+    "text_align": "CENTER",
+    "pad_all": 0,
+    "bg_color": "#16191f",
+    "bg_opa": 255
+   }
+  }
+ },
+ {
+  "tool": "create_page",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "name": "knobSnake",
+   "bg_color": "#202830"
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "knobSnake",
+   "type": "label",
+   "id": "snake",
+   "x": 0,
+   "y": 40,
+   "w": 160,
+   "h": 24,
+   "text": "SNAKE",
+   "styles": {
+    "text_font": "MONTSERRAT_16",
+    "text_color": "#ffffff",
+    "text_align": "CENTER",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "knobSnake",
+   "type": "label",
+   "id": "snake_hud",
+   "x": 0,
+   "y": 100,
+   "w": 160,
+   "h": 14,
+   "text": "SNAKE 0   BEST 0",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "CENTER",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "knobSnake",
+   "type": "label",
+   "id": "n_sup",
+   "x": 8,
+   "y": 20,
+   "w": 80,
+   "h": 14,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "LEFT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "knobSnake",
+   "type": "label",
+   "id": "n_sub",
+   "x": 74,
+   "y": 20,
+   "w": 78,
+   "h": 14,
+   "text": "",
+   "styles": {
+    "text_font": "MONTSERRAT_12",
+    "text_color": "#ffffff",
+    "text_align": "RIGHT",
+    "pad_all": 0
+   }
+  }
+ },
+ {
+  "tool": "create_widget",
+  "args": {
+   "path": "D:\\work\\AI_LVGL_TEST\\AIDOGUI_MVP_Workbench\\projects\\TymphanyPA\\TymphanyPA.eez-project",
+   "page": "knobSnake",
+   "type": "label",
+   "id": "hint",
+   "x": 0,
+   "y": 128,
+   "w": 160,
+   "h": 12,
+   "text": "ROTATE: STEER   ENTER: START   ESC: EXIT",
+   "styles": {
+    "text_font": "MONTSERRAT_8",
+    "text_color": "#9aa6b6",
+    "text_align": "CENTER",
+    "pad_all": 0,
+    "bg_color": "#16191f",
+    "bg_opa": 255
+   }
+  }
+ }
+]

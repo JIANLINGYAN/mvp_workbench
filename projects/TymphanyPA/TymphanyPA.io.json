@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "id": "TymphanyPA",
+  "description": "Tymphany PA / mixer LCD 160x128 - replica of the reference HTML demo",
+  "panel": {
+    "width": 160,
+    "height": 140,
+    "theme": "dark"
+  },
+  "inputs": [
+    {
+      "id": "back",
+      "label": "BACK",
+      "kind": "key",
+      "mapsTo": {
+        "kind": "cmd",
+        "name": "BACK"
+      },
+      "panel": {
+        "x": 6,
+        "y": 96,
+        "w": 60,
+        "h": 26
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "id": "focus",
+      "label": "FOCUS",
+      "valueType": "int",
+      "mapsTo": {
+        "kind": "var",
+        "name": "focus"
+      },
+      "panel": {
+        "x": 6,
+        "y": 6,
+        "w": 46,
+        "h": 22
+      }
+    },
+    {
+      "id": "popup",
+      "label": "POPUP",
+      "valueType": "int",
+      "mapsTo": {
+        "kind": "var",
+        "name": "popup"
+      },
+      "panel": {
+        "x": 58,
+        "y": 6,
+        "w": 46,
+        "h": 22
+      }
+    },
+    {
+      "id": "master_db",
+      "label": "MASTER dB",
+      "valueType": "int",
+      "mapsTo": {
+        "kind": "var",
+        "name": "master_db"
+      },
+      "panel": {
+        "x": 110,
+        "y": 6,
+        "w": 44,
+        "h": 22
+      }
+    }
+  ],
+  "devices": [
+    {
+      "id": "ch1",
+      "kind": "encoder",
+      "label": "CH 1",
+      "events": [
+        {
+          "id": "cw",
+          "command": "UP"
+        },
+        {
+          "id": "ccw",
+          "command": "DOWN"
+        },
+        {
+          "id": "press",
+          "command": "PUSH"
+        }
+      ],
+      "panel": {
+        "x": 6,
+        "y": 36,
+        "w": 46,
+        "h": 34
+      }
+    },
+    {
+      "id": "ch2",
+      "kind": "encoder",
+      "label": "CH 2",
+      "events": [
+        {
+          "id": "cw",
+          "command": "UP"
+        },
+        {
+          "id": "ccw",
+          "command": "DOWN"
+        },
+        {
+          "id": "press",
+          "command": "PUSH"
+        }
+      ],
+      "panel": {
+        "x": 58,
+        "y": 36,
+        "w": 46,
+        "h": 34
+      }
+    },
+    {
+      "id": "ch3",
+      "kind": "encoder",
+      "label": "CH 3",
+      "events": [
+        {
+          "id": "cw",
+          "command": "UP"
+        },
+        {
+          "id": "ccw",
+          "command": "DOWN"
+        },
+        {
+          "id": "press",
+          "command": "PUSH"
+        }
+      ],
+      "panel": {
+        "x": 110,
+        "y": 36,
+        "w": 46,
+        "h": 34
+      }
+    },
+    {
+      "id": "master",
+      "kind": "encoder",
+      "label": "MASTER",
+      "events": [
+        {
+          "id": "cw",
+          "command": "UP"
+        },
+        {
+          "id": "ccw",
+          "command": "DOWN"
+        },
+        {
+          "id": "press",
+          "command": "PUSH"
+        }
+      ],
+      "panel": {
+        "x": 6,
+        "y": 72,
+        "w": 46,
+        "h": 34
+      }
+    },
+    {
+      "id": "backbtn",
+      "kind": "button",
+      "label": "BACK",
+      "events": [
+        {
+          "id": "press",
+          "command": "BACK"
+        }
+      ],
+      "panel": {
+        "x": 58,
+        "y": 72,
+        "w": 46,
+        "h": 34
+      }
+    }
+  ],
+  "demo": {
+    "simulation": false
+  }
+}

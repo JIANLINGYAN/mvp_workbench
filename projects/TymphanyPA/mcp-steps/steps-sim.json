@@ -1,0 +1,60 @@
+[
+  { "tool": "sim_start", "args": { "name": "TymphanyPA", "build": false } },
+  { "tool": "sim_send", "args": { "line": "STATE?", "waitMs": 400 } },
+  { "tool": "capture_screenshot", "args": { "out": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/shots/01_startup.png" } },
+
+  { "tool": "sim_send", "args": { "line": "CMD DOWN", "waitMs": 200 } },
+  { "tool": "sim_send", "args": { "line": "CMD DOWN", "waitMs": 200 } },
+  { "tool": "sim_send", "args": { "line": "CMD DOWN", "waitMs": 200 } },
+  { "tool": "sim_send", "args": { "line": "STATE?", "waitMs": 300 } },
+  { "tool": "capture_screenshot", "args": { "out": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/shots/02_startup_volume.png" } },
+
+  { "tool": "sim_send", "args": { "line": "CMD PUSH", "waitMs": 600 } },
+  { "tool": "capture_screenshot", "args": { "out": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/shots/03_mainMenu.png" } },
+
+  { "tool": "sim_send", "args": { "line": "CMD DOWN", "waitMs": 200 } },
+  { "tool": "sim_send", "args": { "line": "CMD DOWN", "waitMs": 200 } },
+  { "tool": "sim_send", "args": { "line": "CMD DOWN", "waitMs": 200 } },
+  { "tool": "capture_screenshot", "args": { "out": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/shots/04_mainMenu_focus3.png" } },
+
+  { "tool": "sim_send", "args": { "line": "CMD UP", "waitMs": 200 } },
+  { "tool": "sim_send", "args": { "line": "CMD UP", "waitMs": 200 } },
+  { "tool": "sim_send", "args": { "line": "CMD UP", "waitMs": 200 } },
+  { "tool": "sim_send", "args": { "line": "CMD PUSH", "waitMs": 600 } },
+  { "tool": "capture_screenshot", "args": { "out": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/shots/05_input.png" } },
+
+  { "tool": "sim_send", "args": { "line": "CMD PUSH", "waitMs": 600 } },
+  { "tool": "capture_screenshot", "args": { "out": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/shots/06_inputCH12.png" } },
+
+  { "tool": "sim_send", "args": { "line": "CMD DOWN", "waitMs": 200 } },
+  { "tool": "sim_send", "args": { "line": "CMD DOWN", "waitMs": 200 } },
+  { "tool": "sim_send", "args": { "line": "CMD DOWN", "waitMs": 200 } },
+  { "tool": "sim_send", "args": { "line": "CMD DOWN", "waitMs": 200 } },
+  { "tool": "sim_send", "args": { "line": "STATE?", "waitMs": 300 } },
+  { "tool": "capture_screenshot", "args": { "out": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/shots/07_inputCH12_focusEQ.png" } },
+
+  { "tool": "sim_send", "args": { "line": "CMD PUSH", "waitMs": 600 } },
+  { "tool": "capture_screenshot", "args": { "out": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/shots/08_channelEQ.png" } },
+
+  { "tool": "sim_send", "args": { "line": "CMD DOWN", "waitMs": 200 } },
+  { "tool": "sim_send", "args": { "line": "CMD DOWN", "waitMs": 200 } },
+  { "tool": "sim_send", "args": { "line": "CMD DOWN", "waitMs": 200 } },
+  { "tool": "sim_send", "args": { "line": "CMD DOWN", "waitMs": 200 } },
+  { "tool": "sim_send", "args": { "line": "CMD PUSH", "waitMs": 600 } },
+  { "tool": "sim_send", "args": { "line": "STATE?", "waitMs": 300 } },
+  { "tool": "capture_screenshot", "args": { "out": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/shots/09_popup.png" } },
+
+  { "tool": "sim_send", "args": { "line": "CMD PUSH", "waitMs": 400 } },
+  { "tool": "sim_send", "args": { "line": "STATE?", "waitMs": 300 } },
+  { "tool": "capture_screenshot", "args": { "out": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/shots/10_popup_closed.png" } },
+
+  { "tool": "sim_send", "args": { "line": "CMD BACK", "waitMs": 500 } },
+  { "tool": "capture_screenshot", "args": { "out": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/shots/11_back_inputCH12.png" } },
+  { "tool": "sim_send", "args": { "line": "CMD BACK", "waitMs": 500 } },
+  { "tool": "sim_send", "args": { "line": "CMD BACK", "waitMs": 500 } },
+  { "tool": "sim_send", "args": { "line": "CMD BACK", "waitMs": 500 } },
+  { "tool": "sim_send", "args": { "line": "STATE?", "waitMs": 400 } },
+  { "tool": "capture_screenshot", "args": { "out": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/shots/12_back_startup.png" } },
+  { "tool": "sim_log", "args": { "since": 0 } },
+  { "tool": "sim_stop", "args": {} }
+]

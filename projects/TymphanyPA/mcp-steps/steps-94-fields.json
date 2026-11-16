@@ -1,0 +1,317 @@
+[
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_inputCH12_2",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_inputCH12_3",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adjust_channelEQ",
+   "ctype": "int",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_channelEQ_0",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_channelFXSub_0",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_channelGate_0",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_channelCompressor_0",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_ducking_0",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adjust_duckingSensor",
+   "ctype": "int",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_duckingSensor_0",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_duckingSensor_1",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_duckingSensor_2",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_duckingSensor_3",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_duckingSensor_4",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adjust_output",
+   "ctype": "int",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_output_1",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adjust_outputEQ",
+   "ctype": "int",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_outputEQ_0",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_limiter_0",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_limiter_6",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_mixout_0",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_fx_0",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_fxReverb_0",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_fxChorus_0",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_fxDelay_0",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_fxSubsynth_0",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_fxEcho_0",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adjust_settings",
+   "ctype": "int",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_settings_9",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_settings_10",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adjust_settingsNFC",
+   "ctype": "int",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_settingsNFC_0",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_settingsNFC_1",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_settingsNFC_2",
+   "ctype": "bool",
+   "init": 0
+  }
+ },
+ {
+  "tool": "expose_model_field",
+  "args": {
+   "path": "D:/work/AI_LVGL_TEST/AIDOGUI_MVP_Workbench/projects/TymphanyPA/TymphanyPA.eez-project",
+   "field": "adj_settingsEnergy_0",
+   "ctype": "bool",
+   "init": 0
+  }
+ }
+]
