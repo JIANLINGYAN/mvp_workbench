@@ -240,3 +240,15 @@ KnobDash/
   shots/                 仿真截图
   mcp-steps/             MCP 步骤与结果（可重放）
 ```
+
+## 演示逻辑开关
+
+本工程自带一段台架演示代码（车速漂移、本地时钟、软件调光），让 UI 在桌面上动起来。
+接真实产品时用不上它，所以有一个开关：
+
+- 虚拟 IO 控制台工具栏的「演示逻辑」勾选 +「应用并重编译」；
+- 或 MCP set_demo_mode { simulation: false } 后重新 export_mvp / uild；
+- 或直接改 KnobDash.io.json 的 demo.simulation。
+
+关掉后生成代码里 MVP_DEMO_SIMULATION 为 0，演示函数被宏裁掉，
+UI 只接受外部 CMD / SET，由板子或上位机完全接管。

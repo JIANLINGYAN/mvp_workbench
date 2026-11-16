@@ -217,5 +217,8 @@
     }
   ],
   "layout": {},
-  "layout_v": 2
+  "layout_v": 2,
+  "demo": {
+    "simulation": true
+  }
 }

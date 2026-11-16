@@ -145,6 +145,26 @@ MCP 的 `add_navigation` / `export_mvp` / `bind_widget_event` 已按上述规则
 `useStyle` 引用与非法的 InputAction 触发节点。
 
 
+### 4.4 演示逻辑开关（上位机可切换）
+
+示例工程自带一段**台架演示代码**（车速漂移、本地时钟、软件调光），目的是让 UI 在桌面上动起来。
+接真实产品时这些必须让位于外部信号，所以它有一个开关：
+
+| 开关 | 效果 |
+|---|---|
+| demo.simulation = true（默认） | 编译进演示逻辑，UI 自己会动 |
+| demo.simulation = false | 演示逻辑被裁掉，只接受外部赋值（板子 / IO 控制台驱动） |
+
+三个入口操作同一个开关：
+
+- **虚拟 IO 控制台**：工具栏「演示逻辑」勾选框 +「应用并重编译」——写契约后自动重新导出、编译、重启仿真；
+- **MCP**：set_demo_mode { path, simulation }，随后 export_mvp + uild；
+- **契约文件**：<工程>.io.json 的 demo.simulation。
+
+链路：demo.simulation → project.json 的 demo → 生成的 mvp_config.h 里的
+MVP_DEMO_SIMULATION 宏 → user/app_view_hooks.c 用它包裹演示函数。
+关掉后二进制约小 2KB，且 UI 不再自己变化，全部由外部 CMD / SET 驱动。
+
 ## 5. 真实能力边界（避免误判为 bug）
 
 | 能力 | 状态 |

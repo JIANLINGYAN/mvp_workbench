@@ -38,10 +38,15 @@
 #include "ui.h"
 
 /* Demo switch: 1 = bench animation, 0 = product build (no simulation,
- * no wall clock, no software dimming). */
-#ifndef MVP_KNOBDASH_DEMO
-#  define MVP_KNOBDASH_DEMO 1
+ * no wall clock, no software dimming).
+ *
+ * The value comes from the generated mvp_config.h, which the IO console can
+ * flip (io.json -> demo.simulation) and then rebuild the project. */
+#include "mvp_config.h"
+#ifndef MVP_DEMO_SIMULATION
+#  define MVP_DEMO_SIMULATION 1
 #endif
+#define MVP_KNOBDASH_DEMO MVP_DEMO_SIMULATION
 
 #if MVP_KNOBDASH_DEMO
 #  include <math.h>

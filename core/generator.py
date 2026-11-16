@@ -331,6 +331,8 @@ class Generator:
             "DISPLAY_BIND_TABLE": self._config_display_bind_table(),
             "SCREEN_TABLE": self._config_screen_table(),
             "FLOW_TABLE": self._config_flow_table(),
+            # Bench simulation on/off (the IO console can flip it and rebuild).
+            "DEMO_SIMULATION": "1" if getattr(self.ir.demo, "simulation", True) else "0",
         }
 
     def _has_menus(self) -> bool:

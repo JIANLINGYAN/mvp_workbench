@@ -159,7 +159,22 @@
       "id": "knob",
       "kind": "encoder",
       "label": "Rotary knob"
+    },
+    {
+      "id": "speed_slider",
+      "kind": "slider",
+      "label": "车速 (外部)",
+      "description": "演示逻辑关闭时由上位机直接驱动 speed 字段",
+      "field": "speed",
+      "range": [
+        0,
+        180
+      ],
+      "events": []
     }
   ],
-  "scenarios": []
+  "scenarios": [],
+  "demo": {
+    "simulation": true
+  }
 }

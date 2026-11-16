@@ -31,6 +31,20 @@ extern "C" {
  *    animations beyond what mvp_tick reserves.
  */
 
+/* ---- Demo code switch --------------------------------------------------
+ * The example ships bench animation (a drifting speed, a wall clock, a
+ * software dimmer) so the ui moves on the desk. On a real device those parts
+ * are replaced by the product's own signals, so the upper computer (the IO
+ * console) can turn them off and rebuild: the project then runs only on
+ * externally supplied values.
+ *
+ * MVP_DEMO_SIMULATION 1 = the bench simulation is compiled in
+ *                    0 = only externally supplied values (rebuild required)
+ * ---------------------------------------------------------------------- */
+#ifndef MVP_DEMO_SIMULATION
+#define MVP_DEMO_SIMULATION ${DEMO_SIMULATION}
+#endif
+
 /* ---- Commands (human label + enum) ------------------------------------ */
 ${CMD_LABELS}
 

@@ -52,6 +52,29 @@ def normalize_widget_class(raw: str) -> str:
 
 
 @dataclass
+class DemoInfo:
+    """Which parts of the example are demo code.
+
+    A generated MVP ships the bench animation (a drifting speed, a wall
+    clock, a software dimmer) so the example moves. On a real device those
+    parts are replaced by the product's own signals, so the upper computer
+    (the IO console) can switch them off and rebuild - the project then runs
+    purely on externally supplied values.
+    """
+
+    simulation: bool = True
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"simulation": bool(self.simulation)}
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any] | None) -> DemoInfo:
+        if not isinstance(d, dict):
+            return cls()
+        return cls(simulation=bool(d.get("simulation", True)))
+
+
+@dataclass
 class SourceInfo:
     tool: str = "aidogui"
     path: str = ""
@@ -509,6 +532,7 @@ class IRProject:
     outputs: list[OutputSpec] = field(default_factory=list)
     layout: dict[str, list[float]] = field(default_factory=dict)
     notes: str = ""
+    demo: DemoInfo = field(default_factory=DemoInfo)
     ir_version: int = IR_VERSION
 
     # -- persistence -------------------------------------------------------
@@ -529,6 +553,7 @@ class IRProject:
             "inputs": [i.to_dict() for i in self.inputs],
             "outputs": [o.to_dict() for o in self.outputs],
             "layout": {k: list(v) for k, v in self.layout.items()},
+            "demo": self.demo.to_dict(),
             "notes": self.notes,
         }
 
@@ -552,6 +577,7 @@ class IRProject:
             inputs=[InputSpec.from_dict(i) for i in d.get("inputs", [])],
             outputs=[OutputSpec.from_dict(o) for o in d.get("outputs", [])],
             layout={k: list(v) for k, v in d.get("layout", {}).items()},
+            demo=DemoInfo.from_dict(d.get("demo")),
             notes=d.get("notes", ""),
         )
 
@@ -777,6 +803,10 @@ class IRProject:
             ],
             "layout": {k: list(v) for k, v in self.layout.items()},
             "layout_v": 2,
+            # Which parts of the example are demo code (see DemoInfo). The IO
+            # console can flip this and rebuild: the project then runs only on
+            # externally supplied values.
+            "demo": self.demo.to_dict(),
         }
 
 
