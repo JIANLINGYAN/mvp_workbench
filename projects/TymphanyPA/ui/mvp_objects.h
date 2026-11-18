@@ -14,7 +14,7 @@ typedef struct {
     lv_obj_t * vol_label;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * arc_knob;
 } mvp_startup_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -35,14 +35,22 @@ typedef struct {
     lv_obj_t * r6_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * r0_a;
+    lv_obj_t * r1_a;
+    lv_obj_t * r2_a;
+    lv_obj_t * r3_a;
+    lv_obj_t * r4_a;
+    lv_obj_t * r5_a;
+    lv_obj_t * r6_a;
 } mvp_mainMenu_objects_t;
 typedef struct {
     lv_obj_t * root;
-    lv_obj_t * lock_hint;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * lock_icon;
+    lv_obj_t * lock_hint0;
+    lv_obj_t * lock_hint1;
+    lv_obj_t * lock_hint2;
 } mvp_lock_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -51,7 +59,7 @@ typedef struct {
     lv_obj_t * vol_label;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * arc_knob;
 } mvp_channelVolume_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -70,7 +78,13 @@ typedef struct {
     lv_obj_t * r5_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r0_a;
+    lv_obj_t * r1_a;
+    lv_obj_t * r2_a;
+    lv_obj_t * r3_a;
+    lv_obj_t * r4_a;
+    lv_obj_t * r5_a;
 } mvp_input_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -93,7 +107,11 @@ typedef struct {
     lv_obj_t * r7_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r4_a;
+    lv_obj_t * r5_a;
+    lv_obj_t * r6_a;
+    lv_obj_t * r7_a;
 } mvp_inputCH12_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -110,7 +128,11 @@ typedef struct {
     lv_obj_t * r4_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r1_a;
+    lv_obj_t * r2_a;
+    lv_obj_t * r3_a;
+    lv_obj_t * r4_a;
 } mvp_inputCHOthers_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -129,7 +151,12 @@ typedef struct {
     lv_obj_t * r5_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r1_a;
+    lv_obj_t * r2_a;
+    lv_obj_t * r3_a;
+    lv_obj_t * r4_a;
+    lv_obj_t * r5_a;
 } mvp_channelEQ_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -142,7 +169,7 @@ typedef struct {
     lv_obj_t * r2_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_eqTone_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -157,7 +184,11 @@ typedef struct {
     lv_obj_t * r3_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r0_a;
+    lv_obj_t * r1_a;
+    lv_obj_t * r2_a;
+    lv_obj_t * r3_a;
 } mvp_eqPEQ_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -170,7 +201,7 @@ typedef struct {
     lv_obj_t * r2_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_peqBand_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -181,7 +212,7 @@ typedef struct {
     lv_obj_t * r1_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_eqHPF_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -194,7 +225,10 @@ typedef struct {
     lv_obj_t * r2_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r0_a;
+    lv_obj_t * r1_a;
+    lv_obj_t * r2_a;
 } mvp_channelEQPresets_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -221,7 +255,7 @@ typedef struct {
     lv_obj_t * r9_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_channelEQLoad_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -236,7 +270,7 @@ typedef struct {
     lv_obj_t * r3_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_channelEQSave_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -251,7 +285,7 @@ typedef struct {
     lv_obj_t * r3_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_channelEQDelete_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -268,7 +302,12 @@ typedef struct {
     lv_obj_t * r4_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r0_a;
+    lv_obj_t * r1_a;
+    lv_obj_t * r2_a;
+    lv_obj_t * r3_a;
+    lv_obj_t * r4_a;
 } mvp_channelFX_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -279,7 +318,7 @@ typedef struct {
     lv_obj_t * r1_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_channelFXSub_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -302,7 +341,9 @@ typedef struct {
     lv_obj_t * r7_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r6_a;
+    lv_obj_t * r7_a;
 } mvp_channelGate_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -315,7 +356,10 @@ typedef struct {
     lv_obj_t * r2_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r0_a;
+    lv_obj_t * r1_a;
+    lv_obj_t * r2_a;
 } mvp_gatePresets_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -342,7 +386,7 @@ typedef struct {
     lv_obj_t * r9_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_gateLoad_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -357,7 +401,7 @@ typedef struct {
     lv_obj_t * r3_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_gateSave_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -372,7 +416,7 @@ typedef struct {
     lv_obj_t * r3_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_gateDelete_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -399,7 +443,9 @@ typedef struct {
     lv_obj_t * r9_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r8_a;
+    lv_obj_t * r9_a;
 } mvp_channelCompressor_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -412,7 +458,10 @@ typedef struct {
     lv_obj_t * r2_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r0_a;
+    lv_obj_t * r1_a;
+    lv_obj_t * r2_a;
 } mvp_compPresets_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -439,7 +488,7 @@ typedef struct {
     lv_obj_t * r9_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_compLoad_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -454,7 +503,7 @@ typedef struct {
     lv_obj_t * r3_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_compSave_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -469,7 +518,7 @@ typedef struct {
     lv_obj_t * r3_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_compDelete_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -486,7 +535,9 @@ typedef struct {
     lv_obj_t * r4_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r1_a;
+    lv_obj_t * r2_a;
 } mvp_ducking_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -503,7 +554,7 @@ typedef struct {
     lv_obj_t * r4_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_duckingSensor_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -520,7 +571,7 @@ typedef struct {
     lv_obj_t * r4_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_duckingThreshold_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -531,7 +582,8 @@ typedef struct {
     lv_obj_t * r1_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r0_a;
 } mvp_output_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -546,7 +598,10 @@ typedef struct {
     lv_obj_t * r3_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r1_a;
+    lv_obj_t * r2_a;
+    lv_obj_t * r3_a;
 } mvp_outputEQ_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -569,7 +624,15 @@ typedef struct {
     lv_obj_t * r7_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r0_a;
+    lv_obj_t * r1_a;
+    lv_obj_t * r2_a;
+    lv_obj_t * r3_a;
+    lv_obj_t * r4_a;
+    lv_obj_t * r5_a;
+    lv_obj_t * r6_a;
+    lv_obj_t * r7_a;
 } mvp_outputBandSelect_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -582,7 +645,7 @@ typedef struct {
     lv_obj_t * r2_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_outputEQBand_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -595,7 +658,10 @@ typedef struct {
     lv_obj_t * r2_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r0_a;
+    lv_obj_t * r1_a;
+    lv_obj_t * r2_a;
 } mvp_outputEQPresets_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -622,7 +688,7 @@ typedef struct {
     lv_obj_t * r9_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_outputEQLoad_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -637,7 +703,7 @@ typedef struct {
     lv_obj_t * r3_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_outputEQSave_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -652,7 +718,7 @@ typedef struct {
     lv_obj_t * r3_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_outputEQDelete_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -677,7 +743,9 @@ typedef struct {
     lv_obj_t * r8_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r7_a;
+    lv_obj_t * r8_a;
 } mvp_limiter_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -690,7 +758,10 @@ typedef struct {
     lv_obj_t * r2_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r0_a;
+    lv_obj_t * r1_a;
+    lv_obj_t * r2_a;
 } mvp_limiterPresets_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -717,7 +788,7 @@ typedef struct {
     lv_obj_t * r9_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_limiterLoad_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -732,7 +803,7 @@ typedef struct {
     lv_obj_t * r3_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_limiterSave_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -747,7 +818,7 @@ typedef struct {
     lv_obj_t * r3_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_limiterDelete_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -770,7 +841,7 @@ typedef struct {
     lv_obj_t * r7_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_mixout_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -793,7 +864,13 @@ typedef struct {
     lv_obj_t * r7_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r1_a;
+    lv_obj_t * r2_a;
+    lv_obj_t * r3_a;
+    lv_obj_t * r4_a;
+    lv_obj_t * r5_a;
+    lv_obj_t * r6_a;
 } mvp_fx_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -810,7 +887,7 @@ typedef struct {
     lv_obj_t * r4_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_fxReturns_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -833,7 +910,9 @@ typedef struct {
     lv_obj_t * r7_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r6_a;
+    lv_obj_t * r7_a;
 } mvp_fxReverb_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -854,7 +933,9 @@ typedef struct {
     lv_obj_t * r6_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r5_a;
+    lv_obj_t * r6_a;
 } mvp_fxChorus_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -879,7 +960,9 @@ typedef struct {
     lv_obj_t * r8_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r7_a;
+    lv_obj_t * r8_a;
 } mvp_fxDelay_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -890,7 +973,7 @@ typedef struct {
     lv_obj_t * r1_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_fxSubsynth_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -901,7 +984,7 @@ typedef struct {
     lv_obj_t * r1_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_fxEcho_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -914,7 +997,10 @@ typedef struct {
     lv_obj_t * r2_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r0_a;
+    lv_obj_t * r1_a;
+    lv_obj_t * r2_a;
 } mvp_fxReverbPresets_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -941,7 +1027,7 @@ typedef struct {
     lv_obj_t * r9_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_fxReverbLoad_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -956,7 +1042,7 @@ typedef struct {
     lv_obj_t * r3_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_fxReverbSave_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -971,7 +1057,7 @@ typedef struct {
     lv_obj_t * r3_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_fxReverbDelete_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -984,7 +1070,10 @@ typedef struct {
     lv_obj_t * r2_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r0_a;
+    lv_obj_t * r1_a;
+    lv_obj_t * r2_a;
 } mvp_fxChorusPresets_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -1011,7 +1100,7 @@ typedef struct {
     lv_obj_t * r9_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_fxChorusLoad_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -1026,7 +1115,7 @@ typedef struct {
     lv_obj_t * r3_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_fxChorusSave_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -1041,7 +1130,7 @@ typedef struct {
     lv_obj_t * r3_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_fxChorusDelete_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -1054,7 +1143,10 @@ typedef struct {
     lv_obj_t * r2_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r0_a;
+    lv_obj_t * r1_a;
+    lv_obj_t * r2_a;
 } mvp_fxDelayPresets_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -1081,7 +1173,7 @@ typedef struct {
     lv_obj_t * r9_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_fxDelayLoad_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -1096,7 +1188,7 @@ typedef struct {
     lv_obj_t * r3_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_fxDelaySave_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -1111,7 +1203,7 @@ typedef struct {
     lv_obj_t * r3_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_fxDelayDelete_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -1146,7 +1238,17 @@ typedef struct {
     lv_obj_t * r13_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r0_a;
+    lv_obj_t * r1_a;
+    lv_obj_t * r2_a;
+    lv_obj_t * r3_a;
+    lv_obj_t * r4_a;
+    lv_obj_t * r5_a;
+    lv_obj_t * r6_a;
+    lv_obj_t * r7_a;
+    lv_obj_t * r8_a;
+    lv_obj_t * r13_a;
 } mvp_settings_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -1161,7 +1263,7 @@ typedef struct {
     lv_obj_t * r3_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_settingsTWS_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -1174,7 +1276,7 @@ typedef struct {
     lv_obj_t * r2_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_settingsNFC_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -1191,7 +1293,7 @@ typedef struct {
     lv_obj_t * r4_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_settingsEnergy_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -1202,7 +1304,7 @@ typedef struct {
     lv_obj_t * r1_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_settingsScreen_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -1213,7 +1315,7 @@ typedef struct {
     lv_obj_t * r1_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_settingsPbSource_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -1226,7 +1328,9 @@ typedef struct {
     lv_obj_t * r2_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
+    lv_obj_t * r1_a;
+    lv_obj_t * r2_a;
 } mvp_settingsWireless_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -1243,7 +1347,7 @@ typedef struct {
     lv_obj_t * r4_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_wirelessStatus1_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -1260,7 +1364,7 @@ typedef struct {
     lv_obj_t * r4_v;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * n_arrow;
 } mvp_wirelessStatus2_objects_t;
 typedef struct {
     lv_obj_t * root;
@@ -1269,25 +1373,31 @@ typedef struct {
     lv_obj_t * sc_sub;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
 } mvp_soundcheck_objects_t;
 typedef struct {
     lv_obj_t * root;
     lv_obj_t * sc_title;
-    lv_obj_t * sum0;
-    lv_obj_t * sum1;
-    lv_obj_t * sum2;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * sum0_l;
+    lv_obj_t * sum0_v;
+    lv_obj_t * sum1_l;
+    lv_obj_t * sum1_v;
+    lv_obj_t * sum2_l;
+    lv_obj_t * sum2_v;
 } mvp_soundcheckSum_objects_t;
 typedef struct {
     lv_obj_t * root;
     lv_obj_t * snake;
-    lv_obj_t * snake_hud;
     lv_obj_t * n_sup;
     lv_obj_t * n_sub;
-    lv_obj_t * hint;
+    lv_obj_t * snake_hud_bar;
+    lv_obj_t * snake_hud_line;
+    lv_obj_t * snake_hud_title;
+    lv_obj_t * snake_hud_score;
+    lv_obj_t * snake_hud_best;
+    lv_obj_t * snake_sub1;
+    lv_obj_t * snake_sub2;
 } mvp_knobSnake_objects_t;
 
 typedef struct {

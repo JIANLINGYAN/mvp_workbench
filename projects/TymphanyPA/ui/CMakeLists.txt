@@ -80,6 +80,19 @@ set(UI_TREE_SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/screens/ui_soundcheck.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/screens/ui_soundcheckSum.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/screens/ui_knobSnake.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/images/ui_img_lock_big.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/images/ui_img_lock_small.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/images/ui_img_batt_78.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/images/ui_img_vol.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/images/ui_img_mute.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/images/ui_img_nav_arrow.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/images/ui_img_arrow_nav.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/images/ui_img_arrow_row.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/fonts/ui_font_TITILLIUM_16.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/fonts/ui_font_TITILLIUM_14.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/fonts/ui_font_TITILLIUM_12.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/fonts/ui_font_TITILLIUM_24.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/fonts/ui_font_TITILLIUM_10.c"
 )
 add_library(ui ${UI_TREE_SOURCES})
 target_include_directories(ui PUBLIC

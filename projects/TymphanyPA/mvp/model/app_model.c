@@ -186,7 +186,7 @@ app_screen_id_t app_screen_from_name(const char * name)
     return APP_SCREEN_NONE;
 }
 
-/* Menu metadata generated from the IR (pure C). */
+/* Field table + accessors generated from the IR (pure C). */
 const mvp_field_desc_t mvp_fields[] = {
     { "focus_mainMenu", offsetof(app_model_t, focus_mainMenu), 1, 0 },
     { "scroll_mainMenu", offsetof(app_model_t, scroll_mainMenu), 1, 0 },

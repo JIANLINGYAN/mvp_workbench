@@ -1,0 +1,1032 @@
+[
+  {
+    "id": "startup",
+    "label": "Startup",
+    "type": "startup",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ROTATE: VOLUME   ENTER: MAIN MENU",
+    "backPage": ""
+  },
+  {
+    "id": "mainMenu",
+    "label": "Main Menu",
+    "type": "list",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: STARTUP",
+    "backPage": "startup"
+  },
+  {
+    "id": "lock",
+    "label": "System Lock",
+    "type": "lock",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "HOLD CH1 + CH3 FOR 3 SECONDS TO UNLOCK",
+    "backPage": ""
+  },
+  {
+    "id": "channelVolume",
+    "label": "Channel Volume",
+    "type": "channelVolume",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "CH1/CH2/CH3: VOLUME   ESC: BACK   AUTO-CLOSE 3s",
+    "backPage": ""
+  },
+  {
+    "id": "input",
+    "label": "Input",
+    "type": "list",
+    "super": "Main Menu",
+    "sub": "Input",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "mainMenu"
+  },
+  {
+    "id": "inputCH12",
+    "label": "Input CH1/CH2",
+    "type": "list",
+    "super": "Input",
+    "sub": "Channel 1",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "input"
+  },
+  {
+    "id": "inputCHOthers",
+    "label": "Input CH3 / Wireless / AUX",
+    "type": "list",
+    "super": "Input",
+    "sub": "Channel 1",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "input"
+  },
+  {
+    "id": "channelEQ",
+    "label": "Channel EQ",
+    "type": "list",
+    "super": "Channel 1",
+    "sub": "EQ",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": ""
+  },
+  {
+    "id": "eqTone",
+    "label": "EQ Tone",
+    "type": "list",
+    "super": "EQ",
+    "sub": "TONE",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "channelEQ"
+  },
+  {
+    "id": "eqPEQ",
+    "label": "EQ PEQ",
+    "type": "list",
+    "super": "EQ",
+    "sub": "PEQ",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "channelEQ"
+  },
+  {
+    "id": "peqBand",
+    "label": "PEQ Band",
+    "type": "list",
+    "super": "PEQ",
+    "sub": "Band1",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "eqPEQ"
+  },
+  {
+    "id": "eqHPF",
+    "label": "EQ HPF",
+    "type": "list",
+    "super": "EQ",
+    "sub": "HPF",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "channelEQ"
+  },
+  {
+    "id": "channelEQPresets",
+    "label": "Channel EQ Presets",
+    "type": "list",
+    "super": "EQ",
+    "sub": "Presets",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "channelEQ"
+  },
+  {
+    "id": "channelEQLoad",
+    "label": "Load Channel EQ Preset",
+    "type": "list",
+    "super": "Presets",
+    "sub": "Load Preset",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "channelEQPresets"
+  },
+  {
+    "id": "channelEQSave",
+    "label": "Save Channel EQ Preset",
+    "type": "list",
+    "super": "Presets",
+    "sub": "Save Preset",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "channelEQPresets"
+  },
+  {
+    "id": "channelEQDelete",
+    "label": "Delete Channel EQ Preset",
+    "type": "list",
+    "super": "Presets",
+    "sub": "Delete Preset",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "channelEQPresets"
+  },
+  {
+    "id": "channelFX",
+    "label": "Channel FX",
+    "type": "list",
+    "super": "Channel 1",
+    "sub": "FX",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": ""
+  },
+  {
+    "id": "channelFXSub",
+    "label": "Channel FX Send",
+    "type": "list",
+    "super": "FX",
+    "sub": " Reverb",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "channelFX"
+  },
+  {
+    "id": "channelGate",
+    "label": "Channel Gate",
+    "type": "list",
+    "super": "Channel 1",
+    "sub": "Gate",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": ""
+  },
+  {
+    "id": "gatePresets",
+    "label": "Gate Presets",
+    "type": "list",
+    "super": "Gate",
+    "sub": "Presets",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "channelGate"
+  },
+  {
+    "id": "gateLoad",
+    "label": "Load Gate Preset",
+    "type": "list",
+    "super": "Presets",
+    "sub": "Load Preset",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "gatePresets"
+  },
+  {
+    "id": "gateSave",
+    "label": "Save Gate Preset",
+    "type": "list",
+    "super": "Presets",
+    "sub": "Save Preset",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "gatePresets"
+  },
+  {
+    "id": "gateDelete",
+    "label": "Delete Gate Preset",
+    "type": "list",
+    "super": "Presets",
+    "sub": "Delete Preset",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "gatePresets"
+  },
+  {
+    "id": "channelCompressor",
+    "label": "Channel Compressor",
+    "type": "list",
+    "super": "Channel 1",
+    "sub": "Compressor",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": ""
+  },
+  {
+    "id": "compPresets",
+    "label": "Compressor Presets",
+    "type": "list",
+    "super": "Compressor",
+    "sub": "Presets",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "channelCompressor"
+  },
+  {
+    "id": "compLoad",
+    "label": "Load Compressor Preset",
+    "type": "list",
+    "super": "Presets",
+    "sub": "Load Preset",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "compPresets"
+  },
+  {
+    "id": "compSave",
+    "label": "Save Compressor Preset",
+    "type": "list",
+    "super": "Presets",
+    "sub": "Save Preset",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "compPresets"
+  },
+  {
+    "id": "compDelete",
+    "label": "Delete Compressor Preset",
+    "type": "list",
+    "super": "Presets",
+    "sub": "Delete Preset",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "compPresets"
+  },
+  {
+    "id": "ducking",
+    "label": "Ducking",
+    "type": "list",
+    "super": "Main Menu",
+    "sub": "Ducking",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "mainMenu"
+  },
+  {
+    "id": "duckingSensor",
+    "label": "Ducking Sensor",
+    "type": "list",
+    "super": "Ducking ",
+    "sub": " Sensor",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "ducking"
+  },
+  {
+    "id": "duckingThreshold",
+    "label": "Ducking Threshold",
+    "type": "list",
+    "super": "Ducking",
+    "sub": "Threshold",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "ducking"
+  },
+  {
+    "id": "output",
+    "label": "Output",
+    "type": "list",
+    "super": "Main Menu",
+    "sub": "Output",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "mainMenu"
+  },
+  {
+    "id": "outputEQ",
+    "label": "Output EQ",
+    "type": "list",
+    "super": "Output",
+    "sub": "EQ",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "output"
+  },
+  {
+    "id": "outputBandSelect",
+    "label": "Output EQ Band Select",
+    "type": "list",
+    "super": "Output EQ",
+    "sub": "Band select",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "outputEQ"
+  },
+  {
+    "id": "outputEQBand",
+    "label": "Output EQ Band",
+    "type": "list",
+    "super": "Output EQ",
+    "sub": "Band1",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "outputBandSelect"
+  },
+  {
+    "id": "outputEQPresets",
+    "label": "Output EQ Presets",
+    "type": "list",
+    "super": "EQ",
+    "sub": "Presets",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "outputEQ"
+  },
+  {
+    "id": "outputEQLoad",
+    "label": "Load Output EQ Preset",
+    "type": "list",
+    "super": "Presets",
+    "sub": "Load Preset",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "outputEQPresets"
+  },
+  {
+    "id": "outputEQSave",
+    "label": "Save Output EQ Preset",
+    "type": "list",
+    "super": "Presets",
+    "sub": "Save Preset",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "outputEQPresets"
+  },
+  {
+    "id": "outputEQDelete",
+    "label": "Delete Output EQ Preset",
+    "type": "list",
+    "super": "Presets",
+    "sub": "Delete Preset",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "outputEQPresets"
+  },
+  {
+    "id": "limiter",
+    "label": "Limiter",
+    "type": "list",
+    "super": "Main Menu",
+    "sub": " Limiter",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "mainMenu"
+  },
+  {
+    "id": "limiterPresets",
+    "label": "Limiter Presets",
+    "type": "list",
+    "super": "Limiter",
+    "sub": "Presets",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "limiter"
+  },
+  {
+    "id": "limiterLoad",
+    "label": "Load Limiter Preset",
+    "type": "list",
+    "super": "Presets",
+    "sub": "Load Preset",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "limiterPresets"
+  },
+  {
+    "id": "limiterSave",
+    "label": "Save Limiter Preset",
+    "type": "list",
+    "super": "Presets",
+    "sub": "Save Preset",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "limiterPresets"
+  },
+  {
+    "id": "limiterDelete",
+    "label": "Delete Limiter Preset",
+    "type": "list",
+    "super": "Presets",
+    "sub": "Delete Preset",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "limiterPresets"
+  },
+  {
+    "id": "mixout",
+    "label": "Mixout",
+    "type": "list",
+    "super": "Main Menu",
+    "sub": "Mixout",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "mainMenu"
+  },
+  {
+    "id": "fx",
+    "label": "FX",
+    "type": "list",
+    "super": "Main Menu",
+    "sub": "FX",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "mainMenu"
+  },
+  {
+    "id": "fxReturns",
+    "label": "FX Returns",
+    "type": "list",
+    "super": "FX",
+    "sub": " Returns",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "fx"
+  },
+  {
+    "id": "fxReverb",
+    "label": "FX Reverb",
+    "type": "list",
+    "super": "FX",
+    "sub": " Reverb",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "fx"
+  },
+  {
+    "id": "fxChorus",
+    "label": "FX Chorus",
+    "type": "list",
+    "super": "FX",
+    "sub": " Chorus",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "fx"
+  },
+  {
+    "id": "fxDelay",
+    "label": "FX Delay",
+    "type": "list",
+    "super": "FX",
+    "sub": " Delay",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "fx"
+  },
+  {
+    "id": "fxSubsynth",
+    "label": "FX Subsynth",
+    "type": "list",
+    "super": "FX",
+    "sub": " Subsynth",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "fx"
+  },
+  {
+    "id": "fxEcho",
+    "label": "FX Echo",
+    "type": "list",
+    "super": "FX",
+    "sub": " Echo",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "fx"
+  },
+  {
+    "id": "fxReverbPresets",
+    "label": "FX Reverb Presets",
+    "type": "list",
+    "super": "Reverb",
+    "sub": "Presets",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "fxReverb"
+  },
+  {
+    "id": "fxReverbLoad",
+    "label": "Load FX Reverb Preset",
+    "type": "list",
+    "super": "Presets",
+    "sub": "Load Preset",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "fxReverbPresets"
+  },
+  {
+    "id": "fxReverbSave",
+    "label": "Save FX Reverb Preset",
+    "type": "list",
+    "super": "Presets",
+    "sub": "Save Preset",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "fxReverbPresets"
+  },
+  {
+    "id": "fxReverbDelete",
+    "label": "Delete FX Reverb Preset",
+    "type": "list",
+    "super": "Presets",
+    "sub": "Delete Preset",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "fxReverbPresets"
+  },
+  {
+    "id": "fxChorusPresets",
+    "label": "FX Chorus Presets",
+    "type": "list",
+    "super": "Chorus",
+    "sub": "Presets",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "fxChorus"
+  },
+  {
+    "id": "fxChorusLoad",
+    "label": "Load FX Chorus Preset",
+    "type": "list",
+    "super": "Presets",
+    "sub": "Load Preset",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "fxChorusPresets"
+  },
+  {
+    "id": "fxChorusSave",
+    "label": "Save FX Chorus Preset",
+    "type": "list",
+    "super": "Presets",
+    "sub": "Save Preset",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "fxChorusPresets"
+  },
+  {
+    "id": "fxChorusDelete",
+    "label": "Delete FX Chorus Preset",
+    "type": "list",
+    "super": "Presets",
+    "sub": "Delete Preset",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "fxChorusPresets"
+  },
+  {
+    "id": "fxDelayPresets",
+    "label": "FX Delay Presets",
+    "type": "list",
+    "super": "Delay",
+    "sub": "Presets",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "fxDelay"
+  },
+  {
+    "id": "fxDelayLoad",
+    "label": "Load FX Delay Preset",
+    "type": "list",
+    "super": "Presets",
+    "sub": "Load Preset",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "fxDelayPresets"
+  },
+  {
+    "id": "fxDelaySave",
+    "label": "Save FX Delay Preset",
+    "type": "list",
+    "super": "Presets",
+    "sub": "Save Preset",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "fxDelayPresets"
+  },
+  {
+    "id": "fxDelayDelete",
+    "label": "Delete FX Delay Preset",
+    "type": "list",
+    "super": "Presets",
+    "sub": "Delete Preset",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "fxDelayPresets"
+  },
+  {
+    "id": "settings",
+    "label": "Settings",
+    "type": "list",
+    "super": "Main Menu",
+    "sub": "Settings",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "mainMenu"
+  },
+  {
+    "id": "settingsTWS",
+    "label": "TWS Pairing",
+    "type": "list",
+    "super": "Settings",
+    "sub": "TWS Pairing",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "settings"
+  },
+  {
+    "id": "settingsNFC",
+    "label": "NFC",
+    "type": "list",
+    "super": "Settings",
+    "sub": "NFC",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "settings"
+  },
+  {
+    "id": "settingsEnergy",
+    "label": "Energy Management",
+    "type": "list",
+    "super": "Settings",
+    "sub": "Energy Management",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "settings"
+  },
+  {
+    "id": "settingsScreen",
+    "label": "Screen Settings",
+    "type": "list",
+    "super": "Settings",
+    "sub": " Screen Settings",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "settings"
+  },
+  {
+    "id": "settingsPbSource",
+    "label": "Playback Source",
+    "type": "list",
+    "super": "Settings",
+    "sub": "Playback Source",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "settings"
+  },
+  {
+    "id": "settingsWireless",
+    "label": "Wireless Devices",
+    "type": "list",
+    "super": "Settings",
+    "sub": "Wireless Devices",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "settings"
+  },
+  {
+    "id": "wirelessStatus1",
+    "label": "Wireless Status W1",
+    "type": "list",
+    "super": "Wireless",
+    "sub": "W1",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "settingsWireless"
+  },
+  {
+    "id": "wirelessStatus2",
+    "label": "Wireless Status W2",
+    "type": "list",
+    "super": "Wireless",
+    "sub": "W2",
+    "dir": null,
+    "hints": "ROTATE: SELECT   ENTER: OPEN   ESC: BACK",
+    "backPage": "settingsWireless"
+  },
+  {
+    "id": "soundcheck",
+    "label": "Soundcheck",
+    "type": "custom",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ROTATE: LEVEL   ENTER: SUMMARY   ESC: STARTUP",
+    "backPage": ""
+  },
+  {
+    "id": "soundcheckSum",
+    "label": "Soundcheck Summary",
+    "type": "custom",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ENTER / ESC: STARTUP",
+    "backPage": ""
+  },
+  {
+    "id": "popupRoadieDetect",
+    "label": "Roadie Detect",
+    "type": "message",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "DETECTING…   ESC: CANCEL",
+    "backPage": ""
+  },
+  {
+    "id": "popupRoadiePop",
+    "label": "Roadie Result",
+    "type": "message",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ENTER: SOUNDCHECK   ESC: CLOSE",
+    "backPage": ""
+  },
+  {
+    "id": "popupBTAudio",
+    "label": "BT Audio Pairing",
+    "type": "message",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ENTER: SIMULATE PIN   ESC: CANCEL",
+    "backPage": ""
+  },
+  {
+    "id": "popupBTControl",
+    "label": "BT Control Pairing",
+    "type": "message",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ENTER: SIMULATE PIN   ESC: CANCEL",
+    "backPage": ""
+  },
+  {
+    "id": "popupLookForDevice",
+    "label": "Looking for Device",
+    "type": "message",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ENTER: DEVICE FOUND   ESC: CANCEL",
+    "backPage": ""
+  },
+  {
+    "id": "popupTWSPair",
+    "label": "TWS Pairing",
+    "type": "message",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "PAIRING…   ESC: CANCEL",
+    "backPage": ""
+  },
+  {
+    "id": "popupWirelessFound",
+    "label": "Wireless Found",
+    "type": "confirm",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ROTATE: PAIR/CANCEL   ENTER: OK",
+    "backPage": ""
+  },
+  {
+    "id": "popupWirelessPairing",
+    "label": "Wireless Pairing",
+    "type": "message",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "PAIRING…",
+    "backPage": ""
+  },
+  {
+    "id": "popupBTPin",
+    "label": "BT PIN Code",
+    "type": "pin",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ROTATE: CONNECT/CANCEL   ENTER: OK",
+    "backPage": ""
+  },
+  {
+    "id": "popupFactoryReset",
+    "label": "Factory Reset",
+    "type": "confirm",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ROTATE: YES/NO   ENTER: OK   ESC: BACK",
+    "backPage": ""
+  },
+  {
+    "id": "popupSleepModeWarning",
+    "label": "Sleep Mode Warning",
+    "type": "confirm",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ROTATE: YES/NO   ENTER: OK   ESC: BACK",
+    "backPage": ""
+  },
+  {
+    "id": "popupSleepTimeWarning",
+    "label": "Sleep Time Warning",
+    "type": "confirm",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ROTATE: YES/NO   ENTER: OK   ESC: BACK",
+    "backPage": ""
+  },
+  {
+    "id": "popupChannelEQReset",
+    "label": "Reset Channel EQ",
+    "type": "confirm",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ROTATE: YES/NO   ENTER: OK   ESC: BACK",
+    "backPage": ""
+  },
+  {
+    "id": "popupChannelEQPreset",
+    "label": "Channel EQ Preset",
+    "type": "confirm",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ROTATE: YES/NO   ENTER: OK   ESC: BACK",
+    "backPage": ""
+  },
+  {
+    "id": "popupOutputEQReset",
+    "label": "Reset Output EQ",
+    "type": "confirm",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ROTATE: YES/NO   ENTER: OK   ESC: BACK",
+    "backPage": ""
+  },
+  {
+    "id": "popupOutputEQPreset",
+    "label": "Output EQ Preset",
+    "type": "confirm",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ROTATE: YES/NO   ENTER: OK   ESC: BACK",
+    "backPage": ""
+  },
+  {
+    "id": "popupLimiterReset",
+    "label": "Reset Limiter",
+    "type": "confirm",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ROTATE: YES/NO   ENTER: OK   ESC: BACK",
+    "backPage": ""
+  },
+  {
+    "id": "popupLimiterPreset",
+    "label": "Limiter Preset",
+    "type": "confirm",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ROTATE: YES/NO   ENTER: OK   ESC: BACK",
+    "backPage": ""
+  },
+  {
+    "id": "popupGateReset",
+    "label": "Reset Gate",
+    "type": "confirm",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ROTATE: YES/NO   ENTER: OK   ESC: BACK",
+    "backPage": ""
+  },
+  {
+    "id": "popupGatePreset",
+    "label": "Gate Preset",
+    "type": "confirm",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ROTATE: YES/NO   ENTER: OK   ESC: BACK",
+    "backPage": ""
+  },
+  {
+    "id": "popupCompReset",
+    "label": "Reset Compressor",
+    "type": "confirm",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ROTATE: YES/NO   ENTER: OK   ESC: BACK",
+    "backPage": ""
+  },
+  {
+    "id": "popupCompPreset",
+    "label": "Compressor Preset",
+    "type": "confirm",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ROTATE: YES/NO   ENTER: OK   ESC: BACK",
+    "backPage": ""
+  },
+  {
+    "id": "popupFxReverbReset",
+    "label": "Reset FX Reverb",
+    "type": "confirm",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ROTATE: YES/NO   ENTER: OK   ESC: BACK",
+    "backPage": ""
+  },
+  {
+    "id": "popupFxReverbPreset",
+    "label": "FX Reverb Preset",
+    "type": "confirm",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ROTATE: YES/NO   ENTER: OK   ESC: BACK",
+    "backPage": ""
+  },
+  {
+    "id": "popupFxChorusReset",
+    "label": "Reset FX Chorus",
+    "type": "confirm",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ROTATE: YES/NO   ENTER: OK   ESC: BACK",
+    "backPage": ""
+  },
+  {
+    "id": "popupFxChorusPreset",
+    "label": "FX Chorus Preset",
+    "type": "confirm",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ROTATE: YES/NO   ENTER: OK   ESC: BACK",
+    "backPage": ""
+  },
+  {
+    "id": "popupFxDelayReset",
+    "label": "Reset FX Delay",
+    "type": "confirm",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ROTATE: YES/NO   ENTER: OK   ESC: BACK",
+    "backPage": ""
+  },
+  {
+    "id": "popupFxDelayPreset",
+    "label": "FX Delay Preset",
+    "type": "confirm",
+    "super": "",
+    "sub": "",
+    "dir": null,
+    "hints": "ROTATE: YES/NO   ENTER: OK   ESC: BACK",
+    "backPage": ""
+  }
+]

@@ -156,35 +156,123 @@ Model field                  ->  display bind (view_display.c) or user hook
 | `popupFxDelayPreset` | overlay | - | - | implemented (overlay on lv_layer_top; the page underneath stays mounted) |
 | `knobSnake` | egg | - | startup | deliberate deviation: placeholder screen, the snake game is not modelled |
 
+## Pixel parity with the reference (how it is measured)
+
+The acceptance criterion is "does it look like `Tymphany-LCD-160x128.html`", so
+the project ships a real pixel-diff loop instead of screenshots that only a
+human can judge:
+
+```
+tools/tymphany-refs.mjs          turn the prototype into one query-driven 160x128 harness
+  (shots/reference-src/ref-flat.html;  the prototype draws its LCD at 3x inside a
+   desk mockup, the harness pins it to 1x and hides the desk)
+MCP render_reference { queries } one call renders shots/reference/<page>.png from
+                                 ref-flat.html?page=<page> - no per-page HTML files
+MCP render_frames                LVGL software snapshot of every screen
+  -> shots/sdl/<page>.png        the current side, exactly 160x128
+MCP compare_screens              per-page diff ratio, region hints, widget attribution
+  -> shots/diff/<page>.json      and shots/summary-sdl.json
+```
+
+Four things had to become true for that comparison to mean anything:
+
+1. **The LCD is 160x128, like the reference.** The prototype's `ROTATE: ...`
+   hint line lives *under* the LCD, in the device chrome, not on the glass, so
+   the 12 px strip this project used to draw at y=128..139 was removed together
+   with the display resize. Every page is now exactly the reference's size.
+2. **The prototype's own typeface is used.** Its two TTFs are embedded in the
+   HTML; `tools/tymphany-extract-fonts.py` pulls them out and
+   `tools/tymphany-fonts.py` converts Titillium Web 600 to LVGL fonts with
+   `lv_font_conv` (10/12/14/16/24 px, ASCII + `°` `—` `•`). The converter's
+   output lives in `ui/fonts/`, the IR lists it as `kind: "file"`, and
+   `assets.h` declares it. That removed the "everything is 10 % wider than the
+   reference" class of diff that LVGL's built-in Montserrat caused.
+3. **The backlight filter is modelled.** The prototype renders the whole panel
+   with `filter: brightness(0.675)` (`lcdContrast = 50`). The view hook draws
+   one 32 % black layer over `lv_layer_top()`, which reproduces the dimmed
+   palette (background 32/40/48 -> 22/27/32, white -> 172) and keeps the design
+   colours semantic.
+4. **`SNAP` captures what the user sees.** The HUD, the dim layer and the
+   popup overlay live on `lv_layer_top()`, which the old snapshot skipped
+   entirely. `engine/host/main_sdl.c` now snapshots the screen and composites
+   the top layer over it (source-over), and refreshes the view first so a frame
+   taken right after `GOTO` is not the previous page's HUD.
+
+Result on the 76 non-overlay pages (all 76 render at 160x128):
+
+| run | mean diff ratio | worst page | median |
+|---|---|---|---|
+| before (160x140, Montserrat, no HUD in the frame) | 17.2 % | 26.5 % (`settingsEnergy`) | 16.6 % |
+| after | **8.4 %** | 18.1 % (`fxDelayLoad`, marquee) | 7.8 % |
+
+`startup` is down to 4.1 %, the plain `*Delete` preset pages to ~5.1 %,
+`mainMenu` to 6.3 %, `channelEQ` to 8.4 %, `settingsScreen` to 10.7 %.
+
+Two things are *not* expected to reach zero:
+
+* **Text rasterisation.** Chromium draws light-on-dark text with its hinting
+  engine and gamma-corrected grayscale AA; opentype.js (what `lv_font_conv`
+  uses) produces lighter stems for the same glyph bounds, advance and colour.
+  `tools/tymphany-font-gamma.py` applies a mild (gamma 0.5) alpha boost to the
+  4 bpp glyph bitmaps to close part of that gap, but the region hints still say
+  "font rasterisation / antialiasing" on text-heavy pages.
+* **The prototype's marquee.** When the focused row's caption measures wider
+  than 100 px, the HTML duplicates the string inside a `<span>` and animates it
+  leftwards over 4 s (`@keyframes marquee`). A screenshot catches it at an
+  arbitrary phase, so the reference row shows the caption twice (e.g.
+  `Simple Quarters  Simple Quarters`) while the LVGL row shows it once and
+  clips. Long first rows (`fxDelayLoad`, `settings`, `ducking`) are the pages
+  where this dominates the ratio; reproducing an animation frame is not
+  meaningful, so it is left alone.
+
 ## Deliberate deviations (and why)
 
-1. **Display is 160×140, not 160×128.** The LCD itself stays exactly 160×128;
-   the extra 12 px is the reference's hint line (`ROTATE: ... ENTER: ... ESC:
-   ...`), which lives *under* the LCD in the HTML and has no home in an SDL
-   window. Everything inside y=0..127 matches the reference geometry.
+1. **The reference's hint line is not part of the LCD.** In the prototype it is
+   the row of key hints under the device (`ROTATE: ... ENTER: ... ESC: ...`).
+   The old 160x140 canvas drew it inside the glass; that is gone. The text now
+   only lives in the overlay/README documentation, not on the LCD.
 2. **The status bar is a view-layer HUD.** The reference repeats it on every
    page; here it is drawn once on `lv_layer_top()` from `user/app_view_hooks.c`
-   instead of 76 copies of the same six widgets. Its text follows the Model
-   (`master_db`), the battery/link indicators stay at the reference's initial
-   state.
-3. **Row values are the reference's initial strings.** `0 dB`, `OFF`, `▸` are
-   baked from the reference's first state. Adjusting a `value` row moves the
-   Model field (and `STATE` shows it), but the widget text does not reformat
-   itself yet - that needs a value formatter in the display-bind layer.
-4. **Overlay titles for the preset confirms are generic** (`Load Preset?`).
+   instead of 76 copies of the same widgets: 10x10 speaker bitmap at x=66, the
+   level number at 78, the Bluetooth glyph at 105, the 16x10 battery bitmap at
+   115 and `78%` at 132, all 10 px - the reference's geometry.
+3. **The row/nav arrows are hand-drawn bitmaps.** The prototype's `▸` (U+25B8)
+   is missing from both embedded TTFs and from Montserrat's built-in glyph set,
+   so the browser fell back to a system symbol font. Both arrows are therefore
+   traced pixel for pixel from the reference PNG (`assets/arrow_nav.png` 5x4,
+   `assets/arrow_row.png` 6x5, pure white). The nav arrow is an `image` widget;
+   each list row's arrow is an `image` widget named `rN_a`, and
+   `core/generator.py` moves/hides it together with its row (`rN_v` stays as the
+   menu's value widget but is an invisible 1 px stub). That keeps the scroll
+   window, the hide-on-scroll rule and the exact triangle.
+4. **Row values are the reference's initial strings.** `0 dB`, `OFF` are baked
+   from the reference's first state. Adjusting a `value` row moves the Model
+   field (and `STATE` shows it), but the widget text does not reformat itself
+   yet - that needs a value formatter in the display-bind layer.
+5. **Overlay titles for the preset confirms are generic** (`Load Preset?`).
    The reference builds them from the current preset name; the overlay table
-   carries a static title per overlay id.
-5. **`ESC` while adjusting.** The runtime menu consumes `BACK` only for its own
+   carries a static title per overlay id. The confirm box itself is the
+   reference's: 136x104 at (12,12), 2 px white border, 14 px centred title,
+   68x21 buttons with a 2 px border and the accent fill on the selected one.
+6. **`ESC` while adjusting.** The runtime menu consumes `BACK` only for its own
    adjust session; a device BACK therefore leaves adjust mode *and* would also
    navigate, so the menu is declared without `back_command` and BACK always
    navigates. `PUSH` leaves adjust mode, like ENTER:OK in the reference.
-6. **`lock`** is visual only: holding knob 1 + 3 for three seconds is not
-   modelled (no long-press gesture in the IR).
-7. **`soundcheck` / `soundcheckSum`** show the reference's static text; the live
-   level meter is not modelled.
-8. **`knobSnake`** (the hidden easter egg) is a placeholder screen. The snake
-   game itself is not modelled - it needs a 1-D playing field and its own input
-   mapping, which does not fit the menu/arc architecture cheaply.
+7. **`lock`** is visual only: the 64x64 padlock (`assets/lock_big.png`, traced
+   from the reference SVG and colour-matched to within 0.8/255) and the three
+   text lines at y=69/85/101 are there, but holding knob 1 + 3 for three
+   seconds is not modelled (no long-press gesture in the IR).
+8. **`soundcheck` / `soundcheckSum`** show the reference's static text at its
+   real sizes (24 px dB readout, 14 px gain line, split left/right rows); the
+   live level meter is not modelled.
+9. **`knobSnake`** (the hidden easter egg) reproduces the reference's "ready"
+   splash (HUD bar, 24 px SNAKE title, two 12 px prompt lines) but not the
+   game itself - the snake needs a 1-D playing field and its own input mapping,
+   which does not fit the menu/arc architecture cheaply.
+10. **Popups are confirm-only.** Message popups (wide 140x108 box) and the PIN
+    popup are drawn as the confirm box with their title; the reference has
+    three more variants (message, pin, roadie-detect dots). They are overlays,
+    so they are outside the 76-page pixel batch.
 
 ## Data pipeline (how this project was built)
 
@@ -206,6 +294,23 @@ docs/_tymphany_lcd_source_trimmed.html
 (which row opens which overlay, and each overlay's title);
 `tools/gen-tymphany-fields.py` keeps the Model fields in step with the menus.
 
+Two more probes were added for the pixel work: `tools/tymphany-nav-probe.mjs`
+runs the prototype's own script against a DOM stub and resolves every page's
+`title()` (the older scrape recorded an empty nav bar for the ten channel pages
+whose title is a function), and `tools/tymphany-refs.mjs --emit .ref-harness`
+writes one 1:1 HTML file per page because `render_reference` takes a file path
+and cannot carry `?page=`.
+
+The layout itself is now a single declarative patch rather than 1 000 widget
+calls: `tools/tymphany-layout-patch.py` reads the spec + the resolved titles +
+the reference PNGs (it measures where the prototype actually put the nav arrow
+and sub text) and emits `mcp-steps/_layout-patch.xml`, which
+`apply_layout_xml` applies to the whole design in one call. The typeface chain
+is `tools/tymphany-extract-fonts.py` (the two TTFs embedded in the HTML) ->
+`tools/tymphany-fonts.py` (lv_font_conv -> `ui/fonts/ui_font_TITILLIUM_*.c`) ->
+`tools/tymphany-font-gamma.py` (a mild alpha gamma, because opentype.js
+rasterises lighter than the browser's hinted text; metrics are untouched).
+
 To extend (or regenerate after a reference change):
 
 ```
@@ -220,11 +325,42 @@ node scripts/mcp-cli.mjs --steps projects/TymphanyPA/mcp-steps/steps-92-menus.js
 
 ```
 python -m core.cli validate TymphanyPA   # valid: true
-python -m core.cli check    TymphanyPA   # valid: true
-python -m core.cli build    TymphanyPA   # ok: true (sim_sdl.exe ~1.4 MB text)
-node tools/design-parity.mjs TymphanyPA  # 4924 checks, 224 edges, 73 commands
+python -m core.cli check    TymphanyPA   # valid: true (layer direction enforced)
+python -m core.cli build    TymphanyPA   # ok: true (sim_sdl.exe ~1.45 MB text)
+node tools/design-parity.mjs TymphanyPA  # 3996 geometry/style checks, 224 edges, 73 commands
 node scripts/mcp-cli.mjs --steps projects/TymphanyPA/mcp-steps/steps-sim.json
 ```
+
+Pixel parity (the acceptance loop; ~3 min for all 76 pages):
+
+```
+node tools/tymphany-refs.mjs                    # shots/reference-src/ref-flat.html (query-driven)
+python tools/tymphany-ref-steps.py              # -> mcp-steps/_refs.json (ONE query batch)
+node scripts/mcp-cli.mjs --steps projects/TymphanyPA/mcp-steps/_refs.json
+python -m core.cli frames TymphanyPA            # -> shots/sdl/*.png (76 exact frames)
+python -m core.cli pixel-compare TymphanyPA     # -> shots/diff/*, shots/summary-sdl.json
+```
+
+`render_reference` now takes the page selector directly (`query: "page=mainMenu"`,
+or a whole `queries: [...]` batch), so the reference side no longer needs one
+generated HTML file per page. `render_frames` returns only screen/path/size per
+frame unless `include_state` is asked for, which keeps a 76-page run's JSON at
+tens of KB instead of megabytes.
+
+Re-running after a design edit: `tools/tymphany-layout-patch.py` ->
+`tools/tymphany-patch-steps.py` -> `mcp-cli _patch-only.json` -> `core.cli build`
+-> `python -m core.cli frames TymphanyPA` -> `python -m core.cli pixel-compare
+TymphanyPA`. Writing the 2.9 MB design file is atomic and retried inside the
+bridge now (it used to fail intermittently with `UNKNOWN: open ...` when another
+process held the file).
+
+For large edits prefer the file form of the layout tools: `get_layout_xml
+{ out_file }` writes the markup, edit that file, then `apply_layout_xml { file }`;
+a 100-page document is ~220 KB and does not belong in a tool argument.
+
+`capture_editor_canvas` renders 76/76 pages through EEZ Studio's own LVGL
+canvas (`shots/canvas/`), which doubles as the "the design file still opens and
+builds in Studio" check after the font/bitmap/style changes.
 
 The sim script walks startup -> mainMenu -> input -> inputCH12 -> channelEQ,
 opens and closes an overlay (the EQ reset confirm), and walks BACK to the start,

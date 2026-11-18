@@ -7,7 +7,7 @@
 #include "assets.h"
 #include "custom/custom.h"
 #define SCREEN_WIDTH 160
-#define SCREEN_HEIGHT 140
+#define SCREEN_HEIGHT 128
 #ifdef __cplusplus
 extern "C" {
 #endif

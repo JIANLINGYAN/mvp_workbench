@@ -114,6 +114,19 @@ app_screen_id_t app_screen_from_name(const char * name);
 void model_on_cmd(app_model_t * m, app_cmd_t cmd,
                   app_screen_id_t from, app_screen_id_t to);
 
+/* Field table + accessors (generated from the IR). Pure C. */
+typedef struct {
+    const char * name;
+    unsigned short offset;
+    unsigned char ctype;   /* 0=float 1=int 2=bool */
+    double init;            /* value used by a factory reset */
+} mvp_field_desc_t;
+
+extern const mvp_field_desc_t mvp_fields[];
+extern const int mvp_field_count;
+double mvp_field_get(const app_model_t * m, int idx);
+void mvp_field_set(app_model_t * m, int idx, double v);
+
 /* Menu metadata (generated from the IR's screen menus). Pure C. */
 typedef enum {
     MVP_ITEM_PLAIN = 0,
@@ -145,20 +158,9 @@ typedef struct {
     const mvp_menu_item_t * items;
 } mvp_menu_t;
 
-typedef struct {
-    const char * name;
-    unsigned short offset;
-    unsigned char ctype;   /* 0=float 1=int 2=bool */
-    double init;            /* value used by a factory reset */
-} mvp_field_desc_t;
-
-extern const mvp_field_desc_t mvp_fields[];
-extern const int mvp_field_count;
 extern const mvp_menu_t mvp_menus[];
 extern const int mvp_menu_count;
 const mvp_menu_t * mvp_menu_for(app_screen_id_t screen);
-double mvp_field_get(const app_model_t * m, int idx);
-void mvp_field_set(app_model_t * m, int idx, double v);
 
 /* Generic menu behaviour (generated from the IR menus). Handles the
  * UP/DOWN/PUSH/BACK commands of the focused list, so a menu needs no

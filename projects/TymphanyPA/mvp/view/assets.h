@@ -13,9 +13,20 @@
 extern "C" {
 #endif
 
-/* no image assets */
+extern const lv_image_dsc_t ui_img_lock_big;
+extern const lv_image_dsc_t ui_img_lock_small;
+extern const lv_image_dsc_t ui_img_batt_78;
+extern const lv_image_dsc_t ui_img_vol;
+extern const lv_image_dsc_t ui_img_mute;
+extern const lv_image_dsc_t ui_img_nav_arrow;
+extern const lv_image_dsc_t ui_img_arrow_nav;
+extern const lv_image_dsc_t ui_img_arrow_row;
 
-/* no converted fonts */
+extern const lv_font_t ui_font_TITILLIUM_16;
+extern const lv_font_t ui_font_TITILLIUM_14;
+extern const lv_font_t ui_font_TITILLIUM_12;
+extern const lv_font_t ui_font_TITILLIUM_24;
+extern const lv_font_t ui_font_TITILLIUM_10;
 
 #ifdef __cplusplus
 }
