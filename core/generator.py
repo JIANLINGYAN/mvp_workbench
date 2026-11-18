@@ -416,10 +416,16 @@ class Generator:
         used = set()
         for screen in self.ir.screens:
             for widget in screen.widgets:
-                for props in (widget.styles or {}).values():
-                    font = props.get("text_font") if isinstance(props, dict) else None
-                    if isinstance(font, str) and font:
-                        used.add(font)
+                # styles are {PART: {STATE: {prop: value}}} - walk both levels,
+                # otherwise a font that only appears in MAIN/DEFAULT looks unused
+                # and its extern is dropped, breaking the generated screens.
+                for part in (widget.styles or {}).values():
+                    if not isinstance(part, dict):
+                        continue
+                    for props in part.values():
+                        font = props.get("text_font") if isinstance(props, dict) else None
+                        if isinstance(font, str) and font:
+                            used.add(font)
         lines = [
             f"extern const lv_font_t {f.symbol};"
             for f in self.ir.fonts
@@ -580,6 +586,20 @@ class Generator:
                     lines.append(
                         f"        lv_obj_set_y(mvp_ui.{sid}.{value}, "
                         f"{vbase} - mvp_scroll * mvp_row_h);")
+                # A row may carry an extra "row icon" (r0_a): a bitmap that has
+                # to scroll and hide with its row like the value column does.
+                # It is derived by naming convention, so a design that has no
+                # such widget generates no code for it.
+                icon_id = f"r{index}_a"
+                icon = next(
+                    (w for w in (screen.widgets or []) if _ident(w.id) == icon_id),
+                    None,
+                )
+                if icon is not None:
+                    ibase = self._widget_prop_y(screen, icon_id)
+                    lines.append(
+                        f"        lv_obj_set_y(mvp_ui.{sid}.{icon_id}, "
+                        f"{ibase} - mvp_scroll * mvp_row_h);")
                 # The list is a window: a row that scrolled out of it is not
                 # shown at all (the mock-up clips the list, LVGL has no
                 # clipping container here - so the row is hidden instead).
@@ -587,6 +607,8 @@ class Generator:
                 widgets = [f"mvp_ui.{sid}.{label}"]
                 if item.value:
                     widgets.append(f"mvp_ui.{sid}.{_ident(item.value)}")
+                if icon is not None:
+                    widgets.append(f"mvp_ui.{sid}.{icon_id}")
                 if visible:
                     for widget in widgets:
                         lines.append(
@@ -715,12 +737,16 @@ class Generator:
         fields = [f for f in self.ir.fields if f.ctype != "string"]
         field_index = {f.name: i for i, f in enumerate(fields)}
         menus = [s for s in self.ir.screens if s.menu and s.menu.items]
-        if not menus:
-            return ""
 
         lines: list[str] = []
-        lines.append("/* Menu metadata generated from the IR (pure C). */")
+        lines.append("/* Field table + accessors generated from the IR (pure C). */")
+        # The public facade always exposes mvp_set_var()/mvp_get_var(), so the
+        # table must exist even for a page with no Model fields: a fresh screen
+        # built from layout markup has none, and an empty C array does not
+        # compile. Count 0 keeps the accessors safe.
         lines.append("const mvp_field_desc_t mvp_fields[] = {")
+        if not fields:
+            lines.append('    { "", 0, 1, 0 }, /* no Model fields yet */')
         for f in fields:
             code = {"float": 0, "int": 1, "bool": 2}.get(f.ctype, 1)
             try:
@@ -732,58 +758,64 @@ class Generator:
                 f'    {{ "{f.name}", offsetof(app_model_t, {f.name}), {code}, '
                 f'{init_text} }},')
         lines.append("};")
-        lines.append("const int mvp_field_count = "
-                     f"(int)(sizeof(mvp_fields) / sizeof(mvp_fields[0]));")
+        if fields:
+            lines.append("const int mvp_field_count = "
+                         f"(int)(sizeof(mvp_fields) / sizeof(mvp_fields[0]));")
+        else:
+            lines.append("const int mvp_field_count = 0;")
         lines.append("")
 
-        for screen in menus:
-            menu = screen.menu
-            sid = _ident(screen.id)
-            lines.append(f"static const mvp_menu_item_t mvp_items_{sid}[] = {{")
-            for item in menu.items:
-                kind = {"plain": "MVP_ITEM_PLAIN", "nav": "MVP_ITEM_NAV",
-                        "toggle": "MVP_ITEM_TOGGLE",
-                        "value": "MVP_ITEM_VALUE"}.get(item.kind,
-                                                       "MVP_ITEM_PLAIN")
-                cmd = cmd_enum(item.command) if item.command else "APP_CMD_NONE"
-                idx = field_index.get(item.field, -1)
+        # Menu arrays only exist when the IR declares menus; menu_behaviour.c
+        # is generated under the same condition.
+        if menus:
+            for screen in menus:
+                menu = screen.menu
+                sid = _ident(screen.id)
+                lines.append(f"static const mvp_menu_item_t mvp_items_{sid}[] = {{")
+                for item in menu.items:
+                    kind = {"plain": "MVP_ITEM_PLAIN", "nav": "MVP_ITEM_NAV",
+                            "toggle": "MVP_ITEM_TOGGLE",
+                            "value": "MVP_ITEM_VALUE"}.get(item.kind,
+                                                           "MVP_ITEM_PLAIN")
+                    cmd = cmd_enum(item.command) if item.command else "APP_CMD_NONE"
+                    idx = field_index.get(item.field, -1)
+                    lines.append(
+                        f"    {{ {kind}, {cmd}, {idx}, {item.min}, {item.max}, "
+                        f"{item.step} }},")
+                lines.append("};")
+            lines.append("")
+            lines.append("const mvp_menu_t mvp_menus[] = {")
+            known = {c.id for c in self.ir.commands}
+
+            def key_cmd(value: str, default: str) -> str:
+                name = value or default
+                return cmd_enum(name) if name in known else "APP_CMD_NONE"
+
+            for screen in menus:
+                menu = screen.menu
+                sid = _ident(screen.id)
+                focus = field_index.get(menu.focus_field, -1)
+                scroll = field_index.get(menu.scroll_field, -1)
+                adjust = field_index.get(menu.adjust_field, -1)
                 lines.append(
-                    f"    {{ {kind}, {cmd}, {idx}, {item.min}, {item.max}, "
-                    f"{item.step} }},")
+                    f"    {{ {screen_enum(screen.id)}, {len(menu.items)}, {focus}, "
+                    f"{scroll}, {adjust}, {menu.visible_rows}, "
+                    f"{key_cmd(menu.up_command, 'UP')}, "
+                    f"{key_cmd(menu.down_command, 'DOWN')}, "
+                    f"{key_cmd(menu.push_command, 'PUSH')}, "
+                    f"{key_cmd(menu.back_command, 'BACK')}, mvp_items_{sid} }},")
             lines.append("};")
-        lines.append("")
-        lines.append("const mvp_menu_t mvp_menus[] = {")
-        known = {c.id for c in self.ir.commands}
-
-        def key_cmd(value: str, default: str) -> str:
-            name = value or default
-            return cmd_enum(name) if name in known else "APP_CMD_NONE"
-
-        for screen in menus:
-            menu = screen.menu
-            sid = _ident(screen.id)
-            focus = field_index.get(menu.focus_field, -1)
-            scroll = field_index.get(menu.scroll_field, -1)
-            adjust = field_index.get(menu.adjust_field, -1)
-            lines.append(
-                f"    {{ {screen_enum(screen.id)}, {len(menu.items)}, {focus}, "
-                f"{scroll}, {adjust}, {menu.visible_rows}, "
-                f"{key_cmd(menu.up_command, 'UP')}, "
-                f"{key_cmd(menu.down_command, 'DOWN')}, "
-                f"{key_cmd(menu.push_command, 'PUSH')}, "
-                f"{key_cmd(menu.back_command, 'BACK')}, mvp_items_{sid} }},")
-        lines.append("};")
-        lines.append("const int mvp_menu_count = "
-                     "(int)(sizeof(mvp_menus) / sizeof(mvp_menus[0]));")
-        lines.append("")
-        lines.append("const mvp_menu_t * mvp_menu_for(app_screen_id_t screen)")
-        lines.append("{")
-        lines.append("    for (int i = 0; i < mvp_menu_count; ++i) {")
-        lines.append("        if (mvp_menus[i].screen == screen) return &mvp_menus[i];")
-        lines.append("    }")
-        lines.append("    return NULL;")
-        lines.append("}")
-        lines.append("")
+            lines.append("const int mvp_menu_count = "
+                         "(int)(sizeof(mvp_menus) / sizeof(mvp_menus[0]));")
+            lines.append("")
+            lines.append("const mvp_menu_t * mvp_menu_for(app_screen_id_t screen)")
+            lines.append("{")
+            lines.append("    for (int i = 0; i < mvp_menu_count; ++i) {")
+            lines.append("        if (mvp_menus[i].screen == screen) return &mvp_menus[i];")
+            lines.append("    }")
+            lines.append("    return NULL;")
+            lines.append("}")
+            lines.append("")
         lines.append("double mvp_field_get(const app_model_t * m, int idx)")
         lines.append("{")
         lines.append("    if (!m || idx < 0 || idx >= mvp_field_count) return 0.0;")
@@ -808,10 +840,30 @@ class Generator:
         return "\n".join(lines)
 
     def _menu_decls(self) -> str:
-        """Declarations of the generated menu metadata (pure C header)."""
-        if not any(s.menu and s.menu.items for s in self.ir.screens):
-            return ""
-        return "\n".join([
+        """Field accessors (always) + menu metadata (only when menus exist).
+
+        The field table is part of every project: the public facade exposes
+        mvp_set_var()/mvp_get_var() whether or not the page has Model fields.
+        """
+        lines = [
+            "",
+            "/* Field table + accessors (generated from the IR). Pure C. */",
+            "typedef struct {",
+            "    const char * name;",
+            "    unsigned short offset;",
+            "    unsigned char ctype;   /* 0=float 1=int 2=bool */",
+            "    double init;            /* value used by a factory reset */",
+            "} mvp_field_desc_t;",
+            "",
+            "extern const mvp_field_desc_t mvp_fields[];",
+            "extern const int mvp_field_count;",
+            "double mvp_field_get(const app_model_t * m, int idx);",
+            "void mvp_field_set(app_model_t * m, int idx, double v);",
+        ]
+        if not self._has_menus():
+            lines.append("")
+            return "\n".join(lines)
+        lines += [
             "",
             "/* Menu metadata (generated from the IR's screen menus). Pure C. */",
             "typedef enum {",
@@ -844,20 +896,9 @@ class Generator:
             "    const mvp_menu_item_t * items;",
             "} mvp_menu_t;",
             "",
-            "typedef struct {",
-            "    const char * name;",
-            "    unsigned short offset;",
-            "    unsigned char ctype;   /* 0=float 1=int 2=bool */",
-            "    double init;            /* value used by a factory reset */",
-            "} mvp_field_desc_t;",
-            "",
-            "extern const mvp_field_desc_t mvp_fields[];",
-            "extern const int mvp_field_count;",
             "extern const mvp_menu_t mvp_menus[];",
             "extern const int mvp_menu_count;",
             "const mvp_menu_t * mvp_menu_for(app_screen_id_t screen);",
-            "double mvp_field_get(const app_model_t * m, int idx);",
-            "void mvp_field_set(app_model_t * m, int idx, double v);",
             "",
             "/* Generic menu behaviour (generated from the IR menus). Handles the",
             " * UP/DOWN/PUSH/BACK commands of the focused list, so a menu needs no",
@@ -865,7 +906,8 @@ class Generator:
             " * command. mvp_menu_reset_all() restores every row field to its init. */",
             "bool mvp_menu_handle(app_model_t * m, app_cmd_t cmd);",
             "void mvp_menu_reset_all(app_model_t * m);",
-        ])
+        ]
+        return "\n".join(lines)
 
 
     def _override_blocks(self) -> str:

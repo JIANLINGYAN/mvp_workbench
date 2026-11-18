@@ -16,7 +16,8 @@
       "properties": {
         "width": { "type": "integer", "minimum": 1 },
         "height": { "type": "integer", "minimum": 1 },
-        "color_depth": { "type": "integer", "enum": [8, 16, 24, 32] }
+        "color_depth": { "type": "integer", "enum": [8, 16, 24, 32] },
+        "dark_theme": { "type": "boolean" }
       }
     },
     "source": {

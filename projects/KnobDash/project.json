@@ -10,7 +10,8 @@
   "display": {
     "width": 160,
     "height": 120,
-    "color_depth": 32
+    "color_depth": 32,
+    "dark_theme": true
   },
   "screens": [
     {

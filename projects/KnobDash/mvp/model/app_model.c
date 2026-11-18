@@ -40,7 +40,7 @@ app_screen_id_t app_screen_from_name(const char * name)
     return APP_SCREEN_NONE;
 }
 
-/* Menu metadata generated from the IR (pure C). */
+/* Field table + accessors generated from the IR (pure C). */
 const mvp_field_desc_t mvp_fields[] = {
     { "speed", offsetof(app_model_t, speed), 1, 0 },
     { "gear", offsetof(app_model_t, gear), 1, 0 },

@@ -61,6 +61,11 @@ COLOR_PROPS = {
     "line_color", "arc_color", "text_outline_stroke_color", "bg_grad_color",
 }
 
+# Image properties: the design value is a bitmaps[] name, the C value is the
+# imported symbol. Used to draw the reference's 6x5 row arrow as a background
+# of the row's value label (so the menu runtime still moves/hides it with the row).
+IMAGE_PROPS = {"bg_img_src", "bg_image_src"}
+
 # Properties whose value is an opacity (LV_OPA_* or 0..255).
 OPACITY_PROPS = {
     "bg_opa", "text_opa", "border_opa", "outline_opa", "shadow_opa", "opa",
@@ -158,7 +163,8 @@ def _bool_expr(value: Any) -> str | None:
     return None
 
 
-def value_expr(prop: str, value: Any, fonts: dict[str, str]) -> str | None:
+def value_expr(prop: str, value: Any, fonts: dict[str, str],
+               assets: dict[str, str] | None = None) -> str | None:
     """C expression for one style property value."""
     if prop == "text_font":
         if not isinstance(value, str) or not value.strip():
@@ -166,8 +172,18 @@ def value_expr(prop: str, value: Any, fonts: dict[str, str]) -> str | None:
         symbol = fonts.get(value.strip())
         if not symbol:
             return None
-        # A font that was never converted to a file cannot be referenced.
-        if symbol.startswith("ui_font_"):
+        # A converted font (ui_font_<NAME>) is legitimate as long as its C file
+        # is in place: ui_tree_generator links ui/fonts/*.c and assets.h declares
+        # the symbol. The build fails loudly if the file is missing, which is
+        # better than silently dropping the designer's font.
+        return f"&{symbol}"
+
+    if prop in IMAGE_PROPS:
+        # A background image is a bitmaps[] reference by NAME in the design;
+        # the C side needs the imported symbol (&ui_img_<name>).
+        name = str(value).strip()
+        symbol = (assets or {}).get(name)
+        if not symbol:
             return None
         return f"&{symbol}"
 
@@ -265,6 +281,7 @@ def style_statements(
     obj: str,
     styles: dict[str, dict[str, Any]],
     fonts: dict[str, str],
+    assets: dict[str, str] | None = None,
 ) -> list[str]:
     """C statements applying a widget's styles to an LVGL object."""
     out: list[str] = []
@@ -273,7 +290,7 @@ def style_statements(
         for prop in sorted(props.keys()):
             value = props.get(prop)
             setter = SETTER_ALIASES.get(prop, prop)
-            expr = value_expr(prop, value, fonts)
+            expr = value_expr(prop, value, fonts, assets)
             if not expr:
                 continue
             out.append(

@@ -125,6 +125,14 @@ bool mvp_menu_handle(app_model_t * m, app_cmd_t cmd)
         return true;
     }
     if (mu->push_cmd != APP_CMD_NONE && cmd == mu->push_cmd) {
+        /* A "plain" row has no menu action: do NOT consume the command, so the
+         * project hook still sees it. That is how a row opens an overlay or any
+         * other product-specific behaviour without becoming a screen. */
+        if (mvp_menu_focus(m, mu) >= 0 &&
+            mvp_menu_focus(m, mu) < mu->item_count &&
+            mu->items[mvp_menu_focus(m, mu)].kind == MVP_ITEM_PLAIN) {
+            return false;
+        }
         mvp_menu_push(m, mu);
         return true;
     }

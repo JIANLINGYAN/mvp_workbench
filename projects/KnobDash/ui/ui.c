@@ -26,7 +26,7 @@ void mvp_ui_init(void)
     lv_display_set_theme(lv_display_get_default(),
         lv_theme_default_init(lv_display_get_default(),
             lv_palette_main(LV_PALETTE_BLUE),
-            lv_palette_main(LV_PALETTE_AMBER), false, LV_FONT_DEFAULT));
+            lv_palette_main(LV_PALETTE_AMBER), true, LV_FONT_DEFAULT));
 #endif
     ui_initialized = true;
     /* bootstrap screen only; the rest are created on demand */

@@ -263,7 +263,7 @@ def _widget_code(widget: Any, asset_symbols: dict[str, str],
         lines.extend(_arc_geometry(f"o->{wid}", props))
     # Styles (colours, fonts, alignment, ...) come from the design file.
     lines.extend(style_statements(f"o->{wid}", getattr(widget, "styles", {}) or {},
-                                  font_symbols))
+                                  font_symbols, asset_symbols))
     if "visible" in props and not props["visible"]:
         lines.append(f"    lv_obj_add_flag(o->{wid}, LV_OBJ_FLAG_HIDDEN);")
     return lines
@@ -287,6 +287,12 @@ def _screen_source(ir: IRProject, screen: Any) -> str:
         "    if (o->root && lv_obj_is_valid(o->root)) return;",
         "    o->root = lv_obj_create(NULL);",
         "    lv_obj_set_size(o->root, SCREEN_WIDTH, SCREEN_HEIGHT);",
+        # A page is the LCD glass: it never scrolls. LVGL screens are scrollable
+        # by default, so one label that pokes past the right edge (the reference
+        # clips it with overflow:hidden) would paint a full-width horizontal
+        # scrollbar across the bottom of the page.
+        "    lv_obj_remove_flag(o->root, LV_OBJ_FLAG_SCROLLABLE);",
+        "    lv_obj_set_scrollbar_mode(o->root, LV_SCROLLBAR_MODE_OFF);",
     ]
     bg = str(getattr(screen, "bg_color", "") or "")
     if bg:
@@ -329,6 +335,12 @@ def _screen_header(screen: Any) -> str:
 
 
 def _ui_source(ir: IRProject) -> str:
+    """ui.c: the LVGL bootstrap. Reads the theme flag the design declares."""
+    boot = _ident(ir.bootstrap)
+    # The designer and the board must agree on the default theme: a design that
+    # relies on the dark theme (no explicit page bg) otherwise renders light in
+    # the simulator, and the editor-vs-SDL pixel diff reports the whole screen.
+    dark = "true" if bool(ir.display.get("dark_theme")) else "false"
     """ui.c: screen lifecycle only.
 
     Only the bootstrap screen is created here. Every other screen is built on
@@ -369,7 +381,7 @@ def _ui_source(ir: IRProject) -> str:
         "    lv_display_set_theme(lv_display_get_default(),",
         "        lv_theme_default_init(lv_display_get_default(),",
         "            lv_palette_main(LV_PALETTE_BLUE),",
-        "            lv_palette_main(LV_PALETTE_AMBER), false, LV_FONT_DEFAULT));",
+        "            lv_palette_main(LV_PALETTE_AMBER), " + dark + ", LV_FONT_DEFAULT));",
         "#endif",
         "    ui_initialized = true;",
         f"    /* bootstrap screen only; the rest are created on demand */",
