@@ -7,19 +7,25 @@ created by an agent through MCP or by hand in EEZ Studio:
 projects/<name>/
   <name>.eez-project    design file (pages, widgets, styles) - edit in Studio
   project.json          neutral IR v1 - the single source of truth
-  ui/                   generated LVGL C (screens/widgets)
+  ui/                   generated LVGL C (screens/widgets, images, fonts)
   mvp/                  generated MVP C (commands, edges, model, view)
-  .eez-mvp/             io.json side-car (inputs/outputs/bindings, optional)
+  user/                 the only hand-written code (generator never overwrites)
+  shots/                visual verification artifacts (regenerate, not source):
+    reference/<page>.png  reference: HTML mockup render or supplied artwork
+    canvas/<page>.png     editor canvas PNG (1:1, from capture_editor_canvas)
+    sdl/<page>.png        exact frames rendered by the simulator (SNAP)
+    diff/<page>.json      comparison report + <page>.diff.png preview
 ```
 
-Two ways to create one:
+Three ways to create one:
 
-- MCP: `create_project` → `create_page` → `create_widget` → `export_mvp`
+- MCP, declarative: `create_project_from_layout` with one layout document
+- MCP, per widget: `create_project` → `create_page` → `create_widget` → `export_mvp`
 - Studio: **New project** wizard (defaults to LVGL 9.3.0), design on the
   canvas, then **Export MVP C** in the toolbar
 
-Both paths write the same project skeleton and run the same export
-(`exportMvpFromStudio`), so the resulting IR/C is identical.
-
-`engine/ui_import/.active_project` holds the active project folder name; the
-CMake build (`core.cli build`) uses it. It is empty in a fresh checkout.
+Every path writes the same project skeleton and runs the same export
+(`exportMvpFromStudio`), so the resulting IR/C is identical. For a pixel check,
+render exact frames with `python -m core.cli frames <name>` and compare them
+against `shots/reference` with `python -m core.cli pixel-compare <name>`
+(see MCP-GUIDE.md §5.1).

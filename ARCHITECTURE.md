@@ -1,4 +1,4 @@
-# AIDOGUI MVP Workbench · 架构规范
+﻿# AIDOGUI MVP Workbench · 架构规范
 
 > 本文件是**规范性文档**，优先于任何 UI、任何设计器的默认行为。
 > 运行与打包看 [README.md](README.md)，AI 接入看 [MCP-GUIDE.md](MCP-GUIDE.md)。
@@ -84,9 +84,46 @@ projects/<名>/
 | IR | `core/ui_tree_generator.py` | `ui/`（无导入树时自动补） |
 | IR 的 IO 契约 | `core/io_generator.py` → `scripts/gen_mvp.py` | `model/app_io_table.*`、`model/io_store.*`、`view/io_view.*` |
 | IR | `core/layout.py` | `mvp/ARCHITECTURE.txt`、`core.cli layout` |
+| IR + 设计 | `core/vision/` | `shots/sdl/*.png`（精确帧）、`shots/diff/*`（对比报告） |
 
 模板是纯文本 + `${PLACEHOLDER}`，不含 Python 代码。生成器不解析源文件、不读 UI 状态。
 生成物只有两类：**可再生成**（每次覆盖）与 **用户代码**（`user/`，只创建一次）。
+
+### 3.1 声明式布局是设计的另一种视图
+
+`eez-studio/packages/mvp-bridge/layout-xml.ts` 把 `.eez-project` 的 LVGL 控件树
+读成 / 写成 XML（`<ui><screen><label …/></screen></ui>`），两个方向都走
+`eez-defaults.ts` 的同一批构造函数：
+
+```
+Layout XML ──apply_layout_xml──▶ .eez-project ──exportMvpFromStudio──▶ project.json ──▶ C
+     ▲                                  │
+     └──────── get_layout_xml ──────────┘
+```
+
+它不新增真源：XML 只是**设计文件的读写格式**，和 Studio 画布、`create_widget`
+写的是同一份 JSON。`patch` 模式按 id 增量写、`replace` 模式重建页面控件树。
+词表由 `layout_reference` 提供，上百页的文档用 `out_file` / `file` 落盘读写。
+
+### 3.2 像素验证是单向的测量，不参与生成
+
+```
+参考图 (HTML→Edge/Chrome，精确视口)        ─┐
+编辑画布 PNG (capture_editor_canvas / 无头  ├─▶ core/vision/diff.py ──▶ report.json + diff.png
+            Studio，逐页 1:1)               │
+SDL 帧 (sim_sdl /SNAP → lv_snapshot)      ─┘
+```
+
+编辑器画布走 `packages/main/main.ts` 的 `--mvp-canvas-shots` 入口：正常打开工程，
+等 `_fullyLoaded`，由 `packages/project-editor/lvgl/canvas-shots.ts` 逐页渲染
+（正在显示的页面直接复用其活画布），写 `shots/canvas/*.png` 后退出；CLI/MCP 只依赖
+一行 `MVP_CANVAS_SHOTS_DONE {...}`，所以这条链在终端里可验证。
+
+`/SNAP` 在 `engine/host/main_sdl.c` 里调用 `lv_snapshot_take()`（`LV_USE_SNAPSHOT=1`），
+画进 LVGL 自己的缓冲区，由 `engine/host/png_write.c`（stored-deflate，无 zlib）
+写盘，所以帧**恰好**是 `SCREEN_WIDTH × SCREEN_HEIGHT`，与窗口/DPI/遮挡无关。
+对比层只用标准库（`zlib` 解 PNG），报告给出 changed ratio、差异区域、
+**最佳对齐位移**与按控件框的归因；用法与字段见 MCP-GUIDE §5.1。
 
 ## 4. IR 里的绑定，别搞混
 
@@ -98,6 +135,7 @@ projects/<名>/
 | 菜单行为 | screen `menu{}` | `mvp/model/menu_behaviour.c` + `app_model.c` 的 `mvp_menus[]` | 从 IR 生成，工程不手写 |
 | 样式 | widget `styles{}` | 页面树里的 `lv_obj_set_style_*` | EEZ 全局样式 + 本地样式合并 |
 | 字体 | `fonts[]` | `lv_obj_set_style_text_font` | 内置 `MONTSERRAT_n` → LVGL 内置字体 |
+| 主题（暗/亮） | `display.dark_theme` | `ui.c` 的 `lv_theme_default_init(..., dark, ...)` | 设计 `settings.general.darkTheme`；没有它，无背景页面在 SDL 会渲染成浅色，而编辑器是深色 |
 | 位图 / 字体资源 | `assets[]` / `fonts[]` | `ui/images/*.c` + `mvp/view/assets.h` | EEZ base64 PNG → LVGL C 数组 |
 
 **两级 Flow 翻译，页面级优先**：页面级 `userPages[].components + connectionLines`
@@ -142,9 +180,12 @@ void model_on_cmd_user(app_model_t * m, app_cmd_t cmd, ...) {
 ## 7. MCP
 
 `EEZ-Studio-MVP/resources/app/build/mvp-bridge/mcp-server.js` 是 **stdio JSON-RPC** server（无 HTTP），
-46 个工具 / 6 组：读设计、改设计文件、改 IR、导出与仿真、验证、IO 驱动。
-`assert_state` 与 `capture_screenshot` 让 AI 能自验结果；完整调用顺序、能力边界与
-排错见 [MCP-GUIDE.md](MCP-GUIDE.md)，工具清单见 [MCP-TOOLS.md](MCP-TOOLS.md)。
+58 个工具 / 7 组：读设计、改设计文件、改 IR、导出与仿真、**验证（状态 + 像素）**、
+**声明式布局（XML）**、IO 驱动。
+`assert_state` 断言 M 层状态；`render_frames` / `capture_screenshot` 出精确像素；
+`compare_images` / `compare_screens` 做逐像素报告；`apply_layout_xml` /
+`create_project_from_layout` 接受整页声明。完整调用顺序、能力边界与排错见
+[MCP-GUIDE.md](MCP-GUIDE.md)，工具清单见 [MCP-TOOLS.md](MCP-TOOLS.md)。
 界面入口：工具栏 `?`、Help → MCP 使用说明、View → Settings → MCP Server。
 
 `kernel.js` 通过 `MVP_WORKBENCH_ROOT`（或其相对布局）定位 `core/cli.py`，

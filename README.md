@@ -5,11 +5,13 @@
 
 ```
 <name>.eez-project (EEZ 设计) ──导出──▶ project.json (中立 IR，唯一真源)
-                                            ├─▶ mvp/{domain,model,presenter,view}/  纯 C 骨架
-                                            ├─▶ ui/                                LVGL 页面树
-                                            └─▶ sim_sdl.exe                        SDL2 仿真
-                                                     ▲
-                          IDE 里的 AI ── MCP (stdio JSON-RPC，46 个工具) ──┘
+        ▲                                   ├─▶ mvp/{domain,model,presenter,view}/  纯 C 骨架
+        │  或：Layout XML ──apply_layout_xml──┤─▶ ui/                                LVGL 页面树
+        │                                   └─▶ sim_sdl.exe                        SDL2 仿真
+        │                                            ▲        │
+        │                          IDE 里的 AI ── MCP (stdio JSON-RPC，58 个工具) ──┘
+        │                                            │
+        └──────────────  参考图 / 编辑画布 ◀── 像素级 diff ◀── 精确帧 (SNAP)
 ```
 
 > 架构规范见 [ARCHITECTURE.md](ARCHITECTURE.md)，AI 接入见 [MCP-GUIDE.md](MCP-GUIDE.md)，
@@ -44,18 +46,19 @@
 |---|---|
 | `START-EEZ-MVP.bat` | 启动便携版 EEZ Studio；可把 `.eez-project` 作为第一个参数拖进来直接打开 |
 | `python -m core.cli ...` | 生成 / 校验 / 构建 / 仿真（见 §5） |
-| IDE 的 MCP 配置 | 让 AI 通过 46 个工具从零设计、导出 IR、跑仿真并自验（见 §4） |
+| IDE 的 MCP 配置 | 让 AI 通过 58 个工具从零设计、声明整页布局、导出 IR、跑仿真并**逐像素自验**（见 §4） |
 
-### 新建工程的两条路径，产物一致
+### 新建工程的三条路径，产物一致
 
-| | AI / MCP | 人 / Studio 界面 |
-|---|---|---|
-| 建工程 | `create_project`（默认 LVGL 9.3.0） | New project 向导（默认 LVGL 9.3.0） |
-| 建页面 | `create_page` | 画布上新建 Page |
-| 建控件 | `create_widget` | 从 Palette 拖控件 |
-| 导出 | `export_mvp` | 工具栏 **Export MVP C** |
+| | AI / MCP 逐项 | AI / MCP 声明式（推荐） | 人 / Studio 界面 |
+|---|---|---|---|
+| 建工程 | `create_project`（默认 LVGL 9.3.0） | `create_project_from_layout` | New project 向导（默认 LVGL 9.3.0） |
+| 建页面 | `create_page` | XML `<screen>` | 画布上新建 Page |
+| 建控件 | `create_widget` | XML 控件元素 | 从 Palette 拖控件 |
+| 改样式 | `set_widget_style` | XML `style` / 属性 | 右侧属性面板 |
+| 导出 | `export_mvp` | `apply_layout_xml`（默认导出） | 工具栏 **Export MVP C** |
 
-两条路径最终都调用同一个 `exportMvpFromStudio()`：先由
+三条路径最终都调用同一个 `exportMvpFromStudio()`：先由
 `eez-defaults.ts::normalizeDesignProject()` 把设计文件规范成与 Studio 新建对象
 相同的骨架（含 LVGL 版本、页面/控件默认尺寸与 flags、按钮的 caption label），
 再交给 `eezToIr()`。因此同一份设计无论由谁创建，IR 与生成的 C 都一致。
@@ -89,10 +92,12 @@ EEZ Studio 的 **File → Open 只接受 `.eez-project` / `.eez-dashboard` 单�
     layout.py               生成物布局唯一映射（文件 ↔ 层目录）
     arch_check.py           严格单向依赖静态检查
     project.py / cli.py     工程管理与统一 JSON CLI
+    vision/                 视觉验证（纯标准库）：png.py / diff.py / render.py
   engine/                   C 运行时 + SDL2 宿主 + CMake
     app/runtime/            app_types / app_presenter / app_nav / app_view / app_bridge
-    host/ port/sdl/         管道协议（CMD/SET/STATE?/TAP/QUIT）与 SDL2 移植层
-    vendor/lvgl/            LVGL 9.3.0 源码（随包）
+    host/ port/sdl/         管道协议（CMD/SET/GOTO/SNAP/STATE?/TAP/QUIT）、SDL2 移植层、
+                            png_write.c（精确帧写盘，无 zlib 依赖）
+    vendor/lvgl/            LVGL 9.3.0 源码（随包，开启 LV_USE_SNAPSHOT）
     ui_import/.active_project  当前工程目录名（新仓库为空）
     build/                  sim_sdl.exe / sim_script.exe / SDL2.dll（编译产物）
   projects/                 每个工程一个目录，布局见 projects/README.md
@@ -103,6 +108,7 @@ EEZ Studio 的 **File → Open 只接受 `.eez-project` / `.eez-dashboard` 单�
       ui/                   LVGL C 页面树（含 images/、fonts/）
       mvp/                  生成骨架，按层分目录
       user/                 用户自己的代码（唯一落点，生成器永不覆盖）
+      shots/                像素验证：reference / canvas / sdl / diff
   eez-studio/               改造版 EEZ Studio 源码 + build/mvp-bridge（MCP 预编译）
   EEZ-Studio-MVP/           便携版 Electron 应用（EEZ Studio.exe）
   scripts/                  构建链 + package.ps1（重新打包脚本）
@@ -130,11 +136,25 @@ EEZ Studio 的 **File → Open 只接受 `.eez-project` / `.eez-dashboard` 单�
 - 菜单 **Help → MCP 使用说明**；
 - 菜单 **View → Settings → MCP Server (stdio)**，含按当前目录自动填好的配置片段。
 
-共 **46 个工具 / 6 组**：读设计 13、改设计文件 13、改 IR 架构 7、导出与仿真 6、
-验证 2、IO 驱动 5。AI 可以用 `create_project / create_page / create_widget /
-set_widget_style` 从零建页面，用 `export_mvp` 生成 C，用 `sim_start / sim_send`
-驱动仿真，最后用 `assert_state / capture_screenshot` **自己验证**结果。
-完整流程与能力边界见 [MCP-GUIDE.md](MCP-GUIDE.md)。
+共 **58 个工具 / 7 组**：读设计 13、改设计文件 14、改 IR 架构 7、导出与仿真 6、
+验证（状态 + 像素）7、声明式布局 5、IO 驱动 5。
+
+两条互补的构建通道：
+
+- **声明式（AI 更擅长）**：`layout_reference` 读词表 → `get_layout_xml` 读出整页（大工程
+  用 `out_file` 落盘）→ 改文件 → `lint_layout_xml` 体检 → `apply_layout_xml { file }`
+  落盘（默认顺带导出 IR+C）。`create_project_from_layout` 可以一个文档建出整个工程。
+- **逐项（微调）**：`create_project / create_page / create_widget / set_widget_style /
+  set_widget_props / import_font`，以及架构层的 `add_mvp_command / add_navigation /
+  bind_widget_event / set_screen_menu`。
+
+验证从“能跑”升级到“像不像”：`sim_start / sim_send` 驱动行为，
+`assert_state` 断言 M 层状态，`render_frames / capture_screenshot` 出**精确像素帧**
+（LVGL 软件快照，不是窗口截图），`compare_images / compare_screens` 与参考图逐像素
+对比并给出 `content shifted (+2,-1) px` 这类可执行结论；`capture_editor_canvas`
+无头拉起便携版 Studio 导出编辑器的 1:1 画布 PNG，`compare_screens
+{ source: "canvas", baseline: "sdl" }` 直接量“编辑界面 vs SDL 界面”的差距。
+用法与报告字段见 [MCP-GUIDE.md](MCP-GUIDE.md) §5.1。
 
 ## 5. 常用命令
 
@@ -150,11 +170,20 @@ python -m core.cli layout   <name>       # 打印生成物架构图
 python -m core.cli build    <name>       # CMake → engine/build/sim_sdl.exe
 python -m core.cli export   <name>       # 导出自包含 LVGL 组件树
 python -m core.cli export   <name> --portable   # 板端可移植产物（无 LVGL/SDL，附 mvp_app.h + INTEGRATION.md）
+python -m core.cli frames   <name>              # 所有页面 → shots/sdl/<page>.png（精确像素）
+python -m core.cli editor-canvas <name> --pages startup   # 无头 Studio → shots/canvas（编辑器像素）
+python -m core.cli pixel-compare <name>         # shots/reference vs shots/sdl 逐像素报告
+python -m core.cli pixel-reference --html ref.html --out ref.png --width 160 --height 120
+python -m core.cli pixel-reference --html ref.html --queries "page=a,page=b" --out dir --width 160 --height 128
+python -m core.cli font-import <name> --ttf assets/MyFont.ttf --family MYFONT --sizes 10,12,14
+python tools/vision-selftest.py                 # 视觉模块自检（加 --editor <名> 连画布导出一起验）
 powershell -File scripts/package.ps1     # 重新打一个可分发的完整 ZIP
 ```
 
 仿真管道（需 `AIDOGUI_SIM_PIPE=1`，MCP 会自动设置）：
-`CMD <命令名>` / `SET <字段> <值>` / `STATE?` / `TAP` / `QUIT`。
+`CMD <命令名>` / `SET <字段> <值>` / `GOTO <页面>` / `SNAP <png>` / `STATE?` / `TAP` / `QUIT`。
+`GOTO` 直接按名切页（不用走导航图），`SNAP` 让 LVGL 把当前屏幕软件渲染成
+`SCREEN_WIDTH × SCREEN_HEIGHT` 的 PNG——这是像素对比唯一可信的来源。
 菜单的通用行为（UP / DOWN / PUSH / BACK）由生成器产出
 `mvp/model/menu_behaviour.c`；按键命令可在 IR 的 `screen.menu.*_command` 里改；
 工程特有逻辑只写在 `user/`。
@@ -171,6 +200,11 @@ powershell -File scripts/package.ps1     # 重新打一个可分发的完整 ZIP
 - **自定义 TTF 字体转换器未实现**：IR 管道已通（`fonts[].kind = "file"`），
   但 `ofs_y` 基准需逐字体验证；请先用 EEZ 内置字体。
 - `userWidgets[]`（自定义组件）目前不进 IR。
+- **主题**：设计里的 `settings.general.darkTheme` 经 IR 的 `display.dark_theme` 进入
+  `ui.c` 的默认主题；没有它，无背景页面在 SDL 会渲染成浅色，而编辑器画布是深色。
+- **编辑器画布的页面根背景**目前不吃设计里的 `bg_color`（用 LVGL 主题底色），
+  SDL 侧是按设计画；`compare_screens { source: "canvas", baseline: "sdl" }` 会把它
+  归到 `notes[].dominant background differs`，控件级差异看 `boxes[]`。
 
 ## 7. 架构红线
 

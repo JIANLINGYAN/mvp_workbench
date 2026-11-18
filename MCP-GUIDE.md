@@ -1,4 +1,4 @@
-# MCP 使用与能力边界指南（给接手测试的 AI）
+﻿# MCP 使用与能力边界指南（给接手测试的 AI）
 
 本文件是**给 AI 看的**：说明如何通过 MCP 在 EEZ Studio 工作台里从零实现一套
 嵌入式小屏菜单，并明确当前能力的真实边界。界面内也有同一份说明的精简版
@@ -35,21 +35,58 @@ IDE 配置（把 `<解压目录>` 换成本包根目录，注意用正斜杠）�
 
 连上后先调 `kernel_info`，确认 `kernelPresent: true`。
 
-## 2. 工具面：46 个 / 6 组
+## 2. 工具面：58 个 / 7 组
 
 | 组 | 数量 | 代表工具 |
 |---|---|---|
 | 读设计 | 13 | `kernel_info`, `list_projects`, `get_project`, `get_page`, `get_widget`, `get_flow`, `get_io_contract`, `get_io_panel`, `get_mvp_ir`, `get_architecture`, `describe_mvp_architecture`, `list_io_devices`, `list_bitmaps` |
-| 改设计文件 | 13 | `create_project`, `create_page`, `delete_page`, `create_widget`, `delete_widget`, `set_widget_props`, `set_widget_style`, `set_screen_style`, `reorder_widget`, `create_bitmap`, `delete_bitmap`, `set_io_contract`, `add_io_device` |
+| 改设计文件 | 14 | `create_project`, `create_page`, `delete_page`, `create_widget`, `delete_widget`, `set_widget_props`, `set_widget_style`, `set_screen_style`, `reorder_widget`, `create_bitmap`, `delete_bitmap`, `import_font`, `set_io_contract`, `add_io_device` |
 | 改 IR（架构） | 7 | `add_mvp_command`, `add_navigation`, `bind_widget_event`, `expose_model_field`, `add_mvp_flow`, `add_display_bind`, `set_screen_menu` |
 | 导出与仿真 | 6 | `export_mvp`, `run_sim`, `sim_start`, `sim_send`, `sim_log`, `sim_stop` |
-| 验证 | 2 | `assert_state`, `capture_screenshot` |
+| 验证（状态 + 像素） | 7 | `assert_state`, `capture_screenshot`, `render_frames`, `compare_images`, `compare_screens`, `capture_editor_canvas`, `render_reference` |
+| 声明式布局（XML） | 5 | `layout_reference`, `get_layout_xml`, `lint_layout_xml`, `apply_layout_xml`, `create_project_from_layout` |
 | IO 驱动 | 5 | `emit_io_event`, `set_sensor_value`, `run_io_scenario`, `observe_state`, `io_dispatch` |
 
 每个工具的参数见 [MCP-TOOLS.md](MCP-TOOLS.md)（由 `tools/gen_mcp_tools.mjs` 从 server 的
 `listTools()` 自动生成，是权威清单）。JSON 入参同时接受对象与字符串形式。
 
-## 3. 从零做一套菜单：推荐调用顺序
+### 2.1 两条构建通道，按擅长选
+
+| | 逐项工具 | 声明式（推荐给模型） |
+|---|---|---|
+| 入口 | `create_widget` / `set_widget_props` / `set_widget_style` | `get_layout_xml` → 改 XML → `apply_layout_xml` |
+| 结构 | 一次一个控件、一个属性 | 一份文档描述整页（嵌套 + 绘制顺序） |
+| 错误发现 | 改完看不出来 | `lint_layout_xml` 直接指出拼错的属性（带建议） |
+| 适合 | 微调一个坐标/颜色 | 从零画一页、整页重写 |
+
+两条通道写同一份 `.eez-project`，导出走同一个 `exportMvpFromStudio()`。
+词表（元素名 / 节点属性 / 样式属性）不用背：`layout_reference` 现取；
+上百页的文档用 `get_layout_xml { out_file }` 落盘、`apply_layout_xml { file }` 读盘。
+
+## 3. 从零做一页：两条推荐顺序
+
+### 3.1 声明式（模型更擅长，先试这个）
+```
+1  kernel_info
+2  layout_reference                    # 读词表：元素名 / 节点属性 / 样式属性（一次）
+3  create_project_from_layout {
+       path: "<temp>/probe.eez-project",
+       xml:  "<ui width=\"160\" height=\"120\" dark-theme=\"true\">…</ui>"
+   }                                   # 设计 + IR + C 一次到位
+4  render_frames      { name, screens: ["HOME"] }     # 精确像素帧
+5  compare_screens    { name, render: true }          # 与参考图逐像素对比（有参考图时）
+6  read regions[].shift / hint  →  改 XML
+7  apply_layout_xml   { path, xml, mode: "patch" }    # 落盘 + 自动重导出
+8  render_frames / compare_screens 再验一次
+```
+已存在的工程把第 3 步换成 `get_layout_xml { path }`，改完再 `lint_layout_xml` → `apply_layout_xml`。
+只改一个控件就写一行片段（`mode: "patch"`）：
+
+```xml
+<ui><screen name="RIDE"><label id="clock" text="09:15"/></screen></ui>
+```
+
+### 3.2 逐项（微调 / 局部补丁）
 ```
 1  kernel_info
 2  create_project  { path: "<temp>/probe.eez-project" }   # 默认 LVGL 9.3.0
@@ -57,7 +94,6 @@ IDE 配置（把 `<解压目录>` 换成本包根目录，注意用正斜杠）�
 4  create_widget   { path, page, type: "label", x,y,w,h, ... }
    create_widget   { ..., type: "obj" }                # 焦点框 / 行容器
 5  set_widget_props / set_widget_style / set_screen_style
-                    # 还原字体、颜色、对齐、圆角 —— 所见即所得的关键
 6  create_bitmap   { path, name, png: "data:image/png;base64,..." }   # 可选
 7  add_mvp_command { id: "UP" | "DOWN" | "PUSH" | "BACK" | ... }
    add_navigation  { from, on, to }                   # 命令 → 页面调度边
@@ -68,7 +104,7 @@ IDE 配置（把 `<解压目录>` 换成本包根目录，注意用正斜杠）�
 9  run_sim / sim_start                                # 编译并启动 SDL 仿真
 10 sim_send        { line: "CMD DOWN" } ...           # 驱动菜单
 11 assert_state    { expect: { screen: "HOME", level: "1" } }
-   capture_screenshot                                # 返回 PNG，肉眼核对样式
+   capture_screenshot  / render_frames / compare_images   # 尺寸、像素、差异定位
 12 sim_stop
 ```
 
@@ -84,7 +120,9 @@ IDE 配置（把 `<解压目录>` 换成本包根目录，注意用正斜杠）�
 所以 MCP 建的页面与手绘页面导出结果一致。
 
 仿真管道协议（需 `AIDOGUI_SIM_PIPE=1`，MCP 已自动设置）：
-`CMD <名>` / `SET <字段> <值>` / `STATE?` / `TAP` / `QUIT`。
+`CMD <名>` / `SET <字段> <值>` / `GOTO <页面>` / `SNAP <png>` / `STATE?` / `TAP` / `QUIT`。
+`GOTO` 按名直接切页（可渲染任意页，不必先走一遍导航图）；`SNAP` 让 LVGL 把当前屏幕
+软件渲染成 `SCREEN_WIDTH × SCREEN_HEIGHT` 的 PNG，是像素对比唯一可信的来源。
 `assert_state` 会等待状态稳定，不要用固定 sleep 拼时序。
 
 ## 4. 必须遵守的架构红线
@@ -173,15 +211,58 @@ MVP_DEMO_SIMULATION 宏 → user/app_view_hooks.c 用它包裹演示函数。
 | 读回控件树 / Flow 图 / IR / 架构 | ✅ 已实现 |
 | 改 IR 命令、导航边、绑定、菜单、模型字段 | ✅ 已实现 |
 | 导出 → 生成 C → 构建 → SDL 仿真 → 状态断言 → 截图 | ✅ 已实现闭环 |
+| 声明式整页布局（XML）读 / 写 / 校验 / 建工程 | ✅ 已实现（`get_layout_xml` / `lint_layout_xml` / `apply_layout_xml` / `create_project_from_layout`） |
+| 精确像素帧（LVGL 软件快照，非窗口截图） | ✅ 已实现（`/SNAP`、`render_frames`、`capture_screenshot`） |
+| 逐像素对比报告（差异量 / 区域 / 位移 / 控件归因 / 三联预览） | ✅ 已实现（`compare_images` / `compare_screens`） |
+| HTML 原型 → 参考图（精确视口） | ✅ 已实现（`render_reference`，无头 Edge/Chrome） |
+| **编辑画布 PNG 的自动导出** | ✅ 已实现（`capture_editor_canvas` 无头拉起便携版 Studio，逐页 1:1 渲染到 `shots/canvas`） |
 | 内置字体 `MONTSERRAT_n` → LVGL 内置字体（构建自动开字号） | ✅ 零转换 |
 | 图片 → LVGL C 数组（复用 EEZ `lv_img_conv_v9`） | ✅ IR 只存 `assets[]` 引用 |
 | 两级 Flow 导航翻译（页面级优先） | ✅ 已实现 |
-| **自定义 TTF 字体转换器** | ❌ 未实现。IR 管道已通（`fonts[].kind = "file"`），但 `ofs_y` 基准需逐字体验证；请先用 EEZ 内置字体 |
+| **自定义 TTF 字体转换器** | ✅ 已实现（`tools/tymphany-fonts.py` 用包内 `lv_font_conv` 把 TTF 转成 `ui/fonts/ui_font_<名>.c`；设计里把 `text_font` 写成该名字即进 IR 的 `kind="file"`，`assets.h` 自动 extern、CMake 自动链入）。`styles.py` 不再丢弃 `ui_font_*` |
+| **`SNAP` 只截页面根** | ✅ 已修：现在先截活动屏幕，再把 `lv_layer_top()`（HUD / 调光层 / overlay）按 source-over 合成进去；`GOTO` 后也会先 `mvp_view_refresh`，避免整页还是上一页的 HUD |
+| **HTML 多页原型的参考图** | ⚠️ `render_reference` 的 `html` 是文件路径，**不能带 `?page=`**。做法：为每个页面生成一份 1:1 的 harness 文件（见 `tools/tymphany-refs.mjs --emit <dir>`），再逐个渲染 |
+| **页面根容器默认不可滚动** | ✅ 生成器对每个 screen root 关掉 `LV_OBJ_FLAG_SCROLLABLE` 与滚动条。以前只要有一个 label 越过右边缘，LVGL 就会在页面底部画一条 160×4 的横向滚动条（参考原型是 `overflow:hidden`）。需要滚动的列表请自己建一个 `obj` 容器，别指望 screen 本身 |
+| **行图标（菜单行右侧位图）** | ✅ 约定：给某行加一个 id 为 `rN_a` 的 `image` 控件，`core/generator.py` 会把它和该行的 label/value 一起滚动、一起按可见窗口隐藏。用它可以放内置字体没有的字形（例：Tymphany 的 6×5 实心箭头 `▸`） |
 | **`userWidgets[]`（自定义组件）进 IR** | ❌ 完全不进 IR |
 | **把 `project.json` 反灌回 EEZ 设计器** | ❌ 无此通道，数据流单向 `设计 → IR`。设计文件是 `.eez-project` |
 | **HTTP / 端口形式的 MCP** | ❌ 设计上不存在，只有 stdio |
 | `Titillium Web 14` 字形还原 | ⚠️ 比 Montserrat 14 窄约 18%；窄屏行文字优先 `MONTSERRAT_12`，`›` 用 ASCII `>` |
 | 小屏（如 160×128）建议字号 | `MONTSERRAT_10 / _12 / _14` |
+
+### 5.1 像素验证的最小闭环（“像不像”）
+
+三条精确像素来源，都是同尺寸 8-bit RGBA，可直接相减：
+
+| 来源 | 怎么来 | 路径 |
+|---|---|---|
+| reference | `render_reference`（HTML，支持 `query`，也可 `queries: [...]` 批量）或直接放 PNG | `shots/reference/<page>.png` |
+| canvas | `capture_editor_canvas`（无头 Studio 的 LVGL 画布，`pages` 可限定） | `shots/canvas/<page>.png` |
+| sdl | `render_frames`（LVGL 软件快照 `/SNAP`，不是窗口截图） | `shots/sdl/<page>.png` |
+
+```jsonc
+render_reference { html: "ref.html", query: "page=mainMenu",
+                   out: "projects/<名>/shots/reference/mainMenu.png", width: 160, height: 128 }
+compare_screens  { name: "<名>", render: true }        // 先出精确帧：reference ↔ sdl
+compare_images   { a, b }                              // 任意两图；可传 boxes 做控件归因
+capture_editor_canvas { name: "<名>", pages: ["mainMenu"] }   // 编辑器侧
+compare_screens  { name: "<名>", source: "canvas", baseline: "sdl" }   // 编辑 ↔ SDL
+apply_layout_xml { path, file: "layout.xml", mode: "patch" }           // 改完再验
+```
+
+报告（`shots/diff/<page>.json`）：`diff_ratio`、`mean_abs_diff`、`diff_bbox`、
+`regions[].shift`（`content shifted (+2,-1) px`）、`regions[].hint`、`boxes[]`（控件级归因）、
+`grid`、`background`、`notes[]`；预览图是“参考 | 当前 | 差异三联”。
+
+- **编辑 vs SDL**：实测 KnobDash/RIDE 差 8.76%，根因是编辑器画布渲染页面根时用 LVGL 主题色、
+  没吃设计里的 `bg_color`（SDL 侧正确）。这条链看 `boxes[]` 判断内容是否一致，
+  `notes[]` 里的 `dominant background differs` 就是这类系统性底色差。
+- 参考图字体与 LVGL 字体必然不同（文字区稳定有差异，看趋势）；台架演示逻辑会让帧随时间变化，
+  比对前用 `set_demo_mode { simulation: false }` 或用 `render_frames` 的 `--line "SET clock 0"` 钉住。
+- **大批量**：`render_frames` 默认不把每帧 STATE 塞进返回值（76 页从 1.8 MB 降到 ~20 KB），
+  需要时 `include_state: true`。布局 XML 上百页有 200 KB 以上：用 `get_layout_xml { out_file }`
+  落盘、编辑文件后 `apply_layout_xml { file }`，不要把 XML 塞进 tool 参数。
+- 自检：`python tools/vision-selftest.py [--editor <名>]`（编解码 / 位移 / 缺控件 / 尺寸 / 原生 SNAP / 画布导出）。
 
 ## 6. 工具改了之后
 
@@ -191,7 +272,11 @@ MCP 工具的源码在 `eez-studio/packages/mvp-bridge/*.ts`，便携版 Studio 
 
 ```powershell
 scripts\sync-bridge.ps1        # npm run build-src + 同步到便携版
-node tools/design-parity.mjs KnobDash   # 设计 ↔ IR ↔ C 一致性（266 项）
+# 本机被 ExecutionPolicy 挡住 npm 时，可直接用：
+#   cd eez-studio; node node_modules\typescript\bin\tsc   # 再拷贝 build/mvp-bridge/*.js
+python tools\layout-roundtrip.py KnobDash   # 布局 XML 往返必须逐字节不变
+python tools\vision-selftest.py             # 像素模块自检
+node tools/design-parity.mjs KnobDash       # 设计 ↔ IR ↔ C 一致性（266 项）
 ```
 
 `set_widget_style` 支持 part 级样式（`part: "INDICATOR"` 等，写进设计文件的
