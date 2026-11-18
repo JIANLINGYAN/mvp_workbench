@@ -183,7 +183,11 @@ if(EXISTS "${_MVP_USER_DIR}")
   target_include_directories(ui PUBLIC "${_MVP_USER_DIR}")
 endif()
 
-set(MVP_COMMON_SOURCES ${MVP_ROOT}/port/sdl/port_sdl.c)
+set(MVP_COMMON_SOURCES
+  ${MVP_ROOT}/port/sdl/port_sdl.c
+  # Pixel-exact frame dump (SNAP): stored-deflate PNG writer, no zlib dep.
+  ${MVP_ROOT}/host/png_write.c
+)
 
 function(add_sim target_name main_src)
   add_executable(${target_name} ${main_src} ${MVP_COMMON_SOURCES})

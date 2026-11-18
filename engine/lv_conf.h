@@ -53,7 +53,7 @@
 
 #if LV_USE_STDLIB_MALLOC == LV_STDLIB_BUILTIN
     /*Size of the memory available for `lv_malloc()` in bytes (>= 2kB)*/
-    #define LV_MEM_SIZE (512 * 1024U)          /*[bytes] — sim 参考值（ui.c 一次性创建全部屏幕），实机按需调整*/
+    #define LV_MEM_SIZE (2048 * 1024U)         /*[bytes] sim heap: 76 screens + the two 80 KB SNAP snapshots; tune per device push */
 
     /*Size of the memory expand for `lv_malloc()` in bytes*/
     #define LV_MEM_POOL_EXPAND_SIZE 0
@@ -857,8 +857,11 @@
  * OTHERS
  *==================*/
 
-/*1: Enable API to take snapshot for object*/
-#define LV_USE_SNAPSHOT 0
+/*1: Enable API to take snapshot for object
+ * The workbench's SNAP pipe command renders the active screen into its own
+ * buffer with lv_snapshot_take(), which is the pixel-exact source for the
+ * visual diff (no window, no DPI scaling, no compositor).*/
+#define LV_USE_SNAPSHOT 1
 
 /*1: Enable system monitor component*/
 #define LV_USE_SYSMON   0
@@ -1125,3 +1128,4 @@
 #endif /*LV_CONF_H*/
 
 #endif /*End of "Content enable"*/
+

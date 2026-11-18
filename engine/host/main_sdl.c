@@ -7,6 +7,8 @@
  * I/O protocol (only when stdin is a pipe, i.e. launched by the Workbench):
  *   CMD <NAME>          dispatch a presenter command
  *   SET <field> <val>   write a model field via the generated app_io_table
+ *   GOTO <SCREEN>       jump to a screen by name (skips the navigation graph)
+ *   SNAP <path.png>     dump the active screen as exact pixels (SW snapshot)
  *   STATE?              dump state now
  *   QUIT                exit
  * Output lines:
@@ -14,6 +16,7 @@
  * Everything else (logs) passes through unchanged.
  */
 #include "host_common.h"
+#include "png_write.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
@@ -104,6 +107,126 @@ static bool starts_with_ci(const char * s, const char * prefix)
     return true;
 }
 
+/* ---- exact-pixel snapshot ------------------------------------------------
+ *
+ * The window capture (PrintWindow) is good enough for a human but useless as a
+ * pixel-diff source: it carries the window frame, the desktop's DPI scaling
+ * and whatever the compositor did. `SNAP` renders the active screen through
+ * LVGL's software renderer into its own buffer, so the PNG is exactly
+ * SCREEN_WIDTH x SCREEN_HEIGHT and identical on every machine.
+ */
+/* Composite one ARGB8888 snapshot over another (source-over, straight alpha).
+ * Both buffers are BGRA in memory on little-endian. */
+static void composite_over(uint8_t * dst, int dst_stride, const uint8_t * src,
+                           int src_stride, int w, int h)
+{
+    for (int y = 0; y < h; ++y) {
+        uint8_t * d = dst + (size_t)y * (size_t)dst_stride;
+        const uint8_t * s = src + (size_t)y * (size_t)src_stride;
+        for (int x = 0; x < w; ++x, d += 4, s += 4) {
+            unsigned sa = s[3];
+            if (sa == 0) continue;
+            if (sa == 255) {
+                d[0] = s[0]; d[1] = s[1]; d[2] = s[2]; d[3] = 255;
+                continue;
+            }
+            unsigned ia = 255u - sa;
+            d[0] = (uint8_t)((s[0] * sa + d[0] * ia + 127u) / 255u);
+            d[1] = (uint8_t)((s[1] * sa + d[1] * ia + 127u) / 255u);
+            d[2] = (uint8_t)((s[2] * sa + d[2] * ia + 127u) / 255u);
+            d[3] = 255;
+        }
+    }
+}
+
+static bool snap_active_screen(const char * path)
+{
+    lv_obj_t * obj = nav_current_root();
+    if (!obj || !lv_obj_is_valid(obj)) obj = lv_screen_active();
+    if (!obj || !lv_obj_is_valid(obj)) {
+        printf("ERR SNAP no active screen (current=%s)\n", app_screen_name(nav_current()));
+        return false;
+    }
+    lv_draw_buf_t * buf = lv_snapshot_take(obj, LV_COLOR_FORMAT_ARGB8888);
+    if (!buf) {
+        printf("ERR SNAP render failed (screen=%s)\n", app_screen_name(nav_current()));
+        return false;
+    }
+    /* lv_layer_top() is where the project's HUD and overlays live and the
+     * window compositor would draw it over the screen; snapshotting only the
+     * page root silently dropped everything in it. Blend it in so SNAP is the
+     * frame a user actually sees. */
+    lv_obj_t * top = lv_layer_top();
+    /* A frame rendered straight after a screen change (or straight after a
+     * simulator restart) can still be missing the view's own HUD: the top
+     * layer is created by the project's user hook on a refresh. Refreshing
+     * here is idempotent and makes SNAP independent of when the last model
+     * change happened. */
+    mvp_view_refresh(app_model_get());
+    lv_refr_now(NULL);
+    if (top && lv_obj_is_valid(top) && lv_obj_get_child_count(top) > 0) {
+        lv_draw_buf_t * over = lv_snapshot_take(top, LV_COLOR_FORMAT_ARGB8888);
+        if (!over) {
+            printf("WARN SNAP top-layer snapshot failed (%d children)\n",
+                   (int)lv_obj_get_child_count(top));
+        } else if (over->header.w != buf->header.w || over->header.h != buf->header.h) {
+            printf("WARN SNAP top-layer size %dx%d != %dx%d\n",
+                   (int)over->header.w, (int)over->header.h,
+                   (int)buf->header.w, (int)buf->header.h);
+        } else {
+            composite_over(buf->data, (int)buf->header.stride, over->data,
+                           (int)over->header.stride, (int)buf->header.w,
+                           (int)buf->header.h);
+        }
+        if (over) lv_draw_buf_destroy(over);
+    } else {
+        printf("WARN SNAP top-layer has no children (%s)\n", "host hud");
+    }
+    int w = (int)buf->header.w;
+    int h = (int)buf->header.h;
+    char err[256] = {0};
+    /* ARGB8888 lives as B,G,R,A in memory on little-endian. */
+    bool ok = mvp_png_write_rgba(path, w, h, buf->data, (int)buf->header.stride,
+                                true, err, sizeof(err));
+    lv_draw_buf_destroy(buf);
+#if LV_USE_SNAPSHOT
+    {
+        lv_mem_monitor_t mon;
+        lv_mem_monitor(&mon);
+        printf("DBG SNAP free=%u frag=%u%%\n", (unsigned)mon.free_size,
+               (unsigned)mon.frag_pct);
+    }
+#endif
+    if (!ok) {
+        printf("ERR SNAP %s\n", err);
+        return false;
+    }
+    printf("ACK SNAP %s screen=%s %dx%d\n", path, app_screen_name(nav_current()), w, h);
+    return true;
+}
+
+/* Jump straight to a screen by name: lets a caller render any page in one
+ * session without walking the navigation graph first. */
+static bool goto_screen(const char * name)
+{
+    app_screen_id_t to = app_screen_from_name(name);
+    if (to == APP_SCREEN_NONE) {
+        printf("ERR GOTO unknown screen %s\n", name);
+        return false;
+    }
+    if (!nav_goto(to, NAV_UNLOAD_HIDE)) {
+        printf("ERR GOTO %s failed\n", name);
+        return false;
+    }
+    /* Presenter_dispatch refreshes the view after a navigation edge; a GOTO
+     * must do the same or screen-dependent view code (HUD visibility, menu
+     * rows, arc values) keeps the previous page's state. */
+    mvp_view_refresh(app_model_get());
+    host_tick_ms(40);
+    printf("ACK GOTO %s -> %s\n", name, app_screen_name(nav_current()));
+    return true;
+}
+
 static void io_dump_state(void)
 {
     printf("STATE screen=%s", app_screen_name(nav_current()));
@@ -153,6 +276,19 @@ static void io_poll(bool * running)
             }
             fflush(stdout);
             io_dump_state();
+            continue;
+        }
+        if (starts_with_ci(p, "GOTO ")) {
+            goto_screen(trim(p + 5));
+            fflush(stdout);
+            io_dump_state();
+            continue;
+        }
+        if (starts_with_ci(p, "SNAP")) {
+            const char * path = trim(p + 4);
+            if (!*path) printf("ERR SNAP needs a .png path\n");
+            else snap_active_screen(path);
+            fflush(stdout);
             continue;
         }
         if (starts_with_ci(p, "CMD ")) {
@@ -217,7 +353,7 @@ int main(int argc, char ** argv)
     if (g_piped) {
         /* GUI drives us over the pipe: keep logs/STATE flowing immediately. */
         setvbuf(stdout, NULL, 2 /* _ION — MinGW -std=c11 hides the macro */, 0);
-        printf("sim_sdl: pipe mode — CMD/SET/STATE?/QUIT accepted\n");
+        printf("sim_sdl: pipe mode - CMD/SET/GOTO/SNAP/STATE?/QUIT accepted\n");
     } else {
         printf("sim_sdl: AIDOGUI MVP — clicks drive presenter; Q quit\n");
         printf("Keys: letter → first CMD whose name starts with that letter\n");

@@ -1,14 +1,18 @@
 /**
- * Screenshot the LVGL simulator.
+ * Exact-pixel screenshot of the simulator.
  *
- *   node scripts/shot.mjs <out.png> [pipe command ...]
+ *   node scripts/shot.mjs <out.png> [pipe line ...]
  *
  * Starts engine/build/sim_sdl.exe in pipe mode, sends the given pipe lines
- * (CMD / SET / STATE?), then captures the window via scripts/shot.ps1.
- * The capture uses PrintWindow, so it works even when the simulator is
- * covered by other windows.
+ * (CMD / SET / GOTO ...), then asks the simulator for a `/SNAP`: LVGL renders
+ * the screen into its own buffer, so the PNG is exactly
+ * SCREEN_WIDTH x SCREEN_HEIGHT - no window frame, no DPI scaling, and it works
+ * while the window is covered.
+ *
+ * (scripts/shot.ps1 still captures the window; it is only useful for seeing the
+ * host chrome around the LCD, never for a pixel diff.)
  */
-import { spawn, execFileSync } from "child_process";
+import { spawn } from "child_process";
 import * as path from "path";
 import * as fs from "fs";
 import { fileURLToPath } from "url";
@@ -16,7 +20,7 @@ import { fileURLToPath } from "url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..");
 const exe = path.join(root, "engine", "build", "sim_sdl.exe");
-const out = process.argv[2] || path.join(root, "engine", "build", "shot.png");
+const out = path.resolve(process.argv[2] || path.join(root, "engine", "build", "shot.png"));
 const commands = process.argv.slice(3);
 
 if (!fs.existsSync(exe)) {
@@ -25,47 +29,79 @@ if (!fs.existsSync(exe)) {
     process.exit(1);
 }
 
+fs.mkdirSync(path.dirname(out), { recursive: true });
+if (fs.existsSync(out)) fs.unlinkSync(out);
+
 const child = spawn(exe, [], {
     cwd: path.dirname(exe),
     env: { ...process.env, AIDOGUI_SIM_PIPE: "1" },
     stdio: ["pipe", "pipe", "pipe"]
 });
-let buf = "";
-child.stdout.on("data", (d) => {
-    buf += String(d);
-    let i;
-    while ((i = buf.indexOf("\n")) >= 0) {
-        const line = buf.slice(0, i).trim();
-        buf = buf.slice(i + 1);
-        if (line) console.log("  <", line);
+
+let lines = [];
+let pending = "";
+child.stdout.on("data", (chunk) => {
+    pending += chunk.toString();
+    let index;
+    while ((index = pending.indexOf("\n")) >= 0) {
+        const line = pending.slice(0, index).trim();
+        pending = pending.slice(index + 1);
+        if (line) lines.push(line);
     }
 });
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+child.stderr.on("data", (chunk) => process.stderr.write(chunk));
 
-await wait(2500);
-for (const cmd of commands) {
-    child.stdin.write(cmd + "\n");
-    await wait(800);
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function waitFor(predicate, from, timeoutMs) {
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+        for (const line of lines.slice(from)) {
+            if (predicate(line)) return line;
+        }
+        await sleep(20);
+    }
+    return null;
 }
-await wait(600);
 
-try {
-    console.log(
-        execFileSync(
-            "powershell",
-            [
-                "-NoProfile", "-ExecutionPolicy", "Bypass",
-                "-File", path.join(root, "scripts", "shot.ps1"),
-                "-Out", out
-            ],
-            { encoding: "utf8" }
-        ).trim()
+const boot = await waitFor((line) => line.startsWith("STATE "), 0, 20000);
+if (!boot) {
+    console.error("simulator did not boot (no STATE line)");
+    child.kill();
+    process.exit(1);
+}
+console.log("  <", boot);
+
+for (const command of commands) {
+    const from = lines.length;
+    child.stdin.write(command + "\n");
+    await waitFor(
+        (line) =>
+            line.startsWith("ACK ") ||
+            line.startsWith("ERR ") ||
+            line.startsWith("STATE "),
+        from,
+        5000
     );
-} catch (e) {
-    console.error("capture failed:", String(e.stdout || e.message).slice(0, 400));
+    console.log("  >", command);
 }
+
+const from = lines.length;
+child.stdin.write(`SNAP ${out}\n`);
+const ack = await waitFor(
+    (line) => line.startsWith("ACK SNAP") || line.startsWith("ERR SNAP"),
+    from,
+    20000
+);
+console.log(ack ? "  <" + ack : "  < SNAP timed out");
 
 child.stdin.write("QUIT\n");
-await wait(500);
+await sleep(300);
 child.kill();
+
+if (!fs.existsSync(out)) {
+    console.error(`no screenshot written: ${out}`);
+    process.exit(1);
+}
+console.log(`saved ${out} (${fs.statSync(out).size} bytes)`);
 process.exit(0);

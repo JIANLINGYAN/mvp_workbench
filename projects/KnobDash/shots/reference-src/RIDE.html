@@ -1,0 +1,79 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>KnobDash RIDE - web reference</title>
+<style>
+  /* The reference is a web mockup of the 160x120 RIDE screen: same geometry
+     and palette as the design, ordinary CSS text. The pixel diff against the
+     LVGL frame is therefore mostly font metrics and antialiasing - which is
+     exactly what the report is meant to quantify. */
+  html, body { margin: 0; padding: 0; background: #05080c; }
+  #lcd {
+    position: relative; width: 160px; height: 120px; overflow: hidden;
+    background: #05080c; color: #ffffff;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  }
+  .box { position: absolute; box-sizing: border-box; }
+  #top { left: 0; top: 0; width: 160px; height: 11px; background: #0a0f16;
+         border-bottom: 1px solid #161d27; }
+  #bottom { left: 0; top: 106px; width: 160px; height: 14px; background: #0a0f16;
+            border-top: 1px solid #161d27; }
+  .t8 { font-size: 8px; line-height: 11px; color: #7d8b9c; }
+  .cap8 { font-size: 8px; line-height: 10px; color: #4a5868; text-align: center; }
+  .unit8 { font-size: 8px; line-height: 10px; color: #5a6a7e; text-align: center; }
+  .hint8 { font-size: 8px; line-height: 12px; color: #465465; text-align: center; }
+  #speed { left: 14px; top: 42px; width: 76px; height: 24px; font-size: 26px;
+           line-height: 24px; text-align: center; color: #ffffff; }
+  #gear { left: 106px; top: 20px; width: 48px; height: 22px; font-size: 20px;
+          line-height: 22px; text-align: center; color: #00d4ff; }
+  .rpm { left: 118px; width: 26px; height: 4px; background: #17202b; border-radius: 1px; }
+  .tick { width: 1px; height: 6px; background: #3d4c5e; }
+</style>
+</head>
+<body>
+<div id="lcd">
+  <div class="box" id="top"></div>
+  <div class="box" id="bottom"></div>
+
+  <div class="box t8" style="left:5px;top:0;width:44px;height:11px">08:42</div>
+  <div class="box t8" style="left:56px;top:0;width:48px;height:11px">18 &deg;C</div>
+  <div class="box t8" style="left:96px;top:0;width:60px;height:11px">FUEL 78%</div>
+
+  <!-- gauge: 270 deg sweep starting at 135 deg, 58 of 140 -->
+  <svg class="box" style="left:14px;top:21px" width="76" height="76" viewBox="0 0 76 76">
+    <g fill="none" stroke-linecap="round">
+      <path d="M 27.1 11.9 A 35.5 35.5 0 1 1 27.1 64.1" stroke="#17202b" stroke-width="5"/>
+      <path d="M 27.1 11.9 A 35.5 35.5 0 0 1 66.6 43.1" stroke="#00d4ff" stroke-width="5"/>
+    </g>
+  </svg>
+
+  <div class="box tick" style="left:14px;top:78px"></div>
+  <div class="box tick" style="left:9px;top:60px"></div>
+  <div class="box tick" style="left:11px;top:43px"></div>
+  <div class="box tick" style="left:20px;top:27px"></div>
+  <div class="box tick" style="left:34px;top:17px"></div>
+  <div class="box tick" style="left:51px;top:13px"></div>
+  <div class="box tick" style="left:69px;top:17px"></div>
+  <div class="box tick" style="left:83px;top:27px"></div>
+  <div class="box tick" style="left:92px;top:43px"></div>
+  <div class="box tick" style="left:94px;top:60px"></div>
+  <div class="box tick" style="left:89px;top:77px"></div>
+
+  <div class="box" id="speed">0</div>
+  <div class="box unit8" style="left:14px;top:66px;width:76px;height:10px">km/h</div>
+
+  <div class="box" id="gear">N</div>
+  <div class="box cap8" style="left:106px;top:42px;width:48px;height:10px">GEAR</div>
+
+  <div class="box rpm" style="top:63px"></div>
+  <div class="box rpm" style="top:69px"></div>
+  <div class="box rpm" style="top:75px"></div>
+  <div class="box rpm" style="top:81px"></div>
+  <div class="box rpm" style="top:87px"></div>
+  <div class="box cap8" style="left:106px;top:93px;width:48px;height:10px">RPM</div>
+
+  <div class="box hint8" style="left:0;top:107px;width:160px;height:12px">ROTATE: PAGE&nbsp;&nbsp;&nbsp;ENTER: SETTINGS</div>
+</div>
+</body>
+</html>
