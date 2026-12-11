@@ -26,7 +26,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterable, Sequence
 
-from core.vision.png import Image, read_png, write_png
+from tools.vision.png import Image, read_png, write_png
 
 __all__ = [
     "CompareOptions",

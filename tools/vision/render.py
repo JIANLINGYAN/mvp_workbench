@@ -17,7 +17,7 @@ import urllib.parse
 from pathlib import Path
 from typing import Any, Sequence
 
-from core.vision.png import read_png
+from tools.vision.png import read_png
 
 __all__ = ["find_browser", "render_html", "render_html_many"]
 

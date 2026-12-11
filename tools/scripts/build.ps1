@@ -4,7 +4,7 @@ $ErrorActionPreference = "Stop"
 $detect = Join-Path $PSScriptRoot "detect_env.ps1"
 & $detect
 if ($LASTEXITCODE -ne 0) {
-  throw "Environment check failed. See toolchain\INSTALL_TOOLCHAIN_WIN.txt"
+  throw "Environment check failed. See tools\toolchain\INSTALL_TOOLCHAIN_WIN.txt"
 }
 
 . "$PSScriptRoot\_common.ps1"
@@ -31,8 +31,8 @@ if ($env:CMAKE_GENERATOR) {
 $sdlDirNative = $null
 if ($env:SDL2_DIR) {
   $sdlDirNative = $env:SDL2_DIR
-} elseif (Test-Path (Join-Path $WbRoot "toolchain\sdl2\include\SDL2\SDL.h")) {
-  $sdlDirNative = (Resolve-Path (Join-Path $WbRoot "toolchain\sdl2")).Path
+} elseif (Test-Path (Join-Path $WbRoot "tools\toolchain\sdl2\include\SDL2\SDL.h")) {
+  $sdlDirNative = (Resolve-Path (Join-Path $WbRoot "tools\toolchain\sdl2")).Path
 }
 if ($sdlDirNative) {
   $sdlCmake = ConvertTo-CmakePath $sdlDirNative

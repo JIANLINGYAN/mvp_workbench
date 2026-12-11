@@ -1,81 +1,74 @@
 # AIUI Middleware Workbench
 
-一个**不依赖设计器**的嵌入式 UI 工作台：中间件 SDK + 示例 + SDL 仿真 + 像素对比。
+三个目录，一条边界：
+
+```
+middleware/   ① 中间件框架 —— 核心产物，可交付的基础组件
+examples/     ② 测试用例子 —— 只用来验证框架，复制框架过去用，不进 git
+tools/        ③ 编译与工具链 —— SDL 仿真、像素对比、MCP、脚本、编译器
+```
 
 ```
 M（纯 C）  ── subject 最新值 ──▶  aiui bus  ──▶  V（LVGL）
           ◀── cmd / event ─────
 ```
 
-- 中间件核心**零 OS、零 libc、零 LVGL 依赖**，只有 5 个端口函数。
-- 契约是「状态 + 命令/事件」，**不含 widget id**：页面可以整体重写而不动业务。
-- 同一份 JSONL 剧本，M 侧和 V 侧各跑一遍，可独立回归。
-- SDL 仿真、像素热力图、HTML 参考图渲染都保留，并封装成了 MCP 工具。
-
-> EEZ Studio / `.eez-project` / 旧 MVP 生成链已全部移除（见文末）。
+- 框架核心**零 OS、零 libc、零 LVGL 依赖**，只有 5 个端口函数。
+- 契约是「状态 + 命令/事件」，**不含 widget id**：页面可整体重写而不动业务。
+- 例子**复制**框架到自己的 `build/` 里编译安装，从不改框架源码。
 
 ---
 
-## 1. 目录
+## ① middleware/ —— 框架
 
 ```
-middleware/            aiui SDK：总线、契约生成、协议、端口层、LVGL 适配
-  include/aiui/*.h     公开头文件
-  src/*.c              核心（无 libc）+ port_host / port_bare + scenario_stdio + lvgl_view
+middleware/
+  include/aiui/      config port version types schema bus protocol scenario backend lvgl_view
+  src/               bus schema scenario protocol | port_host port_bare | scenario_stdio | lvgl_view
   tools/gen_contract.py
-  PORTING.md           FreeRTOS / Zephyr / 裸机移植指南
-examples/KnobDash/     示例：3 屏 160×120，M 与 V 完全分开
-engine/                SDL 仿真器（LVGL + SDL2 + CMake）
-  host/sim_main.c      通用 SDL 宿主：方向键=编码器，S=截图
-  host/png_write.c     无 zlib 的 RGBA PNG 写入
-  port/sdl/            LVGL SDL 显示/输入移植层
-  vendor/lvgl/         LVGL 9.3（不入库，fetch_lvgl 拉取）
-core/                  Python：像素对比 + HTML 参考图渲染（仅标准库）
-mcp/server.js          最小 stdio MCP：出帧 / 对比 / 渲染 / 列帧 / 自检
-tests/vision_selftest.py
-scripts/               构建与环境检测
-docs/research/         架构调研报告
+  tests/             协议字节布局、总线语义
+  docs/              架构调研
+  CMakeLists.txt  Makefile  README.md  PORTING.md
 ```
-
-## 2. 快速开始
 
 ```bash
-# 1) 中间件自检（协议字节布局 + 总线语义）
 make -C middleware test
 make -C middleware freestanding     # 证明核心没有 libc/OS 依赖
-
-# 2) 示例：复制中间件到自己的 build 树 -> 编译安装 -> 测试 -> 出 6 张图
-cd examples/KnobDash && ./run.sh
-
-# 3) SDL 仿真窗口（需要 SDL2；Windows 用 scripts/build.ps1）
-./scripts/build.sh
-./engine/build/sim_sdl
 ```
 
-仿真窗口按键：`←/↑` = UP，`→/↓` = DOWN，`Enter/Space` = PUSH，`Backspace` = BACK，
-`S` = 截图到 `build/sim_shot.png`，`Esc/Q` = 退出。
+## ② examples/ —— 例子（不进 git）
 
-## 3. 测试矩阵
+每个例子是一个独立目录，`run.sh` 会：
 
-|  | 假 V | 真 V（LVGL） |
-|---|---|---|
-| **真 M** | `spike_m` / `make test` | SDL 仿真 + 截图 |
-| **录制流** | 契约断言 | `knobdash_sim test-v` 回放 |
-
-同一份 `examples/KnobDash/scenario/knobdash.jsonl` 驱动两端：
+1. 把 `middleware/` **复制**到 `build/sdk/src/`
+2. 在副本里编译并安装到 `build/sdk/install/`
+3. 只 include 安装产物、只链接 `libaiui*.a`
 
 ```bash
 cd examples/KnobDash
-./build/knobdash_sim test-m   # 只跑业务，不链接 LVGL 也能编
-./build/knobdash_sim test-v   # 只跑 LVGL，喂录制状态流
+./run.sh
 ```
 
-## 4. 像素对比 / MCP
+`examples/` 整个目录被 `.gitignore` 排除。想新建例子时，复制一个现有例子即可；
+框架的修改永远回到 `middleware/`，不在这里改。
+
+## ③ tools/ —— 工具链
+
+```
+tools/
+  engine/      SDL 仿真器（LVGL + SDL2 + CMake），通用 sim_main.c
+  vision/      PNG 对比 / 热力图 / HTML 参考图（纯标准库）
+  mcp/         最小 stdio MCP：出帧 / 对比 / 渲染 / 列帧 / 自检
+  scripts/     build.sh|ps1、detect_env、fetch_lvgl、apply_lvgl_patches
+  toolchain/   便携编译器（不入库）
+```
 
 ```bash
-python -m core.cli compare a.png b.png --preview diff.png --out report.json
-python -m core.cli render --html ref.html --out ref.png --width 160 --height 120
-python -m core.cli selftest
+./tools/scripts/build.sh          # 构建 tools/engine/build/sim_sdl
+./tools/engine/build/sim_sdl      # 需要 examples/ 里至少有一个例子
+
+python -m tools.vision.cli compare a.png b.png --preview diff.png
+python -m tools.vision.cli selftest
 ```
 
 MCP（stdio JSON-RPC，无第三方依赖）：
@@ -83,29 +76,19 @@ MCP（stdio JSON-RPC，无第三方依赖）：
 ```json
 {
   "mcpServers": {
-    "aiui": { "command": "node", "args": ["<root>/mcp/server.js"] }
+    "aiui": { "command": "node", "args": ["<root>/tools/mcp/server.js"] }
   }
 }
 ```
 
 工具：`render_frames` / `compare_images` / `render_html` / `list_frames` / `vision_selftest`。
-详见 `mcp/README.md`。
 
-## 5. 约定
+## 约定
 
-1. **契约里没有 widget id**：`contract.json` 只描述 subject / command / event。
-2. **V 可以本地反应，但不能本地做业务决定。**
-3. 瞬时 UI 状态（hover/pressed/scroll/动画）不进契约。
-4. 中间件核心不 include `<stdio.h>` / `<stdlib.h>` / `<string.h>`；需要外部世界就加一个 `aiui_port_*`。
-5. 页面（`examples/*/src/ui_*.c`）由页面作者/AI 拥有；业务（`app_rules.c`）由应用作者拥有。
+1. **框架是产品**：`middleware/` 的任何改动都要能通过 `make -C middleware test` 和 `freestanding`。
+2. **例子不是产品**：例子只消费框架，不能要求框架为某个例子加特例。
+3. **契约里没有 widget id**；V 可以本地反应，但不能本地做业务决定。
+4. 框架核心不 include `<stdio.h>` / `<stdlib.h>` / `<string.h>`。
+5. 三个目录之外不放代码；根目录只保留 `README.md` / `ARCHITECTURE.md` / `.gitignore`。
 
-## 6. 已移除（EEZ 时代）
-
-- `eez-studio/`、`EEZ-Studio-MVP/`、`START-EEZ-MVP.bat`
-- `.eez-project` 设计文件与 `projects/` 示例（KnobDash / TymphanyPA）
-- EEZ → IR → C 生成链：`core/{ir,adapters,templates,generator,ui_tree_generator,layout,packager,...}`
-- 旧 MVP 运行时：`engine/app/runtime/*`、`engine/ui_import/*`
-- 旧的 58 工具 MCP（绑定 `.eez-project`）：`MCP-GUIDE.md`、`MCP-TOOLS.md`
-- 旧管道仿真器 `main_sdl.c` / `main_script.c` 与 Tymphany 相关脚本
-
-保留并重写的是：SDL 编译链、PNG 软快照、像素对比/热力图、HTML 参考图、以及一个**不依赖设计器**的 MCP。
+规范细节见 `ARCHITECTURE.md`，SDK 用法见 `middleware/README.md`，移植见 `middleware/PORTING.md`。

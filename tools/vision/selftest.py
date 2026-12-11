@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Self-test for the standard-library vision layer.
 
-    python -m core.cli selftest
-    python tests/vision_selftest.py
+    python -m tools.vision.cli selftest
+    python tools/vision/selftest.py
 
 No third-party packages. Checks PNG round-trip (including the filters other
 encoders write), the comparator on synthetic screens, and the preview sheet.
@@ -16,11 +16,11 @@ import tempfile
 import zlib
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from core.vision import (  # noqa: E402
+from tools.vision import (  # noqa: E402
     CompareOptions,
     Image,
     compare_images,
@@ -28,7 +28,7 @@ from core.vision import (  # noqa: E402
     write_png,
     write_preview,
 )
-from core.vision.png import decode_png, encode_png  # noqa: E402
+from tools.vision.png import decode_png, encode_png  # noqa: E402
 
 FAILS = 0
 

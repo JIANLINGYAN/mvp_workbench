@@ -10,7 +10,7 @@
   "mcpServers": {
     "aiui": {
       "command": "node",
-      "args": ["<workbench-root>/mcp/server.js"]
+      "args": ["<workbench-root>/tools/mcp/server.js"]
     }
   }
 }
@@ -20,8 +20,8 @@
 
 | 变量 | 默认 | 说明 |
 |---|---|---|
-| `AIUI_PYTHON` | `python3`（Windows 为 `python`） | 跑 `core.cli` 的解释器 |
-| `AIUI_ROOT` | `server.js` 的上级目录 | 工作台根目录 |
+| `AIUI_PYTHON` | `python3`（Windows 为 `python`） | 跑 `tools.vision.cli` 的解释器 |
+| `AIUI_ROOT` | `server.js` 的上两级目录 | 工作台根目录 |
 
 ## 工具
 
@@ -31,7 +31,7 @@
 | `compare_images` | 逐像素对比，返回 `pass / changed_pixels / diff_ratio / regions / hint` |
 | `render_html` | 无头 Edge/Chrome 按精确视口渲染 HTML 参考图 |
 | `list_frames` | 列目录里的 PNG（大小、时间） |
-| `vision_selftest` | 跑 `core.cli selftest` |
+| `vision_selftest` | 跑 `tools.vision.cli selftest` |
 
 ## 手动冒烟
 

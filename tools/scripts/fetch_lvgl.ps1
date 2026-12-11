@@ -1,6 +1,6 @@
 param(
   [ValidateSet("workbench", "engine")]
-  [string]$Mode = "workbench",
+  [string]$Mode = "engine",
   [string]$Tag = ""   # e.g. v9.3.0; empty = baseline default
 )
 $ErrorActionPreference = "Stop"

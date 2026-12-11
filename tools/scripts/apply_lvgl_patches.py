@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-VENDOR = ROOT / "engine" / "vendor" / "lvgl"
+VENDOR = ROOT / "tools" / "engine" / "vendor" / "lvgl"
 
 
 def fix_math(text: str) -> tuple[str, int]:

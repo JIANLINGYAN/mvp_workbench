@@ -12,7 +12,7 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 #   examples/KnobDash/      the page + the rules that the sim runs
 # ---------------------------------------------------------------------------
 set(ENGINE_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
-set(WB_ROOT     ${ENGINE_ROOT}/..)
+set(WB_ROOT     ${ENGINE_ROOT}/../..)
 set(MW_ROOT     ${WB_ROOT}/middleware)
 set(EXAMPLE     ${WB_ROOT}/examples/KnobDash)
 set(LVGL_DIR    ${ENGINE_ROOT}/vendor/lvgl)
@@ -37,7 +37,7 @@ else()
     set(SDL2_DIR "$ENV{SDL2_DIR}")
   endif()
   if(NOT SDL2_DIR)
-    set(SDL2_DIR "${WB_ROOT}/toolchain/sdl2")
+    set(SDL2_DIR "${WB_ROOT}/tools/toolchain/sdl2")
   endif()
   file(TO_CMAKE_PATH "${SDL2_DIR}" SDL2_DIR)
 

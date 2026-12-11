@@ -1,6 +1,17 @@
+# ---------------------------------------------------------------------------
+# Three top-level trees:
+#   middleware/  the framework (the product, versioned)
+#   examples/    test apps that copy the framework in (NOT versioned)
+#   tools/       engine / scripts / vision / mcp / toolchain
+# ---------------------------------------------------------------------------
+
+# Test apps are scratch space: they are copied into place and must never be a
+# dependency of the framework. Keep the whole tree out of git.
+/examples/
+
 # ---- build artifacts ----------------------------------------------------
-engine/build/
-examples/*/build/
+middleware/build/
+tools/engine/build/
 build/
 *.exe
 *.obj
@@ -11,13 +22,12 @@ build/
 *.so
 *.dylib
 
-# ---- toolchain & vendored third party (restored by scripts/fetch_lvgl.*) -
-/toolchain/
-engine/vendor/
+# ---- toolchain & vendored third party (restored by tools/scripts/fetch_lvgl) --
+/tools/toolchain/
+tools/engine/vendor/
 
 # ---- generated pixel artifacts -----------------------------------------
 **/shots/
-!examples/*/shots/README.md
 *.png.tmp
 
 # ---- python -------------------------------------------------------------

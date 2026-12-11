@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Download LVGL v9.2.2 into workbench/lvgl/src (or ENGINE vendor if --engine).
+# Fetch LVGL into tools/engine/vendor/lvgl_versions/<ver> and point the
+# relative symlink tools/engine/vendor/lvgl at it.
 set -euo pipefail
 source "$(cd "$(dirname "$0")" && pwd)/_common.sh"
 
-TAG="v9.2.2"
-MODE="${1:-workbench}"  # workbench | engine
+TAG="${TAG:-v9.3.0}"
+VER="${TAG#v}"
 URL="https://github.com/lvgl/lvgl/archive/refs/tags/${TAG}.zip"
 TMP="$(mktemp -d)"
 trap 'rm -rf "${TMP}"' EXIT
@@ -22,14 +23,14 @@ fi
 unzip -q "${TMP}/lvgl.zip" -d "${TMP}/out"
 SRC_DIR="$(find "${TMP}/out" -maxdepth 1 -type d -name 'lvgl-*' | head -1)"
 
-if [[ "${MODE}" == "engine" ]]; then
-  DEST="${AIDOGUI_ENGINE_ROOT}/vendor/lvgl"
-else
-  DEST="${AIDOGUI_WB_ROOT}/lvgl/${TAG}"
-fi
-
-rm -rf "${DEST}"
+VENDOR="${AIDOGUI_ENGINE_ROOT}/vendor"
+DEST="${VENDOR}/lvgl_versions/${VER}"
 mkdir -p "$(dirname "${DEST}")"
+rm -rf "${DEST}"
 mv "${SRC_DIR}" "${DEST}"
-echo "[fetch_lvgl] installed -> ${DEST}"
-test -f "${DEST}/lvgl.h"
+
+# Relative link so the whole workbench can be moved/copied.
+ln -sfn "lvgl_versions/${VER}" "${VENDOR}/lvgl"
+echo "${VER}" > "${VENDOR}/lvgl_active.txt"
+echo "[fetch_lvgl] ${TAG} -> ${DEST} (vendor/lvgl -> lvgl_versions/${VER})"
+test -f "${VENDOR}/lvgl/lvgl.h"

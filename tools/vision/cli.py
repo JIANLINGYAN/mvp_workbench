@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Headless visual verification CLI.
 
-    python -m core.cli compare REF.png CUR.png [--out report.json] [--preview p.png]
-    python -m core.cli render --html ref.html --out ref.png --width 160 --height 120
-    python -m core.cli selftest
+    python -m tools.vision.cli compare REF.png CUR.png [--out report.json] [--preview p.png]
+    python -m tools.vision.cli render --html ref.html --out ref.png --width 160 --height 120
+    python -m tools.vision.cli selftest
 
 Every command prints one JSON object on stdout and exits:
     0 = pass / ok
@@ -20,8 +20,13 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from core.vision import CompareOptions, compare_files, write_preview, write_report
-from core.vision.render import render_html, render_html_many
+# Allow both:  python -m tools.vision.cli   and   python tools/vision/cli.py
+_ROOT = Path(__file__).resolve().parents[2]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from tools.vision import CompareOptions, compare_files, write_preview, write_report
+from tools.vision.render import render_html, render_html_many
 
 
 def _print(data: Any) -> None:
@@ -44,7 +49,7 @@ def cmd_compare(args: argparse.Namespace) -> int:
     if args.out:
         write_report(args.out, report)
     if args.preview:
-        from core.vision import diff_overlay, read_png
+        from tools.vision import diff_overlay, read_png
 
         ref = read_png(args.reference)
         cur = read_png(args.current)
@@ -101,7 +106,7 @@ def cmd_render_many(args: argparse.Namespace) -> int:
 
 
 def cmd_selftest(_args: argparse.Namespace) -> int:
-    path = Path(__file__).resolve().parents[1] / "tests" / "vision_selftest.py"
+    path = Path(__file__).resolve().parent / "selftest.py"
     if not path.is_file():
         _print({"ok": False, "error": f"selftest not found: {path}"})
         return 2
@@ -114,7 +119,7 @@ def cmd_selftest(_args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(prog="core.cli", description=__doc__)
+    ap = argparse.ArgumentParser(prog="tools.vision.cli", description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     c = sub.add_parser("compare", help="pixel-compare two PNGs")

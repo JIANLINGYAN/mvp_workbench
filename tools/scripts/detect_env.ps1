@@ -3,8 +3,8 @@
 # Prints OK/MISSING table. Exit 1 if any required tool missing.
 $ErrorActionPreference = "Continue"
 $ScriptsDir = $PSScriptRoot
-$WbRoot = (Resolve-Path (Join-Path $ScriptsDir "..")).Path
-$Tb = Join-Path $WbRoot "toolchain"
+$WbRoot = (Resolve-Path (Join-Path $ScriptsDir "..\..")).Path
+$Tb = Join-Path $WbRoot "tools\toolchain"
 
 function Add-PathFront([string]$dir) {
   if (-not $dir) { return }
@@ -128,7 +128,7 @@ function Add-Row($name, $required, $path, $note) {
 Add-Row "gcc" $true $gccPath (Ver-Line $gccPath)
 Add-Row "g++" $true $gppPath (Ver-Line $gppPath)
 Add-Row "cmake" $true $cmakePath (Ver-Line $cmakePath)
-$sdlNote = if ($sdlRoot) { "SDL2_DIR=$sdlRoot" } else { "set SDL2_DIR or place toolchain\sdl2 — see docs\INSTALL_TOOLCHAIN_WIN.md" }
+$sdlNote = if ($sdlRoot) { "SDL2_DIR=$sdlRoot" } else { "set SDL2_DIR or place tools\toolchain\sdl2 — see docs\INSTALL_TOOLCHAIN_WIN.md" }
 Add-Row "SDL2 headers" $true $(if ($sdlHeader) { $sdlHeader } else { $null }) $sdlNote
 
 $sdlDll = $null

@@ -19,7 +19,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const readline = require('node:readline');
 
-const ROOT = process.env.AIUI_ROOT || path.resolve(__dirname, '..');
+const ROOT = process.env.AIUI_ROOT || path.resolve(__dirname, '..', '..');
 const PYTHON = process.env.AIUI_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
 const PROTOCOL = '2024-11-05';
 
@@ -128,7 +128,7 @@ async function callTool(name, args) {
   }
 
   if (name === 'compare_images') {
-    const a = [ '-m', 'core.cli', 'compare', args.reference, args.current ];
+    const a = [ '-m', 'tools.vision.cli', 'compare', args.reference, args.current ];
     if (args.out) a.push('--out', args.out);
     if (args.preview) a.push('--preview', args.preview);
     if (args.threshold != null) a.push('--threshold', String(args.threshold));
@@ -140,7 +140,7 @@ async function callTool(name, args) {
   }
 
   if (name === 'render_html') {
-    const a = [ '-m', 'core.cli', 'render', '--html', args.html, '--out', args.out,
+    const a = [ '-m', 'tools.vision.cli', 'render', '--html', args.html, '--out', args.out,
                 '--width', String(args.width), '--height', String(args.height) ];
     if (args.query) a.push('--query', args.query);
     const r = await run(PYTHON, a);
@@ -163,7 +163,7 @@ async function callTool(name, args) {
   }
 
   if (name === 'vision_selftest') {
-    const r = await run(PYTHON, [ '-m', 'core.cli', 'selftest' ]);
+    const r = await run(PYTHON, [ '-m', 'tools.vision.cli', 'selftest' ]);
     return { isError: r.code !== 0, text: (r.out + r.err).trim() };
   }
 
