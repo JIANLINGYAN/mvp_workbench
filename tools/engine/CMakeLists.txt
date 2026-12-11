@@ -14,14 +14,16 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(ENGINE_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
 set(WB_ROOT     ${ENGINE_ROOT}/../..)
 set(MW_ROOT     ${WB_ROOT}/middleware)
-set(EXAMPLE     ${WB_ROOT}/examples/KnobDash)
+# 要仿真哪个 example：-DSIM_EXAMPLE=AA_device
+set(SIM_EXAMPLE "KnobDash" CACHE STRING "example directory under examples/")
+set(EXAMPLE     ${WB_ROOT}/examples/${SIM_EXAMPLE})
 set(LVGL_DIR    ${ENGINE_ROOT}/vendor/lvgl)
 
 if(NOT EXISTS ${MW_ROOT}/CMakeLists.txt)
   message(FATAL_ERROR "middleware/ not found at ${MW_ROOT}")
 endif()
 if(NOT EXISTS ${EXAMPLE}/contract/contract.json)
-  message(FATAL_ERROR "example not found at ${EXAMPLE}")
+  message(FATAL_ERROR "example not found at ${EXAMPLE} (set -DSIM_EXAMPLE=<dir>)")
 endif()
 
 # ---------------------------------------------------------------------------
@@ -105,28 +107,56 @@ add_custom_command(
 # ---------------------------------------------------------------------------
 # sim_sdl: LVGL + SDL window + the example page and rules
 # ---------------------------------------------------------------------------
+# example 的源码（排除它自己的 main.c：那是 headless 测试入口）
+file(GLOB EXAMPLE_SRCS ${EXAMPLE}/src/*.c)
+list(REMOVE_ITEM EXAMPLE_SRCS ${EXAMPLE}/src/main.c)
+
+# GUI Guider 等生成器的产物（如果存在）
+set(EXAMPLE_GEN_SRCS "")
+if(EXISTS ${EXAMPLE}/generated)
+  file(GLOB_RECURSE EXAMPLE_GEN_SRCS ${EXAMPLE}/generated/*.c)
+endif()
+
+# GUI Guider 2.0.1 用 9.4+ 命名，这里挂一个兼容头（只对需要的 example）
+set(EXAMPLE_FORCE_INCLUDE "")
+if(EXISTS ${EXAMPLE}/src/gg_compat.h)
+  set(EXAMPLE_FORCE_INCLUDE -include ${EXAMPLE}/src/gg_compat.h)
+endif()
+
 add_executable(sim_sdl
   host/sim_main.c
   host/png_write.c
   port/sdl/port_sdl.c
-  ${EXAMPLE}/src/app_rules.c
-  ${EXAMPLE}/src/ui_knobdash.c
+  ${EXAMPLE_SRCS}
+  ${EXAMPLE_GEN_SRCS}
   ${GEN_DIR}/contract_gen.c
 )
 target_include_directories(sim_sdl PRIVATE
   ${ENGINE_ROOT}
+  ${ENGINE_ROOT}/host
   ${ENGINE_ROOT}/port/sdl
   ${LVGL_DIR}
   ${CMAKE_BINARY_DIR}/gen
   ${MW_ROOT}/include
   ${EXAMPLE}/src
 )
+if(EXISTS ${EXAMPLE}/generated)
+  target_include_directories(sim_sdl PRIVATE ${EXAMPLE}/generated)
+endif()
+if(EXAMPLE_FORCE_INCLUDE)
+  target_compile_options(sim_sdl PRIVATE ${EXAMPLE_FORCE_INCLUDE})
+endif()
+# 生成的图片/字体是几 MB 的数组，别开优化。
+if(EXAMPLE_GEN_SRCS)
+  set_source_files_properties(${EXAMPLE_GEN_SRCS} PROPERTIES COMPILE_OPTIONS "-O0")
+endif()
 # Static link order: dependents first, LVGL last (it provides the symbols
 # the adapter and the page use).
+# 端口库必须排在核心之后：总线引用的 aiui_port_* 由它解析。
 target_link_libraries(sim_sdl PRIVATE
   aiui::lvgl
-  aiui::host
   aiui::aiui
+  aiui::host
   lvgl
 )
 if(NOT WIN32)

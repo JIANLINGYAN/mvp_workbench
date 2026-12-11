@@ -22,8 +22,9 @@ if (-not (Get-Command gcc -ErrorAction SilentlyContinue)) {
   throw "gcc not found after detect"
 }
 
+$Example = if ($env:SIM_EXAMPLE) { $env:SIM_EXAMPLE } else { "KnobDash" }
 $buildDir = Join-Path $EngineRoot "build"
-$cmakeArgs = @("-S", $EngineRoot, "-B", $buildDir, "-DCMAKE_BUILD_TYPE=Release")
+$cmakeArgs = @("-S", $EngineRoot, "-B", $buildDir, "-DCMAKE_BUILD_TYPE=Debug", "-DSIM_EXAMPLE=$Example")
 if ($env:CMAKE_GENERATOR) {
   $cmakeArgs += @("-G", $env:CMAKE_GENERATOR)
 }
