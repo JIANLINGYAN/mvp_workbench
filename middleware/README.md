@@ -111,4 +111,9 @@ make install PREFIX=/path/to/sdk PORT=host LVGL=1
 - 没有跨语言代码生成：`gen_contract.py` 只生成 C。
 - 没有内建的可靠传输（ack/重传）；只在 `seq` 上留了钩子。
 
+## 中文注释阅读版
+
+`zh/` 是与本目录**代码逐字一致**的中文注释副本，只用于阅读：不参与编译、不参与安装、不被 CMake/Makefile 引用。两者差异只有注释，
+可以用「去注释后对比」验证。
+
 移植到 FreeRTOS / Zephyr / 裸机、以及线上协议的细节，见 **[PORTING.md](PORTING.md)**。
