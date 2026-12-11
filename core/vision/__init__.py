@@ -1,9 +1,8 @@
-"""Visual verification: pixel-exact frames, image diff and reference renders.
+"""Visual verification, standard library only.
 
-The kernel stays dependency-free, so everything here is standard library only:
-PNG decode/encode (:mod:`core.vision.png`), the comparator
-(:mod:`core.vision.diff`) and the frame capture that drives the simulator's
-``SNAP`` pipe command (:mod:`core.vision.render`).
+* :mod:`core.vision.png`    PNG decode/encode (no Pillow, no zlib headers)
+* :mod:`core.vision.diff`   pixel comparison with regions, shift probe, attribution
+* :mod:`core.vision.render` HTML prototype -> reference PNG via headless Chrome/Edge
 """
 
 from core.vision.diff import (
@@ -15,8 +14,8 @@ from core.vision.diff import (
     write_preview,
     write_report,
 )
-from core.vision.editor import export_editor_canvas, find_editor
 from core.vision.png import Image, PngError, read_png, write_png
+from core.vision.render import find_browser, render_html, render_html_many
 
 __all__ = [
     "Box",
@@ -26,9 +25,10 @@ __all__ = [
     "compare_files",
     "compare_images",
     "diff_overlay",
-    "export_editor_canvas",
-    "find_editor",
+    "find_browser",
     "read_png",
+    "render_html",
+    "render_html_many",
     "write_png",
     "write_preview",
     "write_report",

@@ -1,74 +1,39 @@
-# ---- build artifacts ----
+# ---- build artifacts ----------------------------------------------------
 engine/build/
-/bin/
+examples/*/build/
+build/
 *.exe
 *.obj
 *.o
 *.a
 *.lib
+*.dll
+*.so
+*.dylib
 
-# ---- toolchain & vendored engines (restored via scripts/fetch_lvgl.ps1) ----
+# ---- toolchain & vendored third party (restored by scripts/fetch_lvgl.*) -
 /toolchain/
 engine/vendor/
-/runtime/
 
-# ---- active project marker (only this file is versioned here) ----
-engine/ui_import/*/
-!engine/ui_import/.active_project
+# ---- generated pixel artifacts -----------------------------------------
+**/shots/
+!examples/*/shots/README.md
+*.png.tmp
 
-# ---- generated artefacts ----
-/dist/
-
-# EEZ Studio source lives inside the workbench but keeps its own upstream git
-# history (GPL-3.0). Ignore it here so the two repositories stay independent.
-/eez-studio/
-
-# Ready-to-run Electron image (large binaries, rebuilt from the portable kit).
-/EEZ-Studio-MVP/
-
-# ---- python ----
+# ---- python -------------------------------------------------------------
 __pycache__/
 *.pyc
 *.pyo
+.pytest_cache/
 
-# ---- EEZ Studio local UI state (per-machine, not versioned) ----
-*.eez-project-ui-state
-
-# ---- OS / editor ----
+# ---- editors / OS -------------------------------------------------------
 Thumbs.db
 .DS_Store
 *.tmp
+*.swp
+.vscode/
+.idea/
 
-# ---- EEZ Studio / MVP build side-car written next to the design ----
-*.eez-project-build
-mcp-result.json
-.ref-harness/
-projects/*/shots/before/
-projects/*/shots/_probe/
-projects/*/shots/_build.json
-projects/*/mcp-steps/_probe*
-projects/*/mcp-steps/_cmp*
-projects/*/mcp-steps/_arrowtest*
-projects/*/mcp-steps/_cleartest*
-projects/*/mcp-steps/_frames-one*
-projects/*/mcp-steps/_lint*
-projects/*/mcp-steps/_ref-test*
-projects/*/mcp-steps/_refs-*out.json
-projects/*/mcp-steps/*.retry*.json
-projects/*/mcp-steps/_bitmaps-out.json
-projects/*/mcp-steps/_patch-only-out.json
-projects/*/mcp-steps/_hints-delete-out*.json
-projects/*/mcp-steps/_export-out.json
-projects/*/mcp-steps/_verify-all-out.json
-# ---- generated pixel artifacts (regenerate: frames / editor-canvas / compare) ----
-projects/*/shots/reference/
-projects/*/shots/canvas/
-projects/*/shots/sdl/
-projects/*/shots/diff/
-projects/*/shots/after*/
-projects/*/shots/summary-*.json
-projects/*/shots/baseline-*.json
-projects/*/shots/_baseline-*.txt
-# one-off MCP step files written by the pixel/layout scripts
-projects/*/mcp-steps/_*
+# ---- local scratch ------------------------------------------------------
 .dsh-write-probe.txt
+*.log

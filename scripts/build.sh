@@ -1,31 +1,14 @@
 #!/usr/bin/env bash
-# Configure + build the engine (sim_sdl + sim_script) on Linux.
+# Build the SDL simulator (LVGL + SDL2 + the KnobDash example + aiui SDK).
 set -euo pipefail
-SCRIPTS="$(cd "$(dirname "$0")" && pwd)"
-"${SCRIPTS}/detect_env.sh"
-source "${SCRIPTS}/_common.sh"
 
-cd "${AIDOGUI_ENGINE_ROOT}"
-echo "[build] engine=${AIDOGUI_ENGINE_ROOT}"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+BUILD="${1:-$ROOT/engine/build}"
+JOBS="${JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}"
 
-ACTIVE_FILE="${AIDOGUI_ENGINE_ROOT}/ui_import/.active_project"
-if [[ ! -f "${ACTIVE_FILE}" ]]; then
-  echo "ERROR: missing ${ACTIVE_FILE}" >&2
-  echo "  Import a project first: python -m core.cli import <export_dir> --name <Project>" >&2
-  exit 1
-fi
-UI_PROJECT="$(tr -d '\r\n' < "${ACTIVE_FILE}" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
-if [[ -z "${UI_PROJECT}" ]]; then
-  echo "ERROR: ${ACTIVE_FILE} is empty" >&2
-  exit 1
-fi
-echo "[build] UI_PROJECT=${UI_PROJECT}"
+cmake -S "$ROOT/engine" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release
+cmake --build "$BUILD" -j "$JOBS"
 
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
-  -DLV_CONF_PATH="${LV_CONF_PATH}" \
-  -DLV_CONF_BUILD_DISABLE_EXAMPLES=ON \
-  -DLV_CONF_BUILD_DISABLE_DEMOS=ON \
-  -DLV_CONF_BUILD_DISABLE_THORVG_INTERNAL=ON \
-  -DUI_PROJECT="${UI_PROJECT}"
-cmake --build build -j"$(nproc)"
-echo "[build] OK -> ${ENGINE_BUILD}/sim_sdl , ${ENGINE_BUILD}/sim_script"
+echo
+echo "simulator: $BUILD/sim_sdl"
+echo "run it:    $BUILD/sim_sdl"

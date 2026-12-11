@@ -1,229 +1,136 @@
 cmake_minimum_required(VERSION 3.16)
-project(aidogui_mvp C)
+project(aiui_sim C)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
-set(MVP_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
+# ---------------------------------------------------------------------------
+# Layout
+#   engine/                 this project: LVGL + SDL host + CMake
+#   engine/vendor/lvgl      vendored LVGL (9.3.0)
+#   middleware/             aiui SDK
+#   examples/KnobDash/      the page + the rules that the sim runs
+# ---------------------------------------------------------------------------
+set(ENGINE_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
+set(WB_ROOT     ${ENGINE_ROOT}/..)
+set(MW_ROOT     ${WB_ROOT}/middleware)
+set(EXAMPLE     ${WB_ROOT}/examples/KnobDash)
+set(LVGL_DIR    ${ENGINE_ROOT}/vendor/lvgl)
 
-# Active UI project: engine/ui_import/.active_project, overridden by -DUI_PROJECT=<name>.
-# No hard-coded project name — missing active file → FATAL.
-set(_ACTIVE_PROJECT_FILE "${MVP_ROOT}/ui_import/.active_project")
-set(_UI_PROJECT_DEFAULT "")
-if(EXISTS "${_ACTIVE_PROJECT_FILE}")
-  file(STRINGS "${_ACTIVE_PROJECT_FILE}" _ACTIVE_LINES)
-  if(_ACTIVE_LINES)
-    list(GET _ACTIVE_LINES 0 _ACTIVE_LINE)
-    string(STRIP "${_ACTIVE_LINE}" _ACTIVE_LINE)
-    if(NOT _ACTIVE_LINE STREQUAL "")
-      set(_UI_PROJECT_DEFAULT "${_ACTIVE_LINE}")
-    endif()
+if(NOT EXISTS ${MW_ROOT}/CMakeLists.txt)
+  message(FATAL_ERROR "middleware/ not found at ${MW_ROOT}")
+endif()
+if(NOT EXISTS ${EXAMPLE}/contract/contract.json)
+  message(FATAL_ERROR "example not found at ${EXAMPLE}")
+endif()
+
+# ---------------------------------------------------------------------------
+# SDL2: prefer an installed package, then -DSDL2_DIR, then toolchain/sdl2.
+# ---------------------------------------------------------------------------
+find_package(SDL2 QUIET)
+if(TARGET SDL2::SDL2)
+  set(AIUI_SDL2 SDL2::SDL2)
+elseif(TARGET SDL2::SDL2-static)
+  set(AIUI_SDL2 SDL2::SDL2-static)
+else()
+  if(NOT SDL2_DIR AND DEFINED ENV{SDL2_DIR})
+    set(SDL2_DIR "$ENV{SDL2_DIR}")
   endif()
-endif()
-if(_UI_PROJECT_DEFAULT STREQUAL "")
-  message(FATAL_ERROR
-    "No active UI project.\n"
-    "  Create ui_import/.active_project (one line: project dir name)\n"
-    "  or: python -m core.cli import <export_dir> --name <Project>\n"
-    "  or: cmake -DUI_PROJECT=<name> ...")
-endif()
-# .active_project is the default: FORCE the cache so switching
-# projects only needs a re-configure (scripts/build.ps1) — no build-dir wipe.
-set(UI_PROJECT "${_UI_PROJECT_DEFAULT}" CACHE STRING "AIDOGUI UI project under ui_import/" FORCE)
-# A project keeps its IR, UI tree and generated skeleton under
-# projects/<name>/. project.json is the only source of truth.
-set(_WB_ROOT "${MVP_ROOT}/..")
-set(_OWNED_PROJECT "${_WB_ROOT}/projects/${UI_PROJECT}")
-set(UI_DIR "${_OWNED_PROJECT}/ui")
-if(NOT EXISTS "${UI_DIR}/CMakeLists.txt")
-  message(FATAL_ERROR
-    "UI project '${UI_PROJECT}' not found at:\n"
-    "  ${UI_DIR}\n"
-    "Run: python -m core.cli generate ${UI_PROJECT}")
-endif()
-message(STATUS "UI_PROJECT: ${UI_PROJECT}")
-message(STATUS "UI_DIR: ${UI_DIR}")
-
-set(LVGL_DIR ${MVP_ROOT}/vendor/lvgl)
-
-# ---------------------------------------------------------------------------
-# SDL2 resolution (do not break Linux box paths)
-# Priority:
-#   1) -DSDL2_DIR=... or ENV{SDL2_DIR}  → workbench/toolchain/sdl2 (Win flattened)
-#   2) ../tools/sdl2                    → Linux staged headers/libs
-#   3) /tmp/sdl2dev or system libSDL2
-#
-# WIN PATH NOTE: always file(TO_CMAKE_PATH) before writing linker args.
-# MinGW Makefiles / ld treat backslashes as escapes, so
-#   W:\foo\bar\lib\libSDL2.dll.a  →  W:foofooliblibSDL2.dll.a
-# ---------------------------------------------------------------------------
-if(NOT SDL2_DIR AND DEFINED ENV{SDL2_DIR})
-  set(SDL2_DIR "$ENV{SDL2_DIR}")
-endif()
-
-# Normalize any Windows backslashes early (no-op on already-cmake paths / Unix).
-if(SDL2_DIR)
+  if(NOT SDL2_DIR)
+    set(SDL2_DIR "${WB_ROOT}/toolchain/sdl2")
+  endif()
   file(TO_CMAKE_PATH "${SDL2_DIR}" SDL2_DIR)
-endif()
 
-set(SDL2_INC_ARCH "")
-set(SDL2_EXTRA_LIBS "")
-
-if(SDL2_DIR AND EXISTS "${SDL2_DIR}/include/SDL2/SDL.h")
-  set(SDL2_INC_BASE "${SDL2_DIR}/include")
-  if(NOT SDL2_LIBRARY)
-    if(EXISTS "${SDL2_DIR}/lib/libSDL2.dll.a")
-      set(SDL2_LIBRARY "${SDL2_DIR}/lib/libSDL2.dll.a")
-    elseif(EXISTS "${SDL2_DIR}/lib/libSDL2.so")
-      set(SDL2_LIBRARY "${SDL2_DIR}/lib/libSDL2.so")
-    elseif(EXISTS "${SDL2_DIR}/lib/libSDL2.a")
-      set(SDL2_LIBRARY "${SDL2_DIR}/lib/libSDL2.a")
-    else()
-      message(FATAL_ERROR "SDL2_DIR=${SDL2_DIR} has headers but no libSDL2*.a/.so")
+  set(_sdl_lib "")
+  foreach(candidate
+      "${SDL2_DIR}/lib/libSDL2.dll.a"
+      "${SDL2_DIR}/lib/libSDL2.so"
+      "${SDL2_DIR}/lib/libSDL2.a"
+      "${SDL2_DIR}/lib/libSDL2-2.0.so.0")
+    if(EXISTS "${candidate}")
+      set(_sdl_lib "${candidate}")
+      break()
     endif()
+  endforeach()
+
+  if(NOT EXISTS "${SDL2_DIR}/include/SDL2/SDL.h" OR _sdl_lib STREQUAL "")
+    message(FATAL_ERROR
+      "SDL2 not found.\n"
+      "  install libsdl2-dev, or pass -DSDL2_DIR=<dir with include/SDL2 and lib/libSDL2*>")
   endif()
-  # Win MinGW: keep console main; LVGL sets SDL_MAIN_HANDLED in its SDL driver.
-else()
-  set(SDL2_INC_BASE "${MVP_ROOT}/../tools/sdl2/include")
-  set(SDL2_INC_ARCH "${SDL2_INC_BASE}/x86_64-linux-gnu")
-  if(NOT EXISTS "${SDL2_INC_BASE}/SDL2/SDL.h")
-    set(SDL2_INC_BASE "/tmp/sdl2dev/usr/include")
-    set(SDL2_INC_ARCH "/tmp/sdl2dev/usr/include/x86_64-linux-gnu")
-  endif()
-  if(NOT SDL2_LIBRARY)
-    set(SDL2_LIBRARY "${MVP_ROOT}/../tools/sdl2/lib/libSDL2.so")
-    if(NOT EXISTS "${SDL2_LIBRARY}")
-      set(SDL2_LIBRARY "/usr/lib/x86_64-linux-gnu/libSDL2-2.0.so.0")
-    endif()
-  endif()
+
+  add_library(aiui_sdl2 UNKNOWN IMPORTED)
+  set_target_properties(aiui_sdl2 PROPERTIES
+    IMPORTED_LOCATION "${_sdl_lib}"
+    INTERFACE_INCLUDE_DIRECTORIES "${SDL2_DIR}/include")
+  set(AIUI_SDL2 aiui_sdl2)
+endif()
+message(STATUS "SDL2: ${AIUI_SDL2}")
+
+# ---------------------------------------------------------------------------
+# LVGL as a plain static lib. We glob the sources instead of using LVGL's own
+# CMake so the build is identical on Windows/MinGW and Linux.
+# ---------------------------------------------------------------------------
+file(GLOB_RECURSE LVGL_SOURCES ${LVGL_DIR}/src/*.c)
+add_library(lvgl STATIC ${LVGL_SOURCES})
+target_include_directories(lvgl PUBLIC ${LVGL_DIR} ${ENGINE_ROOT})
+target_compile_definitions(lvgl PUBLIC LV_CONF_INCLUDE_SIMPLE SDL_MAIN_HANDLED)
+target_link_libraries(lvgl PUBLIC ${AIUI_SDL2})
+if(NOT WIN32)
+  target_link_libraries(lvgl PUBLIC m pthread)
 endif()
 
-# Hard requirement: linker path must be cmake-style (forward slashes).
-if(SDL2_LIBRARY)
-  file(TO_CMAKE_PATH "${SDL2_LIBRARY}" SDL2_LIBRARY)
-endif()
+# ---------------------------------------------------------------------------
+# aiui SDK (core + host port + LVGL adapter)
+# ---------------------------------------------------------------------------
+set(AIUI_WITH_HOST_PORT ON CACHE BOOL "" FORCE)
+set(AIUI_WITH_LVGL      ON CACHE BOOL "" FORCE)
+set(AIUI_LVGL_ROOT      ${LVGL_DIR} CACHE PATH "" FORCE)
+set(AIUI_LVGL_CONF_DIR  ${ENGINE_ROOT} CACHE PATH "" FORCE)
+add_subdirectory(${MW_ROOT} ${CMAKE_BINARY_DIR}/aiui)
 
-message(STATUS "SDL2_DIR (if any): ${SDL2_DIR}")
-message(STATUS "SDL2 include base: ${SDL2_INC_BASE}")
-message(STATUS "SDL2 include arch: ${SDL2_INC_ARCH}")
-message(STATUS "SDL2 library: ${SDL2_LIBRARY}")
+# ---------------------------------------------------------------------------
+# contract.json -> contract_gen.{h,c}
+# ---------------------------------------------------------------------------
+find_program(AIUI_PYTHON NAMES python3 python REQUIRED)
+set(GEN_DIR ${CMAKE_BINARY_DIR}/gen/aiui)
+add_custom_command(
+  OUTPUT ${GEN_DIR}/contract_gen.c ${GEN_DIR}/contract_gen.h
+  COMMAND ${CMAKE_COMMAND} -E make_directory ${GEN_DIR}
+  COMMAND ${AIUI_PYTHON} ${MW_ROOT}/tools/gen_contract.py
+          ${EXAMPLE}/contract/contract.json ${GEN_DIR}
+  DEPENDS ${EXAMPLE}/contract/contract.json ${MW_ROOT}/tools/gen_contract.py
+  COMMENT "gen_contract: ${EXAMPLE}/contract/contract.json")
 
-set(LV_CONF_PATH "${MVP_ROOT}/lv_conf.h" CACHE STRING "" FORCE)
-add_subdirectory(${LVGL_DIR} lvgl_build)
-
-set(_SDL2_INCLUDES ${SDL2_INC_BASE})
-if(SDL2_INC_ARCH)
-  list(APPEND _SDL2_INCLUDES ${SDL2_INC_ARCH})
-endif()
-
-target_include_directories(lvgl PUBLIC
-  ${MVP_ROOT}
-  ${_SDL2_INCLUDES}
+# ---------------------------------------------------------------------------
+# sim_sdl: LVGL + SDL window + the example page and rules
+# ---------------------------------------------------------------------------
+add_executable(sim_sdl
+  host/sim_main.c
+  host/png_write.c
+  port/sdl/port_sdl.c
+  ${EXAMPLE}/src/app_rules.c
+  ${EXAMPLE}/src/ui_knobdash.c
+  ${GEN_DIR}/contract_gen.c
 )
-target_compile_definitions(lvgl PUBLIC LV_CONF_INCLUDE_SIMPLE)
-target_compile_definitions(lvgl PUBLIC SDL_MAIN_HANDLED)
-if(WIN32 OR MINGW)
-  target_link_libraries(lvgl PUBLIC ${SDL2_LIBRARY})
-else()
-  target_link_libraries(lvgl PUBLIC ${SDL2_LIBRARY} m pthread)
-endif()
-
-# Project-agnostic MVP: runtime + per-project generated mvp/ sources.
-# The generated C is split into layer directories (domain/model/presenter/view).
-set(MVP_DIR "${_OWNED_PROJECT}/mvp")
-if(NOT EXISTS "${MVP_DIR}/model/app_model.h")
-  message(FATAL_ERROR
-    "MVP sources missing at:\n  ${MVP_DIR}\n"
-    "Run: python -m core.cli generate ${UI_PROJECT}")
-endif()
-message(STATUS "MVP mode: project-agnostic (runtime + ${UI_PROJECT}/mvp)")
-
-add_subdirectory(${UI_DIR} ui_build)
-target_include_directories(ui PUBLIC
-  ${MVP_ROOT}
+target_include_directories(sim_sdl PRIVATE
+  ${ENGINE_ROOT}
+  ${ENGINE_ROOT}/port/sdl
   ${LVGL_DIR}
-  ${_SDL2_INCLUDES}
-  ${MVP_ROOT}/app/runtime
-  ${MVP_DIR}
-  ${MVP_DIR}/domain
-  ${MVP_DIR}/model
-  ${MVP_DIR}/presenter
-  ${MVP_DIR}/view
-  ${UI_DIR}
+  ${CMAKE_BINARY_DIR}/gen
+  ${MW_ROOT}/include
+  ${EXAMPLE}/src
 )
-# Runtime (generic) + generated per-project MVP sources.
-file(GLOB _MVP_PROJ_SOURCES CONFIGURE_DEPENDS
-  "${MVP_DIR}/*.c"
-  "${MVP_DIR}/domain/*.c"
-  "${MVP_DIR}/model/*.c"
-  "${MVP_DIR}/presenter/*.c"
-  "${MVP_DIR}/view/*.c"
+# Static link order: dependents first, LVGL last (it provides the symbols
+# the adapter and the page use).
+target_link_libraries(sim_sdl PRIVATE
+  aiui::lvgl
+  aiui::host
+  aiui::aiui
+  lvgl
 )
-# The project's own code (projects/<name>/user/) - the one place a user edits.
-set(_MVP_USER_DIR "${_OWNED_PROJECT}/user")
-set(_MVP_USER_SOURCES "")
-if(EXISTS "${_MVP_USER_DIR}")
-  file(GLOB _MVP_USER_SOURCES CONFIGURE_DEPENDS "${_MVP_USER_DIR}/*.c")
-endif()
-target_sources(ui PRIVATE
-  ${MVP_ROOT}/app/runtime/app_types.c
-  ${MVP_ROOT}/app/runtime/app_bridge.c
-  ${MVP_ROOT}/app/runtime/app_nav.c
-  ${MVP_ROOT}/app/runtime/app_presenter.c
-  ${MVP_ROOT}/app/runtime/app_view.c
-  # Portable helpers with no libc dependency: case-insensitive compare and a
-  # compile-time-optional log sink (empty unless MVP_LOG_LEVEL > 0).
-  ${MVP_ROOT}/app/runtime/mvp_str.c
-  ${MVP_ROOT}/app/runtime/mvp_log.c
-  ${_MVP_PROJ_SOURCES}
-  ${_MVP_USER_SOURCES}
-)
-target_link_libraries(ui PUBLIC lvgl)
-if(EXISTS "${_MVP_USER_DIR}")
-  target_include_directories(ui PUBLIC "${_MVP_USER_DIR}")
+if(NOT WIN32)
+  target_link_libraries(sim_sdl PRIVATE m)
 endif()
 
-set(MVP_COMMON_SOURCES
-  ${MVP_ROOT}/port/sdl/port_sdl.c
-  # Pixel-exact frame dump (SNAP): stored-deflate PNG writer, no zlib dep.
-  ${MVP_ROOT}/host/png_write.c
-)
-
-function(add_sim target_name main_src)
-  add_executable(${target_name} ${main_src} ${MVP_COMMON_SOURCES})
-  target_include_directories(${target_name} PRIVATE
-    ${MVP_ROOT}
-    ${MVP_ROOT}/port/sdl
-    ${MVP_ROOT}/host
-    ${MVP_ROOT}/app/runtime
-    ${MVP_DIR}
-    ${MVP_DIR}/domain
-    ${MVP_DIR}/model
-    ${MVP_DIR}/presenter
-    ${MVP_DIR}/view
-    ${UI_DIR}
-    ${LVGL_DIR}
-    ${_SDL2_INCLUDES}
-  )
-  target_link_libraries(${target_name} PRIVATE ui lvgl ${SDL2_LIBRARY})
-  # We provide int main(); never let SDL rename it / never require WinMain.
-  target_compile_definitions(${target_name} PRIVATE SDL_MAIN_HANDLED)
-  if(WIN32 OR MINGW)
-    # Force console subsystem (avoid crtexewin → WinMain).
-    set_target_properties(${target_name} PROPERTIES WIN32_EXECUTABLE FALSE)
-    target_link_options(${target_name} PRIVATE -mconsole -Wl,-subsystem,console)
-    # MinGW needs these; do NOT pull SDL2main (that expects SDL_main + WinMain glue).
-    target_link_libraries(${target_name} PRIVATE mingw32 ${SDL2_LIBRARY} winmm imm32 version setupapi)
-  else()
-    target_link_libraries(${target_name} PRIVATE m pthread)
-  endif()
-endfunction()
-
-add_sim(sim_sdl ${MVP_ROOT}/host/main_sdl.c)
-add_sim(sim_script ${MVP_ROOT}/host/main_script.c)
-
-# Per-project smoke CSV from gen_mvp (committed under projects/<name>/mvp).
-if(EXISTS "${MVP_DIR}/transitions.csv")
-  configure_file(${MVP_DIR}/transitions.csv
-                 ${CMAKE_BINARY_DIR}/tests/transitions.csv COPYONLY)
-endif()
+install(TARGETS sim_sdl RUNTIME DESTINATION .)

@@ -1,8 +1,0 @@
-from,cmd,to,unload_policy,notes
-RIDE,UP,TRIP,DEL,ir flow ride_sb
-TRIP,UP,SETTINGS,DEL,ir flow trip_sb
-SETTINGS,BACK,RIDE,DEL,ir flow settings_sb
-RIDE,DOWN,SETTINGS,DEL,ir flow -
-RIDE,PUSH,SETTINGS,DEL,ir flow -
-TRIP,DOWN,RIDE,DEL,ir flow -
-TRIP,PUSH,SETTINGS,DEL,ir flow -

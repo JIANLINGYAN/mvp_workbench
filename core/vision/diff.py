@@ -713,36 +713,6 @@ def write_preview(
     return write_png(path, canvas)
 
 
-def boxes_from_ir(ir: dict[str, Any], screen: str) -> list[Box]:
-    """Flatten one IR screen's widget tree into absolutes boxes for attribution.
-
-    The IR stores child coordinates relative to their parent; the pixels on
-    screen are absolute, so the tree is walked with an offset.
-    """
-    by_parent: dict[str, list[dict[str, Any]]] = {}
-    for widget in ir.get("screens", []):
-        if widget.get("id") != screen:
-            continue
-        for w in widget.get("widgets", []):
-            by_parent.setdefault(str(w.get("parent") or "root"), []).append(w)
-    out: list[Box] = []
-
-    def walk(parent: str, ox: int, oy: int, depth: int) -> None:
-        if depth > 16:
-            return
-        for w in by_parent.get(parent, []):
-            props = w.get("props") or {}
-            x = int(props.get("x", 0) or 0)
-            y = int(props.get("y", 0) or 0)
-            cw = int(props.get("w", 0) or 0)
-            ch = int(props.get("h", 0) or 0)
-            out.append(Box(str(w.get("id")), ox + x, oy + y, cw, ch, str(w.get("type", ""))))
-            walk(str(w.get("id")), ox + x, oy + y, depth + 1)
-
-    walk("root", 0, 0, 0)
-    return out
-
-
 def write_report(path: str | Path, report: dict[str, Any]) -> Path:
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)

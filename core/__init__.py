@@ -1,9 +1,14 @@
-"""AIDOGUI MVP Workbench core — headless architecture kernel.
+"""AIDOGUI middleware workbench: headless visual verification.
 
-Layers: adapters (source -> IR) -> ir (single source of truth) ->
-generator/templates (IR -> C) -> packager (bundle). No GUI dependencies here.
+Only the parts that do not depend on a UI designer live here:
+
+* ``core.vision``  pixel-exact PNG compare + HTML reference rendering
+* ``core.cli``     command line wrapper (JSON in / JSON out)
+
+The UI/app side is the ``middleware/`` SDK plus ``examples/``; the SDL
+simulator is built from ``engine/``.
 """
 
-__all__ = ["IR_VERSION"]
+__all__ = ["vision"]
 
-IR_VERSION = 1
+__version__ = "0.2.0"
