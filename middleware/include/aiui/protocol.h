@@ -51,6 +51,10 @@ typedef struct {
         aiui_cmd   cmd;
         aiui_event event;
     } u;
+    /* 解码字符串的落点：out->u.state.v.s 会指向这里。
+     * aiui_state 本身只借用指针，所以解码必须由调用方提供一块缓冲；
+     * 这块就在 frame 里，随 frame（通常是栈变量）一起存活。 */
+    char strbuf[AIUI_STR_LEN];
 } aiui_frame;
 
 uint16_t aiui_crc16(const uint8_t *data, size_t len);

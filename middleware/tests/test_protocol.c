@@ -60,8 +60,7 @@ static void test_state_roundtrip(void)
     CHECK(f.u.state.v.b == true);
 
     s.type = AIUI_VAL_STR;
-    memset(s.v.s, 0, sizeof(s.v.s));
-    strcpy(s.v.s, "track-01");
+    s.v.s = "track-01";
     n = aiui_proto_encode_state(buf, sizeof(buf), &s, 3);
     CHECK(aiui_proto_decode(buf, n, &f) == n);
     CHECK(strcmp(f.u.state.v.s, "track-01") == 0);

@@ -107,7 +107,9 @@ make install PREFIX=/path/to/sdk PORT=host LVGL=1
 ## 已知边界
 
 - 一个进程一个 `aiui_view`（LVGL 回调需要一个 view 指针）。
-- 屏幕在创建时全部实例化；大工程需要懒加载（`aiui_view` 内部按屏 build）。
+- 同一时刻只存在**当前屏**：切屏时先建新屏、加载后再删旧屏（嵌入式常规做法）。
+  屏幕数没有编译期上限；`aiui_screen_def` 表放在 flash。
+- `lv_subject` 只为"被绑定表引用到"的字段惰性创建，切屏不丢状态。
 - 没有跨语言代码生成：`gen_contract.py` 只生成 C。
 - 没有内建的可靠传输（ack/重传）；只在 `seq` 上留了钩子。
 

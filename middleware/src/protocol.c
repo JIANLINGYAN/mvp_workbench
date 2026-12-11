@@ -81,7 +81,10 @@ size_t aiui_proto_encode_state(uint8_t *buf, size_t cap, const aiui_state *s, ui
     switch (s->type) {
     case AIUI_VAL_INT:  put_u32(&p[4], (uint32_t)s->v.i); break;
     case AIUI_VAL_BOOL: p[4] = s->v.b ? 1u : 0u; break;
-    case AIUI_VAL_STR:  aiui_str_copy((char *)&p[4], s->v.s, AIUI_STR_LEN); break;
+    case AIUI_VAL_STR:
+        if (!s->v.s) return 0;
+        aiui_str_copy((char *)&p[4], s->v.s, AIUI_STR_LEN);
+        break;
     default: return 0;
     }
     return encode(buf, cap, AIUI_FRAME_STATE, seq, p, sizeof(p));
@@ -143,12 +146,16 @@ size_t aiui_proto_decode(const uint8_t *buf, size_t len, aiui_frame *out)
         case AIUI_VAL_INT:  out->u.state.v.i = (int32_t)get_u32(&p[4]); break;
         case AIUI_VAL_BOOL: out->u.state.v.b = p[4] != 0; break;
         case AIUI_VAL_STR: {
-            char *dst = out->u.state.v.s;
+            /* 逐字节拷进 frame 自带的 strbuf，遇到 NUL 提前结束；
+             * 最后一个字节强制 NUL，保证对端发来满长度字符串也安全。
+             * 解出来的状态只借用这个指针，frame 生命周期内有效。 */
+            char *dst = out->strbuf;
             for (size_t i = 0; i + 1 < AIUI_STR_LEN; i++) {
                 dst[i] = (char)p[4 + i];
                 if (dst[i] == '\0') break;
             }
             dst[AIUI_STR_LEN - 1] = '\0';
+            out->u.state.v.s = dst;
             break;
         }
         default: return 0;

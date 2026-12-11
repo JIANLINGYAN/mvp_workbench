@@ -24,11 +24,19 @@ def main():
     out = pathlib.Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
 
+    max_ram = 6
+    if "--max-ram-strings" in sys.argv:
+        max_ram = int(sys.argv[sys.argv.index("--max-ram-strings") + 1])
     subs = spec["subjects"]
     cmds = spec["commands"]
     evs = spec["events"]
     if len(subs) > AIUI_MAX_SUBJECTS:
         print(f"error: {len(subs)} subjects > AIUI_MAX_SUBJECTS ({AIUI_MAX_SUBJECTS})", file=sys.stderr)
+        return 1
+    ram_strings = [s for s in subs if s["type"] == "string" and s.get("storage", "flash") == "ram"]
+    if len(ram_strings) > max_ram:
+        print(f"error: {len(ram_strings)} RAM string subjects > limit ({max_ram}). "
+              f"Use \"storage\": \"flash\" for read-only strings.", file=sys.stderr)
         return 1
 
     VT = {"int": "AIUI_VAL_INT", "bool": "AIUI_VAL_BOOL", "string": "AIUI_VAL_STR"}
@@ -75,8 +83,9 @@ def main():
         if t == "bool":
             init_i = 1 if s.get("init", False) else 0
         init_s = s.get("init", "") if t == "string" else ""
+        str_ram = 1 if (t == "string" and s.get("storage", "flash") == "ram") else 0
         c.append(
-            f'    {{ "{s["name"]}", {VT[t]}, {init_i}, {s.get("min", 0)}, {s.get("max", 0)}, "{init_s}" }},'
+            f'    {{ "{s["name"]}", {VT[t]}, {init_i}, {s.get("min", 0)}, {s.get("max", 0)}, "{init_s}", {str_ram} }},'
         )
     c.append("};")
     c.append("")

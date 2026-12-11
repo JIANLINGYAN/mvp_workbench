@@ -1,10 +1,6 @@
 /*
- * 协议自检：字节布局、往返、截断、CRC 拒绝、流式重同步。
- *
- * 这些用例的价值在于"换平台时先跑它"：
- *   如果目标是大端 CPU 或不同编译器，这里能第一时间发现字节序/对齐问题。
- *
- * 每个用例失败都会打印文件:行号，退出码非 0。
+ * 协议自检（v2）：字节布局、三种值类型往返、截断、CRC 拒绝、流式重同步。
+ * 换平台（大端 CPU / 不同编译器）时先跑它。
  */
 
 /* Wire format tests: byte layout, round-trip, resync, CRC rejection. */
@@ -20,8 +16,7 @@ static int failures;
     if (!(cond)) { printf("  FAIL %s:%d %s\n", __FILE__, __LINE__, #cond); failures++; } \
 } while (0)
 
-/* 检查一帧命令的每一个字节：magic/版本/类型/seq/长度/id/arg 的小端布局，
- * 以及 CRC 的位置。这是"跨平台字节一致"的地基。 */
+/* 逐字节检查一帧命令的布局与 CRC 位置：这是跨平台字节一致的地基。 */
 static void test_cmd_layout(void)
 {
     uint8_t buf[AIUI_FRAME_MAX];
@@ -49,8 +44,8 @@ static void test_cmd_layout(void)
     CHECK(f.u.cmd.arg == 0x11223344);
 }
 
-/* 三种值类型各编码一次再解码，检查值没丢：
- * int 用负数（验证补码），bool 用 true，string 用普通文本。 */
+/* 三种值类型各往返一次（int 用负数验证补码；string 现在是指针，
+ * 解码后指向 frame 自带的 strbuf）。 */
 static void test_state_roundtrip(void)
 {
     uint8_t buf[AIUI_FRAME_MAX];
@@ -73,15 +68,13 @@ static void test_state_roundtrip(void)
     CHECK(f.u.state.v.b == true);
 
     s.type = AIUI_VAL_STR;
-    memset(s.v.s, 0, sizeof(s.v.s));
-    strcpy(s.v.s, "track-01");
+    s.v.s = "track-01";
     n = aiui_proto_encode_state(buf, sizeof(buf), &s, 3);
     CHECK(aiui_proto_decode(buf, n, &f) == n);
     CHECK(strcmp(f.u.state.v.s, "track-01") == 0);
 }
 
-/* 故意改坏一个载荷字节：解码必须失败；
- * 再截掉最后一个字节：也必须失败（不能读越界）。 */
+/* 改坏载荷必须解码失败；截掉一个字节也必须失败（不能越界）。 */
 static void test_crc_and_truncation(void)
 {
     uint8_t buf[AIUI_FRAME_MAX];
@@ -94,10 +87,7 @@ static void test_crc_and_truncation(void)
     CHECK(aiui_proto_decode(buf, n - 1, &f) == 0);
 }
 
-/* 流式解析器：
- *   1. 前面塞垃圾字节，必须被丢掉；
- *   2. 一帧逐字节喂，必须恰好解出一次；
- *   3. 两帧背靠背，必须解出两次。 */
+/* 流式解析：垃圾前缀要被丢掉；逐字节喂一帧要解出一次；两帧背靠背要解出两次。 */
 static void test_parser(void)
 {
     uint8_t a[AIUI_FRAME_MAX], b[AIUI_FRAME_MAX];
@@ -138,7 +128,7 @@ static void test_parser(void)
     CHECK(got == 2);
 }
 
-/* HELLO 帧带协议版本和契约版本，用来做握手校验。 */
+/* HELLO 帧携带协议版本和契约版本，握手用。 */
 static void test_hello(void)
 {
     uint8_t buf[AIUI_FRAME_MAX];
@@ -151,7 +141,7 @@ static void test_hello(void)
     CHECK(f.contract_version == 7);
 }
 
-/* 跑完所有用例，输出一行 JSON 报告。 */
+/* 跑完所有用例并输出一行 JSON 报告。 */
 int main(void)
 {
     test_cmd_layout();

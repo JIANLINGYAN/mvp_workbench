@@ -1,26 +1,32 @@
 /*
- * 可选的 LVGL 适配层。
+ * LVGL 适配层 v2（中文阅读版）：同一时刻只存在当前屏。
  *
- * 它把"契约"翻译成"控件"：
- *   1. 每个 subject 建一个 lv_subject_t（字符串要两块缓冲区：当前/上一个）；
- *   2. 页面通过 build 回调创建控件，并用 aiui_view_add() 注册名字；
- *   3. 绑定表把 subject 接到控件属性上，或把控件事件接回命令；
- *   4. pump 把总线状态灌进 subject，然后跑一次 lv_timer_handler。
+ * RAM 模型（这是 v2 的核心）：
+ *   - 只保留 1 个屏幕对象；切屏时先建新屏、加载后再删旧屏；
+ *   - lv_subject 只为"绑定表真正引用到"的字段惰性创建，切屏不丢；
+ *   - 控件名只存指针（必须是静态字符串），不复制 32 字节；
+ *   - 字符串 subject 默认用 pointer 模式（零拷贝零 RAM），
+ *     只有契约里 storage="ram" 的才分配两块 AIUI_STR_LEN 缓冲。
  *
- * 两条重要的工程约束：
- *   - 一个进程只支持一个 aiui_view（LVGL 回调需要一个 view 指针，见 g_view）；
- *   - 所有 lv_* 调用都必须在 UI 线程（pump 的调用线程）。
- *
- * 回声抑制有两层：
- *   - 本文件：写 subject 时置 applying，忽略由此触发的控件事件；
- *   - 总线：值没变直接丢弃（aiui_stat_coalesced 可观测）。
+ * 一个进程只支持一个视图（LVGL 回调需要 g_view）；所有 lv_* 调用都在
+ * pump 的调用线程（UI 线程）。
  */
 
-/* Optional LVGL adapter.
+/* Optional LVGL adapter (v2: one screen alive at a time).
  *
  * Contract in, widgets out. The page owns its widgets and registers them by
  * name; the binding table maps a subject to a widget property (or a widget
  * event to a command). Nothing here knows about the application.
+ *
+ * RAM model:
+ *   - at most one screen object exists; switching builds the new one and then
+ *     deletes the old one;
+ *   - a lv_subject_t is created only for a subject that a binding actually
+ *     references, and only once (subjects survive screen changes);
+ *   - widget names are stored as pointers; they must be string literals or
+ *     otherwise static (the page's bind table already references literals);
+ *   - string subjects with str_ram==0 use a pointer subject (zero copy);
+ *     only str_ram==1 subjects get two AIUI_STR_LEN buffers.
  */
 #include "aiui/lvgl_view.h"
 
@@ -28,40 +34,62 @@
 #include "aiui/schema.h"
 #include "aiui_util.h"
 
+typedef struct {
+    const char *name;   /* borrowed; must outlive the screen */
+    lv_obj_t   *obj;
+} widget_slot;
+
+typedef struct {
+    aiui_id      id;
+    lv_subject_t *subj;
+} subject_slot;
+
+typedef struct {
+    const char    *screen;
+    const char    *widget;
+    aiui_id        subject;
+    aiui_format_cb cb;
+    void          *user;
+} fmt_req;
+
 struct aiui_view {
     lv_display_t   *disp;
     uint8_t        *draw_buf;
 
     const aiui_screen_def *defs;
     int             n_screens;
-    lv_obj_t       *screens[AIUI_MAX_SCREENS];
-    lv_obj_t       *cur_root;
-
-    char            w_name[AIUI_MAX_WIDGETS][32];
-    lv_obj_t       *w_obj[AIUI_MAX_WIDGETS];
-    int             n_widgets;
+    lv_obj_t       *root;          /* 当前屏；NULL = 还没建 */
 
     const aiui_bind *binds;
     int             n_binds;
 
-    lv_subject_t    subj[AIUI_MAX_SUBJECTS];
-    char          (*sbuf)[AIUI_STR_LEN];
-    char          (*sprev)[AIUI_STR_LEN];
+    widget_slot     widgets[AIUI_MAX_WIDGETS_PER_SCREEN];
+    int             n_widgets;
+
+    subject_slot    subjects[AIUI_MAX_BOUND_SUBJECTS];
+    int             n_subjects;
+
+    char          (*ram_buf)[AIUI_STR_LEN];
+    char          (*ram_prev)[AIUI_STR_LEN];
+    int             n_ram_strings;
+
+    fmt_req         fmts[AIUI_MAX_FMT_BINDINGS];
+    int             n_fmts;
 
     aiui_id         screen_subject;
     int             cur_screen;
     bool            owns_display;
-
-    void           *fmt_entries[AIUI_MAX_WIDGETS];
-    int             n_fmt_entries;
 };
 
 /* One display per process: the LVGL callbacks below need the view, and a
  * device has a single UI. Documented in README.md. */
 static aiui_view *g_view;
 
-/* 带清零的分配：aiui_port_alloc + 手动清零，
- * 避免依赖 calloc（有些嵌入式 libc 没有）。 */
+static bool build_screen(aiui_view *v, int idx);
+static void apply_binds(aiui_view *v, const char *screen_name);
+static void apply_fmt_bindings(aiui_view *v, const char *screen_name);
+
+/* 分配并清零（不依赖 calloc，有些嵌入式 libc 没有）。 */
 static void *zalloc(size_t n)
 {
     void *p = aiui_port_alloc(n);
@@ -69,8 +97,8 @@ static void *zalloc(size_t n)
     return p;
 }
 
-/* headless display 的 flush 回调：什么都不画，只告诉 LVGL"这帧完成了"。
- * 真正的像素由 lv_snapshot_take 另外渲染，所以这里可以空实现。 */
+/* headless display 的 flush：什么都不画，只告诉 LVGL 这帧完成。
+ * 真正的像素由 lv_snapshot_take 另外渲染。 */
 static void flush_cb(lv_display_t *d, const lv_area_t *area, uint8_t *px)
 {
     (void)area;
@@ -78,34 +106,29 @@ static void flush_cb(lv_display_t *d, const lv_area_t *area, uint8_t *px)
     lv_display_flush_ready(d);
 }
 
-/* 按名字在注册表里找控件。名字在 aiui_view_add 时已按值拷贝，
- * 所以页面用局部缓冲区拼名字也是安全的。 */
+/* 在当前屏的控件注册表里按名字找控件（名字是指针比较内容）。 */
 static lv_obj_t *find_obj(aiui_view *v, const char *name)
 {
     for (int i = 0; i < v->n_widgets; i++) {
-        if (aiui_str_cmp(v->w_name[i], name) == 0) return v->w_obj[i];
+        if (aiui_str_cmp(v->widgets[i].name, name) == 0) return v->widgets[i].obj;
     }
     return NULL;
 }
 
 /* ------------------------------------------------------------- callbacks */
 
-/* 控件点击 -> 发一条命令。
- * 命令 id 通过 user_data 传进来（创建绑定时写入）。 */
+/* 点击 -> 发命令。命令 id 通过 user_data 传入。 */
 static void on_click_cmd(lv_event_t *e)
 {
     aiui_id id = (aiui_id)(uintptr_t)lv_event_get_user_data(e);
     aiui_post_cmd(id, 0);
 }
 
-/* 控件值变化 -> 发一条事件（带当前值）。
- * 支持滑条/弧/进度条三种；其它控件发 0。 */
+/* 值变化 -> 发事件（带当前值）。支持滑条/弧/进度条。 */
 static void on_value_event(lv_event_t *e)
 {
     aiui_view *v = g_view;
-    if (!v || v->cur_root == NULL) return;
-    /* Ignore the change we just wrote ourselves: the bus also coalesces, so
-     * this is belt and braces, but it keeps the event stream honest. */
+    if (!v || v->root == NULL) return;
     lv_obj_t *obj = lv_event_get_target(e);
     aiui_id id = (aiui_id)(uintptr_t)lv_event_get_user_data(e);
     int32_t value = 0;
@@ -115,17 +138,15 @@ static void on_value_event(lv_event_t *e)
     aiui_post_event(id, value);
 }
 
-/* LVGL 9.3 没有 lv_bar_bind_value()，用一个两行的观察者等价实现。
- * 这样适配层不依赖某个具体版本的 bind API。 */
+/* LVGL 9.3 has no lv_bar_bind_value(); a one-line observer is equivalent. */
+/* LVGL 9.3 没有 lv_bar_bind_value，用两行观察者等价实现。 */
 static void on_bar_value(lv_observer_t *obs, lv_subject_t *subject)
 {
     lv_obj_t *obj = lv_observer_get_target_obj(obs);
     if (obj) lv_bar_set_value(obj, lv_subject_get_int(subject), LV_ANIM_OFF);
 }
 
-/* 整数 -> 文本映射。
- * 例如 units=0/1 映射成 "km/h"/"mph"，gear=0..5 映射成 "N"/"1".."5"。
- * 映射表由页面提供（aiui_bind.values）。 */
+/* 整数 -> 文本映射（如 units 0/1 -> km/h/mph）。映射表由页面提供。 */
 static void on_text_map(lv_observer_t *obs, lv_subject_t *subject)
 {
     const aiui_bind *b = lv_observer_get_user_data(obs);
@@ -135,21 +156,15 @@ static void on_text_map(lv_observer_t *obs, lv_subject_t *subject)
     if (v >= 0 && v < b->n_values) lv_label_set_text(obj, b->values[v]);
 }
 
-typedef struct {
-    aiui_format_cb cb;
-    void          *user;
-} fmt_entry;
-
-/* 页面自定义格式化的跳板：把 (控件, 值, 用户数据) 转给页面回调。 */
+/* 页面自定义格式化的跳板：转给页面注册的回调。 */
 static void on_int_format(lv_observer_t *obs, lv_subject_t *subject)
 {
-    fmt_entry *e = lv_observer_get_user_data(obs);
+    fmt_req *e = lv_observer_get_user_data(obs);
     lv_obj_t *obj = lv_observer_get_target_obj(obs);
     if (e && e->cb) e->cb(obj, lv_subject_get_int(subject), e->user);
 }
 
-/* subject 为 0 时隐藏控件，非 0 时显示。
- * 常用于"焦点框""选中标记"这类布尔型视觉元素。 */
+/* subject 为 0 时隐藏、非 0 时显示（焦点框这类）。 */
 static void on_hidden_if_zero(lv_observer_t *obs, lv_subject_t *subject)
 {
     lv_obj_t *obj = lv_observer_get_target_obj(obs);
@@ -158,8 +173,8 @@ static void on_hidden_if_zero(lv_observer_t *obs, lv_subject_t *subject)
     else lv_obj_add_flag(obj, LV_OBJ_FLAG_HIDDEN);
 }
 
-/* screen subject 变化时切屏。
- * 做两件事：夹取索引到合法范围；避免重复加载同一屏。 */
+/* screen subject 变化时切屏：
+ * 先建新屏并加载，再删除旧屏（LVGL 不能没有活动屏幕）。 */
 static void on_screen_changed(lv_observer_t *obs, lv_subject_t *subject)
 {
     aiui_view *v = lv_observer_get_user_data(obs);
@@ -167,73 +182,149 @@ static void on_screen_changed(lv_observer_t *obs, lv_subject_t *subject)
     int idx = lv_subject_get_int(subject);
     if (idx < 0) idx = 0;
     if (idx >= v->n_screens) idx = v->n_screens - 1;
-    if (idx == v->cur_screen && lv_screen_active() == v->screens[idx]) return;
+
+    if (v->root && idx == v->cur_screen) return;
+
+    lv_obj_t *old = v->root;
+    v->root = NULL;
+    if (!build_screen(v, idx)) return;
     v->cur_screen = idx;
-    lv_screen_load(v->screens[idx]);
+    /* 先加载新屏，再删旧屏：LVGL 不能没有活动屏幕。 */
+    if (old) lv_obj_delete(old);
 }
 
-/* ----------------------------------------------------------------- create */
+/* 建一屏：创建根对象 -> 页面 build -> 应用这一屏的绑定 -> 加载。 */
+/* 建一屏：创建根对象 -> 页面 build -> 应用绑定 -> 加载。 */
+static bool build_screen(aiui_view *v, int idx)
+{
+    v->n_widgets = 0;
+    v->root = lv_obj_create(NULL);
+    if (!v->root) return false;
+    lv_obj_remove_flag(v->root, LV_OBJ_FLAG_SCROLLABLE);
+    if (v->defs[idx].build) v->defs[idx].build(v);
+    apply_binds(v, v->defs[idx].name);
+    apply_fmt_bindings(v, v->defs[idx].name);
+    lv_screen_load(v->root);
+    return true;
+}
 
-/* 按契约默认值创建所有 lv_subject。
- * int/bool 都用 lv_subject_init_int（LVGL 没有 bool subject）；
- * 字符串需要两块缓冲区（当前值 + 上一值），LVGL 内部用它们做通知比较。 */
-static void init_subjects(aiui_view *v)
+/* --------------------------------------------------------------- subjects */
+
+/*
+ * 按需创建 subject：只有被绑定表引用到的字段才会分配 lv_subject_t。
+ * 同一个 id 只建一次，之后跨屏幕复用（切屏不丢状态）。
+ */
+/* 按需创建 subject（只有被绑定到的字段才有 lv_subject）：
+ *   - int/bool -> 整数 subject
+ *   - 字符串 storage=ram -> 分配两块缓冲 + copy_string 模式
+ *   - 字符串 storage=flash -> pointer 模式，零拷贝 */
+static lv_subject_t *get_subject(aiui_view *v, aiui_id id)
 {
     const aiui_schema_t *s = aiui_schema();
-    for (uint16_t i = 0; i < s->n_subjects && i < AIUI_MAX_SUBJECTS; i++) {
-        const aiui_subject_desc *d = &s->subjects[i];
-        switch (d->type) {
-        case AIUI_VAL_INT:
-            lv_subject_init_int(&v->subj[i], d->init_i);
-            break;
-        case AIUI_VAL_BOOL:
-            lv_subject_init_int(&v->subj[i], d->init_i != 0);
-            break;
-        case AIUI_VAL_STR:
-            lv_subject_init_string(&v->subj[i], v->sbuf[i], v->sprev[i],
-                                   AIUI_STR_LEN, d->init_s ? d->init_s : "");
-            break;
-        }
+    if (id >= s->n_subjects) return NULL;
+
+    for (int i = 0; i < v->n_subjects; i++) {
+        if (v->subjects[i].id == id) return v->subjects[i].subj;
     }
+    if (v->n_subjects >= AIUI_MAX_BOUND_SUBJECTS) {
+        aiui_port_log("aiui: too many bound subjects\n");
+        return NULL;
+    }
+
+    const aiui_subject_desc *d = &s->subjects[id];
+    lv_subject_t *subj = aiui_port_alloc(sizeof(*subj));
+    if (!subj) return NULL;
+
+    if (d->type == AIUI_VAL_STR) {
+        if (d->str_ram) {
+            if (v->n_ram_strings >= AIUI_MAX_RAM_STRINGS) {
+                aiui_port_free(subj);
+                aiui_port_log("aiui: too many RAM string subjects\n");
+                return NULL;
+            }
+            if (!v->ram_buf) {
+                v->ram_buf = zalloc((size_t)AIUI_MAX_RAM_STRINGS * AIUI_STR_LEN);
+                v->ram_prev = zalloc((size_t)AIUI_MAX_RAM_STRINGS * AIUI_STR_LEN);
+                if (!v->ram_buf || !v->ram_prev) {
+                    aiui_port_free(v->ram_buf);
+                    aiui_port_free(v->ram_prev);
+                    v->ram_buf = v->ram_prev = NULL;
+                    aiui_port_free(subj);
+                    return NULL;
+                }
+            }
+            int slot = v->n_ram_strings++;
+            lv_subject_init_string(subj, v->ram_buf[slot], v->ram_prev[slot],
+                                   AIUI_STR_LEN, d->init_s ? d->init_s : "");
+        } else {
+            /* flash/静态字符串：零拷贝，指针必须稳定 */
+            lv_subject_init_pointer(subj, (void *)(d->init_s ? d->init_s : ""));
+        }
+    } else {
+        lv_subject_init_int(subj, d->init_i);
+    }
+
+    v->subjects[v->n_subjects].id = id;
+    v->subjects[v->n_subjects].subj = subj;
+    v->n_subjects++;
+    return subj;
 }
 
-/* 把绑定表逐条落到 LVGL 上。
- * 找不到控件只记日志不中断——页面少注册一个控件不应该让整个 UI 起不来。
- * 注意每个 bind 的 id 含义由 kind 决定（subject / cmd / event）。 */
-static void apply_binds(aiui_view *v)
+/* 在当前已创建的 subject 表里查找。 */
+static lv_subject_t *find_subject(aiui_view *v, aiui_id id)
+{
+    for (int i = 0; i < v->n_subjects; i++) {
+        if (v->subjects[i].id == id) return v->subjects[i].subj;
+    }
+    return NULL;
+}
+
+/* --------------------------------------------------------------- bindings */
+
+/* 把属于这一屏的绑定落到 LVGL 上。
+ * 找不到控件只记日志不中断（页面少注册一个控件不该让 UI 起不来）。 */
+static void apply_binds(aiui_view *v, const char *screen_name)
 {
     for (int i = 0; i < v->n_binds; i++) {
         const aiui_bind *b = &v->binds[i];
+        if (b->screen && b->screen[0] &&
+            aiui_str_cmp(b->screen, screen_name) != 0) {
+            continue;
+        }
         lv_obj_t *obj = find_obj(v, b->widget);
         if (!obj) {
             aiui_port_log("aiui: bind target not found\n");
             continue;
         }
-        lv_subject_t *subj = (b->id < AIUI_MAX_SUBJECTS) ? &v->subj[b->id] : NULL;
+
         switch (b->kind) {
         case AIUI_BIND_TEXT:
-            lv_label_bind_text(obj, subj, b->fmt);
-            break;
         case AIUI_BIND_TEXT_INT:
-            lv_label_bind_text(obj, subj, b->fmt ? b->fmt : "%d");
-            break;
-        case AIUI_BIND_SLIDER:
-            lv_slider_bind_value(obj, subj);
-            break;
-        case AIUI_BIND_ARC:
-            lv_arc_bind_value(obj, subj);
-            break;
-        case AIUI_BIND_BAR:
-            /* LVGL 9.3 has no lv_bar_bind_value(); a one-line observer is
-             * equivalent and keeps the adapter version-independent. */
-            lv_subject_add_observer_obj(subj, on_bar_value, obj, NULL);
-            break;
-        case AIUI_BIND_HIDDEN_IF_ZERO:
-            lv_subject_add_observer_obj(subj, on_hidden_if_zero, obj, NULL);
-            break;
         case AIUI_BIND_TEXT_MAP:
-            lv_subject_add_observer_obj(subj, on_text_map, obj, (void *)b);
+        case AIUI_BIND_SLIDER:
+        case AIUI_BIND_ARC:
+        case AIUI_BIND_BAR:
+        case AIUI_BIND_HIDDEN_IF_ZERO: {
+            lv_subject_t *subj = get_subject(v, b->id);
+            if (!subj) continue;
+            switch (b->kind) {
+            case AIUI_BIND_TEXT:      lv_label_bind_text(obj, subj, b->fmt); break;
+            case AIUI_BIND_TEXT_INT:  lv_label_bind_text(obj, subj, b->fmt ? b->fmt : "%d"); break;
+            case AIUI_BIND_TEXT_MAP:
+                lv_subject_add_observer_obj(subj, on_text_map, obj, (void *)b);
+                break;
+            case AIUI_BIND_SLIDER:     lv_slider_bind_value(obj, subj); break;
+            case AIUI_BIND_ARC:        lv_arc_bind_value(obj, subj); break;
+            case AIUI_BIND_BAR:
+                lv_subject_add_observer_obj(subj, on_bar_value, obj, NULL);
+                break;
+            case AIUI_BIND_HIDDEN_IF_ZERO:
+                lv_subject_add_observer_obj(subj, on_hidden_if_zero, obj, NULL);
+                break;
+            default: break;
+            }
             break;
+        }
         case AIUI_BIND_CLICK_CMD:
             lv_obj_add_event_cb(obj, on_click_cmd, LV_EVENT_CLICKED,
                                 (void *)(uintptr_t)b->id);
@@ -246,16 +337,13 @@ static void apply_binds(aiui_view *v)
     }
 }
 
-/* 创建视图：
- *   1. 分配结构体与字符串缓冲；
- *   2. 没有外部 display 时，自建一个 headless display；
- *   3. 初始化 subjects；
- *   4. 依次调用每个 screen 的 build 回调；
- *   5. 应用绑定表；
- *   6. 订阅 screen subject，并先显示第 0 屏。 */
+/* ----------------------------------------------------------------- create */
+
+/* 创建视图：显示（外部给或自建 headless）-> 订阅 screen subject -> 显示第 0 屏。
+ * screen subject 的观察者会在订阅时立即回调一次，所以首屏一定会被构建。 */
 aiui_view *aiui_view_create(const aiui_view_cfg *cfg)
 {
-    if (!cfg || cfg->n_screens <= 0 || cfg->n_screens > AIUI_MAX_SCREENS) return NULL;
+    if (!cfg || cfg->n_screens <= 0) return NULL;
 
     aiui_view *v = zalloc(sizeof(*v));
     if (!v) return NULL;
@@ -265,14 +353,6 @@ aiui_view *aiui_view_create(const aiui_view_cfg *cfg)
     v->n_binds = cfg->n_binds;
     v->screen_subject = cfg->screen_subject;
     v->cur_screen = -1;
-    v->sbuf = zalloc((size_t)AIUI_MAX_SUBJECTS * sizeof(*v->sbuf));
-    v->sprev = zalloc((size_t)AIUI_MAX_SUBJECTS * sizeof(*v->sprev));
-    if (!v->sbuf || !v->sprev) {
-        aiui_port_free(v->sbuf);
-        aiui_port_free(v->sprev);
-        aiui_port_free(v);
-        return NULL;
-    }
     g_view = v;
 
     if (cfg->display) {
@@ -293,91 +373,91 @@ aiui_view *aiui_view_create(const aiui_view_cfg *cfg)
         v->owns_display = true;
     }
 
-    init_subjects(v);
-
-    for (int i = 0; i < v->n_screens; i++) {
-        aiui_view *vv = v;
-        vv->cur_root = lv_obj_create(NULL);
-        lv_obj_remove_flag(vv->cur_root, LV_OBJ_FLAG_SCROLLABLE);
-        v->screens[i] = vv->cur_root;
-        if (cfg->screens[i].build) cfg->screens[i].build(v);
-    }
-
-    apply_binds(v);
-
-    if (v->screen_subject < AIUI_MAX_SUBJECTS) {
-        lv_subject_add_observer(&v->subj[v->screen_subject], on_screen_changed, v);
+    lv_subject_t *screen_subj = get_subject(v, v->screen_subject);
+    if (screen_subj) {
+        lv_subject_add_observer(screen_subj, on_screen_changed, v);
     }
     aiui_view_set_screen(v, 0);
     return v;
 }
 
-/* 释放顺序：先解绑自定义格式化条目，再释放缓冲，最后释放结构体。
- * 控件本身由 LVGL 管，这里不逐个删除。 */
+/* 释放 subject、字符串缓冲、draw buffer、结构体。
+ * 控件本身归 LVGL 管，这里不逐个删除。 */
 void aiui_view_destroy(aiui_view *v)
 {
     if (!v) return;
     if (g_view == v) g_view = NULL;
-    for (int i = 0; i < v->n_fmt_entries; i++) aiui_port_free(v->fmt_entries[i]);
+    for (int i = 0; i < v->n_subjects; i++) aiui_port_free(v->subjects[i].subj);
+    aiui_port_free(v->ram_buf);
+    aiui_port_free(v->ram_prev);
     aiui_port_free(v->draw_buf);
-    aiui_port_free(v->sbuf);
-    aiui_port_free(v->sprev);
     aiui_port_free(v);
 }
 
 /* ------------------------------------------------------------ page helpers */
 
-/* 当前正在构建的屏幕根对象（build 回调里用）。 */
-lv_obj_t *aiui_view_root(aiui_view *v) { return v ? v->cur_root : NULL; }
+/* 当前正在构建的屏幕根对象。 */
+lv_obj_t *aiui_view_root(aiui_view *v) { return v ? v->root : NULL; }
 
-/* 注册"名字 -> 控件"。名字按值拷贝，页面可以用栈上的临时缓冲区。 */
+/* 注册控件名。只存指针不复制——名字必须是静态字符串。 */
 void aiui_view_add(aiui_view *v, const char *name, lv_obj_t *obj)
 {
-    if (!v || !obj || !name || v->n_widgets >= AIUI_MAX_WIDGETS) return;
-    /* Copy the name: page builders often build it in a local buffer. */
-    aiui_str_copy(v->w_name[v->n_widgets], name, sizeof(v->w_name[0]));
-    v->w_obj[v->n_widgets] = obj;
+    if (!v || !obj || !name || v->n_widgets >= AIUI_MAX_WIDGETS_PER_SCREEN) return;
+    v->widgets[v->n_widgets].name = name;   /* 借用指针：必须是静态字符串 */
+    v->widgets[v->n_widgets].obj = obj;
     v->n_widgets++;
 }
 
 /* --------------------------------------------------------------- pumping */
 
-/* 一帧的入口：
- *   1. 把总线里所有脏状态灌进对应的 lv_subject（LVGL 会自动通知绑定）；
- *   2. 自建 headless display 时补一次 tick（外部 display 由驱动自己走时钟）；
- *   3. 跑一次 lv_timer_handler 处理动画/定时器/输入。 */
+/* 一帧的入口：抽干待消费环 -> 写进对应 lv_subject（LVGL 自动通知绑定）
+ * -> headless 时补 tick -> 跑 lv_timer_handler。
+ * 没被绑定的 subject 直接跳过，不做任何事。 */
 void aiui_view_pump(aiui_view *v)
 {
     if (!v) return;
     aiui_state s;
     while (aiui_take_state(&s)) {
-        if (s.id >= AIUI_MAX_SUBJECTS) continue;
+        lv_subject_t *subj = find_subject(v, s.id);
+        if (!subj) continue;   /* 没被任何控件绑定：不需要更新 */
         switch (s.type) {
         case AIUI_VAL_INT:
-            lv_subject_set_int(&v->subj[s.id], s.v.i);
+            lv_subject_set_int(subj, s.v.i);
             break;
         case AIUI_VAL_BOOL:
-            lv_subject_set_int(&v->subj[s.id], s.v.b ? 1 : 0);
+            lv_subject_set_int(subj, s.v.b ? 1 : 0);
             break;
-        case AIUI_VAL_STR:
-            lv_subject_copy_string(&v->subj[s.id], s.v.s);
+        case AIUI_VAL_STR: {
+            const aiui_schema_t *sc = aiui_schema();
+            if (s.id < sc->n_subjects && sc->subjects[s.id].str_ram) {
+                lv_subject_copy_string(subj, s.v.s ? s.v.s : "");
+            } else {
+                lv_subject_set_pointer(subj, (void *)(s.v.s ? s.v.s : ""));
+            }
             break;
         }
+        }
     }
-    /* Only advance the clock when we created the headless display; an SDL or
-     * board port drives LVGL's tick itself. */
     if (v->owns_display) lv_tick_inc(5);
     lv_timer_handler();
 }
 
-/* 直接切屏，并同步 screen subject（这样 M 侧也知道当前在哪一屏）。 */
+/* 切屏：有 screen subject 就改它（观察者负责建屏）；没有就直接建。 */
 void aiui_view_set_screen(aiui_view *v, int index)
 {
     if (!v || index < 0 || index >= v->n_screens) return;
-    v->cur_screen = index;
-    lv_screen_load(v->screens[index]);
-    if (v->screen_subject < AIUI_MAX_SUBJECTS) {
-        lv_subject_set_int(&v->subj[v->screen_subject], index);
+    lv_subject_t *subj = find_subject(v, v->screen_subject);
+    if (subj) {
+        /* 观察者会真正执行建屏/切屏 */
+        lv_subject_set_int(subj, index);
+    } else {
+        /* 契约里没有 screen subject：直接建，不经过观察者 */
+        lv_obj_t *old = v->root;
+        v->root = NULL;
+        if (build_screen(v, index)) {
+            v->cur_screen = index;
+            if (old) lv_obj_delete(old);
+        }
     }
 }
 
@@ -392,7 +472,7 @@ const char *aiui_view_text(aiui_view *v, const char *widget)
     return t ? t : "";
 }
 
-/* 读滑条/弧/进度条的数值；其它控件返回 0。 */
+/* 读滑条/弧/进度条数值。 */
 int32_t aiui_view_value(aiui_view *v, const char *widget)
 {
     lv_obj_t *obj = v ? find_obj(v, widget) : NULL;
@@ -403,9 +483,7 @@ int32_t aiui_view_value(aiui_view *v, const char *widget)
     return 0;
 }
 
-/* 模拟一次用户拖动：
- * 编程式 setter 不会发 VALUE_CHANGED，所以值真的变了时手动补一个事件，
- * 让测试看到和真实触摸一样的事实流。 */
+/* 模拟拖动。编程式 setter 不发 VALUE_CHANGED，所以值变了就手动补一个事件。 */
 void aiui_view_set_value(aiui_view *v, const char *widget, int32_t value)
 {
     lv_obj_t *obj = v ? find_obj(v, widget) : NULL;
@@ -416,48 +494,63 @@ void aiui_view_set_value(aiui_view *v, const char *widget, int32_t value)
     else if (lv_obj_check_type(obj, &lv_bar_class)) lv_bar_set_value(obj, value, LV_ANIM_OFF);
     else return;
     /* Programmatic setters do not raise VALUE_CHANGED; a real touch/encoder
-     * does. Raise it here so the test harness sees the same facts as a user. */
+     * does. Raise it so the test harness sees the same facts as a user. */
     if (aiui_view_value(v, widget) != before) {
         lv_obj_send_event(obj, LV_EVENT_VALUE_CHANGED, NULL);
     }
 }
 
-/* 注册一个页面自定义格式化回调（例如 1246 -> "124.6 km"）。
- * 回调对象在 destroy 时统一释放。 */
-void aiui_view_bind_int_format(aiui_view *v, const char *widget, aiui_id subject,
-                               aiui_format_cb cb, void *user)
+/* 声明一个"页面自己格式化"的绑定（延迟到该屏建好后再挂）。 */
+void aiui_view_bind_int_format(aiui_view *v, const char *screen, const char *widget,
+                               aiui_id subject, aiui_format_cb cb, void *user)
 {
-    if (!v || subject >= AIUI_MAX_SUBJECTS) return;
-    lv_obj_t *obj = find_obj(v, widget);
-    if (!obj || v->n_fmt_entries >= AIUI_MAX_WIDGETS) return;
-    fmt_entry *e = zalloc(sizeof(*e));
-    if (!e) return;
+    if (!v || !screen || !widget || v->n_fmts >= AIUI_MAX_FMT_BINDINGS) return;
+    fmt_req *e = &v->fmts[v->n_fmts++];
+    e->screen = screen;
+    e->widget = widget;
+    e->subject = subject;
     e->cb = cb;
     e->user = user;
-    v->fmt_entries[v->n_fmt_entries++] = e;
-    lv_subject_add_observer_obj(&v->subj[subject], on_int_format, obj, e);
 }
 
-/* 模拟一次点击。 */
+/* 屏幕建好后，把该屏的自定义格式化绑定真正挂上去。 */
+/* 屏幕建好后，把该屏的自定义格式化绑定真正挂到控件上。 */
+static void apply_fmt_bindings(aiui_view *v, const char *screen_name)
+{
+    for (int i = 0; i < v->n_fmts; i++) {
+        fmt_req *e = &v->fmts[i];
+        if (aiui_str_cmp(e->screen, screen_name) != 0) continue;
+        lv_obj_t *obj = find_obj(v, e->widget);
+        if (!obj) {
+            aiui_port_log("aiui: fmt target not found\n");
+            continue;
+        }
+        lv_subject_t *subj = get_subject(v, e->subject);
+        if (!subj) continue;
+        lv_subject_add_observer_obj(subj, on_int_format, obj, e);
+    }
+}
+
+/* 模拟点击。 */
 void aiui_view_tap(aiui_view *v, const char *widget)
 {
     lv_obj_t *obj = v ? find_obj(v, widget) : NULL;
     if (obj) lv_obj_send_event(obj, LV_EVENT_CLICKED, NULL);
 }
 
-/* 按名字取控件（调试/测试用）。 */
+/* 按名字取控件。 */
 lv_obj_t *aiui_view_obj(aiui_view *v, const char *widget)
 {
     return v ? find_obj(v, widget) : NULL;
 }
 
-/* 当前活动屏幕对象（截图用）。 */
+/* 当前活动屏幕（截图用）。 */
 lv_obj_t *aiui_view_active_screen(aiui_view *v)
 {
     return v ? lv_screen_active() : NULL;
 }
 
-/* 返回 display（截图/刷新用）。 */
+/* 返回 display。 */
 lv_display_t *aiui_view_display(aiui_view *v)
 {
     return v ? v->disp : NULL;

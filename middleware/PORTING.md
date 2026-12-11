@@ -178,16 +178,25 @@ while (uart_read_byte(&b)) {
 
 ## 7. 资源占用（默认配置，32 位 ARM 上实测同量级）
 
-| 项 | 大小 |
-|---|---|
-| `aiui_state` | 32 B |
-| `aiui_cmd` / `aiui_event` | 8 B |
-| bus 全部静态 RAM | **2624 B**（64 subjects + 32 命令 + 32 事件） |
-| `aiui_frame` | 40 B |
-| `aiui_parser` | 40 B |
-| 单帧最大 | 38 B（STATE） |
+v2 的 RAM 模型是"正比于当前屏实际绑定"，不与字段总数/屏幕数挂钩：
 
-调小 `AIUI_MAX_SUBJECTS` / `AIUI_CMD_RING` / `AIUI_EV_RING` 即可线性缩减。
+| 项 | 32 位目标上的大小 |
+|---|---|
+| `aiui_state`（id + type + 指针/数值） | 12 B |
+| 待消费环 | `AIUI_PENDING_DEPTH` × 12 B（默认 16 → 192 B） |
+| 命令 + 事件环 | 32×6 + 32×6 = 384 B（可调） |
+| 每个"被绑定"的 subject | ≈ 56 B（`lv_subject_t`），只给用到的建 |
+| 每个 RAM 字符串 subject | 2 × `AIUI_STR_LEN` = 48 B（默认最多 6 个） |
+| 每个控件注册项 | 8 B（名字指针 + 对象指针），只保留当前屏 |
+| 屏幕 | 只保留当前屏对象；屏幕表在 flash |
+| `aiui_view` 固定开销 | ≈ 800 B |
+
+KnobDash（15 个 subject、1 个 RAM 字符串、32 控件/屏）实测约 **2.4 KB** 中间件开销；
+v1 的默认配置是 **≈ 14 KB**。字段数再多也不会线性增长——只有真正绑定到
+控件的 subject 才占 RAM。
+
+调整 `AIUI_PENDING_DEPTH` / `AIUI_MAX_BOUND_SUBJECTS` / `AIUI_MAX_WIDGETS_PER_SCREEN` /
+`AIUI_MAX_RAM_STRINGS` / `AIUI_MAX_FMT_BINDINGS` 即可继续压缩。
 
 ---
 

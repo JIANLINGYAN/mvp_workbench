@@ -1,22 +1,10 @@
 #!/usr/bin/env python3
-# 契约生成器：contract.json -> contract_gen.{h,c}
+# 契约生成器（v2）：contract.json -> contract_gen.{h,c}
 #
-# 输入是一份很小的 JSON：
-#   { "version": 1,
-#     "subjects": [{"name":"volume","type":"int","init":32,"min":0,"max":32}, ...],
-#     "commands": [{"name":"PUSH"}, ...],
-#     "events":   [{"name":"TICK","arg":"int"}, ...] }
-#
-# 输出两份文件：
-#   contract_gen.h  给 M 和 V 用的枚举（AIUI_SUBJ_*/AIUI_CMD_*/AIUI_EV_*）
-#   contract_gen.c  实现 aiui_schema()，返回运行时只读表
-#
-# 为什么用代码生成而不是运行时解析 JSON：
-#   - 裸机上不需要 JSON 解析器；
-#   - 名字/类型/范围在编译期就能被编译器检查；
-#   - 两端 include 同一份生成物，字段顺序永远一致。
-#
-# 注意：生成物不要手改。要加字段就改 contract.json 重新生成。
+# v2 新增：字符串 subject 可以声明 "storage": "ram" | "flash"（默认 flash）。
+#   flash = V 用 pointer subject，零拷贝零 RAM
+#   ram   = V 分配两块 AIUI_STR_LEN 缓冲，适合会被原地改写的字段
+# 生成器会检查 RAM 字符串数量不超过 --max-ram-strings（默认 6）。
 
 #!/usr/bin/env python3
 """contract.json -> contract_gen.{h,c}
@@ -32,14 +20,13 @@ import sys
 AIUI_MAX_SUBJECTS = 64
 
 
-# 名字转大写，用来拼枚举常量。
+# 名字转大写，用来拼枚举常量名。
 def U(name):
     return name.upper()
 
 
-# 读 JSON、校验数量上限、分别生成头文件和源文件。
-# 如果 subject 数量超过 AIUI_MAX_SUBJECTS 会直接报错——
-# 与其让运行时静默丢字段，不如在构建时就失败。
+# 读 JSON -> 校验数量 -> 生成头文件（枚举）和源文件（运行时表）。
+# 字段顺序/类型/范围/默认值/存储策略只在这里定义一次，M 与 V 共用。
 def main():
     if len(sys.argv) < 3:
         print("usage: gen_contract.py <contract.json> <out_dir>", file=sys.stderr)
@@ -48,11 +35,19 @@ def main():
     out = pathlib.Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
 
+    max_ram = 6
+    if "--max-ram-strings" in sys.argv:
+        max_ram = int(sys.argv[sys.argv.index("--max-ram-strings") + 1])
     subs = spec["subjects"]
     cmds = spec["commands"]
     evs = spec["events"]
     if len(subs) > AIUI_MAX_SUBJECTS:
         print(f"error: {len(subs)} subjects > AIUI_MAX_SUBJECTS ({AIUI_MAX_SUBJECTS})", file=sys.stderr)
+        return 1
+    ram_strings = [s for s in subs if s["type"] == "string" and s.get("storage", "flash") == "ram"]
+    if len(ram_strings) > max_ram:
+        print(f"error: {len(ram_strings)} RAM string subjects > limit ({max_ram}). "
+              f"Use \"storage\": \"flash\" for read-only strings.", file=sys.stderr)
         return 1
 
     VT = {"int": "AIUI_VAL_INT", "bool": "AIUI_VAL_BOOL", "string": "AIUI_VAL_STR"}
@@ -99,8 +94,9 @@ def main():
         if t == "bool":
             init_i = 1 if s.get("init", False) else 0
         init_s = s.get("init", "") if t == "string" else ""
+        str_ram = 1 if (t == "string" and s.get("storage", "flash") == "ram") else 0
         c.append(
-            f'    {{ "{s["name"]}", {VT[t]}, {init_i}, {s.get("min", 0)}, {s.get("max", 0)}, "{init_s}" }},'
+            f'    {{ "{s["name"]}", {VT[t]}, {init_i}, {s.get("min", 0)}, {s.get("max", 0)}, "{init_s}", {str_ram} }},'
         )
     c.append("};")
     c.append("")

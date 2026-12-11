@@ -1,13 +1,8 @@
 /*
- * 总线自检：名字查找、范围收敛、合并（coalescing）、FIFO 顺序，
- * 以及"端口锁真的被调用了"。
+ * 总线自检（v2）：名字查找、范围收敛、合并语义、FIFO 顺序，
+ * 以及"端口锁真的被调用了"（本文件用强符号覆盖 port_host 的弱符号）。
  *
- * 注意最后一点：本文件用强符号定义了 aiui_port_lock/unlock，
- * 覆盖掉 port_host.c 里的弱符号——这同时验证了"项目可以只替换端口层
- * 的某一个函数"这个设计是成立的。
- *
- * 文件里自带一份最小的 schema（平时由 gen_contract.py 生成），
- * 这样测试不依赖任何具体项目。
+ * 自带一份最小 schema，不依赖任何具体项目。
  */
 
 /* Bus tests: coalescing, ordering, schema lookup, and proof that the port
@@ -31,9 +26,9 @@ enum { C_PUSH = 0, C_SET_VOLUME, C_COUNT };
 enum { E_TICK = 0, E_COUNT };
 
 static const aiui_subject_desc SUBJECTS[S_COUNT] = {
-    { "volume",  AIUI_VAL_INT,  32, 0, 32, "" },
-    { "playing", AIUI_VAL_BOOL, 0,  0, 0,  "" },
-    { "track",   AIUI_VAL_STR,  0,  0, 0,  "--" },
+    { "volume",  AIUI_VAL_INT,  32, 0, 32, "", 0 },
+    { "playing", AIUI_VAL_BOOL, 0,  0, 0,  "", 0 },
+    { "track",   AIUI_VAL_STR,  0,  0, 0,  "--", 0 },
 };
 static const char *const CMDS[C_COUNT] = { "PUSH", "SET_VOLUME" };
 static const char *const EVENTS[E_COUNT] = { "TICK" };
@@ -64,8 +59,8 @@ static void test_lookup(void)
     CHECK(aiui_contract_version() == 1);
 }
 
-/* 连续发布同一个值：只有第一次算"变化"，后面都被合并。
- * 这是防回环的核心行为，必须能被观测（aiui_stat_coalesced）。 */
+/* 连续发布同一个值：只保留一条，其余计数为 coalesced。
+ * v2 里环里同 id 只占一条，所以这也是"高频发布不会撑爆环"的保证。 */
 static void test_coalescing(void)
 {
     aiui_state s;
@@ -85,7 +80,7 @@ static void test_coalescing(void)
     CHECK(aiui_take_state(&s) && strcmp(s.v.s, "a.mp3") == 0);
 }
 
-/* 命令队列必须严格 FIFO，且参数不串。 */
+/* 命令队列必须严格 FIFO，参数不串。 */
 static void test_ordering(void)
 {
     aiui_cmd c;
@@ -97,7 +92,7 @@ static void test_ordering(void)
     CHECK(!aiui_pop_cmd(&c));
 }
 
-/* 每次总线操作都要成对进出临界区：lock 次数 == unlock 次数。 */
+/* 每次总线操作都要成对进出临界区。 */
 static void test_locks(void)
 {
     unsigned before = g_locks;

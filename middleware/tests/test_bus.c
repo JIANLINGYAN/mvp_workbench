@@ -19,9 +19,9 @@ enum { C_PUSH = 0, C_SET_VOLUME, C_COUNT };
 enum { E_TICK = 0, E_COUNT };
 
 static const aiui_subject_desc SUBJECTS[S_COUNT] = {
-    { "volume",  AIUI_VAL_INT,  32, 0, 32, "" },
-    { "playing", AIUI_VAL_BOOL, 0,  0, 0,  "" },
-    { "track",   AIUI_VAL_STR,  0,  0, 0,  "--" },
+    { "volume",  AIUI_VAL_INT,  32, 0, 32, "", 0 },
+    { "playing", AIUI_VAL_BOOL, 0,  0, 0,  "", 0 },
+    { "track",   AIUI_VAL_STR,  0,  0, 0,  "--", 0 },
 };
 static const char *const CMDS[C_COUNT] = { "PUSH", "SET_VOLUME" };
 static const char *const EVENTS[E_COUNT] = { "TICK" };

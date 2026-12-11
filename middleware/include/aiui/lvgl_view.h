@@ -72,8 +72,11 @@ void aiui_view_set_screen(aiui_view *v, int index);
 /* Escape hatch for page-owned formatting (e.g. 124 -> "12.4 km").
  * The callback runs whenever the subject changes; keep it in V. */
 typedef void (*aiui_format_cb)(lv_obj_t *obj, int32_t value, void *user);
-void aiui_view_bind_int_format(aiui_view *v, const char *widget, aiui_id subject,
-                               aiui_format_cb cb, void *user);
+/* 声明一个"页面自己格式化"的绑定。
+ * screen 必须给（延迟绑定：屏幕懒加载，调用时控件可能还不存在）。
+ * 声明保存在视图里，等对应屏幕建好后再真正挂到控件上。 */
+void aiui_view_bind_int_format(aiui_view *v, const char *screen, const char *widget,
+                               aiui_id subject, aiui_format_cb cb, void *user);
 
 /* Introspection for tests / the headless backend. */
 const char *aiui_view_text(aiui_view *v, const char *widget);

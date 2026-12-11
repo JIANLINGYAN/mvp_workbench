@@ -4,8 +4,8 @@ BUILD     := build
 PREFIX    ?= $(CURDIR)/build/install
 
 # Only needed for the optional LVGL adapter.
-LVGL_ROOT ?= ../engine/vendor/lvgl
-LVGL_CONF ?= ../engine
+LVGL_ROOT ?= ../tools/engine/vendor/lvgl
+LVGL_CONF ?= ../tools/engine
 
 # host | bare | none  (which port library to build)
 PORT ?= host
