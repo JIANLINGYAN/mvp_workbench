@@ -118,4 +118,14 @@ make install PREFIX=/path/to/sdk PORT=host LVGL=1
 `zh/` 是与本目录**代码逐字一致**的中文注释副本，只用于阅读：不参与编译、不参与安装、不被 CMake/Makefile 引用。两者差异只有注释，
 可以用「去注释后对比」验证。
 
+## 两种页面接入方式
+
+| 页面来源 | 谁拥有屏幕生命周期 | 接法 |
+|---|---|---|
+| 为 aiui 写的页面（如 KnobDash） | `aiui_view` | 声明 `aiui_screen_def[]` + 绑定表，切屏由 screen subject 驱动 |
+| GUI Guider / 其他生成器 | 生成代码（`gg_load_screen_animation` + `auto_del`） | 不接管屏幕；在"屏幕加载完成"时把 subject 绑到控件，生成器留给用户的钩子只发命令 |
+
+第二种模式的关键是：**生成代码里的业务钩子只 `aiui_post_cmd/event`，不直接改控件**；
+M 改状态，再由绑定把值写回界面。导航归生成器，M 通过 `SCREEN_CHANGED` 事件同步。
+
 移植到 FreeRTOS / Zephyr / 裸机、以及线上协议的细节，见 **[PORTING.md](PORTING.md)**。

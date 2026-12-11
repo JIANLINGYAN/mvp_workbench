@@ -67,13 +67,13 @@ install: all
 	@cp tools/gen_contract.py $(PREFIX)/share/aiui/tools/
 	@echo "aiui installed to $(PREFIX)"
 
-install-host:
+install-host: host
 	@cp $(BUILD)/libaiui_host.a $(PREFIX)/lib/
 
-install-bare:
+install-bare: bare
 	@cp $(BUILD)/libaiui_bare.a $(PREFIX)/lib/
 
-install-lvgl:
+install-lvgl: lvgl
 	@cp $(BUILD)/libaiui_lvgl.a $(PREFIX)/lib/
 
 # Proof that the core has no libc/OS dependency: compile freestanding and
