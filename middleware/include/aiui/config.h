@@ -91,15 +91,21 @@
 #if defined(__GNUC__) || defined(__clang__)
 #define AIUI_INLINE static inline __attribute__((always_inline))
 #define AIUI_PACKED __attribute__((packed))
+#ifndef AIUI_WEAK
 #define AIUI_WEAK   __attribute__((weak))
+#endif
 #elif defined(_MSC_VER)
 #define AIUI_INLINE static __inline
 #define AIUI_PACKED
+#ifndef AIUI_WEAK
 #define AIUI_WEAK
+#endif
 #else
 #define AIUI_INLINE static inline
 #define AIUI_PACKED
+#ifndef AIUI_WEAK
 #define AIUI_WEAK
+#endif
 #endif
 
 #ifdef __cplusplus

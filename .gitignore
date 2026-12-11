@@ -47,3 +47,7 @@ Thumbs.db
 # ---- local scratch ------------------------------------------------------
 .dsh-write-probe.txt
 *.log
+
+# native Windows build output
+/build-win/
+build-win.bat

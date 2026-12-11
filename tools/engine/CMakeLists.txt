@@ -130,6 +130,8 @@ add_executable(sim_sdl
   ${EXAMPLE_SRCS}
   ${EXAMPLE_GEN_SRCS}
   ${GEN_DIR}/contract_gen.c
+  # 端口实现直接编进可执行文件：静态库顺序在 MinGW/GNU ld 上很容易踩坑
+  ${MW_ROOT}/src/port_host.c
 )
 target_include_directories(sim_sdl PRIVATE
   ${ENGINE_ROOT}
@@ -146,17 +148,19 @@ endif()
 if(EXAMPLE_FORCE_INCLUDE)
   target_compile_options(sim_sdl PRIVATE ${EXAMPLE_FORCE_INCLUDE})
 endif()
+# 端口实现用强符号直接编进可执行文件（MinGW 的 ld 对弱符号+静态库不友好）。
+set_source_files_properties(${MW_ROOT}/src/port_host.c
+                            PROPERTIES COMPILE_DEFINITIONS "AIUI_WEAK=")
+
 # 生成的图片/字体是几 MB 的数组，别开优化。
 if(EXAMPLE_GEN_SRCS)
   set_source_files_properties(${EXAMPLE_GEN_SRCS} PROPERTIES COMPILE_OPTIONS "-O0")
 endif()
 # Static link order: dependents first, LVGL last (it provides the symbols
 # the adapter and the page use).
-# 端口库必须排在核心之后：总线引用的 aiui_port_* 由它解析。
 target_link_libraries(sim_sdl PRIVATE
   aiui::lvgl
   aiui::aiui
-  aiui::host
   lvgl
 )
 if(NOT WIN32)

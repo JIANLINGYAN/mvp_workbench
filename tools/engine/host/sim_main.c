@@ -59,9 +59,18 @@ static int pipe_read(char *dst, size_t cap)
 #ifdef _WIN32
     HANDLE h = GetStdHandle(STD_INPUT_HANDLE);
     DWORD avail = 0, got = 0;
-    if (!PeekNamedPipe(h, NULL, 0, NULL, &avail, NULL) || avail == 0) return 0;
-    if (!ReadFile(h, dst, (DWORD)cap, &got, NULL)) return -1;
-    return (int)got;
+    DWORD type = GetFileType(h);
+    if (type == FILE_TYPE_PIPE) {
+        if (!PeekNamedPipe(h, NULL, 0, NULL, &avail, NULL) || avail == 0) return 0;
+        if (!ReadFile(h, dst, (DWORD)cap, &got, NULL)) return -1;
+        return (int)got;
+    }
+    if (type == FILE_TYPE_DISK) {
+        /* 文件重定向：顺序读，EOF 时返回 -1，调用方继续跑 UI */
+        if (!ReadFile(h, dst, (DWORD)cap, &got, NULL)) return -1;
+        return got ? (int)got : -1;
+    }
+    return 0;   /* 控制台交互：不抢 stdin */
 #else
     fd_set fds;
     struct timeval tv = { 0, 0 };
@@ -122,14 +131,24 @@ static void handle_line(char *line)
         if (APP->tick) APP->tick();
         reply(rc == 0 ? "OK EVENT" : "ERR unknown event");
     } else if (strcmp(cmd, "TAP") == 0 && a1) {
-        reply(APP->tap && APP->tap(a1) == 0 ? "OK TAP" : "ERR unknown widget");
+        int rc = APP->tap ? APP->tap(a1) : -1;
+        if (APP->tick) APP->tick();
+        reply(rc == 0 ? "OK TAP" : "ERR unknown widget");
     } else if (strcmp(cmd, "SET") == 0 && a1 && a2) {
         int32_t v = 0;
         if (arg_i32(a2, &v) != 0) {
             reply("ERR bad value");
         } else {
-            reply(APP->set_widget && APP->set_widget(a1, v) == 0 ? "OK SET" : "ERR unknown widget");
+            int rc = APP->set_widget ? APP->set_widget(a1, v) : -1;
+            if (APP->tick) APP->tick();
+            reply(rc == 0 ? "OK SET" : "ERR unknown widget");
         }
+    } else if (strcmp(cmd, "WIDGETS?") == 0) {
+        char buf[512] = { 0 };
+        if (APP->widgets) APP->widgets(buf, sizeof(buf));
+        char out[560];
+        snprintf(out, sizeof(out), "WIDGETS %s", buf);
+        reply(out);
     } else if (strcmp(cmd, "STATE?") == 0) {
         if (APP->tick) APP->tick();
         char buf[512] = { 0 };

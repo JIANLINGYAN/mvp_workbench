@@ -75,18 +75,24 @@ class Panel:
         right = ttk.Frame(self.root, padding=8)
         right.pack(side="left", fill="both", expand=True)
 
+        self.state_var = tk.StringVar(value="state: -")
+        ttk.Label(right, textvariable=self.state_var, font=("Consolas", 11),
+                  anchor="w").pack(fill="x")
+
         ttk.Label(left, text="命令（-> M）").pack(anchor="w")
         for name in contract["commands"]:
             ttk.Button(left, text=name, width=22,
-                       command=lambda n=name: sim.send(f"CMD {n} 0")).pack(fill="x", pady=1)
+                       command=lambda n=name: (sim.send(f"CMD {n} 0"), sim.send("STATE?"))
+                       ).pack(fill="x", pady=1)
 
         ttk.Label(left, text="事件（-> M）").pack(anchor="w", pady=(8, 0))
         for name in contract["events"]:
             ttk.Button(left, text=name, width=22,
-                       command=lambda n=name: sim.send(f"EVENT {n} 0")).pack(fill="x", pady=1)
+                       command=lambda n=name: (sim.send(f"EVENT {n} 0"), sim.send("STATE?"))
+                       ).pack(fill="x", pady=1)
 
         ttk.Label(left, text="控件（V）").pack(anchor="w", pady=(8, 0))
-        self.tap = ttk.Entry(left, width=22)
+        self.tap = ttk.Combobox(left, width=22)
         self.tap.pack(fill="x", pady=1)
         ttk.Button(left, text="TAP 点击", command=self.on_tap).pack(fill="x", pady=1)
         self.setv = ttk.Entry(left, width=22)
@@ -107,16 +113,20 @@ class Panel:
         self.canvas = tk.Label(right, text="（截图会显示在这里）", relief="sunken")
         self.canvas.pack(fill="both", expand=True, pady=6)
         self.root.after(50, self.poll)
+        self.root.after(400, lambda: sim.send("WIDGETS?"))
 
     def on_tap(self) -> None:
         w = self.tap.get().strip()
         if w:
             self.sim.send(f"TAP {w}")
+            self.sim.send("STATE?")
+            self.root.after(300, lambda: self.sim.send("WIDGETS?"))
 
     def on_set(self) -> None:
         parts = self.setv.get().split()
         if len(parts) == 2:
             self.sim.send(f"SET {parts[0]} {parts[1]}")
+            self.sim.send("STATE?")
 
     def on_snap(self) -> None:
         self.shots.mkdir(parents=True, exist_ok=True)
@@ -148,12 +158,20 @@ class Panel:
             while True:
                 line = self.sim.lines.get_nowait()
                 self.log_line(line)
-                if line.startswith("SNAP ") and self.pending:
+                if line.startswith("STATE "):
+                    self.state_var.set("state:" + line[6:])
+                elif line.startswith("WIDGETS "):
+                    names = [n for n in line[8:].split(",") if n]
+                    self.tap["values"] = names
+                    if names and not self.tap.get():
+                        self.tap.set(names[0])
+                elif line.startswith("SNAP ") and self.pending:
                     self.show_image(self.pending)
                     self.pending = None
         except queue.Empty:
             pass
         self.root.after(50, self.poll)
+        self.root.after(400, lambda: sim.send("WIDGETS?"))
 
     def run(self) -> None:
         try:

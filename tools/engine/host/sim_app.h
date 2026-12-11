@@ -31,6 +31,9 @@ typedef struct {
 
     /* "k=v k=v" 一行状态，供 STATE? 使用。 */
     int (*state)(char *buf, size_t cap);
+
+    /* "a,b,c" 当前屏可操作的控件名，供 WIDGETS? / 上位机下拉框使用。 */
+    int (*widgets)(char *buf, size_t cap);
 } sim_app_t;
 
 const sim_app_t *sim_app(void);
