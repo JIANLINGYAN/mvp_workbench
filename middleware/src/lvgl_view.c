@@ -63,7 +63,9 @@ struct aiui_view {
     int             n_fmts;
 
     aiui_id         screen_subject;
+    aiui_id         screen_ready_event;
     int             cur_screen;
+    uint32_t        last_tick;
     bool            owns_display;
 };
 
@@ -105,6 +107,33 @@ static void on_click_cmd(lv_event_t *e)
     aiui_post_cmd(id, 0);
 }
 
+static void on_click_event(lv_event_t *e)
+{
+    aiui_id id = (aiui_id)(uintptr_t)lv_event_get_user_data(e);
+    aiui_post_event(id, 0);
+}
+
+static void on_value_cmd(lv_event_t *e)
+{
+    aiui_view *v = g_view;
+    if (!v || v->root == NULL) return;
+    lv_obj_t *obj = lv_event_get_target(e);
+    aiui_id id = (aiui_id)(uintptr_t)lv_event_get_user_data(e);
+    int32_t value = 0;
+    if (lv_obj_check_type(obj, &lv_slider_class)) value = lv_slider_get_value(obj);
+    else if (lv_obj_check_type(obj, &lv_arc_class)) value = lv_arc_get_value(obj);
+    else if (lv_obj_check_type(obj, &lv_bar_class)) value = lv_bar_get_value(obj);
+    else if (lv_obj_check_type(obj, &lv_switch_class) ||
+             lv_obj_check_type(obj, &lv_checkbox_class)) {
+        value = lv_obj_has_state(obj, LV_STATE_CHECKED) ? 1 : 0;
+    } else if (lv_obj_check_type(obj, &lv_dropdown_class)) {
+        value = lv_dropdown_get_selected(obj);
+    } else if (lv_obj_check_type(obj, &lv_roller_class)) {
+        value = lv_roller_get_selected(obj);
+    }
+    aiui_post_cmd(id, value);
+}
+
 static void on_value_event(lv_event_t *e)
 {
     aiui_view *v = g_view;
@@ -115,6 +144,14 @@ static void on_value_event(lv_event_t *e)
     if (lv_obj_check_type(obj, &lv_slider_class)) value = lv_slider_get_value(obj);
     else if (lv_obj_check_type(obj, &lv_arc_class)) value = lv_arc_get_value(obj);
     else if (lv_obj_check_type(obj, &lv_bar_class)) value = lv_bar_get_value(obj);
+    else if (lv_obj_check_type(obj, &lv_switch_class) ||
+             lv_obj_check_type(obj, &lv_checkbox_class)) {
+        value = lv_obj_has_state(obj, LV_STATE_CHECKED) ? 1 : 0;
+    } else if (lv_obj_check_type(obj, &lv_dropdown_class)) {
+        value = lv_dropdown_get_selected(obj);
+    } else if (lv_obj_check_type(obj, &lv_roller_class)) {
+        value = lv_roller_get_selected(obj);
+    }
     aiui_post_event(id, value);
 }
 
@@ -149,6 +186,22 @@ static void on_hidden_if_zero(lv_observer_t *obs, lv_subject_t *subject)
     else lv_obj_add_flag(obj, LV_OBJ_FLAG_HIDDEN);
 }
 
+static void on_hidden_if_true(lv_observer_t *obs, lv_subject_t *subject)
+{
+    lv_obj_t *obj = lv_observer_get_target_obj(obs);
+    if (!obj) return;
+    if (lv_subject_get_int(subject)) lv_obj_add_flag(obj, LV_OBJ_FLAG_HIDDEN);
+    else lv_obj_remove_flag(obj, LV_OBJ_FLAG_HIDDEN);
+}
+
+static void on_disabled_if_true(lv_observer_t *obs, lv_subject_t *subject)
+{
+    lv_obj_t *obj = lv_observer_get_target_obj(obs);
+    if (!obj) return;
+    if (lv_subject_get_int(subject)) lv_obj_add_state(obj, LV_STATE_DISABLED);
+    else lv_obj_remove_state(obj, LV_STATE_DISABLED);
+}
+
 static void on_screen_changed(lv_observer_t *obs, lv_subject_t *subject)
 {
     aiui_view *v = lv_observer_get_user_data(obs);
@@ -178,6 +231,9 @@ static bool build_screen(aiui_view *v, int idx)
     apply_binds(v, v->defs[idx].name);
     apply_fmt_bindings(v, v->defs[idx].name);
     lv_screen_load(v->root);
+    if (v->screen_ready_event != AIUI_ID_NONE) {
+        aiui_post_event(v->screen_ready_event, idx);
+    }
     return true;
 }
 
@@ -270,7 +326,11 @@ static void apply_binds(aiui_view *v, const char *screen_name)
         case AIUI_BIND_SLIDER:
         case AIUI_BIND_ARC:
         case AIUI_BIND_BAR:
-        case AIUI_BIND_HIDDEN_IF_ZERO: {
+        case AIUI_BIND_HIDDEN_IF_ZERO:
+        case AIUI_BIND_HIDDEN_IF_TRUE:
+        case AIUI_BIND_DISABLED_IF_TRUE:
+        case AIUI_BIND_CHECKED:
+        case AIUI_BIND_DROPDOWN: {
             lv_subject_t *subj = get_subject(v, b->id);
             if (!subj) continue;
             switch (b->kind) {
@@ -287,6 +347,19 @@ static void apply_binds(aiui_view *v, const char *screen_name)
             case AIUI_BIND_HIDDEN_IF_ZERO:
                 lv_subject_add_observer_obj(subj, on_hidden_if_zero, obj, NULL);
                 break;
+            case AIUI_BIND_HIDDEN_IF_TRUE:
+                lv_subject_add_observer_obj(subj, on_hidden_if_true, obj, NULL);
+                break;
+            case AIUI_BIND_DISABLED_IF_TRUE:
+                lv_subject_add_observer_obj(subj, on_disabled_if_true, obj, NULL);
+                break;
+            case AIUI_BIND_CHECKED:
+                lv_obj_bind_checked(obj, subj);
+                break;
+            case AIUI_BIND_DROPDOWN:
+                if (lv_obj_check_type(obj, &lv_dropdown_class)) lv_dropdown_bind_value(obj, subj);
+                else if (lv_obj_check_type(obj, &lv_roller_class)) lv_roller_bind_value(obj, subj);
+                break;
             default: break;
             }
             break;
@@ -295,8 +368,16 @@ static void apply_binds(aiui_view *v, const char *screen_name)
             lv_obj_add_event_cb(obj, on_click_cmd, LV_EVENT_CLICKED,
                                 (void *)(uintptr_t)b->id);
             break;
+        case AIUI_BIND_CLICK_EVENT:
+            lv_obj_add_event_cb(obj, on_click_event, LV_EVENT_CLICKED,
+                                (void *)(uintptr_t)b->id);
+            break;
         case AIUI_BIND_VALUE_EVENT:
             lv_obj_add_event_cb(obj, on_value_event, LV_EVENT_VALUE_CHANGED,
+                                (void *)(uintptr_t)b->id);
+            break;
+        case AIUI_BIND_VALUE_CMD:
+            lv_obj_add_event_cb(obj, on_value_cmd, LV_EVENT_VALUE_CHANGED,
                                 (void *)(uintptr_t)b->id);
             break;
         }
@@ -316,7 +397,9 @@ aiui_view *aiui_view_create(const aiui_view_cfg *cfg)
     v->binds = cfg->binds;
     v->n_binds = cfg->n_binds;
     v->screen_subject = cfg->screen_subject;
+    v->screen_ready_event = cfg->screen_ready_event;
     v->cur_screen = -1;
+    v->last_tick = aiui_port_tick_ms();
     g_view = v;
 
     if (cfg->display) {
@@ -349,6 +432,9 @@ void aiui_view_destroy(aiui_view *v)
 {
     if (!v) return;
     if (g_view == v) g_view = NULL;
+    /* Delete the display first: it deletes screens/widgets, whose observer
+     * teardown still touches the subjects.  Freeing subjects earlier is a UAF. */
+    if (v->owns_display && v->disp) lv_display_delete(v->disp);
     for (int i = 0; i < v->n_subjects; i++) aiui_port_free(v->subjects[i].subj);
     aiui_port_free(v->ram_buf);
     aiui_port_free(v->ram_prev);
@@ -395,7 +481,13 @@ void aiui_view_pump(aiui_view *v)
         }
         }
     }
-    if (v->owns_display) lv_tick_inc(5);
+    if (v->owns_display) {
+        uint32_t now = aiui_port_tick_ms();
+        uint32_t dt = (now > v->last_tick) ? (now - v->last_tick) : 5u;
+        if (dt > 100u) dt = 100u;
+        v->last_tick = now;
+        lv_tick_inc(dt);
+    }
     lv_timer_handler();
 }
 
@@ -434,6 +526,12 @@ int32_t aiui_view_value(aiui_view *v, const char *widget)
     if (lv_obj_check_type(obj, &lv_slider_class)) return lv_slider_get_value(obj);
     if (lv_obj_check_type(obj, &lv_arc_class)) return lv_arc_get_value(obj);
     if (lv_obj_check_type(obj, &lv_bar_class)) return lv_bar_get_value(obj);
+    if (lv_obj_check_type(obj, &lv_switch_class) ||
+        lv_obj_check_type(obj, &lv_checkbox_class)) {
+        return lv_obj_has_state(obj, LV_STATE_CHECKED) ? 1 : 0;
+    }
+    if (lv_obj_check_type(obj, &lv_dropdown_class)) return lv_dropdown_get_selected(obj);
+    if (lv_obj_check_type(obj, &lv_roller_class)) return lv_roller_get_selected(obj);
     return 0;
 }
 
@@ -445,7 +543,17 @@ void aiui_view_set_value(aiui_view *v, const char *widget, int32_t value)
     if (lv_obj_check_type(obj, &lv_slider_class)) lv_slider_set_value(obj, value, LV_ANIM_OFF);
     else if (lv_obj_check_type(obj, &lv_arc_class)) lv_arc_set_value(obj, value);
     else if (lv_obj_check_type(obj, &lv_bar_class)) lv_bar_set_value(obj, value, LV_ANIM_OFF);
-    else return;
+    else if (lv_obj_check_type(obj, &lv_switch_class) ||
+             lv_obj_check_type(obj, &lv_checkbox_class)) {
+        if (value) lv_obj_add_state(obj, LV_STATE_CHECKED);
+        else lv_obj_remove_state(obj, LV_STATE_CHECKED);
+    } else if (lv_obj_check_type(obj, &lv_dropdown_class)) {
+        lv_dropdown_set_selected(obj, (uint32_t)value);
+    } else if (lv_obj_check_type(obj, &lv_roller_class)) {
+        lv_roller_set_selected(obj, (uint32_t)value, LV_ANIM_OFF);
+    } else {
+        return;
+    }
     /* Programmatic setters do not raise VALUE_CHANGED; a real touch/encoder
      * does. Raise it so the test harness sees the same facts as a user. */
     if (aiui_view_value(v, widget) != before) {
@@ -485,7 +593,15 @@ static void apply_fmt_bindings(aiui_view *v, const char *screen_name)
 void aiui_view_tap(aiui_view *v, const char *widget)
 {
     lv_obj_t *obj = v ? find_obj(v, widget) : NULL;
-    if (obj) lv_obj_send_event(obj, LV_EVENT_CLICKED, NULL);
+    if (!obj) return;
+    if (lv_obj_check_type(obj, &lv_switch_class) ||
+        lv_obj_check_type(obj, &lv_checkbox_class)) {
+        if (lv_obj_has_state(obj, LV_STATE_CHECKED)) lv_obj_remove_state(obj, LV_STATE_CHECKED);
+        else lv_obj_add_state(obj, LV_STATE_CHECKED);
+        lv_obj_send_event(obj, LV_EVENT_VALUE_CHANGED, NULL);
+    } else {
+        lv_obj_send_event(obj, LV_EVENT_CLICKED, NULL);
+    }
 }
 
 lv_obj_t *aiui_view_obj(aiui_view *v, const char *widget)
@@ -501,4 +617,90 @@ lv_obj_t *aiui_view_active_screen(aiui_view *v)
 lv_display_t *aiui_view_display(aiui_view *v)
 {
     return v ? v->disp : NULL;
+}
+
+/* ------------------------------------------------------------- introspection */
+
+int aiui_view_widget_count(aiui_view *v)
+{
+    return v ? v->n_widgets : 0;
+}
+
+const char *aiui_view_widget_name(aiui_view *v, int index)
+{
+    if (!v || index < 0 || index >= v->n_widgets) return NULL;
+    return v->widgets[index].name;
+}
+
+lv_obj_t *aiui_view_widget_obj(aiui_view *v, int index)
+{
+    if (!v || index < 0 || index >= v->n_widgets) return NULL;
+    return v->widgets[index].obj;
+}
+
+const char *aiui_view_name_of(aiui_view *v, lv_obj_t *obj)
+{
+    if (!v || !obj) return NULL;
+    for (int i = 0; i < v->n_widgets; i++) {
+        if (v->widgets[i].obj == obj) return v->widgets[i].name;
+    }
+    return NULL;
+}
+
+int aiui_view_screen_index(aiui_view *v)
+{
+    return v ? v->cur_screen : -1;
+}
+
+int aiui_view_hit_test(aiui_view *v, int x, int y, char *name, size_t cap)
+{
+    int best = -1;
+    int32_t best_area = 0x7fffffff;
+    if (!v || !name || cap == 0) return -1;
+    for (int i = 0; i < v->n_widgets; i++) {
+        lv_obj_t *obj = v->widgets[i].obj;
+        if (!obj || !lv_obj_is_valid(obj)) continue;
+        if (lv_obj_has_flag(obj, LV_OBJ_FLAG_HIDDEN)) continue;
+        lv_area_t a;
+        lv_obj_get_coords(obj, &a);
+        if (x < a.x1 || x > a.x2 || y < a.y1 || y > a.y2) continue;
+        int32_t area = (a.x2 - a.x1 + 1) * (a.y2 - a.y1 + 1);
+        if (area < best_area) {
+            best_area = area;
+            best = i;
+        }
+    }
+    if (best < 0) return -1;
+    const char *src = v->widgets[best].name;
+    size_t i = 0;
+    while (src && src[i] && i + 1 < cap) {
+        name[i] = src[i];
+        i++;
+    }
+    name[i] = '\0';
+    return 0;
+}
+
+bool aiui_view_state(aiui_view *v, aiui_id id, aiui_state *out)
+{
+    if (!v || !out) return false;
+    const aiui_schema_t *s = aiui_schema();
+    if (!s || id >= s->n_subjects) return false;
+    for (int i = 0; i < v->n_subjects; i++) {
+        if (v->subjects[i].id != id) continue;
+        lv_subject_t *subj = v->subjects[i].subj;
+        const aiui_subject_desc *d = &s->subjects[id];
+        out->id = id;
+        out->type = d->type;
+        if (d->type == AIUI_VAL_STR) {
+            if (d->str_ram) out->v.s = lv_subject_get_string(subj);
+            else out->v.s = (const char *)lv_subject_get_pointer(subj);
+        } else if (d->type == AIUI_VAL_BOOL) {
+            out->v.b = lv_subject_get_int(subj) != 0;
+        } else {
+            out->v.i = lv_subject_get_int(subj);
+        }
+        return true;
+    }
+    return false;
 }

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "stage": "verified",
+  "updated_at": "2026-12-13T02:28:25+08:00",
+  "hashes": {
+    "spec": "ea9466a8575b7882b91349db16ccf156b625057534c451067e4848c97008946f",
+    "html": "64f223d1b56b14a319755f20b3b771a47ec2b60cfe2a050dd71c347e27ac76c4",
+    "approved_spec": "ea9466a8575b7882b91349db16ccf156b625057534c451067e4848c97008946f",
+    "approved_html": "64f223d1b56b14a319755f20b3b771a47ec2b60cfe2a050dd71c347e27ac76c4",
+    "contract": "bf692beae630c21267f523a5364b5ad44c3ff464676a80db47f3843363a36034",
+    "ir": "ccfe045a6a1034a8bbf1d43625e11c49a45833f42663d6540219db3228737c6d"
+  },
+  "gates": {
+    "brief": true,
+    "spec_valid": true,
+    "shots": true,
+    "scenarios": true,
+    "user_approved": true,
+    "generated": true,
+    "verified": true
+  },
+  "open_questions": {
+    "blocking": 0,
+    "unanswered": 0,
+    "assumed": 0
+  },
+  "approval": {
+    "spec_sha256": "ea9466a8575b7882b91349db16ccf156b625057534c451067e4848c97008946f",
+    "html_sha256": "64f223d1b56b14a319755f20b3b771a47ec2b60cfe2a050dd71c347e27ac76c4",
+    "approved_by": "aiui maintainers",
+    "created_at": "2026-12-13T02:26:00+08:00",
+    "file": "design/approved/approval.json"
+  },
+  "next_actions": [
+    "aiui record <name>                # save an accepted scenario",
+    "aiui port                         # device integration checklist"
+  ]
+}

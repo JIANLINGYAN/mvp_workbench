@@ -1,3 +1,7 @@
+> **状态（2026-12）**：本文件仍是运行时契约（subject / command / event、分层、线程、协议）的规范；
+> 产品级的设计优先工作流、固定 HTML 原型与批准门禁见 `docs/WORKFLOW.md` 与 `docs/PROTO-SPEC.md`。
+> 旧版「三棵树 / examples 不入库」的仓库组织正在迁移到 `generator/ + fixtures/ + skills/`。
+
 # 架构规范
 
 > 本文件是规范性文档：任何页面、生成器、测试都必须遵守。

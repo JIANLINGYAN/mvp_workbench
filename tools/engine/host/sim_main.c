@@ -24,6 +24,7 @@
 #else
 #include <unistd.h>
 #include <sys/select.h>
+#include <time.h>
 #endif
 
 static const sim_app_t *APP;
@@ -31,6 +32,58 @@ static int  g_running = 1;
 static int  g_pipe = 0;
 static char g_line[512];
 static size_t g_line_n;
+
+/* Frame timing ring for PERF? (microseconds). */
+#define PERF_RING 256
+static uint32_t g_frame_us[PERF_RING];
+static unsigned g_frame_count;
+static unsigned g_frame_pos;
+static uint64_t g_frame_total_us;
+
+static uint64_t now_us(void)
+{
+#ifdef _WIN32
+    LARGE_INTEGER f, c; QueryPerformanceFrequency(&f); QueryPerformanceCounter(&c);
+    return (uint64_t)((double)c.QuadPart * 1000000.0 / (double)f.QuadPart);
+#else
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000000u + (uint64_t)ts.tv_nsec / 1000u;
+#endif
+}
+
+static void perf_record(uint64_t us);
+
+static void app_tick_timed(void)
+{
+    if (!APP || !APP->tick) return;
+    uint64_t t0 = now_us();
+    APP->tick();
+    perf_record(now_us() - t0);
+}
+
+static void perf_record(uint64_t us)
+{
+    if (us > 0xFFFFFFFFu) us = 0xFFFFFFFFu;
+    g_frame_us[g_frame_pos] = (uint32_t)us;
+    g_frame_pos = (g_frame_pos + 1u) % PERF_RING;
+    if (g_frame_count < PERF_RING) g_frame_count++;
+    g_frame_total_us += us;
+}
+
+static uint32_t perf_percentile(unsigned pct)
+{
+    if (g_frame_count == 0) return 0;
+    uint32_t tmp[PERF_RING];
+    for (unsigned i = 0; i < g_frame_count; i++) tmp[i] = g_frame_us[i];
+    for (unsigned i = 1; i < g_frame_count; i++) {
+        uint32_t v = tmp[i]; int j = (int)i - 1;
+        while (j >= 0 && tmp[j] > v) { tmp[j + 1] = tmp[j]; j--; }
+        tmp[j + 1] = v;
+    }
+    unsigned idx = (pct * (g_frame_count - 1)) / 100u;
+    return tmp[idx];
+}
 
 static void snapshot(const char *path)
 {
@@ -122,17 +175,17 @@ static void handle_line(char *line)
         int32_t arg = 0;
         if (a2) arg_i32(a2, &arg);
         int rc = APP->post_cmd ? APP->post_cmd(a1, arg) : -1;
-        if (APP->tick) APP->tick();
+        app_tick_timed();
         reply(rc == 0 ? "OK CMD" : "ERR unknown cmd");
     } else if (strcmp(cmd, "EVENT") == 0 && a1) {
         int32_t arg = 0;
         if (a2) arg_i32(a2, &arg);
         int rc = APP->post_event ? APP->post_event(a1, arg) : -1;
-        if (APP->tick) APP->tick();
+        app_tick_timed();
         reply(rc == 0 ? "OK EVENT" : "ERR unknown event");
     } else if (strcmp(cmd, "TAP") == 0 && a1) {
         int rc = APP->tap ? APP->tap(a1) : -1;
-        if (APP->tick) APP->tick();
+        app_tick_timed();
         reply(rc == 0 ? "OK TAP" : "ERR unknown widget");
     } else if (strcmp(cmd, "SET") == 0 && a1 && a2) {
         int32_t v = 0;
@@ -140,8 +193,70 @@ static void handle_line(char *line)
             reply("ERR bad value");
         } else {
             int rc = APP->set_widget ? APP->set_widget(a1, v) : -1;
-            if (APP->tick) APP->tick();
+            app_tick_timed();
             reply(rc == 0 ? "OK SET" : "ERR unknown widget");
+        }
+    } else if (strcmp(cmd, "TREE?") == 0) {
+        app_tick_timed();
+        char buf[16384] = { 0 };
+        if (APP->tree) APP->tree(buf, sizeof(buf));
+        char out[16420];
+        snprintf(out, sizeof(out), "TREE %s", buf[0] ? buf : "{}");
+        reply(out);
+    } else if (strcmp(cmd, "PERF?") == 0) {
+        app_tick_timed();
+        char buf[2048] = { 0 };
+        if (APP->perf) APP->perf(buf, sizeof(buf));
+        size_t blen = strlen(buf);
+        if (blen && buf[blen - 1] == '}') buf[blen - 1] = '\0';
+        char out[2304];
+        snprintf(out, sizeof(out),
+                 "PERF %s,\"frames\":%u,\"fps\":%.1f,\"frame_p50_us\":%u,\"frame_p95_us\":%u,\"frame_max_us\":%u}",
+                 buf[0] ? buf : "{\"x\":0", g_frame_count,
+                 g_frame_total_us ? (double)g_frame_count * 1000000.0 / (double)g_frame_total_us : 0.0,
+                 perf_percentile(50), perf_percentile(95), perf_percentile(100));
+        reply(out);
+    } else if (strcmp(cmd, "SCREEN?") == 0) {
+        app_tick_timed();
+        int idx = APP->screen ? APP->screen() : -1;
+        char out[96];
+        snprintf(out, sizeof(out), "SCREEN %d", idx);
+        reply(out);
+    } else if (strcmp(cmd, "SCREEN") == 0 && a1) {
+        int idx = -1;
+        if (a2 == NULL) {
+            char *end = NULL;
+            long v = strtol(a1, &end, 10);
+            if (end != a1) idx = (int)v;
+            else if (APP->screen_index) idx = APP->screen_index(a1);
+        }
+        if (idx < 0 || !APP->set_screen || APP->set_screen(idx) != 0) reply("ERR unknown screen");
+        else {
+            app_tick_timed();
+            reply("OK SCREEN");
+        }
+    } else if (strcmp(cmd, "STATE") == 0 && a1) {
+        char *eq = strchr(a1, '=');
+        if (!eq) {
+            reply("ERR bad state (want name=value)");
+        } else {
+            *eq = '\0';
+            const char *value = eq + 1;
+            int rc = APP->set_state ? APP->set_state(a1, value) : -1;
+            if (rc != 0) reply("ERR unknown subject");
+            else {
+                app_tick_timed();
+                reply("OK STATE");
+            }
+        }
+    } else if (strcmp(cmd, "TICK") == 0 && a1) {
+        int32_t ms = 0;
+        if (arg_i32(a1, &ms) == 0) {
+            if (ms > 0) lv_tick_inc((uint32_t)ms);
+            app_tick_timed();
+            reply("OK TICK");
+        } else {
+            reply("ERR bad ms");
         }
     } else if (strcmp(cmd, "WIDGETS?") == 0) {
         char buf[512] = { 0 };
@@ -150,13 +265,14 @@ static void handle_line(char *line)
         snprintf(out, sizeof(out), "WIDGETS %s", buf);
         reply(out);
     } else if (strcmp(cmd, "STATE?") == 0) {
-        if (APP->tick) APP->tick();
+        app_tick_timed();
         char buf[512] = { 0 };
         if (APP->state) APP->state(buf, sizeof(buf));
         char out[560];
         snprintf(out, sizeof(out), "STATE %s", buf);
         reply(out);
     } else if (strcmp(cmd, "SNAP") == 0 && a1) {
+        app_tick_timed();
         snapshot(a1);
     } else {
         reply("ERR bad command");
@@ -199,8 +315,17 @@ int main(int argc, char **argv)
         fprintf(stderr, "sim_app() returned NULL\n");
         return 1;
     }
+    int headless = 0;
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--pipe") == 0) g_pipe = 1;
+        else if (strcmp(argv[i], "--headless") == 0) headless = 1;
+    }
+    if (headless) {
+#ifdef _WIN32
+        _putenv_s("SDL_VIDEODRIVER", "dummy");
+#else
+        setenv("SDL_VIDEODRIVER", "dummy", 0);
+#endif
     }
 
     lv_init();
@@ -232,7 +357,7 @@ int main(int argc, char **argv)
 #undef EDGE
 
         poll_pipe();
-        APP->tick();
+        app_tick_timed();
         SDL_Delay(5);
     }
 

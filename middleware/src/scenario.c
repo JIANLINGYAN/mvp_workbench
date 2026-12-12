@@ -13,7 +13,8 @@ typedef enum {
     LK_CMD,
     LK_EVENT,
     LK_SUBJ,
-    LK_WIDGET
+    LK_WIDGET,
+    LK_SCREEN
 } line_kind;
 
 typedef struct {
@@ -150,9 +151,9 @@ static bool parse_line(const char *s, size_t n, line *t)
     aiui_mem_zero(t, sizeof(*t));
     if (!key_str(s, n, "dir", t->dir, sizeof(t->dir))) return false;
 
-    static const char *const KEYS[] = { "cmd", "event", "subj", "widget" };
-    static const line_kind KINDS[] = { LK_CMD, LK_EVENT, LK_SUBJ, LK_WIDGET };
-    for (int i = 0; i < 4; i++) {
+    static const char *const KEYS[] = { "cmd", "event", "subj", "widget", "screen" };
+    static const line_kind KINDS[] = { LK_CMD, LK_EVENT, LK_SUBJ, LK_WIDGET, LK_SCREEN };
+    for (int i = 0; i < 5; i++) {
         if (key_str(s, n, KEYS[i], t->name, sizeof(t->name))) {
             t->kind = KINDS[i];
             break;
@@ -438,6 +439,21 @@ int aiui_run_v_buffer(const char *jsonl, size_t len,
                     } else if (aiui_str_cmp(aiui_event_name(e.id), t.name) != 0) {
                         failures++;
                         fail_name("event", t.name, aiui_event_name(e.id));
+                    }
+                } else if (aiui_str_cmp(t.dir, "expect_screen") == 0 && t.kind == LK_SCREEN) {
+                    checks++;
+                    int want = be->screen_index ? be->screen_index(t.name) : -1;
+                    int got = be->screen ? be->screen() : -1;
+                    if (want < 0 || got != want) {
+                        failures++;
+                        char buf[128];
+                        char *q = put_str(buf, "  FAIL screen expected '");
+                        q = put_str(q, t.name);
+                        q = put_str(q, "', got index ");
+                        q = put_i32(q, got);
+                        q = put_str(q, "\n");
+                        *q = '\0';
+                        log_line(buf);
                     }
                 } else if (aiui_str_cmp(t.dir, "expect_cmd") == 0 && t.kind == LK_CMD) {
                     checks++;

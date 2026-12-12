@@ -15,6 +15,12 @@ typedef struct aiui_backend {
     int32_t     (*value)(const char *widget);
     void        (*tap)(const char *widget);           /* simulate a press */
     void        (*set_value)(const char *widget, int32_t v); /* simulate a drag */
+
+    /* Optional screen introspection for `expect_screen` / e2e tests.
+     * screen() returns the current screen index; screen_index(name) maps a
+     * logical screen name to that index (-1 when unknown). */
+    int         (*screen)(void);
+    int         (*screen_index)(const char *name);
 } aiui_backend;
 
 #endif /* AIUI_BACKEND_H */

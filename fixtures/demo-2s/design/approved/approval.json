@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "component_version": "aiui 0.3.0 (proto 1, ir 1, contract 2)",
+  "spec_sha256": "ea9466a8575b7882b91349db16ccf156b625057534c451067e4848c97008946f",
+  "html_sha256": "64f223d1b56b14a319755f20b3b771a47ec2b60cfe2a050dd71c347e27ac76c4",
+  "shots": {
+    "home_idle": "8a60be2b6c739e221a22418c32ce7839fc60047b2ad2f837d3ce2532f357d65a",
+    "home_warm": "3712b499c4cfcb24a343ff442a58c560f56077bbc7e81b0c947f0ec1dbb9874c",
+    "settings": "3de972ee1fcf9417d131391bc944eb82686c6f67716f76561250c61aaf964ba2"
+  },
+  "approved_by": "aiui maintainers",
+  "confirmation": "P0-A fixture sign-off: the AURA Mini prototype renders, its scenarios pass, and it is accepted as the demo design truth.",
+  "created_at": "2026-12-13T02:26:00+08:00",
+  "warnings": []
+}

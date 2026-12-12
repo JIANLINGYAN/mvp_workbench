@@ -1,0 +1,4 @@
+{"dir":"cmd","cmd":"GO_SETTINGS"}
+{"dir":"expect_screen","screen":"settings"}
+{"dir":"cmd","cmd":"GO_HOME"}
+{"dir":"expect_screen","screen":"home"}

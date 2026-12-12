@@ -1,0 +1,975 @@
+{
+  "proto_version": 1,
+  "meta": {
+    "name": "AURA Mini",
+    "display": {
+      "width": 480,
+      "height": 480,
+      "color_depth": 16
+    },
+    "input": "touch",
+    "language": "en",
+    "lvgl_target": "9.5.0"
+  },
+  "theme": {
+    "colors": {
+      "bg": "#F5F1E8",
+      "surface": "#FFFFFF",
+      "ink": "#25211C",
+      "muted": "#8D8579",
+      "accent": "#E96B3A",
+      "accent_ink": "#FFFFFF",
+      "line": "#E4DCCF"
+    },
+    "fonts": {
+      "caption": {
+        "file": "assets/fonts/NotoSansLatin-Regular.woff",
+        "size": 14,
+        "weight": 400
+      },
+      "body": {
+        "file": "assets/fonts/NotoSansLatin-Regular.woff",
+        "size": 18,
+        "weight": 400
+      },
+      "heading": {
+        "file": "assets/fonts/NotoSansLatin-Regular.woff",
+        "size": 28,
+        "weight": 400
+      },
+      "button": {
+        "file": "assets/fonts/NotoSansLatin-Regular.woff",
+        "size": 36,
+        "weight": 400
+      },
+      "display": {
+        "file": "assets/fonts/NotoSansLatin-Regular.woff",
+        "size": 96,
+        "weight": 400
+      }
+    },
+    "radius": {
+      "card": 20,
+      "pill": 999
+    },
+    "space": {
+      "xs": 4,
+      "sm": 8,
+      "md": 16,
+      "lg": 24
+    }
+  },
+  "assets": [
+    {
+      "id": "icon_sun",
+      "kind": "icon",
+      "path": "assets/icon_sun.png",
+      "origin": "generated",
+      "license": "CC0-1.0 (generated for the aiui demo)"
+    }
+  ],
+  "subjects": [
+    {
+      "name": "target_c",
+      "type": "int",
+      "init": 21,
+      "min": 10,
+      "max": 30,
+      "unit": "°C",
+      "exposed": true
+    },
+    {
+      "name": "mode",
+      "type": "int",
+      "init": 0,
+      "values": [
+        "Heat",
+        "Cool",
+        "Auto"
+      ],
+      "exposed": true
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "init": "Comfort mode",
+      "storage": "flash",
+      "exposed": true
+    },
+    {
+      "name": "brightness",
+      "type": "int",
+      "init": 70,
+      "min": 0,
+      "max": 100,
+      "unit": "%",
+      "exposed": true
+    },
+    {
+      "name": "child_lock",
+      "type": "bool",
+      "init": false,
+      "exposed": true
+    }
+  ],
+  "commands": [
+    {
+      "name": "TEMP_UP",
+      "arg": "none",
+      "exposed": true
+    },
+    {
+      "name": "TEMP_DOWN",
+      "arg": "none",
+      "exposed": true
+    },
+    {
+      "name": "GO_SETTINGS",
+      "arg": "none",
+      "exposed": true
+    },
+    {
+      "name": "GO_HOME",
+      "arg": "none",
+      "exposed": true
+    }
+  ],
+  "events": [
+    {
+      "name": "TEMP_SET",
+      "arg": "int",
+      "exposed": false
+    },
+    {
+      "name": "BRIGHTNESS_SET",
+      "arg": "int",
+      "exposed": false
+    },
+    {
+      "name": "CHILD_LOCK_CHANGED",
+      "arg": "int",
+      "exposed": false
+    },
+    {
+      "name": "TEMP_SENSOR",
+      "arg": "int",
+      "exposed": true
+    }
+  ],
+  "screens": [
+    {
+      "id": "home",
+      "root": {
+        "id": "home_root",
+        "type": "obj",
+        "layout": {
+          "type": "abs",
+          "pos": [
+            0,
+            0
+          ],
+          "size": [
+            480,
+            480
+          ]
+        },
+        "style": {
+          "bg_color": "bg"
+        },
+        "children": [
+          {
+            "id": "brand_icon",
+            "type": "image",
+            "layout": {
+              "type": "abs",
+              "pos": [
+                32,
+                20
+              ],
+              "size": [
+                40,
+                40
+              ]
+            },
+            "props": {
+              "src": "icon_sun"
+            }
+          },
+          {
+            "id": "brand",
+            "type": "label",
+            "layout": {
+              "type": "abs",
+              "pos": [
+                86,
+                26
+              ],
+              "size": [
+                160,
+                28
+              ]
+            },
+            "style": {
+              "text_color": "muted",
+              "font": "caption",
+              "letter_space": 2
+            },
+            "props": {
+              "text": "AURA MINI"
+            }
+          },
+          {
+            "id": "status_text",
+            "type": "label",
+            "layout": {
+              "type": "abs",
+              "pos": [
+                266,
+                26
+              ],
+              "size": [
+                182,
+                28
+              ]
+            },
+            "style": {
+              "text_color": "muted",
+              "font": "caption",
+              "text_align": "right"
+            },
+            "bind": {
+              "subject": "status",
+              "prop": "text"
+            }
+          },
+          {
+            "id": "temp_value",
+            "type": "label",
+            "layout": {
+              "type": "abs",
+              "pos": [
+                60,
+                80
+              ],
+              "size": [
+                360,
+                150
+              ]
+            },
+            "style": {
+              "text_color": "ink",
+              "font": "display",
+              "text_align": "center"
+            },
+            "props": {
+              "text": "21°C"
+            },
+            "bind": {
+              "subject": "target_c",
+              "prop": "text",
+              "fmt": "%d°C"
+            }
+          },
+          {
+            "id": "mode_text",
+            "type": "label",
+            "layout": {
+              "type": "abs",
+              "pos": [
+                120,
+                226
+              ],
+              "size": [
+                240,
+                32
+              ]
+            },
+            "style": {
+              "text_color": "muted",
+              "font": "body",
+              "text_align": "center"
+            },
+            "bind": {
+              "subject": "mode",
+              "prop": "text"
+            }
+          },
+          {
+            "id": "btn_minus",
+            "type": "button",
+            "layout": {
+              "type": "abs",
+              "pos": [
+                112,
+                280
+              ],
+              "size": [
+                96,
+                96
+              ]
+            },
+            "style": {
+              "bg_color": "surface",
+              "radius": "card",
+              "text_color": "ink",
+              "font": "button",
+              "shadow_width": 16,
+              "shadow_color": "line",
+              "shadow_opa": 200
+            },
+            "props": {
+              "text": "−"
+            },
+            "events": [
+              {
+                "on": "click",
+                "cmd": "TEMP_DOWN"
+              }
+            ]
+          },
+          {
+            "id": "btn_plus",
+            "type": "button",
+            "layout": {
+              "type": "abs",
+              "pos": [
+                272,
+                280
+              ],
+              "size": [
+                96,
+                96
+              ]
+            },
+            "style": {
+              "bg_color": "accent",
+              "radius": "card",
+              "text_color": "accent_ink",
+              "font": "button",
+              "shadow_width": 16,
+              "shadow_color": "line",
+              "shadow_opa": 200
+            },
+            "props": {
+              "text": "+"
+            },
+            "events": [
+              {
+                "on": "click",
+                "cmd": "TEMP_UP"
+              }
+            ]
+          },
+          {
+            "id": "btn_settings",
+            "type": "button",
+            "layout": {
+              "type": "abs",
+              "pos": [
+                168,
+                396
+              ],
+              "size": [
+                144,
+                40
+              ]
+            },
+            "style": {
+              "bg_color": "surface",
+              "radius": "pill",
+              "text_color": "muted",
+              "font": "caption"
+            },
+            "props": {
+              "text": "Settings"
+            },
+            "events": [
+              {
+                "on": "click",
+                "cmd": "GO_SETTINGS"
+              }
+            ]
+          },
+          {
+            "id": "temp_slider",
+            "type": "slider",
+            "layout": {
+              "type": "abs",
+              "pos": [
+                80,
+                452
+              ],
+              "size": [
+                320,
+                24
+              ]
+            },
+            "props": {
+              "min": 10,
+              "max": 30,
+              "value": 21
+            },
+            "bind": {
+              "subject": "target_c",
+              "prop": "value"
+            },
+            "events": [
+              {
+                "on": "value_changed",
+                "event": "TEMP_SET"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "settings",
+      "root": {
+        "id": "settings_root",
+        "type": "obj",
+        "layout": {
+          "type": "abs",
+          "pos": [
+            0,
+            0
+          ],
+          "size": [
+            480,
+            480
+          ]
+        },
+        "style": {
+          "bg_color": "bg"
+        },
+        "children": [
+          {
+            "id": "settings_title",
+            "type": "label",
+            "layout": {
+              "type": "abs",
+              "pos": [
+                32,
+                28
+              ],
+              "size": [
+                220,
+                40
+              ]
+            },
+            "style": {
+              "text_color": "ink",
+              "font": "heading"
+            },
+            "props": {
+              "text": "Settings"
+            }
+          },
+          {
+            "id": "btn_back",
+            "type": "button",
+            "layout": {
+              "type": "abs",
+              "pos": [
+                376,
+                24
+              ],
+              "size": [
+                72,
+                40
+              ]
+            },
+            "style": {
+              "bg_color": "surface",
+              "radius": "pill",
+              "text_color": "muted",
+              "font": "caption"
+            },
+            "props": {
+              "text": "Back"
+            },
+            "events": [
+              {
+                "on": "click",
+                "cmd": "GO_HOME"
+              }
+            ]
+          },
+          {
+            "id": "brightness_label",
+            "type": "label",
+            "layout": {
+              "type": "abs",
+              "pos": [
+                40,
+                120
+              ],
+              "size": [
+                200,
+                32
+              ]
+            },
+            "style": {
+              "text_color": "ink",
+              "font": "body"
+            },
+            "props": {
+              "text": "Brightness"
+            }
+          },
+          {
+            "id": "brightness_value",
+            "type": "label",
+            "layout": {
+              "type": "abs",
+              "pos": [
+                280,
+                120
+              ],
+              "size": [
+                160,
+                32
+              ]
+            },
+            "style": {
+              "text_color": "ink",
+              "font": "body",
+              "text_align": "right"
+            },
+            "bind": {
+              "subject": "brightness",
+              "prop": "text",
+              "fmt": "%d%%"
+            }
+          },
+          {
+            "id": "brightness_slider",
+            "type": "slider",
+            "layout": {
+              "type": "abs",
+              "pos": [
+                40,
+                168
+              ],
+              "size": [
+                400,
+                32
+              ]
+            },
+            "props": {
+              "min": 0,
+              "max": 100,
+              "value": 70
+            },
+            "bind": {
+              "subject": "brightness",
+              "prop": "value"
+            },
+            "events": [
+              {
+                "on": "value_changed",
+                "event": "BRIGHTNESS_SET"
+              }
+            ]
+          },
+          {
+            "id": "child_lock_label",
+            "type": "label",
+            "layout": {
+              "type": "abs",
+              "pos": [
+                40,
+                260
+              ],
+              "size": [
+                220,
+                32
+              ]
+            },
+            "style": {
+              "text_color": "ink",
+              "font": "body"
+            },
+            "props": {
+              "text": "Child lock"
+            }
+          },
+          {
+            "id": "child_lock_switch",
+            "type": "switch",
+            "layout": {
+              "type": "abs",
+              "pos": [
+                384,
+                256
+              ],
+              "size": [
+                56,
+                32
+              ]
+            },
+            "bind": {
+              "subject": "child_lock",
+              "prop": "checked"
+            },
+            "events": [
+              {
+                "on": "checked",
+                "event": "CHILD_LOCK_CHANGED"
+              }
+            ]
+          },
+          {
+            "id": "settings_hint",
+            "type": "label",
+            "layout": {
+              "type": "abs",
+              "pos": [
+                40,
+                330
+              ],
+              "size": [
+                400,
+                60
+              ]
+            },
+            "style": {
+              "text_color": "muted",
+              "font": "caption"
+            },
+            "props": {
+              "text": "Changes apply immediately.\nTouch the switch to lock the screen."
+            }
+          },
+          {
+            "id": "btn_home",
+            "type": "button",
+            "layout": {
+              "type": "abs",
+              "pos": [
+                40,
+                420
+              ],
+              "size": [
+                120,
+                40
+              ]
+            },
+            "style": {
+              "bg_color": "surface",
+              "radius": "pill",
+              "text_color": "muted",
+              "font": "caption"
+            },
+            "props": {
+              "text": "Home"
+            },
+            "events": [
+              {
+                "on": "click",
+                "cmd": "GO_HOME"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "nav": [
+    {
+      "cmd": "GO_SETTINGS",
+      "screen": "settings"
+    },
+    {
+      "cmd": "GO_HOME",
+      "screen": "home"
+    }
+  ],
+  "rules": [
+    {
+      "on": {
+        "cmd": "TEMP_UP"
+      },
+      "do": [
+        {
+          "target": "target_c",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "on": {
+        "cmd": "TEMP_DOWN"
+      },
+      "do": [
+        {
+          "target": "target_c",
+          "op": "add",
+          "value": -1
+        }
+      ]
+    },
+    {
+      "on": {
+        "event": "TEMP_SENSOR"
+      },
+      "do": [
+        {
+          "target": "target_c",
+          "op": "set",
+          "value_from": "arg"
+        }
+      ]
+    },
+    {
+      "on": {
+        "event": "TEMP_SET"
+      },
+      "do": [
+        {
+          "target": "target_c",
+          "op": "set",
+          "value_from": "arg"
+        }
+      ]
+    },
+    {
+      "on": {
+        "event": "BRIGHTNESS_SET"
+      },
+      "do": [
+        {
+          "target": "brightness",
+          "op": "set",
+          "value_from": "arg"
+        }
+      ]
+    },
+    {
+      "on": {
+        "event": "CHILD_LOCK_CHANGED"
+      },
+      "do": [
+        {
+          "target": "child_lock",
+          "op": "set",
+          "value_from": "arg"
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "temp_buttons",
+      "steps": [
+        {
+          "cmd": "TEMP_UP"
+        },
+        {
+          "expect": {
+            "subject": "target_c",
+            "value": 22
+          }
+        },
+        {
+          "cmd": "TEMP_UP"
+        },
+        {
+          "expect": {
+            "subject": "target_c",
+            "value": 23
+          }
+        },
+        {
+          "cmd": "TEMP_DOWN"
+        },
+        {
+          "expect": {
+            "subject": "target_c",
+            "value": 22
+          }
+        },
+        {
+          "expect": {
+            "widget": "temp_value",
+            "text": "22°C"
+          }
+        }
+      ]
+    },
+    {
+      "name": "sensor",
+      "steps": [
+        {
+          "event": "TEMP_SENSOR",
+          "arg": 18
+        },
+        {
+          "expect": {
+            "subject": "target_c",
+            "value": 18
+          }
+        },
+        {
+          "expect": {
+            "widget": "temp_value",
+            "text": "18°C"
+          }
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "steps": [
+        {
+          "set": "temp_slider",
+          "value": 25
+        },
+        {
+          "expect": {
+            "subject": "target_c",
+            "value": 25
+          }
+        },
+        {
+          "expect": {
+            "widget": "temp_value",
+            "text": "25°C"
+          }
+        }
+      ]
+    },
+    {
+      "name": "nav",
+      "steps": [
+        {
+          "cmd": "GO_SETTINGS"
+        },
+        {
+          "expect": {
+            "screen": "settings"
+          }
+        },
+        {
+          "cmd": "GO_HOME"
+        },
+        {
+          "expect": {
+            "screen": "home"
+          }
+        }
+      ]
+    },
+    {
+      "name": "settings_controls",
+      "steps": [
+        {
+          "cmd": "GO_SETTINGS"
+        },
+        {
+          "set": "brightness_slider",
+          "value": 40
+        },
+        {
+          "expect": {
+            "subject": "brightness",
+            "value": 40
+          }
+        },
+        {
+          "expect": {
+            "widget": "brightness_value",
+            "text": "40%"
+          }
+        },
+        {
+          "tap": "child_lock_switch"
+        },
+        {
+          "expect": {
+            "subject": "child_lock",
+            "value": true
+          }
+        },
+        {
+          "expect": {
+            "widget": "child_lock_switch",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "clamp",
+      "steps": [
+        {
+          "event": "TEMP_SENSOR",
+          "arg": 10
+        },
+        {
+          "cmd": "TEMP_DOWN"
+        },
+        {
+          "expect": {
+            "subject": "target_c",
+            "value": 10
+          }
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "name": "home_idle",
+      "screen": "home",
+      "set": {}
+    },
+    {
+      "name": "home_warm",
+      "screen": "home",
+      "set": {
+        "target_c": 26
+      }
+    },
+    {
+      "name": "settings",
+      "screen": "settings",
+      "set": {}
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "q_display",
+      "severity": "blocking",
+      "status": "answered",
+      "question": "目标屏幕的分辨率、色深与输入方式？",
+      "answer": "480×480, RGB565, 电容触摸（demo 假设）"
+    },
+    {
+      "id": "q_interactions",
+      "severity": "blocking",
+      "status": "answered",
+      "question": "控件触发什么命令/事件、状态如何变化？",
+      "answer": "见 spec 的 commands/events/rules 与 brief 第 4 节"
+    },
+    {
+      "id": "q_font",
+      "severity": "normal",
+      "status": "answered",
+      "question": "字体？是否 CJK？",
+      "answer": "demo 使用随附 Noto Sans Regular（OFL-1.1），英文界面；CJK 字体转换在 P1"
+    },
+    {
+      "id": "q_assets",
+      "severity": "normal",
+      "status": "answered",
+      "question": "缺失素材如何处理？",
+      "answer": "demo 仅用程序化生成的太阳图标（CC0）；真实项目须由用户提供或授权生成"
+    }
+  ],
+  "source": {
+    "kind": "hand",
+    "path": "design/brief.md"
+  }
+}

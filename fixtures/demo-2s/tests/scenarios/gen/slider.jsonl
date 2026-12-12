@@ -1,0 +1,3 @@
+{"dir":"set","widget":"temp_slider","v":25}
+{"dir":"expect_state","subj":"target_c","v":25}
+{"dir":"expect_widget","widget":"temp_value","text":"25°C"}

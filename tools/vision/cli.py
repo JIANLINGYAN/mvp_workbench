@@ -25,7 +25,14 @@ _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from tools.vision import CompareOptions, compare_files, write_preview, write_report
+from tools.vision import (
+    CompareOptions,
+    HeatmapOptions,
+    compare_files,
+    create_heatmap,
+    write_preview,
+    write_report,
+)
 from tools.vision.render import render_html, render_html_many
 
 
@@ -91,6 +98,17 @@ def cmd_render(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_heatmap(args: argparse.Namespace) -> int:
+    opts = HeatmapOptions(threshold=args.threshold, scale=args.scale, mode=args.mode)
+    try:
+        stats = create_heatmap(args.reference, args.current, args.out, options=opts)
+    except (OSError, ValueError) as exc:
+        _print({"ok": False, "error": str(exc)})
+        return 2
+    _print(stats)
+    return 0
+
+
 def cmd_render_many(args: argparse.Namespace) -> int:
     queries = [q.strip() for q in args.queries.split(",") if q.strip()]
     try:
@@ -134,6 +152,15 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--shift-search", type=int, default=6)
     c.add_argument("--verbose", action="store_true", help="include the full report")
     c.set_defaults(func=cmd_compare)
+
+    h = sub.add_parser("heatmap", help="write a diff/overlay/side-by-side heatmap PNG")
+    h.add_argument("reference")
+    h.add_argument("current")
+    h.add_argument("--out", required=True)
+    h.add_argument("--mode", choices=["diff", "overlay", "side-by-side"], default="diff")
+    h.add_argument("--threshold", type=int, default=16)
+    h.add_argument("--scale", type=int, default=1)
+    h.set_defaults(func=cmd_heatmap)
 
     r = sub.add_parser("render", help="render an HTML prototype to a PNG")
     r.add_argument("--html", required=True)

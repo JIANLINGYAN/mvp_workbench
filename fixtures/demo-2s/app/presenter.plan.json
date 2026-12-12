@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "screens": [
+    "home",
+    "settings"
+  ],
+  "rules": [
+    {
+      "on": {
+        "cmd": "TEMP_UP"
+      },
+      "do": [
+        {
+          "target": "target_c",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "on": {
+        "cmd": "TEMP_DOWN"
+      },
+      "do": [
+        {
+          "target": "target_c",
+          "op": "add",
+          "value": -1
+        }
+      ]
+    },
+    {
+      "on": {
+        "event": "TEMP_SENSOR"
+      },
+      "do": [
+        {
+          "target": "target_c",
+          "op": "set",
+          "value_from": "arg"
+        }
+      ]
+    },
+    {
+      "on": {
+        "event": "TEMP_SET"
+      },
+      "do": [
+        {
+          "target": "target_c",
+          "op": "set",
+          "value_from": "arg"
+        }
+      ]
+    },
+    {
+      "on": {
+        "event": "BRIGHTNESS_SET"
+      },
+      "do": [
+        {
+          "target": "brightness",
+          "op": "set",
+          "value_from": "arg"
+        }
+      ]
+    },
+    {
+      "on": {
+        "event": "CHILD_LOCK_CHANGED"
+      },
+      "do": [
+        {
+          "target": "child_lock",
+          "op": "set",
+          "value_from": "arg"
+        }
+      ]
+    }
+  ],
+  "nav": [
+    {
+      "cmd": "GO_SETTINGS",
+      "screen": "settings"
+    },
+    {
+      "cmd": "GO_HOME",
+      "screen": "home"
+    }
+  ],
+  "note": "seed for app/src/presenter.c; generated engine lands with the C codegen milestone"
+}

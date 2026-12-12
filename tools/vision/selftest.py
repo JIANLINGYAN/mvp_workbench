@@ -22,8 +22,11 @@ if str(ROOT) not in sys.path:
 
 from tools.vision import (  # noqa: E402
     CompareOptions,
+    HeatmapOptions,
     Image,
     compare_images,
+    create_heatmap,
+    heatmap_from_images,
     read_png,
     write_png,
     write_preview,
@@ -119,6 +122,23 @@ def test_preview(tmp: Path) -> None:
     check("preview readable", read_png(out).size() == (64 * 3 + 32, 48 + 16))
 
 
+def test_heatmap(tmp: Path) -> None:
+    a = Image.new(32, 24, (0, 0, 0, 255))
+    b = Image.new(32, 24, (0, 0, 0, 255))
+    b.fill_rect(4, 4, 8, 8, (255, 0, 0, 255))
+    image, stats = heatmap_from_images(a, b, HeatmapOptions(threshold=8, scale=2))
+    check("heatmap size", image.size() == (64, 48))
+    check("heatmap counts changes", stats["changed_pixels"] == 64, str(stats))
+    out = tmp / "heatmap.png"
+    path_a = tmp / "h_a.png"
+    path_b = tmp / "h_b.png"
+    write_png(path_a, a)
+    write_png(path_b, b)
+    info = create_heatmap(path_a, path_b, out, options=HeatmapOptions(threshold=8, scale=2))
+    check("heatmap written", out.is_file() and info["width"] == 64 and info["height"] == 48)
+    check("heatmap readable", read_png(out).size() == (64, 48))
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory(prefix="aiui-vision-") as d:
         tmp = Path(d)
@@ -128,6 +148,8 @@ def main() -> int:
         test_comparator(tmp)
         print("preview:")
         test_preview(tmp)
+        print("heatmap:")
+        test_heatmap(tmp)
     print(f"\n{'PASS' if FAILS == 0 else 'FAIL'} ({FAILS} failure(s))")
     return 0 if FAILS == 0 else 1
 

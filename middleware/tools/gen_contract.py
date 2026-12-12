@@ -27,11 +27,25 @@ def main():
     max_ram = 6
     if "--max-ram-strings" in sys.argv:
         max_ram = int(sys.argv[sys.argv.index("--max-ram-strings") + 1])
-    subs = spec["subjects"]
-    cmds = spec["commands"]
-    evs = spec["events"]
+    subs = list(spec["subjects"])
+    cmds = list(spec["commands"])
+    evs = list(spec["events"])
+    n_screens = int(spec.get("screen_count", 0) or 1)
+    if n_screens < 1:
+        n_screens = 1
+
+    # Reserved projection entries: the View uses SCREEN to switch screens and
+    # emits SCREEN_READY after a screen is built.  They are appended (never
+    # declared by users) so the generated ids stay stable for a given contract.
+    for reserved, bucket in (("SCREEN", "subjects"), ("SCREEN_READY", "events")):
+        if any(str(x.get("name", "")).upper() == reserved for x in (subs if bucket == "subjects" else evs)):
+            print(f"error: {reserved} is reserved and must not be declared", file=sys.stderr)
+            return 1
+    subs.append({"name": "SCREEN", "type": "int", "init": 0, "min": 0, "max": n_screens - 1})
+    evs.append({"name": "SCREEN_READY", "arg": "int"})
+
     if len(subs) > AIUI_MAX_SUBJECTS:
-        print(f"error: {len(subs)} subjects > AIUI_MAX_SUBJECTS ({AIUI_MAX_SUBJECTS})", file=sys.stderr)
+        print(f"error: {len(subs)} subjects (including SCREEN) > AIUI_MAX_SUBJECTS ({AIUI_MAX_SUBJECTS})", file=sys.stderr)
         return 1
     ram_strings = [s for s in subs if s["type"] == "string" and s.get("storage", "flash") == "ram"]
     if len(ram_strings) > max_ram:
@@ -49,6 +63,7 @@ def main():
         '#include "aiui/schema.h"',
         "",
         f"#define AIUI_CONTRACT_VERSION {spec.get('version', 1)}",
+        f"#define AIUI_SCREEN_COUNT {n_screens}",
         "",
         "enum {",
     ]

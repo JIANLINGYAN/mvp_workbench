@@ -1,7 +1,7 @@
 # aiui MCP server
 
-最小 stdio MCP 服务，只保留 EEZ 移除后仍然通用的能力：**出帧、像素对比、HTML 参考图、列帧、视觉自检**。
-没有设计文件知识，也没有项目专属工具。
+最小 stdio MCP（JSON-RPC 2.0），把 aiui CLI 暴露给 Agent。工具定义由
+`aiui mcp-manifest` 生成，参数以 argv 列表传递（不经过 shell）。
 
 ## 配置
 
@@ -9,35 +9,43 @@
 {
   "mcpServers": {
     "aiui": {
-      "command": "node",
-      "args": ["<workbench-root>/tools/mcp/server.js"]
+      "command": "python3",
+      "args": ["<component-root>/tools/mcp/server.py"],
+      "env": { "AIUI_PROJECT": "<your-project>" }
     }
   }
 }
 ```
 
-可选环境变量：
+- `AIUI_PROJECT` 是默认项目；工具参数里的 `project` 优先。
+- 需要 Python 3.10+；设计阶段需要无头 Chrome/Edge。
+- 服务器只读/写该项目内的文件；没有网络服务。
 
-| 变量 | 默认 | 说明 |
-|---|---|---|
-| `AIUI_PYTHON` | `python3`（Windows 为 `python`） | 跑 `tools.vision.cli` 的解释器 |
-| `AIUI_ROOT` | `server.js` 的上两级目录 | 工作台根目录 |
-
-## 工具
+## 工具（19 个）
 
 | 工具 | 作用 |
 |---|---|
-| `render_frames` | 跑 `examples/KnobDash` 的 demo，产出 6 张 160×120 PNG（LVGL 软快照） |
-| `compare_images` | 逐像素对比，返回 `pass / changed_pixels / diff_ratio / regions / hint` |
-| `render_html` | 无头 Edge/Chrome 按精确视口渲染 HTML 参考图 |
-| `list_frames` | 列目录里的 PNG（大小、时间） |
-| `vision_selftest` | 跑 `tools.vision.cli selftest` |
+| `aiui_status` / `aiui_doctor` | 阶段、门禁、环境 |
+| `aiui_design_ingest` | 收编图片/HTML/LVGL C/笔记 |
+| `aiui_design_build` / `shot` / `preview` | 构建/截图/单屏预览 |
+| `aiui_design_check` | 门禁；`render=true` 时截图 + 跑 scenario |
+| `aiui_design_approve` | 冻结批准；**必须** `user_confirmed=true` + 用户原话 |
+| `aiui_design_reopen` | 撤销批准 |
+| `aiui_import_lvgl_c` / `ref` / `figma` | IDE C / 参考素材 / Figma 导入 |
+| `aiui_gen` / `aiui_lint` | 投影生成 / 漂移检查 |
+| `aiui_build` / `aiui_test` | 编译生成工程 / 跑 C 测试 |
+| `aiui_verify` | 构建 + 测试 + 热力图/结构 F1/性能/泄漏门禁 |
+| `aiui_perf` / `aiui_size` | 堆与帧耗时 / section 体积 |
 
-## 手动冒烟
+## 冒烟
 
 ```bash
 printf '%s\n' \
  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05"}}' \
  '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
- | node mcp/server.js
+ '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"aiui_status","arguments":{"project":"fixtures/demo-2s"}}}' \
+ | python3 tools/mcp/server.py
 ```
+
+`tools/call` 的 `content[0].text` 原样返回 CLI 的 `--json` 输出；退出码非 0 时
+`isError=true`。批准工具在 `user_confirmed` 不为 true 时直接拒绝，不会调用 CLI。

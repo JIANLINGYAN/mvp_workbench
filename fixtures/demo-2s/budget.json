@@ -1,0 +1,13 @@
+{
+  "pixel": {
+    "max_ratio": 0.04,
+    "max_mean": 8.0
+  },
+  "structure": {
+    "f1_min": 0.95,
+    "pos_tol": 2
+  },
+  "perf": {
+    "heap_used_max": 1048576
+  }
+}

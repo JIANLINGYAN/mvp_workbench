@@ -1,0 +1,565 @@
+{
+  "version": 1,
+  "project": "AURA Mini",
+  "display": {
+    "width": 480,
+    "height": 480,
+    "color_depth": 16
+  },
+  "input": "touch",
+  "language": "en",
+  "screens": [
+    {
+      "id": "home",
+      "index": 0,
+      "title": ""
+    },
+    {
+      "id": "settings",
+      "index": 1,
+      "title": ""
+    }
+  ],
+  "subjects": [
+    {
+      "name": "target_c",
+      "type": "int",
+      "init": 21,
+      "min": 10,
+      "max": 30,
+      "values": null,
+      "unit": "°C",
+      "exposed": true
+    },
+    {
+      "name": "mode",
+      "type": "int",
+      "init": 0,
+      "min": null,
+      "max": null,
+      "values": [
+        "Heat",
+        "Cool",
+        "Auto"
+      ],
+      "unit": null,
+      "exposed": true
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "init": "Comfort mode",
+      "min": null,
+      "max": null,
+      "values": null,
+      "unit": null,
+      "exposed": true
+    },
+    {
+      "name": "brightness",
+      "type": "int",
+      "init": 70,
+      "min": 0,
+      "max": 100,
+      "values": null,
+      "unit": "%",
+      "exposed": true
+    },
+    {
+      "name": "child_lock",
+      "type": "bool",
+      "init": false,
+      "min": null,
+      "max": null,
+      "values": null,
+      "unit": null,
+      "exposed": true
+    }
+  ],
+  "commands": [
+    {
+      "name": "TEMP_UP",
+      "arg": "none",
+      "exposed": true
+    },
+    {
+      "name": "TEMP_DOWN",
+      "arg": "none",
+      "exposed": true
+    },
+    {
+      "name": "GO_SETTINGS",
+      "arg": "none",
+      "exposed": true
+    },
+    {
+      "name": "GO_HOME",
+      "arg": "none",
+      "exposed": true
+    }
+  ],
+  "events": [
+    {
+      "name": "TEMP_SET",
+      "arg": "int",
+      "exposed": false
+    },
+    {
+      "name": "BRIGHTNESS_SET",
+      "arg": "int",
+      "exposed": false
+    },
+    {
+      "name": "CHILD_LOCK_CHANGED",
+      "arg": "int",
+      "exposed": false
+    },
+    {
+      "name": "TEMP_SENSOR",
+      "arg": "int",
+      "exposed": true
+    }
+  ],
+  "widgets": [
+    {
+      "id": "home_root",
+      "screen": "home",
+      "type": "obj",
+      "bind": null,
+      "events": [],
+      "layout": {
+        "type": "abs",
+        "pos": [
+          0,
+          0
+        ],
+        "size": [
+          480,
+          480
+        ]
+      }
+    },
+    {
+      "id": "brand_icon",
+      "screen": "home",
+      "type": "image",
+      "bind": null,
+      "events": [],
+      "layout": {
+        "type": "abs",
+        "pos": [
+          32,
+          20
+        ],
+        "size": [
+          40,
+          40
+        ]
+      }
+    },
+    {
+      "id": "brand",
+      "screen": "home",
+      "type": "label",
+      "bind": null,
+      "events": [],
+      "layout": {
+        "type": "abs",
+        "pos": [
+          86,
+          26
+        ],
+        "size": [
+          160,
+          28
+        ]
+      }
+    },
+    {
+      "id": "status_text",
+      "screen": "home",
+      "type": "label",
+      "bind": {
+        "subject": "status",
+        "prop": "text"
+      },
+      "events": [],
+      "layout": {
+        "type": "abs",
+        "pos": [
+          266,
+          26
+        ],
+        "size": [
+          182,
+          28
+        ]
+      }
+    },
+    {
+      "id": "temp_value",
+      "screen": "home",
+      "type": "label",
+      "bind": {
+        "subject": "target_c",
+        "prop": "text",
+        "fmt": "%d°C"
+      },
+      "events": [],
+      "layout": {
+        "type": "abs",
+        "pos": [
+          60,
+          80
+        ],
+        "size": [
+          360,
+          150
+        ]
+      }
+    },
+    {
+      "id": "mode_text",
+      "screen": "home",
+      "type": "label",
+      "bind": {
+        "subject": "mode",
+        "prop": "text"
+      },
+      "events": [],
+      "layout": {
+        "type": "abs",
+        "pos": [
+          120,
+          226
+        ],
+        "size": [
+          240,
+          32
+        ]
+      }
+    },
+    {
+      "id": "btn_minus",
+      "screen": "home",
+      "type": "button",
+      "bind": null,
+      "events": [
+        {
+          "on": "click",
+          "cmd": "TEMP_DOWN"
+        }
+      ],
+      "layout": {
+        "type": "abs",
+        "pos": [
+          112,
+          280
+        ],
+        "size": [
+          96,
+          96
+        ]
+      }
+    },
+    {
+      "id": "btn_plus",
+      "screen": "home",
+      "type": "button",
+      "bind": null,
+      "events": [
+        {
+          "on": "click",
+          "cmd": "TEMP_UP"
+        }
+      ],
+      "layout": {
+        "type": "abs",
+        "pos": [
+          272,
+          280
+        ],
+        "size": [
+          96,
+          96
+        ]
+      }
+    },
+    {
+      "id": "btn_settings",
+      "screen": "home",
+      "type": "button",
+      "bind": null,
+      "events": [
+        {
+          "on": "click",
+          "cmd": "GO_SETTINGS"
+        }
+      ],
+      "layout": {
+        "type": "abs",
+        "pos": [
+          168,
+          396
+        ],
+        "size": [
+          144,
+          40
+        ]
+      }
+    },
+    {
+      "id": "temp_slider",
+      "screen": "home",
+      "type": "slider",
+      "bind": {
+        "subject": "target_c",
+        "prop": "value"
+      },
+      "events": [
+        {
+          "on": "value_changed",
+          "event": "TEMP_SET"
+        }
+      ],
+      "layout": {
+        "type": "abs",
+        "pos": [
+          80,
+          452
+        ],
+        "size": [
+          320,
+          24
+        ]
+      }
+    },
+    {
+      "id": "settings_root",
+      "screen": "settings",
+      "type": "obj",
+      "bind": null,
+      "events": [],
+      "layout": {
+        "type": "abs",
+        "pos": [
+          0,
+          0
+        ],
+        "size": [
+          480,
+          480
+        ]
+      }
+    },
+    {
+      "id": "settings_title",
+      "screen": "settings",
+      "type": "label",
+      "bind": null,
+      "events": [],
+      "layout": {
+        "type": "abs",
+        "pos": [
+          32,
+          28
+        ],
+        "size": [
+          220,
+          40
+        ]
+      }
+    },
+    {
+      "id": "btn_back",
+      "screen": "settings",
+      "type": "button",
+      "bind": null,
+      "events": [
+        {
+          "on": "click",
+          "cmd": "GO_HOME"
+        }
+      ],
+      "layout": {
+        "type": "abs",
+        "pos": [
+          376,
+          24
+        ],
+        "size": [
+          72,
+          40
+        ]
+      }
+    },
+    {
+      "id": "brightness_label",
+      "screen": "settings",
+      "type": "label",
+      "bind": null,
+      "events": [],
+      "layout": {
+        "type": "abs",
+        "pos": [
+          40,
+          120
+        ],
+        "size": [
+          200,
+          32
+        ]
+      }
+    },
+    {
+      "id": "brightness_value",
+      "screen": "settings",
+      "type": "label",
+      "bind": {
+        "subject": "brightness",
+        "prop": "text",
+        "fmt": "%d%%"
+      },
+      "events": [],
+      "layout": {
+        "type": "abs",
+        "pos": [
+          280,
+          120
+        ],
+        "size": [
+          160,
+          32
+        ]
+      }
+    },
+    {
+      "id": "brightness_slider",
+      "screen": "settings",
+      "type": "slider",
+      "bind": {
+        "subject": "brightness",
+        "prop": "value"
+      },
+      "events": [
+        {
+          "on": "value_changed",
+          "event": "BRIGHTNESS_SET"
+        }
+      ],
+      "layout": {
+        "type": "abs",
+        "pos": [
+          40,
+          168
+        ],
+        "size": [
+          400,
+          32
+        ]
+      }
+    },
+    {
+      "id": "child_lock_label",
+      "screen": "settings",
+      "type": "label",
+      "bind": null,
+      "events": [],
+      "layout": {
+        "type": "abs",
+        "pos": [
+          40,
+          260
+        ],
+        "size": [
+          220,
+          32
+        ]
+      }
+    },
+    {
+      "id": "child_lock_switch",
+      "screen": "settings",
+      "type": "switch",
+      "bind": {
+        "subject": "child_lock",
+        "prop": "checked"
+      },
+      "events": [
+        {
+          "on": "checked",
+          "event": "CHILD_LOCK_CHANGED"
+        }
+      ],
+      "layout": {
+        "type": "abs",
+        "pos": [
+          384,
+          256
+        ],
+        "size": [
+          56,
+          32
+        ]
+      }
+    },
+    {
+      "id": "settings_hint",
+      "screen": "settings",
+      "type": "label",
+      "bind": null,
+      "events": [],
+      "layout": {
+        "type": "abs",
+        "pos": [
+          40,
+          330
+        ],
+        "size": [
+          400,
+          60
+        ]
+      }
+    },
+    {
+      "id": "btn_home",
+      "screen": "settings",
+      "type": "button",
+      "bind": null,
+      "events": [
+        {
+          "on": "click",
+          "cmd": "GO_HOME"
+        }
+      ],
+      "layout": {
+        "type": "abs",
+        "pos": [
+          40,
+          420
+        ],
+        "size": [
+          120,
+          40
+        ]
+      }
+    }
+  ],
+  "shots": [
+    {
+      "name": "home_idle",
+      "screen": "home",
+      "file": "reference/home_idle.png"
+    },
+    {
+      "name": "home_warm",
+      "screen": "home",
+      "file": "reference/home_warm.png"
+    },
+    {
+      "name": "settings",
+      "screen": "settings",
+      "file": "reference/settings.png"
+    }
+  ]
+}

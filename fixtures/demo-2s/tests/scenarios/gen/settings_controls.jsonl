@@ -1,0 +1,7 @@
+{"dir":"cmd","cmd":"GO_SETTINGS"}
+{"dir":"set","widget":"brightness_slider","v":40}
+{"dir":"expect_state","subj":"brightness","v":40}
+{"dir":"expect_widget","widget":"brightness_value","text":"40%"}
+{"dir":"tap","widget":"child_lock_switch"}
+{"dir":"expect_state","subj":"child_lock","v":true}
+{"dir":"expect_widget","widget":"child_lock_switch","v":1}

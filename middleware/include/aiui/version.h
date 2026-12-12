@@ -6,9 +6,9 @@
 AIUI_EXTERN_C_BEGIN
 
 #define AIUI_VERSION_MAJOR 0
-#define AIUI_VERSION_MINOR 2
+#define AIUI_VERSION_MINOR 3
 #define AIUI_VERSION_PATCH 0
-#define AIUI_VERSION_STRING "0.2.0"
+#define AIUI_VERSION_STRING "0.3.0"
 
 /* Wire protocol version understood by src/protocol.c. Bump on any layout
  * change: a peer with a different value must refuse the link. */

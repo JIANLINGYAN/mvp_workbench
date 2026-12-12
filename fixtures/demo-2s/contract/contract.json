@@ -1,0 +1,107 @@
+{
+  "version": 2,
+  "meta": {
+    "name": "AURA Mini",
+    "display": {
+      "width": 480,
+      "height": 480,
+      "color_depth": 16
+    },
+    "lvgl": "9.5.0",
+    "source": "approved-prototype",
+    "spec_sha256": "ea9466a8575b7882b91349db16ccf156b625057534c451067e4848c97008946f"
+  },
+  "screen_count": 2,
+  "screens": [
+    "home",
+    "settings"
+  ],
+  "subjects": [
+    {
+      "name": "target_c",
+      "type": "int",
+      "init": 21,
+      "min": 10,
+      "max": 30,
+      "unit": "°C",
+      "exposed": true
+    },
+    {
+      "name": "mode",
+      "type": "int",
+      "init": 0,
+      "values": [
+        "Heat",
+        "Cool",
+        "Auto"
+      ],
+      "exposed": true
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "init": "Comfort mode",
+      "storage": "flash",
+      "exposed": true
+    },
+    {
+      "name": "brightness",
+      "type": "int",
+      "init": 70,
+      "min": 0,
+      "max": 100,
+      "unit": "%",
+      "exposed": true
+    },
+    {
+      "name": "child_lock",
+      "type": "bool",
+      "init": false,
+      "exposed": true
+    }
+  ],
+  "commands": [
+    {
+      "name": "TEMP_UP",
+      "arg": "none",
+      "exposed": true
+    },
+    {
+      "name": "TEMP_DOWN",
+      "arg": "none",
+      "exposed": true
+    },
+    {
+      "name": "GO_SETTINGS",
+      "arg": "none",
+      "exposed": true
+    },
+    {
+      "name": "GO_HOME",
+      "arg": "none",
+      "exposed": true
+    }
+  ],
+  "events": [
+    {
+      "name": "TEMP_SET",
+      "arg": "int",
+      "exposed": false
+    },
+    {
+      "name": "BRIGHTNESS_SET",
+      "arg": "int",
+      "exposed": false
+    },
+    {
+      "name": "CHILD_LOCK_CHANGED",
+      "arg": "int",
+      "exposed": false
+    },
+    {
+      "name": "TEMP_SENSOR",
+      "arg": "int",
+      "exposed": true
+    }
+  ]
+}

@@ -34,6 +34,14 @@ typedef struct {
 
     /* "a,b,c" 当前屏可操作的控件名，供 WIDGETS? / 上位机下拉框使用。 */
     int (*widgets)(char *buf, size_t cap);
+
+    /* Optional v2 hooks for the AI tooling.  NULL means "not available". */
+    int (*tree)(char *buf, size_t cap);          /* JSON widget tree (TREE?) */
+    int (*perf)(char *buf, size_t cap);          /* JSON memory/counters (PERF?) */
+    int (*screen)(void);                         /* current screen index (SCREEN?) */
+    int (*screen_index)(const char *name);       /* logical screen name -> index */
+    int (*set_screen)(int index);                /* force a screen (SCREEN <idx>) */
+    int (*set_state)(const char *subject, const char *value); /* STATE <subj>=<v> */
 } sim_app_t;
 
 const sim_app_t *sim_app(void);

@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aiui-generator"
+version = "0.3.0"
+description = "Design-first LVGL MVP component generator"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[tool.setuptools.packages.find]
+include = ["aiui*"]
+
+[tool.setuptools.package-data]
+aiui = ["proto/*", "schemas/*", "templates/*"]

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aiui IO panel</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div><span class="kicker">aiui</span> <strong id="project">IO panel</strong></div>
+  <div class="meta" id="meta">loading…</div>
+</header>
+<main>
+  <aside class="left">
+    <section><h2>Screens</h2><div id="screens" class="row wrap"></div></section>
+    <section><h2>Commands → model</h2><div id="commands"></div></section>
+    <section><h2>Events → model</h2><div id="events"></div></section>
+    <section><h2>Subjects (state → view)</h2><div id="subjects"></div></section>
+    <section><h2>Widgets</h2><div class="row"><select id="widgetSelect"></select><button id="tapBtn">TAP</button></div>
+      <div class="row"><input id="setValue" type="number" value="0" class="num"><button id="setBtn">SET</button></div>
+    </section>
+    <section><h2>Record / replay</h2>
+      <div class="row"><button id="recordBtn">● record</button><button id="exportBtn">export</button><button id="replayBtn">replay</button></div>
+      <pre id="recordLog" class="small">no recording</pre>
+    </section>
+  </aside>
+  <section class="stage">
+    <div class="device"><img id="frame" alt="device frame"></div>
+    <div class="row wrap toolbar">
+      <button id="refreshBtn">refresh</button>
+      <button id="snapBtn">snapshot</button>
+      <select id="referenceSelect"></select>
+      <button id="diffBtn">compare reference</button>
+      <span id="hint" class="small"></span>
+    </div>
+    <div id="diffResult" class="small"></div>
+    <div class="device"><img id="heatmap" alt="heatmap" style="display:none"></div>
+  </section>
+  <aside class="right">
+    <div class="tabs">
+      <button data-tab="state" class="active">State</button>
+      <button data-tab="tree">Tree</button>
+      <button data-tab="perf">Perf</button>
+      <button data-tab="log">Log</button>
+    </div>
+    <pre id="pane" class="pane"></pre>
+  </aside>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

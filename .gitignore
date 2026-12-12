@@ -51,3 +51,23 @@ Thumbs.db
 # native Windows build output
 /build-win/
 build-win.bat
+
+# ---- aiui design loop scratch ------------------------------------------
+.aiui/preview.png
+fixtures/**/.aiui/*.png
+fixtures/**/.aiui/*.html
+fixtures/**/.aiui/history/
+**/.aiui/component/
+**/.aiui/vendor/
+**/.aiui/reports/
+fixtures/**/design/inputs/
+
+# fixture reference shots are committed (the global **/shots/ rule is for scratch)
+!fixtures/**/design/shots/
+!fixtures/**/design/shots/*.png
+!fixtures/**/design/shots/index.json
+
+# ---- portable toolchain (downloaded by tools/scripts/bootstrap.sh) ------
+/.tools/
+**/.aiui/panel/
+fixtures/**/build/

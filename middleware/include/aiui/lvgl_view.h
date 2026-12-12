@@ -5,6 +5,8 @@
 #include "aiui/types.h"
 #include "lvgl.h"
 
+#include <stddef.h>
+
 /* Optional LVGL adapter. It owns:
  *   - one lv_subject_t per contract subject
  *   - a declarative binding table (subject <-> widget property / event)
@@ -21,8 +23,14 @@ typedef enum {
     AIUI_BIND_BAR,          /* bar value <- int subject */
     AIUI_BIND_HIDDEN_IF_ZERO, /* int subject -> hidden when zero */
     AIUI_BIND_TEXT_MAP,     /* int subject -> values[value] (units/gear/...) */
+    AIUI_BIND_CHECKED,      /* two-way: switch/checkbox <-> bool/int subject */
+    AIUI_BIND_DROPDOWN,     /* two-way: dropdown/roller <-> int subject */
+    AIUI_BIND_HIDDEN_IF_TRUE,   /* int/bool subject -> hidden when truthy */
+    AIUI_BIND_DISABLED_IF_TRUE, /* int/bool subject -> disabled when truthy */
     AIUI_BIND_CLICK_CMD,    /* click -> post cmd id */
-    AIUI_BIND_VALUE_EVENT   /* value changed -> post event id with value */
+    AIUI_BIND_CLICK_EVENT,  /* click -> post event id */
+    AIUI_BIND_VALUE_EVENT,  /* value changed -> post event id with value */
+    AIUI_BIND_VALUE_CMD     /* value changed -> post cmd id with value */
 } aiui_bind_kind;
 
 typedef struct {
@@ -50,6 +58,9 @@ typedef struct {
     const aiui_bind     *binds;
     int                  n_binds;
     aiui_id              screen_subject; /* int subject: 0..n_screens-1 */
+    /* Optional event posted with the new index after a screen is loaded.
+     * Use AIUI_ID_NONE to disable. Generated sims pass AIUI_EV_SCREEN_READY. */
+    aiui_id              screen_ready_event;
 
     /* NULL  = create a headless display with a dummy flush (CI, frame capture)
      * other = use the caller's display (SDL window, fbdev, RGB panel...) */
@@ -86,5 +97,16 @@ void        aiui_view_set_value(aiui_view *v, const char *widget, int32_t value)
 lv_obj_t   *aiui_view_obj(aiui_view *v, const char *widget);
 lv_obj_t   *aiui_view_active_screen(aiui_view *v);
 lv_display_t *aiui_view_display(aiui_view *v);
+
+/* Introspection for TREE?/WIDGETS? and click-to-tap in the PC panel. */
+int          aiui_view_widget_count(aiui_view *v);
+const char  *aiui_view_widget_name(aiui_view *v, int index);
+lv_obj_t    *aiui_view_widget_obj(aiui_view *v, int index);
+const char  *aiui_view_name_of(aiui_view *v, lv_obj_t *obj);
+int          aiui_view_hit_test(aiui_view *v, int x, int y, char *name, size_t cap);
+int          aiui_view_screen_index(aiui_view *v);
+
+/* Current bound subject value (only subjects referenced by a binding exist). */
+bool         aiui_view_state(aiui_view *v, aiui_id id, aiui_state *out);
 
 #endif /* AIUI_LVGL_VIEW_H */

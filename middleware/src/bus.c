@@ -30,6 +30,13 @@ static unsigned   g_count;
 static unsigned   g_writes;
 static unsigned   g_coalesced;
 
+#if AIUI_STATE_CACHE
+/* Host/simulator only: latest value per subject, including values V already
+ * consumed.  Strings are borrowed pointers with the same lifetime rules. */
+static aiui_state g_cache[AIUI_MAX_SUBJECTS];
+static bool       g_cache_valid[AIUI_MAX_SUBJECTS];
+#endif
+
 static aiui_cmd   g_cmds[AIUI_CMD_RING];
 static unsigned   g_cmd_head, g_cmd_tail, g_cmd_overflow;
 static aiui_event g_evs[AIUI_EV_RING];
@@ -59,6 +66,10 @@ static void store_locked(const aiui_state *msg)
 {
     if (msg->id >= AIUI_MAX_SUBJECTS) return;
     g_writes++;
+#if AIUI_STATE_CACHE
+    g_cache[msg->id] = *msg;
+    g_cache_valid[msg->id] = true;
+#endif
 
     for (unsigned i = 0; i < g_count; i++) {
         unsigned idx = (g_tail + i) % AIUI_PENDING_DEPTH;
@@ -91,6 +102,10 @@ void aiui_bus_init(void)
     aiui_mem_zero(g_pending, sizeof(g_pending));
     g_head = g_tail = g_count = 0;
     g_writes = g_coalesced = 0;
+#if AIUI_STATE_CACHE
+    aiui_mem_zero(g_cache, sizeof(g_cache));
+    aiui_mem_zero(g_cache_valid, sizeof(g_cache_valid));
+#endif
     g_cmd_head = g_cmd_tail = g_cmd_overflow = 0;
     g_ev_head = g_ev_tail = 0;
 }
@@ -151,6 +166,13 @@ bool aiui_latest(aiui_id id, aiui_state *out)
     bool found = false;
     if (!out || id >= AIUI_MAX_SUBJECTS) return false;
     aiui_port_lock();
+#if AIUI_STATE_CACHE
+    if (g_cache_valid[id]) {
+        *out = g_cache[id];
+        aiui_port_unlock();
+        return true;
+    }
+#endif
     for (unsigned i = g_count; i > 0; i--) {
         unsigned idx = (g_tail + (i - 1u)) % AIUI_PENDING_DEPTH;
         if (g_pending[idx].id == id) {

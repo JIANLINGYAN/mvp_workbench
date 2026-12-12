@@ -1,0 +1,3 @@
+{"dir":"event","event":"TEMP_SENSOR","arg":18}
+{"dir":"expect_state","subj":"target_c","v":18}
+{"dir":"expect_widget","widget":"temp_value","text":"18°C"}

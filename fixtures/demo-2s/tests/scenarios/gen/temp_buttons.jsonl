@@ -1,0 +1,7 @@
+{"dir":"cmd","cmd":"TEMP_UP"}
+{"dir":"expect_state","subj":"target_c","v":22}
+{"dir":"cmd","cmd":"TEMP_UP"}
+{"dir":"expect_state","subj":"target_c","v":23}
+{"dir":"cmd","cmd":"TEMP_DOWN"}
+{"dir":"expect_state","subj":"target_c","v":22}
+{"dir":"expect_widget","widget":"temp_value","text":"22°C"}

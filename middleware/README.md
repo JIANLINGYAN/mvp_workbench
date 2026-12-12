@@ -92,6 +92,16 @@ make install PREFIX=/path/to/sdk PORT=host LVGL=1
 | command | V → M | 用户意图 | 有序，不可丢 |
 | event | V → M | 需要业务判断的输入事实 | 有序，不可丢 |
 
+- 生成器 v2 会自动追加保留项：subject `SCREEN`（当前屏下标）与 event
+  `SCREEN_READY`（V 加载完一屏后发出）；用户契约里禁止声明它们。
+- v0.3 新增 bind：`AIUI_BIND_CHECKED` / `AIUI_BIND_DROPDOWN` /
+  `AIUI_BIND_HIDDEN_IF_TRUE` / `AIUI_BIND_DISABLED_IF_TRUE` /
+  `AIUI_BIND_CLICK_EVENT` / `AIUI_BIND_VALUE_CMD`。
+- `AIUI_STATE_CACHE=1`（host/仿真）让 `aiui_latest()` 读到已被 V 取走的当前值；
+  设备默认关闭。
+- `aiui_view` 新增 `widget_count/name/obj/name_of/hit_test/screen_index/state`
+  内省，供 `TREE?`、`WIDGETS?` 与 PC 面板点击命中。
+- `screen_ready_event` 在每屏加载后 post；`aiui_view_pump` 用端口 tick 推进 LVGL。
 - 瞬时 UI 状态（hover/pressed/scroll/动画）**不进契约**。
 - V 可以本地反应，但不能本地做业务决定。
 - `aiui_pub_*` 在值没变时直接丢弃（`aiui_stat_coalesced()` 可观测），
@@ -113,10 +123,6 @@ make install PREFIX=/path/to/sdk PORT=host LVGL=1
 - 没有跨语言代码生成：`gen_contract.py` 只生成 C。
 - 没有内建的可靠传输（ack/重传）；只在 `seq` 上留了钩子。
 
-## 中文注释阅读版
-
-`zh/` 是与本目录**代码逐字一致**的中文注释副本，只用于阅读：不参与编译、不参与安装、不被 CMake/Makefile 引用。两者差异只有注释，
-可以用「去注释后对比」验证。
 
 ## 两种页面接入方式
 

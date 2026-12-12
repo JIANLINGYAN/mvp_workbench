@@ -5,6 +5,7 @@
 * :mod:`tools.vision.render` HTML prototype -> reference PNG via headless Chrome/Edge
 """
 
+from tools.vision.heatmap import HeatmapOptions, create_heatmap, heatmap_from_images
 from tools.vision.diff import (
     Box,
     CompareOptions,
@@ -19,6 +20,9 @@ from tools.vision.render import find_browser, render_html, render_html_many
 
 __all__ = [
     "Box",
+    "HeatmapOptions",
+    "create_heatmap",
+    "heatmap_from_images",
     "CompareOptions",
     "Image",
     "PngError",

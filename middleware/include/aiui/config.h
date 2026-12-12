@@ -76,6 +76,14 @@
 
 /* --- 特性开关 --------------------------------------------------------- */
 
+/* 1 = keep the latest value of every subject in the bus (host/PC only).
+ * On a device this is usually redundant: the model or the LVGL subjects own
+ * the current value, and the cache costs AIUI_MAX_SUBJECTS * sizeof(aiui_state).
+ * The simulator enables it so STATE? / the PC panel can read anything. */
+#ifndef AIUI_STATE_CACHE
+#define AIUI_STATE_CACHE 0
+#endif
+
 /* 1 = 编译 stdio 辅助（读剧本文件、往 stdout 打报告）。 */
 #ifndef AIUI_WITH_STDIO
 #define AIUI_WITH_STDIO 1
