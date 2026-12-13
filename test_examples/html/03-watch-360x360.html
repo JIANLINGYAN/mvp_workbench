@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PULSE W1 智能手表 · 360×360 · 1:1</title>
+<style>
+  /* ============================================================
+     PULSE W1 · 360×360 · 7 屏
+     圆形安全区：内容宽 ≤280，底部 ≤290；更靠下的元素 ≤260。
+     固定像素设计：1 CSS px = 1 设备 px；屏内不缩放、不响应式改布局。
+     ============================================================ */
+  :root {
+    --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --page: #07090b;
+    --text: #eef1f6;
+    --muted: #8d96a3;
+    --line: #262b33;
+    --accent: #c9f56a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    color: var(--text);
+    background:
+      radial-gradient(1000px 600px at 50% -16%, rgba(201, 245, 106, .075), transparent 62%),
+      var(--page);
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .i { width: 14px; height: 14px; display: block; flex: none; }
+
+  /* ---------- 设计板外壳 ---------- */
+  .topbar {
+    max-width: 1500px; margin: 0 auto; padding: 20px 24px 16px;
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { flex: 1 1 440px; min-width: 280px; }
+  .kicker { font-size: 10px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+  .brand h1 { margin: 4px 0 0; font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: .01em; }
+  .brand .meta { margin: 5px 0 0; font-size: 11px; line-height: 1.45; color: var(--muted); }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; padding-bottom: 1px; }
+  .pager { display: flex; gap: 5px; }
+  .pager a {
+    display: inline-flex; align-items: center; height: 26px; padding: 0 9px;
+    color: var(--muted); text-decoration: none; font-size: 10.5px;
+    border: 1px solid var(--line); border-radius: 999px; white-space: nowrap;
+  }
+  .pager a:hover { color: var(--text); border-color: #434a56; }
+  .pager a.is-active { color: #111507; background: var(--accent); border-color: var(--accent); font-weight: 600; }
+  .badge {
+    display: inline-flex; align-items: center; height: 26px; padding: 0 9px;
+    font-size: 10px; letter-spacing: .04em;
+    color: var(--accent); border: 1px solid currentColor; border-radius: 999px;
+  }
+  .tool-btn {
+    display: inline-flex; align-items: center; height: 26px; padding: 0 10px;
+    font-size: 10.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px;
+  }
+  .tool-btn:hover { color: var(--text); border-color: #434a56; }
+  .tool-btn.is-on { color: #141518; background: var(--accent); border-color: var(--accent); font-weight: 600; }
+  .statebar {
+    flex: 1 0 100%; display: flex; align-items: center; gap: 8px;
+    font-size: 10.5px; color: var(--muted); min-height: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .statebar::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #6fce9a; box-shadow: 0 0 0 3px rgba(111, 206, 154, .10); }
+
+  .board {
+    max-width: 1500px; margin: 0 auto; padding: 28px 24px 80px;
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 24px;
+  }
+  .card { --screen-w: 360px; --screen-h: 360px; --frame-pad: 6px; width: calc(var(--screen-w) + var(--frame-pad) * 2 + 2px); max-width: 100%; }
+  .card-head { display: flex; align-items: baseline; gap: 8px; padding: 0 2px 8px; }
+  .card-no { font-size: 10px; color: var(--accent); }
+  .card-head h2 { margin: 0; font-size: 12px; line-height: 1.2; font-weight: 600; letter-spacing: .02em; }
+  .card-head h2 em { font-style: normal; font-size: 8.5px; color: var(--muted); letter-spacing: .12em; margin-left: 4px; }
+  .card-size { margin-left: auto; font-size: 9px; color: var(--muted); }
+  .card-frame {
+    position: relative; width: 100%; padding: var(--frame-pad); border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, .13);
+    background: linear-gradient(145deg, #2a3038, #0c0f13 58%);
+    box-shadow: 0 24px 50px -22px rgba(0, 0, 0, .95), inset 0 0 0 1px rgba(255, 255, 255, .04);
+  }
+  .card-frame::after {
+    content: ""; position: absolute; right: -5px; top: 50%; width: 8px; height: 30px;
+    transform: translateY(-50%); border-radius: 3px; background: #343b45;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
+  }
+  .card-note { margin: 9px 2px 0; min-height: 32px; font-size: 11px; line-height: 1.45; color: var(--muted); }
+  .card.is-target .card-frame { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+  /* ---------- 圆形屏幕：固定 360×360 ---------- */
+  .screen {
+    --ink: #f2f5f7;
+    --muted: #87919a;
+    --faint: #5c666f;
+    --line: #242a30;
+    --panel: #111417;
+    --panel2: #181d22;
+    --lime: #c9f56a;
+    --cyan: #5be0d0;
+    --coral: #ff6b5e;
+    --blue: #6aa8ff;
+    --amber: #ffc65c;
+    --grid-line: rgba(255, 255, 255, .08);
+    position: relative; overflow: hidden; isolation: isolate;
+    width: var(--screen-w); height: var(--screen-h); border-radius: 50%;
+    color: var(--ink);
+    background:
+      radial-gradient(230px 220px at 22% 10%, rgba(201, 245, 106, .06), transparent 60%),
+      radial-gradient(260px 240px at 82% 96%, rgba(91, 224, 208, .045), transparent 62%),
+      #050607;
+    font-family: var(--font-sans);
+    user-select: none;
+  }
+  .screen * { min-width: 0; }
+  .screen button { touch-action: manipulation; }
+  .w-head {
+    position: absolute; top: 44px; left: 50px; right: 50px; height: 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; font-weight: 600;
+  }
+  .w-head .sub { font-size: 9px; font-weight: 400; color: var(--muted); }
+  .w-head button { font-size: 9px; font-weight: 400; color: var(--blue); }
+  .w-head button:disabled { opacity: .35; }
+  .w-overlay {
+    position: absolute; inset: 0; z-index: 70; display: grid; place-items: center;
+    background: rgba(0, 0, 0, .78);
+  }
+  .w-panel {
+    width: 270px; border: 1px solid #303842; border-radius: 16px;
+    background: #111417; box-shadow: 0 20px 50px -18px rgba(0, 0, 0, .95);
+    padding: 12px; display: flex; flex-direction: column;
+  }
+
+  /* ---------- 01 表盘 ---------- */
+  .wf-rings { position: absolute; inset: 0; width: 360px; height: 360px; pointer-events: none; }
+  .ring-bg { fill: none; stroke: #171c21; }
+  .ring-progress { fill: none; stroke-width: 4; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 180px 180px; }
+  .wf-body { position: absolute; inset: 0; }
+  .wf-date {
+    position: absolute; top: 50px; left: 0; right: 0; height: 14px;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    font-size: 10px; color: var(--muted);
+  }
+  .wf-dnd { display: inline-flex; align-items: center; justify-content: center; color: var(--blue); }
+  .wf-dnd .i { width: 11px; height: 11px; }
+  .wf-weather {
+    position: absolute; top: 66px; left: 0; right: 0; height: 16px;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    font-size: 10px; color: var(--ink);
+  }
+  .wf-weather .i { width: 12px; height: 12px; color: var(--amber); }
+  .wf-time {
+    position: absolute; top: 94px; left: 0; right: 0; height: 72px;
+    display: flex; align-items: baseline; justify-content: center; gap: 3px;
+    font-size: 64px; line-height: 64px; font-weight: 400;
+    letter-spacing: -2px; font-variant-numeric: tabular-nums;
+  }
+  .wf-time .sec { margin-bottom: 10px; font-size: 12px; line-height: 12px; color: var(--muted); letter-spacing: 0; }
+  .wf-comps {
+    position: absolute; top: 188px; left: 38px; right: 38px; height: 44px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+  }
+  .wf-comp { display: flex; flex-direction: column; align-items: center; gap: 1px; color: var(--ink); }
+  .wf-comp .i { width: 12px; height: 12px; }
+  .wf-comp b { font-size: 12px; line-height: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .wf-comp span { font-size: 8px; line-height: 8px; color: var(--muted); }
+  .wf-comp:nth-child(1) .i { color: var(--lime); }
+  .wf-comp:nth-child(2) .i { color: var(--coral); }
+  .wf-comp:nth-child(3) .i { color: var(--cyan); }
+  .wf-unread {
+    position: absolute; top: 242px; left: 50%; transform: translateX(-50%);
+    height: 20px; padding: 0 8px; display: inline-flex; align-items: center; gap: 4px;
+    border: 1px solid rgba(106, 168, 255, .45); border-radius: 999px;
+    font-size: 9px; color: var(--blue); background: rgba(106, 168, 255, .08);
+  }
+  .wf-unread i { width: 5px; height: 5px; border-radius: 50%; background: var(--blue); }
+  .wf-next {
+    position: absolute; top: 272px; left: 40px; right: 40px; height: 14px;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    font-size: 9px; color: var(--muted);
+  }
+  .wf-next .i { width: 11px; height: 11px; color: var(--faint); }
+
+  /* ---------- 02 通知 ---------- */
+  .notif-list { position: absolute; top: 72px; left: 50px; right: 50px; display: flex; flex-direction: column; gap: 8px; }
+  .notif-card {
+    width: 100%; height: 64px; padding: 7px 9px; display: grid;
+    grid-template-columns: 22px 1fr 8px; gap: 8px; align-items: start;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--panel); text-align: left;
+  }
+  .notif-card.is-read { opacity: .55; }
+  .notif-icon {
+    width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center;
+    color: #0a0d10; font-size: 9px; font-weight: 700;
+  }
+  .notif-icon .i { width: 13px; height: 13px; }
+  .notif-main { min-width: 0; }
+  .notif-meta { height: 10px; display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 8px; color: var(--muted); }
+  .notif-title { display: block; margin-top: 1px; font-size: 10px; line-height: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .notif-body { display: block; margin-top: 1px; font-size: 9px; line-height: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .notif-dot { width: 6px; height: 6px; margin-top: 3px; border-radius: 50%; background: var(--blue); }
+  .notif-card.is-read .notif-dot { display: none; }
+  .msg-panel { height: 220px; }
+  .msg-app { height: 12px; font-size: 8px; color: var(--muted); display: flex; justify-content: space-between; }
+  .msg-title { margin-top: 5px; font-size: 12px; font-weight: 600; }
+  .msg-body { margin-top: 5px; flex: 1; font-size: 9px; line-height: 1.55; color: var(--muted); overflow: hidden; }
+  .msg-actions { display: flex; justify-content: flex-end; gap: 7px; }
+  .msg-actions button { height: 26px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 9px; color: var(--muted); }
+  .msg-actions .primary { color: #111507; background: var(--lime); border-color: var(--lime); font-weight: 600; }
+
+  /* ---------- 03 健康 ---------- */
+  .health-rings { position: absolute; top: 72px; left: 50%; transform: translateX(-50%); width: 96px; height: 96px; }
+  .health-rings svg { width: 96px; height: 96px; display: block; }
+  .rings-center {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 1px;
+  }
+  .rings-center b { font-size: 12px; line-height: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .rings-center span { font-size: 8px; line-height: 8px; color: var(--muted); }
+  .health-grid { position: absolute; top: 172px; left: 40px; right: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .metric-tile {
+    height: 44px; padding: 5px 7px; display: grid; grid-template-columns: 18px 1fr;
+    grid-template-rows: 13px 20px; column-gap: 4px; align-items: center;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--panel); text-align: left;
+  }
+  .metric-tile .i { grid-row: 1 / span 2; width: 14px; height: 14px; }
+  .metric-tile .m-label { font-size: 8px; line-height: 9px; color: var(--muted); }
+  .metric-tile .m-value { font-size: 12px; line-height: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .metric-tile .m-value small { margin-left: 1px; font-size: 8px; font-weight: 400; color: var(--muted); }
+  .metric-tile.is-active { border-color: rgba(201, 245, 106, .55); background: #171c14; }
+  .health-chart { position: absolute; top: 268px; left: 60px; right: 60px; height: 36px; }
+  .chart-head { height: 9px; display: flex; align-items: baseline; justify-content: space-between; font-size: 8px; color: var(--muted); }
+  .chart-head b { font-size: 8px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .chart-bars { height: 24px; display: flex; align-items: flex-end; gap: 4px; }
+  .chart-bar { flex: 1; max-width: 20px; min-height: 2px; border-radius: 2px 2px 1px 1px; background: var(--lime); opacity: .85; }
+
+  /* ---------- 04 运动 ---------- */
+  .wo-picker { position: absolute; top: 72px; left: 50px; right: 50px; display: flex; flex-direction: column; gap: 8px; }
+  .wo-row {
+    width: 100%; height: 50px; padding: 8px; display: grid; grid-template-columns: 28px 1fr 10px;
+    gap: 8px; align-items: center; text-align: left;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+  }
+  .wo-row .i { width: 24px; height: 24px; color: var(--lime); }
+  .wo-row .wo-name { display: block; font-size: 11px; font-weight: 600; }
+  .wo-row .wo-last { display: block; margin-top: 1px; font-size: 8px; color: var(--muted); }
+  .wo-row .chev { width: 10px; height: 10px; color: var(--faint); }
+  .wo-active, .wo-summary { position: absolute; inset: 0; }
+  .wo-active-head { position: absolute; top: 44px; left: 50px; right: 50px; height: 18px; display: flex; align-items: center; justify-content: space-between; font-size: 10px; }
+  .wo-active-head .status { font-size: 8px; color: var(--lime); }
+  .wo-active-head .status.is-paused { color: var(--amber); }
+  .wo-time {
+    position: absolute; top: 72px; left: 0; right: 0; height: 40px;
+    text-align: center; font-size: 34px; line-height: 40px; font-weight: 400;
+    letter-spacing: -.03em; font-variant-numeric: tabular-nums;
+  }
+  .wo-time.is-paused { opacity: .45; }
+  .wo-time-label { position: absolute; top: 112px; left: 0; right: 0; height: 10px; text-align: center; font-size: 8px; color: var(--muted); }
+  .wo-ring { position: absolute; inset: 0; width: 360px; height: 360px; pointer-events: none; }
+  .wo-stats { position: absolute; top: 128px; left: 40px; right: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .wo-stat { height: 40px; padding: 4px 7px; border: 1px solid var(--line); border-radius: 10px; background: rgba(17, 20, 23, .82); }
+  .wo-stat span { display: block; font-size: 8px; line-height: 10px; color: var(--muted); }
+  .wo-stat b { display: block; margin-top: 1px; font-size: 12px; line-height: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .wo-buttons { position: absolute; top: 236px; left: 50px; right: 50px; display: flex; justify-content: space-between; }
+  .wo-btn {
+    width: 72px; height: 72px; border-radius: 50%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 3px;
+    border: 1px solid var(--line); background: var(--panel); font-size: 8px; color: var(--muted);
+  }
+  .wo-btn .i { width: 20px; height: 20px; }
+  .wo-btn.pause { color: #111507; background: var(--lime); border-color: var(--lime); font-weight: 600; }
+  .wo-btn.stop { color: var(--coral); border-color: rgba(255, 107, 94, .45); background: rgba(255, 107, 94, .08); }
+  .wo-btn.stop .i { color: var(--coral); }
+  .wo-summary .check {
+    position: absolute; top: 74px; left: 50%; transform: translateX(-50%);
+    width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+    border: 2px solid var(--lime); color: var(--lime);
+  }
+  .wo-summary .check .i { width: 22px; height: 22px; }
+  .wo-summary .wo-sum-title { position: absolute; top: 126px; left: 0; right: 0; text-align: center; font-size: 12px; font-weight: 600; }
+  .wo-summary .wo-sum-sub { position: absolute; top: 142px; left: 0; right: 0; text-align: center; font-size: 8px; color: var(--muted); }
+  .wo-summary .wo-stats { top: 158px; }
+  .wo-done {
+    position: absolute; top: 264px; left: 50%; transform: translateX(-50%);
+    width: 120px; height: 34px; border-radius: 999px;
+    color: #111507; background: var(--lime); font-size: 10px; font-weight: 600;
+  }
+  .stop-panel { height: 170px; }
+  .stop-panel h3 { margin: 0; font-size: 12px; font-weight: 600; }
+  .stop-panel p { margin: 5px 0 0; font-size: 9px; line-height: 1.5; color: var(--muted); }
+  .stop-panel .stop-stats { margin-top: 8px; display: flex; gap: 14px; font-size: 9px; color: var(--ink); }
+  .stop-panel .stop-actions { margin-top: auto; display: flex; justify-content: flex-end; gap: 7px; }
+  .stop-panel .stop-actions button { height: 28px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 9px; color: var(--muted); }
+  .stop-panel .stop-actions .danger { color: #fff; background: rgba(255, 107, 94, .82); border-color: var(--coral); }
+
+  /* ---------- 05 天气 ---------- */
+  .wx-refresh { width: 18px; height: 18px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--muted); }
+  .wx-refresh .i { width: 11px; height: 11px; }
+  .wx-refresh.is-spinning .i { animation: spin .6s linear; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .wx-current { position: absolute; top: 72px; left: 50px; right: 50px; height: 76px; display: flex; align-items: center; gap: 10px; }
+  .wx-icon { width: 48px; height: 48px; color: var(--amber); }
+  .wx-temp { font-size: 52px; line-height: 52px; font-weight: 400; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+  .wx-meta { display: flex; flex-direction: column; gap: 2px; font-size: 9px; color: var(--muted); }
+  .wx-meta b { font-size: 10px; color: var(--ink); font-weight: 500; }
+  .wx-hourly { position: absolute; top: 156px; left: 42px; right: 42px; height: 56px; display: flex; }
+  .wx-hour { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-left: 1px solid rgba(255, 255, 255, .06); }
+  .wx-hour:first-child { border-left: 0; }
+  .wx-hour .i { width: 14px; height: 14px; color: var(--amber); }
+  .wx-hour b { font-size: 10px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .wx-hour span { font-size: 8px; color: var(--blue); }
+  .wx-hour small { font-size: 8px; color: var(--faint); }
+  .wx-days { position: absolute; top: 218px; left: 50px; right: 50px; height: 78px; }
+  .wx-day { height: 24px; display: grid; grid-template-columns: 30px 18px 1fr 50px; gap: 4px; align-items: center; border-top: 1px solid rgba(255, 255, 255, .06); font-size: 9px; }
+  .wx-day .i { width: 14px; height: 14px; color: var(--amber); }
+  .wx-day .wx-cond { font-size: 8px; color: var(--muted); }
+  .wx-day .wx-hl { text-align: right; font-size: 9px; font-variant-numeric: tabular-nums; }
+  .wx-day .wx-hl span { color: var(--muted); }
+
+  /* ---------- 06 控制 ---------- */
+  .ctrl-battery { display: inline-flex; align-items: center; gap: 3px; font-size: 9px; color: var(--muted); }
+  .ctrl-battery .i { width: 13px; height: 13px; color: var(--lime); }
+  .ctrl-grid { position: absolute; top: 72px; left: 46px; right: 46px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .ctrl-tile {
+    height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+    font-size: 9px; color: var(--muted);
+  }
+  .ctrl-tile .i { width: 20px; height: 20px; }
+  .ctrl-tile.is-on { color: #111507; background: var(--lime); border-color: var(--lime); font-weight: 600; }
+  .ctrl-tile.is-on .i { color: #111507; }
+  .brightness-row { position: absolute; top: 216px; left: 50px; right: 50px; height: 28px; display: grid; grid-template-columns: 14px 1fr 34px; gap: 8px; align-items: center; font-size: 9px; color: var(--muted); }
+  .brightness-row .i { width: 14px; height: 14px; color: var(--amber); }
+  .brightness-row b { text-align: right; font-size: 9px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .ctrl-status {
+    position: absolute; top: 252px; left: 50px; right: 50px; height: 30px; padding: 0 9px;
+    display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--panel); font-size: 9px; color: var(--muted);
+  }
+  .ctrl-status .i { width: 13px; height: 13px; color: var(--blue); }
+  .ctrl-status b { margin-left: auto; font-size: 9px; font-weight: 500; color: var(--ink); }
+  .w-slider { position: relative; height: 28px; display: flex; align-items: center; touch-action: none; cursor: ew-resize; }
+  .w-slider-track { position: absolute; left: 0; right: 0; top: 10px; height: 8px; border-radius: 999px; background: #1a2026; overflow: hidden; }
+  .w-slider-fill { height: 100%; width: var(--pct, 70%); border-radius: 999px; background: var(--lime); }
+  .w-slider-thumb { position: absolute; top: 50%; left: var(--pct, 70%); width: 14px; height: 14px; transform: translate(-50%, -50%); border-radius: 50%; background: #f2f5f7; box-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+
+  /* ---------- 07 设置 ---------- */
+  .set-list { position: absolute; top: 72px; left: 50px; right: 50px; display: flex; flex-direction: column; gap: 4px; }
+  .set-row {
+    width: 100%; height: 40px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--panel);
+    font-size: 10px; text-align: left;
+  }
+  .set-row .set-val { font-size: 9px; color: var(--muted); }
+  .set-row .i { width: 10px; height: 10px; color: var(--faint); }
+  .set-row .switch-lg {
+    width: 30px; height: 18px; border-radius: 999px; background: #2a313a; position: relative; flex: none;
+  }
+  .set-row .switch-lg::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
+    background: #87919a; transition: transform .15s, background .15s;
+  }
+  .set-row .switch-lg.is-on { background: rgba(201, 245, 106, .28); }
+  .set-row .switch-lg.is-on::after { transform: translateX(12px); background: var(--lime); }
+  .about-panel { height: 220px; }
+  .about-panel h3 { margin: 0 0 6px; font-size: 12px; font-weight: 600; }
+  .about-rows { flex: 1; display: flex; flex-direction: column; }
+  .about-row { height: 30px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255, 255, 255, .06); font-size: 9px; }
+  .about-row span:first-child { color: var(--muted); }
+  .about-actions { display: flex; justify-content: flex-end; }
+  .about-actions button { height: 26px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 9px; color: var(--muted); }
+
+  /* 像素网格 / toast */
+  .pixel-grid {
+    position: absolute; inset: 0; z-index: 90; pointer-events: none; opacity: 0;
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 10px 10px; transition: opacity .15s;
+  }
+  body.show-grid .pixel-grid { opacity: 1; }
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; z-index: 100;
+    transform: translate(-50%, 10px); opacity: 0; pointer-events: none;
+    max-width: min(460px, calc(100vw - 32px)); padding: 8px 13px;
+    border: 1px solid rgba(255, 255, 255, .14); border-radius: 999px;
+    background: rgba(23, 28, 34, .96); color: #f2f4f8; font-size: 11px;
+    box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .8);
+    transition: opacity .18s, transform .18s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 760px) {
+    .topbar { padding: 16px; }
+    .board { padding: 20px 16px 60px; gap: 20px; }
+    .brand h1 { font-size: 18px; }
+    .card { width: 100%; }
+  }
+
+  body.shot { width: 360px; height: 360px; overflow: hidden; background: #000; }
+  body.shot .topbar, body.shot .card-head, body.shot .card-note, body.shot .toast { display: none; }
+  body.shot .board { display: block; margin: 0; padding: 0; max-width: none; }
+  body.shot .card { display: none; width: auto; max-width: none; }
+  body.shot .card.is-shot { display: block; }
+  body.shot .card-frame { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  body.shot .card-frame::after { display: none; }
+  body.shot .screen { border-radius: 50%; }
+  body.shot .pixel-grid { display: none; }
+</style>
+</head>
+<body data-page="03">
+
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-stress" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l2-5 3 10 2-7 2 4h6"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15.5A8.5 8.5 0 1 1 8.5 4a7 7 0 0 0 11.5 11.5Z"/></symbol>
+  <symbol id="i-sun-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="3.5"/><path d="M9 2v2M2 9h2M3.6 3.6l1.4 1.4M14.4 3.6 13 5M4.5 15.5A4.5 4.5 0 0 1 9 11a4.5 4.5 0 0 1 4.4 3.4"/><path d="M8 20h9a3 3 0 0 0 0-6 4 4 0 0 0-7.7-1.2A3.6 3.6 0 0 0 8 20Z"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.3 4.6 4.6 0 0 0 7 19Z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.8a5.2 5.2 0 0 0-7.4 0L12 7.2l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 22l8.8-8.8a5.2 5.2 0 0 0 0-7.4Z"/></symbol>
+  <symbol id="i-foot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 13c-1.5 2.5-1 5 1 6.5s4-.2 4-2.5c0-1.5-1-2-2-3.5S8 10 7 13Z"/><path d="M5 9c0-2 1-4 2.5-4S10 6 10 8"/><path d="M13 13c1.5 2.5 1 5-1 6.5s-4-.2-4-2.5"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10v4"/><path d="M6 10h7v4H6z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H6l-3 2 1-5a8 8 0 1 1 17-5Z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8 5v14l11-7Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-run" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="4.5" r="1.5"/><path d="m9 21 2.5-6L9 12l2-4 3 3 3 1"/><path d="M5 18l3-4M13 21l1-4 3 2"/></symbol>
+  <symbol id="i-walk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4.5" r="1.5"/><path d="m10 21 1.5-6L9 12l2-4 2 4 3 1"/><path d="M6 18l3-3M15 21l1-5"/></symbol>
+  <symbol id="i-bike" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M8 17h5l3-6h-5M13 17l-2-6-3 6"/></symbol>
+  <symbol id="i-strength" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.7"/><path d="M20 4v7h-7"/></symbol>
+  <symbol id="i-airplane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16 13 12V5.5a2 2 0 0 0-4 0V12l-9 4v2l9-2v3l-3 2v1l5-1 5 1v-1l-3-2v-3l9 2v-2Z"/></symbol>
+  <symbol id="i-saver" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
+  <symbol id="i-flash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l-1 8h4L9 22l1-8H4L6 2Z"/></symbol>
+  <symbol id="i-bluetooth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 4V3l5 4L7 17"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1L14.5 3h-5L9 6.1a7 7 0 0 0-1.7 1l-2.3-1-2 3.4L5 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.5 3.1h5l.5-3.1a7 7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5a7 7 0 0 0 .1-1Z"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="kicker">03 / Complex + interactive · Wearable</div>
+    <h1>PULSE W1 智能手表</h1>
+    <p class="meta">360 × 360 · 7 屏 · 1.3″ AMOLED · 时间 / 天气 / 通知 / 健康 / 运动 · 1 CSS px = 1 设备 px</p>
+  </div>
+  <div class="toolbar">
+    <nav class="pager" aria-label="原型切换">
+      <a href="01-thermostat-320x240.html">01 温控</a>
+      <a href="02-mixer-480x272.html">02 音频</a>
+      <a href="03-watch-360x360.html" class="is-active" aria-current="page">03 手表</a>
+    </nav>
+    <span class="badge" title="屏幕按原生分辨率 1:1 显示">1:1</span>
+    <button type="button" class="tool-btn" id="gridToggle" aria-pressed="false">像素网格</button>
+  </div>
+  <div class="statebar" id="statebar">未读 3 · 心率 72 bpm · 运动 待机 · 勿扰 关</div>
+</header>
+
+<main class="board" id="board">
+
+  <!-- 01 表盘 -->
+  <article class="card" id="card-watchface" data-screen-card="watchface">
+    <div class="card-head"><span class="card-no">01</span><h2>表盘 <em>WATCHFACE</em></h2><span class="card-size">360×360</span></div>
+    <div class="card-frame">
+      <div class="screen" id="screen-watchface" data-screen="watchface">
+        <svg class="wf-rings" viewBox="0 0 360 360" aria-hidden="true">
+          <circle class="ring-bg" cx="180" cy="180" r="166" stroke-width="4"/>
+          <circle class="ring-bg" cx="180" cy="180" r="156" stroke-width="4"/>
+          <circle class="ring-bg" cx="180" cy="180" r="146" stroke-width="3"/>
+          <circle class="ring-progress" id="ringMove" cx="180" cy="180" r="166" stroke="#c9f56a"/>
+          <circle class="ring-progress" id="ringExercise" cx="180" cy="180" r="156" stroke="#ff6b5e" opacity=".8"/>
+          <circle class="ring-progress" id="ringStand" cx="180" cy="180" r="146" stroke="#5be0d0" opacity=".65"/>
+        </svg>
+        <div class="wf-body">
+          <div class="wf-date">
+            <span class="wf-dnd" id="wfDnd" hidden><svg class="i"><use href="#i-moon"/></svg></span>
+            <span>12月13日 周六</span>
+          </div>
+          <button type="button" class="wf-weather" data-goto="weather">
+            <svg class="i"><use href="#i-sun-cloud"/></svg><span>18° 多云</span>
+          </button>
+          <div class="wf-time"><span id="wfTime">10:09</span><span class="sec" id="wfSec">42</span></div>
+          <div class="wf-comps">
+            <button type="button" class="wf-comp" data-goto="health">
+              <svg class="i"><use href="#i-foot"/></svg><b id="wfSteps">6,842</b><span>步数</span>
+            </button>
+            <button type="button" class="wf-comp" data-goto="health">
+              <svg class="i"><use href="#i-heart"/></svg><b id="wfHr">72</b><span>bpm</span>
+            </button>
+            <button type="button" class="wf-comp" data-goto="control">
+              <svg class="i"><use href="#i-battery"/></svg><b id="wfBattery">86</b><span>%</span>
+            </button>
+          </div>
+          <button type="button" class="wf-unread" id="wfUnread" data-goto="notifications"><i></i><span>3 条未读</span></button>
+          <div class="wf-next"><svg class="i"><use href="#i-calendar"/></svg><span>10:30 站会 · 会议室 A</span></div>
+        </div>
+        <div class="pixel-grid" aria-hidden="true"></div>
+      </div>
+    </div>
+    <p class="card-note">秒数走动 · 点天气/心率/步数/未读跳转 · 勿扰图标联动</p>
+  </article>
+
+  <!-- 02 通知 -->
+  <article class="card" id="card-notifications" data-screen-card="notifications">
+    <div class="card-head"><span class="card-no">02</span><h2>通知 <em>NOTIFICATIONS</em></h2><span class="card-size">360×360</span></div>
+    <div class="card-frame">
+      <div class="screen" id="screen-notifications" data-screen="notifications">
+        <div class="w-head"><span>通知</span><button type="button" id="allRead" data-act="all-read">全部已读</button></div>
+        <div class="notif-list" id="notifList"></div>
+        <div class="w-overlay" id="msgOverlay" hidden>
+          <div class="w-panel msg-panel" role="dialog" aria-modal="true" aria-label="消息详情">
+            <div class="msg-app"><span id="msgApp">微信</span><span id="msgTime">10:04</span></div>
+            <div class="msg-title" id="msgTitle">妈妈</div>
+            <div class="msg-body" id="msgBody">晚上回家吃饭吗？</div>
+            <div class="msg-actions"><button type="button" data-act="message-close">关闭</button><button type="button" class="primary" data-act="message-reply">回复</button></div>
+          </div>
+        </div>
+        <div class="pixel-grid" aria-hidden="true"></div>
+      </div>
+    </div>
+    <p class="card-note">点卡片标为已读并看全文 · 全部已读 · 表盘未读数同步</p>
+  </article>
+
+  <!-- 03 健康 -->
+  <article class="card" id="card-health" data-screen-card="health">
+    <div class="card-head"><span class="card-no">03</span><h2>健康 <em>HEALTH</em></h2><span class="card-size">360×360</span></div>
+    <div class="card-frame">
+      <div class="screen" id="screen-health" data-screen="health">
+        <div class="w-head"><span>健康</span><span class="sub">今日</span></div>
+        <div class="health-rings">
+          <svg viewBox="0 0 96 96" aria-hidden="true">
+            <circle cx="48" cy="48" r="44" fill="none" stroke="#171c21" stroke-width="5"/>
+            <circle cx="48" cy="48" r="36" fill="none" stroke="#171c21" stroke-width="4"/>
+            <circle cx="48" cy="48" r="28" fill="none" stroke="#171c21" stroke-width="3"/>
+            <circle id="hRingMove" cx="48" cy="48" r="44" fill="none" stroke="#c9f56a" stroke-width="5" stroke-linecap="round" transform="rotate(-90 48 48)"/>
+            <circle id="hRingExercise" cx="48" cy="48" r="36" fill="none" stroke="#ff6b5e" stroke-width="4" stroke-linecap="round" transform="rotate(-90 48 48)" opacity=".8"/>
+            <circle id="hRingStand" cx="48" cy="48" r="28" fill="none" stroke="#5be0d0" stroke-width="3" stroke-linecap="round" transform="rotate(-90 48 48)" opacity=".65"/>
+          </svg>
+          <div class="rings-center"><b id="hRingPct">68%</b><span>活动</span></div>
+        </div>
+        <div class="health-grid">
+          <button type="button" class="metric-tile is-active" data-metric="steps">
+            <svg class="i"><use href="#i-foot"/></svg><span class="m-label">步数</span><b class="m-value" id="hSteps">6,842</b>
+          </button>
+          <button type="button" class="metric-tile" data-metric="hr">
+            <svg class="i"><use href="#i-heart"/></svg><span class="m-label">心率</span><b class="m-value" id="hHr">72<small>bpm</small></b>
+          </button>
+          <button type="button" class="metric-tile" data-metric="spo2">
+            <svg class="i"><use href="#i-heart"/></svg><span class="m-label">血氧</span><b class="m-value" id="hSpo2">98<small>%</small></b>
+          </button>
+          <button type="button" class="metric-tile" data-metric="stress">
+            <svg class="i"><use href="#i-stress"/></svg><span class="m-label">压力</span><b class="m-value" id="hStress">32<small>低</small></b>
+          </button>
+        </div>
+        <div class="health-chart">
+          <div class="chart-head"><span id="chartTitle">步数 · 近 7 天</span><b id="chartMax">10,000</b></div>
+          <div class="chart-bars" id="chartBars"></div>
+        </div>
+        <div class="pixel-grid" aria-hidden="true"></div>
+      </div>
+    </div>
+    <p class="card-note">点指标切换 7 日柱状图 · 三色活动环 · 运动完成后同步</p>
+  </article>
+
+  <!-- 04 运动 -->
+  <article class="card" id="card-workout" data-screen-card="workout">
+    <div class="card-head"><span class="card-no">04</span><h2>运动 <em>WORKOUT</em></h2><span class="card-size">360×360</span></div>
+    <div class="card-frame">
+      <div class="screen" id="screen-workout" data-screen="workout">
+        <div class="w-head" id="woHead"><span>运动</span><span class="sub">户外</span></div>
+        <div class="wo-picker" id="woPicker"></div>
+        <div class="wo-active" id="woActive" hidden>
+          <svg class="wo-ring" viewBox="0 0 360 360" aria-hidden="true">
+            <circle cx="180" cy="180" r="148" fill="none" stroke="#171c21" stroke-width="4"/>
+            <circle id="woRing" cx="180" cy="180" r="148" fill="none" stroke="#c9f56a" stroke-width="4" stroke-linecap="round" transform="rotate(-90 180 180)"/>
+          </svg>
+          <div class="wo-active-head"><span id="woType">户外跑步</span><span class="status" id="woStatus">进行中</span></div>
+          <div class="wo-time" id="woTime">00:00:00</div>
+          <div class="wo-time-label">时长</div>
+          <div class="wo-stats">
+            <div class="wo-stat"><span>距离</span><b id="woDistance">0.00 km</b></div>
+            <div class="wo-stat"><span>配速</span><b id="woPace">—</b></div>
+            <div class="wo-stat"><span>心率</span><b id="woHr">118 bpm</b></div>
+            <div class="wo-stat"><span>消耗</span><b id="woCal">0 kcal</b></div>
+          </div>
+          <div class="wo-buttons">
+            <button type="button" class="wo-btn pause" id="woPause" data-act="workout-pause"><svg class="i"><use href="#i-pause"/></svg><span>暂停</span></button>
+            <button type="button" class="wo-btn stop" data-act="workout-stop"><svg class="i"><use href="#i-stop"/></svg><span>结束</span></button>
+          </div>
+        </div>
+        <div class="wo-summary" id="woSummary" hidden>
+          <div class="check"><svg class="i"><use href="#i-check"/></svg></div>
+          <div class="wo-sum-title">运动完成</div>
+          <div class="wo-sum-sub">已保存到健康数据</div>
+          <div class="wo-stats">
+            <div class="wo-stat"><span>距离</span><b id="sumDistance">0.00 km</b></div>
+            <div class="wo-stat"><span>时长</span><b id="sumTime">00:00:00</b></div>
+            <div class="wo-stat"><span>平均心率</span><b id="sumHr">118 bpm</b></div>
+            <div class="wo-stat"><span>消耗</span><b id="sumCal">0 kcal</b></div>
+          </div>
+          <button type="button" class="wo-done" data-act="workout-done">完成</button>
+        </div>
+        <div class="w-overlay" id="stopOverlay" hidden>
+          <div class="w-panel stop-panel" role="dialog" aria-modal="true" aria-label="结束运动确认">
+            <div><h3>结束本次运动？</h3><p>数据会保存到健康记录，并同步到表盘活动环。</p><div class="stop-stats"><span id="stopDistance">0.00 km</span><span id="stopTime">00:00:00</span></div></div>
+            <div class="stop-actions"><button type="button" data-act="workout-stop-cancel">取消</button><button type="button" class="danger" data-act="workout-stop-confirm">结束</button></div>
+          </div>
+        </div>
+        <div class="pixel-grid" aria-hidden="true"></div>
+      </div>
+    </div>
+    <p class="card-note">开始→计时/距离/心率推进 · 暂停/继续 · 结束确认→汇总 · 表盘环更新</p>
+  </article>
+
+  <!-- 05 天气 -->
+  <article class="card" id="card-weather" data-screen-card="weather">
+    <div class="card-head"><span class="card-no">05</span><h2>天气 <em>WEATHER</em></h2><span class="card-size">360×360</span></div>
+    <div class="card-frame">
+      <div class="screen" id="screen-weather" data-screen="weather">
+        <div class="w-head">
+          <span>上海</span>
+          <span style="display:flex;align-items:center;gap:6px"><span class="sub">周六 12/13</span><button type="button" class="wx-refresh" id="wxRefresh" data-act="weather-refresh" aria-label="刷新天气"><svg class="i"><use href="#i-refresh"/></svg></button></span>
+        </div>
+        <div class="wx-current">
+          <svg class="wx-icon"><use href="#i-sun-cloud"/></svg>
+          <div class="wx-temp">18°</div>
+          <div class="wx-meta"><b>多云</b><span>最高 21° / 最低 13°</span><span>降水 10%</span></div>
+        </div>
+        <div class="wx-hourly">
+          <div class="wx-hour"><small>现在</small><svg class="i"><use href="#i-sun-cloud"/></svg><b>18°</b><span>10%</span></div>
+          <div class="wx-hour"><small>14时</small><svg class="i"><use href="#i-sun-cloud"/></svg><b>19°</b><span>10%</span></div>
+          <div class="wx-hour"><small>15时</small><svg class="i"><use href="#i-cloud"/></svg><b>18°</b><span>20%</span></div>
+          <div class="wx-hour"><small>16时</small><svg class="i"><use href="#i-cloud"/></svg><b>17°</b><span>30%</span></div>
+          <div class="wx-hour"><small>17时</small><svg class="i"><use href="#i-cloud"/></svg><b>16°</b><span>40%</span></div>
+        </div>
+        <div class="wx-days">
+          <div class="wx-day"><span>周日</span><svg class="i"><use href="#i-sun-cloud"/></svg><span class="wx-cond">多云</span><span class="wx-hl">20° <span>/ 12°</span></span></div>
+          <div class="wx-day"><span>周一</span><svg class="i"><use href="#i-cloud"/></svg><span class="wx-cond">阴</span><span class="wx-hl">17° <span>/ 11°</span></span></div>
+          <div class="wx-day"><span>周二</span><svg class="i"><use href="#i-sun-cloud"/></svg><span class="wx-cond">晴间多云</span><span class="wx-hl">19° <span>/ 13°</span></span></div>
+        </div>
+        <div class="pixel-grid" aria-hidden="true"></div>
+      </div>
+    </div>
+    <p class="card-note">当前/小时/3 天预报 · 右上刷新旋转 · 不改变布局</p>
+  </article>
+
+  <!-- 06 控制 -->
+  <article class="card" id="card-control" data-screen-card="control">
+    <div class="card-head"><span class="card-no">06</span><h2>控制 <em>CONTROL</em></h2><span class="card-size">360×360</span></div>
+    <div class="card-frame">
+      <div class="screen" id="screen-control" data-screen="control">
+        <div class="w-head"><span>控制中心</span><span class="ctrl-battery"><svg class="i"><use href="#i-battery"/></svg>86%</span></div>
+        <div class="ctrl-grid">
+          <button type="button" class="ctrl-tile" data-control="airplane"><svg class="i"><use href="#i-airplane"/></svg><span>飞行模式</span></button>
+          <button type="button" class="ctrl-tile" data-control="dnd"><svg class="i"><use href="#i-moon"/></svg><span>勿扰</span></button>
+          <button type="button" class="ctrl-tile" data-control="saver"><svg class="i"><use href="#i-saver"/></svg><span>省电</span></button>
+          <button type="button" class="ctrl-tile" data-control="flashlight"><svg class="i"><use href="#i-flash"/></svg><span>手电筒</span></button>
+          <button type="button" class="ctrl-tile" data-act="find-phone"><svg class="i"><use href="#i-phone"/></svg><span>找手机</span></button>
+          <button type="button" class="ctrl-tile" data-goto="settings"><svg class="i"><use href="#i-settings"/></svg><span>设置</span></button>
+        </div>
+        <div class="brightness-row">
+          <svg class="i"><use href="#i-sun"/></svg>
+          <div class="w-slider" id="brightnessSlider" role="slider" tabindex="0" aria-label="亮度" aria-valuemin="10" aria-valuemax="100" aria-valuenow="70">
+            <div class="w-slider-track"><div class="w-slider-fill"></div></div><div class="w-slider-thumb"></div>
+          </div>
+          <b id="brightnessValue">70%</b>
+        </div>
+        <div class="ctrl-status"><svg class="i"><use href="#i-bluetooth"/></svg><span>iPhone 15 · 已连接</span><b>86%</b></div>
+        <div class="pixel-grid" aria-hidden="true"></div>
+      </div>
+    </div>
+    <p class="card-note">飞行/勿扰/省电/手电开关 · 找手机 · 亮度拖动 · 勿扰跨屏同步</p>
+  </article>
+
+  <!-- 07 设置 -->
+  <article class="card" id="card-settings" data-screen-card="settings">
+    <div class="card-head"><span class="card-no">07</span><h2>设置 <em>SETTINGS</em></h2><span class="card-size">360×360</span></div>
+    <div class="card-frame">
+      <div class="screen" id="screen-settings" data-screen="settings">
+        <div class="w-head"><span>设置</span><span class="sub">W1</span></div>
+        <div class="set-list">
+          <button type="button" class="set-row" data-setting="display"><span>显示与亮度</span><span class="set-val">自动</span><svg class="i"><use href="#i-chevron"/></svg></button>
+          <button type="button" class="set-row" data-setting="sound"><span>声音与触感</span><span class="set-val">中</span><svg class="i"><use href="#i-chevron"/></svg></button>
+          <div class="set-row"><span>勿扰模式</span><button type="button" class="switch-lg" data-control="dnd" aria-pressed="false" aria-label="勿扰模式"></button></div>
+          <button type="button" class="set-row" data-setting="battery"><span>电池</span><span class="set-val">86%</span><svg class="i"><use href="#i-chevron"/></svg></button>
+          <button type="button" class="set-row" data-about><span>关于</span><span class="set-val">PULSE W1</span><svg class="i"><use href="#i-chevron"/></svg></button>
+        </div>
+        <div class="w-overlay" id="aboutOverlay" hidden>
+          <div class="w-panel about-panel" role="dialog" aria-modal="true" aria-label="关于手表">
+            <h3>PULSE W1</h3>
+            <div class="about-rows">
+              <div class="about-row"><span>型号</span><span>PULSE W1</span></div>
+              <div class="about-row"><span>固件</span><span>1.2.0</span></div>
+              <div class="about-row"><span>序列号</span><span>W1-2412-0086</span></div>
+              <div class="about-row"><span>存储</span><span>3.8 GB 可用</span></div>
+              <div class="about-row"><span>电池</span><span>86%</span></div>
+            </div>
+            <div class="about-actions"><button type="button" data-act="about-close">关闭</button></div>
+          </div>
+        </div>
+        <div class="pixel-grid" aria-hidden="true"></div>
+      </div>
+    </div>
+    <p class="card-note">勿扰开关双向同步 · 关于弹层 · 显示/声音/电池项演示</p>
+  </article>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const pad2 = (v) => String(v).padStart(2, "0");
+  const SHOT = new URLSearchParams(window.location.search).has("shot");
+  const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const state = {
+    time: { h: 10, m: 9, s: 42 },
+    notifications: [
+      { app: "微信", icon: "chat", color: "#63d08e", time: "10:04", title: "妈妈", body: "晚上回家吃饭吗？", full: "晚上回家吃饭吗？我做了你爱吃的菜，回来前跟我说一声。", unread: true },
+      { app: "日历", icon: "calendar", color: "#6aa8ff", time: "09:30", title: "产品评审", body: "10:30 · 会议室 A · 45 分钟", full: "产品评审：10:30—11:15，会议室 A。需要带上手表交互稿和状态清单。", unread: true },
+      { app: "健康", icon: "heart", color: "#ff6b5e", time: "08:50", title: "久坐提醒", body: "该起身活动一下了，已连续坐 2 小时", full: "该起身活动一下了。建议站起来走动 2 分钟，或做一组肩颈拉伸。", unread: true },
+    ],
+    health: {
+      hr: 72, spo2: 98, stress: 32, sleep: "7h12m", steps: 6842, goal: 8000,
+      rings: { move: 68, exercise: 45, stand: 83 },
+      metric: "steps",
+      charts: {
+        steps: { title: "步数 · 近 7 天", max: "10,000", color: "#c9f56a", values: [6200, 7800, 5400, 9100, 6800, 7200, 6842] },
+        hr: { title: "心率 · 近 7 天", max: "100 bpm", color: "#ff6b5e", values: [68, 72, 70, 75, 71, 69, 72] },
+        spo2: { title: "血氧 · 近 7 天", max: "100%", color: "#5be0d0", values: [98, 97, 98, 99, 98, 98, 98] },
+        stress: { title: "压力 · 近 7 天", max: "100", color: "#ffc65c", values: [36, 32, 28, 41, 30, 35, 32] },
+      },
+    },
+    workout: {
+      mode: "picker", type: "run", elapsed: 0, distance: 0, calories: 0, hr: 118, paused: false,
+      last: { run: 5.2, walk: 3.1, cycle: 12.4, strength: 0 },
+    },
+    control: { airplane: false, dnd: false, saver: false, flashlight: false, brightness: 70 },
+    modal: null,
+    toastTimer: 0,
+  };
+
+  const WORKOUT_TYPES = [
+    { id: "run", name: "户外跑步", icon: "run", rate: 0.0032, kcal: 0.28 },
+    { id: "walk", name: "健走", icon: "walk", rate: 0.0014, kcal: 0.12 },
+    { id: "cycle", name: "骑行", icon: "bike", rate: 0.0061, kcal: 0.22 },
+    { id: "strength", name: "力量训练", icon: "strength", rate: 0.0008, kcal: 0.18 },
+  ];
+
+  const screens = $$(".screen");
+  let clockTimer = 0;
+  let workoutTimer = 0;
+
+  const unreadCount = () => state.notifications.filter((item) => item.unread).length;
+  const activeWorkout = () => WORKOUT_TYPES.find((item) => item.id === state.workout.type) || WORKOUT_TYPES[0];
+
+  function formatTime(total) {
+    return pad2(Math.floor(total / 3600)) + ":" + pad2(Math.floor((total % 3600) / 60)) + ":" + pad2(total % 60);
+  }
+
+  function formatSteps(value) {
+    return Number(value).toLocaleString("en-US");
+  }
+
+  function formatPace(seconds, distance) {
+    if (!distance || distance <= 0.01) return "—";
+    const perKm = Math.round(seconds / distance);
+    return Math.floor(perKm / 60) + "'" + pad2(perKm % 60) + "\"/km";
+  }
+
+  function fmtPercent(value) { return Math.round(value) + "%"; }
+
+  /* ---------- 表盘 ---------- */
+  function renderWatchface() {
+    const time = state.time;
+    const timeEl = $("#wfTime");
+    const secEl = $("#wfSec");
+    if (timeEl) timeEl.textContent = pad2(time.h) + ":" + pad2(time.m);
+    if (secEl) secEl.textContent = pad2(time.s);
+    const steps = $("#wfSteps");
+    if (steps) steps.textContent = formatSteps(state.health.steps);
+    const hr = $("#wfHr");
+    if (hr) hr.textContent = state.health.hr;
+    const battery = $("#wfBattery");
+    if (battery) battery.textContent = "86";
+    const unread = $("#wfUnread");
+    if (unread) {
+      const count = unreadCount();
+      unread.hidden = count === 0;
+      const label = unread.querySelector("span");
+      if (label) label.textContent = count + " 条未读";
+    }
+    const dnd = $("#wfDnd");
+    if (dnd) dnd.hidden = !state.control.dnd;
+    const rings = state.health.rings;
+    setRing("#ringMove", 166, rings.move);
+    setRing("#ringExercise", 156, rings.exercise);
+    setRing("#ringStand", 146, rings.stand);
+  }
+
+  function setRing(selector, radius, percent) {
+    const ring = $(selector);
+    if (!ring) return;
+    const length = 2 * Math.PI * radius;
+    ring.style.strokeDasharray = clamp(percent / 100, 0, 1) * length + " " + length;
+  }
+
+  /* ---------- 通知 ---------- */
+  function renderNotifications() {
+    const list = $("#notifList");
+    if (list) {
+      list.innerHTML = state.notifications.map((item, index) => (
+        '<button type="button" class="notif-card' + (item.unread ? "" : " is-read") + '" data-notif="' + index + '">' +
+          '<span class="notif-icon" style="background:' + item.color + '"><svg class="i"><use href="#i-' + item.icon + '"/></svg></span>' +
+          '<span class="notif-main"><span class="notif-meta"><span>' + item.app + '</span><span>' + item.time + '</span></span><span class="notif-title">' + item.title + '</span><span class="notif-body">' + item.body + '</span></span>' +
+          '<i class="notif-dot"></i>' +
+        "</button>"
+      )).join("");
+    }
+    const allRead = $("#allRead");
+    if (allRead) allRead.disabled = unreadCount() === 0;
+    const overlay = $("#msgOverlay");
+    if (!overlay) return;
+    if (state.modal && state.modal.type === "message") {
+      const item = state.notifications[state.modal.index];
+      overlay.hidden = false;
+      $("#msgApp").textContent = item.app;
+      $("#msgTime").textContent = item.time;
+      $("#msgTitle").textContent = item.title;
+      $("#msgBody").textContent = item.full || item.body;
+    } else {
+      overlay.hidden = true;
+    }
+  }
+
+  function openMessage(index) {
+    const item = state.notifications[index];
+    if (!item) return;
+    item.unread = false;
+    state.modal = { type: "message", index };
+    renderAll();
+  }
+
+  /* ---------- 健康 ---------- */
+  function renderHealth() {
+    const h = state.health;
+    $$(".metric-tile").forEach((tile) => { tile.classList.toggle("is-active", tile.dataset.metric === h.metric); });
+    const steps = $("#hSteps"); if (steps) steps.textContent = formatSteps(h.steps);
+    const hr = $("#hHr"); if (hr) hr.innerHTML = h.hr + "<small>bpm</small>";
+    const spo2 = $("#hSpo2"); if (spo2) spo2.innerHTML = h.spo2 + "<small>%</small>";
+    const stress = $("#hStress"); if (stress) stress.innerHTML = h.stress + "<small>低</small>";
+    const pct = $("#hRingPct"); if (pct) pct.textContent = h.rings.move + "%";
+    setHealthRing("#hRingMove", 44, h.rings.move);
+    setHealthRing("#hRingExercise", 36, h.rings.exercise);
+    setHealthRing("#hRingStand", 28, h.rings.stand);
+    const chart = h.charts[h.metric];
+    const title = $("#chartTitle"); if (title) title.textContent = chart.title;
+    const max = $("#chartMax"); if (max) max.textContent = chart.max;
+    const bars = $("#chartBars");
+    if (bars) {
+      const peak = Math.max(...chart.values) || 1;
+      bars.innerHTML = chart.values.map((value) => '<i class="chart-bar" style="height:' + Math.max(6, Math.round((value / peak) * 100)) + '%;background:' + chart.color + '"></i>').join("");
+    }
+  }
+
+  function setHealthRing(selector, radius, percent) {
+    const ring = $(selector);
+    if (!ring) return;
+    const length = 2 * Math.PI * radius;
+    ring.style.strokeDasharray = clamp(percent / 100, 0, 1) * length + " " + length;
+  }
+
+  /* ---------- 运动 ---------- */
+  function buildWorkoutPicker() {
+    const list = $("#woPicker");
+    if (!list) return;
+    list.innerHTML = WORKOUT_TYPES.map((type) => (
+      '<button type="button" class="wo-row" data-workout="' + type.id + '">' +
+        '<svg class="i"><use href="#i-' + type.icon + '"/></svg>' +
+        '<span><span class="wo-name">' + type.name + '</span><span class="wo-last" id="last-' + type.id + '">上次 ' + (state.workout.last[type.id] ? (state.workout.last[type.id] >= 1 ? state.workout.last[type.id].toFixed(1) : state.workout.last[type.id].toFixed(2)) + " km" : "—") + "</span></span>" +
+        '<svg class="i chev"><use href="#i-chevron"/></svg>' +
+      "</button>"
+    )).join("");
+  }
+
+  function renderWorkout() {
+    const w = state.workout;
+    const picker = $("#woPicker");
+    const active = $("#woActive");
+    const summary = $("#woSummary");
+    if (picker) picker.hidden = w.mode !== "picker";
+    if (active) active.hidden = w.mode !== "active";
+    if (summary) summary.hidden = w.mode !== "summary";
+    const head = $("#woHead");
+    if (head) head.hidden = w.mode !== "picker";
+    const type = activeWorkout();
+    const name = $("#woType"); if (name) name.textContent = type.name;
+    const status = $("#woStatus");
+    if (status) {
+      status.textContent = w.paused ? "已暂停" : "进行中";
+      status.classList.toggle("is-paused", w.paused);
+    }
+    const time = $("#woTime");
+    if (time) { time.textContent = formatTime(w.elapsed); time.classList.toggle("is-paused", w.paused); }
+    const dist = $("#woDistance"); if (dist) dist.textContent = w.distance.toFixed(2) + " km";
+    const pace = $("#woPace"); if (pace) pace.textContent = formatPace(w.elapsed, w.distance);
+    const hr = $("#woHr"); if (hr) hr.textContent = Math.round(w.hr) + " bpm";
+    const cal = $("#woCal"); if (cal) cal.textContent = Math.round(w.calories) + " kcal";
+    const pause = $("#woPause");
+    if (pause) {
+      pause.innerHTML = '<svg class="i"><use href="#i-' + (w.paused ? "play" : "pause") + '"/></svg><span>' + (w.paused ? "继续" : "暂停") + "</span>";
+      pause.classList.toggle("pause", !w.paused);
+    }
+    const ring = $("#woRing");
+    if (ring) {
+      const radius = 148;
+      const length = 2 * Math.PI * radius;
+      const pct = clamp(w.elapsed / 1800, 0, 1);
+      ring.style.strokeDasharray = pct * length + " " + length;
+    }
+    const sumDist = $("#sumDistance"); if (sumDist) sumDist.textContent = w.distance.toFixed(2) + " km";
+    const sumTime = $("#sumTime"); if (sumTime) sumTime.textContent = formatTime(w.elapsed);
+    const sumHr = $("#sumHr"); if (sumHr) sumHr.textContent = Math.round(w.hr) + " bpm";
+    const sumCal = $("#sumCal"); if (sumCal) sumCal.textContent = Math.round(w.calories) + " kcal";
+    const stopOverlay = $("#stopOverlay");
+    if (stopOverlay) stopOverlay.hidden = !(state.modal && state.modal.type === "workout-stop");
+    const stopDist = $("#stopDistance"); if (stopDist) stopDist.textContent = w.distance.toFixed(2) + " km";
+    const stopTime = $("#stopTime"); if (stopTime) stopTime.textContent = formatTime(w.elapsed);
+  }
+
+  function startWorkout(typeId) {
+    const type = WORKOUT_TYPES.find((item) => item.id === typeId);
+    if (!type) return;
+    state.workout.type = type.id;
+    state.workout.mode = "active";
+    state.workout.elapsed = 0;
+    state.workout.distance = 0;
+    state.workout.calories = 0;
+    state.workout.hr = 118;
+    state.workout.paused = false;
+    renderWorkout();
+    startWorkoutTimer();
+    renderStatebar();
+  }
+
+  function startWorkoutTimer() {
+    if (SHOT || REDUCED) return;
+    window.clearInterval(workoutTimer);
+    workoutTimer = window.setInterval(() => {
+      const w = state.workout;
+      if (w.mode !== "active" || w.paused) return;
+      const type = activeWorkout();
+      w.elapsed += 1;
+      w.distance += type.rate;
+      w.calories += type.kcal;
+      w.hr = 118 + Math.round(8 * Math.sin(w.elapsed / 7));
+      renderWorkout();
+      renderStatebar();
+    }, 1000);
+  }
+
+  function toggleWorkoutPause() {
+    const w = state.workout;
+    if (w.mode !== "active") return;
+    w.paused = !w.paused;
+    if (w.paused) window.clearInterval(workoutTimer);
+    else startWorkoutTimer();
+    renderWorkout();
+    renderStatebar();
+  }
+
+  function requestWorkoutStop() {
+    if (state.workout.mode !== "active") return;
+    state.modal = { type: "workout-stop" };
+    renderWorkout();
+  }
+
+  function confirmWorkoutStop() {
+    const w = state.workout;
+    window.clearInterval(workoutTimer);
+    w.mode = "summary";
+    w.paused = false;
+    state.modal = null;
+    const steps = Math.round(w.distance * 1300);
+    state.health.steps += steps;
+    state.health.rings.move = clamp(state.health.rings.move + Math.round(w.distance * 4), 0, 100);
+    state.health.rings.exercise = clamp(state.health.rings.exercise + 10, 0, 100);
+    state.health.hr = Math.round(w.hr);
+    state.workout.last[w.type] = w.distance;
+    buildWorkoutPicker();
+    renderAll();
+  }
+
+  function finishWorkoutSummary() {
+    state.workout.mode = "picker";
+    renderWorkout();
+    renderWatchface();
+    renderStatebar();
+  }
+
+  /* ---------- 天气 ---------- */
+  function refreshWeather() {
+    const button = $("#wxRefresh");
+    if (!button || button.classList.contains("is-spinning")) return;
+    button.classList.add("is-spinning");
+    window.setTimeout(() => {
+      button.classList.remove("is-spinning");
+      toast("天气已更新 · 刚刚");
+    }, 650);
+  }
+
+  /* ---------- 控制 ---------- */
+  function renderControl() {
+    $$(".ctrl-tile[data-control]").forEach((tile) => {
+      const key = tile.dataset.control;
+      const on = Boolean(state.control[key]);
+      tile.classList.toggle("is-on", on);
+      tile.setAttribute("aria-pressed", String(on));
+    });
+    const brightness = $("#brightnessSlider");
+    if (brightness) {
+      const pct = clamp(state.control.brightness, 10, 100);
+      brightness.style.setProperty("--pct", pct + "%");
+      brightness.setAttribute("aria-valuenow", String(pct));
+    }
+    const value = $("#brightnessValue");
+    if (value) value.textContent = state.control.brightness + "%";
+  }
+
+  function toggleControl(key) {
+    if (!(key in state.control)) return;
+    state.control[key] = !state.control[key];
+    renderControl();
+    renderSettings();
+    renderWatchface();
+    renderStatebar();
+    if (key === "dnd") toast(state.control.dnd ? "勿扰模式已开启" : "勿扰模式已关闭");
+  }
+
+  /* ---------- 设置 ---------- */
+  function renderSettings() {
+    const dnd = $("#screen-settings [data-control=\"dnd\"]");
+    if (dnd) {
+      dnd.classList.toggle("is-on", state.control.dnd);
+      dnd.setAttribute("aria-pressed", String(state.control.dnd));
+    }
+    const about = $("#aboutOverlay");
+    if (about) about.hidden = !(state.modal && state.modal.type === "about");
+  }
+
+  /* ---------- 顶栏 / 状态 ---------- */
+  function renderStatebar() {
+    const w = state.workout;
+    let workoutText = "待机";
+    if (w.mode === "active") workoutText = (w.paused ? "已暂停 " : "进行中 ") + formatTime(w.elapsed);
+    else if (w.mode === "summary") workoutText = "完成 " + w.distance.toFixed(2) + " km";
+    const text = "未读 " + unreadCount() + " · 心率 " + state.health.hr + " bpm · 运动 " + workoutText + " · 勿扰 " + (state.control.dnd ? "开" : "关");
+    const bar = $("#statebar");
+    if (bar) bar.textContent = text;
+  }
+
+  function renderAll() {
+    renderWatchface();
+    renderNotifications();
+    renderHealth();
+    renderWorkout();
+    renderControl();
+    renderSettings();
+    renderStatebar();
+  }
+
+  /* ---------- 时间 ---------- */
+  function tickClock() {
+    const t = state.time;
+    t.s += 1;
+    if (t.s >= 60) { t.s = 0; t.m += 1; }
+    if (t.m >= 60) { t.m = 0; t.h += 1; }
+    if (t.h >= 24) t.h = 0;
+    renderWatchface();
+  }
+
+  function startClock() {
+    if (SHOT || REDUCED) return;
+    clockTimer = window.setInterval(tickClock, 1000);
+  }
+
+  /* ---------- 亮度拖动 ---------- */
+  let brightnessDrag = false;
+
+  function setBrightnessFromEvent(event) {
+    const slider = $("#brightnessSlider");
+    if (!slider) return;
+    const rect = slider.getBoundingClientRect();
+    const ratio = clamp((event.clientX - rect.left) / rect.width, 0, 1);
+    state.control.brightness = Math.round(10 + ratio * 90);
+    renderControl();
+  }
+
+  const brightnessSlider = $("#brightnessSlider");
+  if (brightnessSlider) {
+    brightnessSlider.addEventListener("pointerdown", (event) => {
+      brightnessDrag = true;
+      brightnessSlider.setPointerCapture(event.pointerId);
+      setBrightnessFromEvent(event);
+      event.preventDefault();
+    });
+    brightnessSlider.addEventListener("pointermove", (event) => {
+      if (brightnessDrag) setBrightnessFromEvent(event);
+    });
+    const stopBrightness = (event) => {
+      brightnessDrag = false;
+      try { brightnessSlider.releasePointerCapture(event.pointerId); } catch (error) { /* noop */ }
+    };
+    brightnessSlider.addEventListener("pointerup", stopBrightness);
+    brightnessSlider.addEventListener("pointercancel", stopBrightness);
+    brightnessSlider.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft" || event.key === "ArrowDown") { state.control.brightness = clamp(state.control.brightness - 5, 10, 100); renderControl(); event.preventDefault(); }
+      if (event.key === "ArrowRight" || event.key === "ArrowUp") { state.control.brightness = clamp(state.control.brightness + 5, 10, 100); renderControl(); event.preventDefault(); }
+    });
+  }
+
+  /* ---------- 事件 ---------- */
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+
+    if (button.dataset.goto) { go(button.dataset.goto); return; }
+
+    if (button.dataset.notif != null) { openMessage(Number(button.dataset.notif)); return; }
+    if (button.dataset.metric) {
+      state.health.metric = button.dataset.metric;
+      renderHealth();
+      return;
+    }
+    if (button.dataset.workout) { startWorkout(button.dataset.workout); return; }
+    if (button.dataset.control) { toggleControl(button.dataset.control); return; }
+
+    if (button.dataset.act === "all-read") {
+      state.notifications.forEach((item) => { item.unread = false; });
+      renderAll();
+      toast("全部通知已读");
+      return;
+    }
+    if (button.dataset.act === "message-close") { state.modal = null; renderAll(); return; }
+    if (button.dataset.act === "message-reply") {
+      state.modal = null;
+      renderAll();
+      toast("已发送快捷回复");
+      return;
+    }
+    if (button.dataset.act === "workout-pause") { toggleWorkoutPause(); return; }
+    if (button.dataset.act === "workout-stop") { requestWorkoutStop(); return; }
+    if (button.dataset.act === "workout-stop-cancel") { state.modal = null; renderWorkout(); return; }
+    if (button.dataset.act === "workout-stop-confirm") { confirmWorkoutStop(); return; }
+    if (button.dataset.act === "workout-done") { finishWorkoutSummary(); return; }
+    if (button.dataset.act === "weather-refresh") { refreshWeather(); return; }
+    if (button.dataset.act === "find-phone") { toast("正在响铃，手机就在附近"); return; }
+    if (button.dataset.act === "about-close") { state.modal = null; renderSettings(); return; }
+
+    if (button.dataset.setting) {
+      toast("演示：设置项 · " + button.querySelector("span").textContent);
+      return;
+    }
+    if (button.hasAttribute("data-about")) {
+      state.modal = { type: "about" };
+      renderSettings();
+      return;
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && state.modal) {
+      state.modal = null;
+      renderAll();
+    }
+  });
+
+  function go(id) {
+    const card = document.getElementById("card-" + id);
+    if (!card) return;
+    const reduce = REDUCED;
+    card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    card.classList.add("is-target");
+    window.setTimeout(() => card.classList.remove("is-target"), 1200);
+  }
+
+  function toast(message) {
+    const el = $("#toast");
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add("is-on");
+    window.clearTimeout(state.toastTimer);
+    state.toastTimer = window.setTimeout(() => el.classList.remove("is-on"), 1600);
+  }
+
+  /* ---------- 初始化 ---------- */
+  function init() {
+    buildWorkoutPicker();
+    renderAll();
+    startClock();
+    const gridToggle = $("#gridToggle");
+    if (gridToggle) {
+      gridToggle.addEventListener("click", () => {
+        const on = document.body.classList.toggle("show-grid");
+        gridToggle.classList.toggle("is-on", on);
+        gridToggle.setAttribute("aria-pressed", String(on));
+      });
+    }
+    applyShotMode();
+  }
+
+  function applyShotMode() {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has("shot")) return;
+    const id = params.get("screen") || "watchface";
+    const card = document.getElementById("card-" + id) || $(".card");
+    document.body.classList.add("shot");
+    $$(".card").forEach((item) => item.classList.toggle("is-shot", item === card));
+    document.body.style.width = "360px";
+    document.body.style.height = "360px";
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

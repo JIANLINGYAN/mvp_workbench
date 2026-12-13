@@ -191,7 +191,7 @@ v2 的 RAM 模型是"正比于当前屏实际绑定"，不与字段总数/屏幕
 | 屏幕 | 只保留当前屏对象；屏幕表在 flash |
 | `aiui_view` 固定开销 | ≈ 800 B |
 
-`fixtures/demo-2s`（5 个 subject、1 个 RAM 字符串、约 10 控件/屏）的 host 仿真约 **2 KB** 中间件开销；
+`test_examples/demo-2s`（5 个 subject、1 个 RAM 字符串、约 10 控件/屏）的 host 仿真约 **2 KB** 中间件开销；
 v1 的默认配置是 **≈ 14 KB**。字段数再多也不会线性增长——只有真正绑定到
 控件的 subject 才占 RAM。
 

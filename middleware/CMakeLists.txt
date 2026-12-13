@@ -80,7 +80,7 @@ if(AIUI_WITH_LVGL)
 endif()
 
 install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-install(PROGRAMS tools/gen_contract.py DESTINATION ${CMAKE_INSTALL_DATADIR}/aiui/tools)
+install(PROGRAMS generator/gen_contract.py DESTINATION ${CMAKE_INSTALL_DATADIR}/aiui/tools)
 
 configure_package_config_file(
     cmake/aiuiConfig.cmake.in

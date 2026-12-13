@@ -4,8 +4,8 @@ BUILD     := build
 PREFIX    ?= $(CURDIR)/build/install
 
 # Only needed for the optional LVGL adapter.
-LVGL_ROOT ?= ../.tools/opt/lvgl-9.5.0
-LVGL_CONF ?= ../tools/engine
+LVGL_ROOT ?= ../tools/opt/lvgl-9.5.0
+LVGL_CONF ?= tooling/engine
 
 # host | bare | none  (which port library to build)
 PORT ?= host
@@ -64,7 +64,7 @@ install: all
 	@if [ "$(PORT)" = "host" ]; then $(MAKE) -s host install-host; fi
 	@if [ "$(PORT)" = "bare" ]; then $(MAKE) -s bare install-bare; fi
 	@if [ "$(LVGL)" = "1" ]; then $(MAKE) -s lvgl install-lvgl; fi
-	@cp tools/gen_contract.py $(PREFIX)/share/aiui/tools/
+	@cp generator/gen_contract.py $(PREFIX)/share/aiui/tools/
 	@echo "aiui installed to $(PREFIX)"
 
 install-host: host

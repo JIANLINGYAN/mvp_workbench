@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T-01 温控面板 · 320×240 · 1:1</title>
+<style>
+  /* ============================================================
+     T-01 · 320×240 · 3 屏
+     固定像素设计：1 CSS px = 1 设备 px；屏内不缩放、不响应式改布局。
+     字体只用系统栈，不使用字体外链；字重只用 400/500/600/700。
+     ============================================================ */
+  :root {
+    --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+    /* 这台机器上等宽字族的度量会塌缩为 0，数字统一用 sans + tabular-nums。 */
+    --font-mono: var(--font-sans);
+    --page: #0f1115;
+    --panel: #171a20;
+    --line: #2a2f37;
+    --text: #eef1f6;
+    --muted: #8d96a3;
+    --accent: #d65a31;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    color: var(--text);
+    background:
+      radial-gradient(900px 520px at 50% -12%, rgba(214, 90, 49, .11), transparent 62%),
+      var(--page);
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .i { width: 14px; height: 14px; display: block; flex: none; }
+
+  /* ---------- 设计板外壳 ---------- */
+  .topbar {
+    max-width: 1500px; margin: 0 auto; padding: 20px 24px 16px;
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { flex: 1 1 420px; min-width: 260px; }
+  .kicker {
+    font-family: var(--font-mono); font-size: 10px; font-weight: 500;
+    letter-spacing: .18em; text-transform: uppercase; color: var(--accent);
+  }
+  .brand h1 { margin: 4px 0 0; font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: .01em; }
+  .brand .meta { margin: 5px 0 0; font-size: 11px; line-height: 1.45; color: var(--muted); }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; padding-bottom: 1px; }
+  .pager { display: flex; gap: 5px; }
+  .pager a {
+    display: inline-flex; align-items: center; height: 26px; padding: 0 9px;
+    color: var(--muted); text-decoration: none; font-size: 10.5px;
+    border: 1px solid var(--line); border-radius: 999px; white-space: nowrap;
+  }
+  .pager a:hover { color: var(--text); border-color: #434a56; }
+  .pager a.is-active { color: #fff; border-color: rgba(214, 90, 49, .7); background: rgba(214, 90, 49, .16); }
+  .badge {
+    display: inline-flex; align-items: center; height: 26px; padding: 0 9px;
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: .04em;
+    color: var(--accent); border: 1px solid currentColor; border-radius: 999px;
+  }
+  .tool-btn {
+    display: inline-flex; align-items: center; height: 26px; padding: 0 10px;
+    font-size: 10.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px;
+  }
+  .tool-btn:hover { color: var(--text); border-color: #434a56; }
+  .tool-btn.is-on { color: #141518; background: var(--accent); border-color: var(--accent); font-weight: 600; }
+  .statebar {
+    flex: 1 0 100%; display: flex; align-items: center; gap: 8px;
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--muted);
+    min-height: 14px;
+  }
+  .statebar::before {
+    content: ""; width: 5px; height: 5px; border-radius: 50%;
+    background: #6fce9a; box-shadow: 0 0 0 3px rgba(111, 206, 154, .10);
+  }
+
+  .board {
+    max-width: 1500px; margin: 0 auto; padding: 28px 24px 80px;
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 24px;
+  }
+  .card {
+    --screen-w: 320px; --screen-h: 240px; --frame-pad: 8px;
+    width: calc(var(--screen-w) + var(--frame-pad) * 2 + 2px);
+    max-width: 100%;
+  }
+  .card-head { display: flex; align-items: baseline; gap: 8px; padding: 0 2px 8px; }
+  .card-no { font-family: var(--font-mono); font-size: 10px; color: var(--accent); }
+  .card-head h2 { margin: 0; font-size: 12px; line-height: 1.2; font-weight: 600; letter-spacing: .02em; }
+  .card-head h2 em {
+    font-style: normal; font-family: var(--font-mono); font-size: 8.5px;
+    color: var(--muted); letter-spacing: .12em; margin-left: 4px;
+  }
+  .card-size { margin-left: auto; font-family: var(--font-mono); font-size: 9px; color: var(--muted); }
+  .card-frame {
+    width: 100%; padding: var(--frame-pad); overflow-x: auto;
+    border: 1px solid rgba(255, 255, 255, .12); border-radius: 14px;
+    background: linear-gradient(145deg, #252a32, #11141a 58%);
+    box-shadow: 0 20px 44px -20px rgba(0, 0, 0, .85), inset 0 0 0 1px rgba(255, 255, 255, .03);
+  }
+  .card-note { margin: 9px 2px 0; min-height: 32px; font-size: 11px; line-height: 1.45; color: var(--muted); }
+  .card.is-target .card-frame { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* ---------- 屏幕本体：固定 320×240 ---------- */
+  .screen {
+    --ink: #1d2421;
+    --muted: #5f6a64;
+    --line: #d8d2c7;
+    --accent: #2f7f8f;
+    --accent-soft: #e3f0f2;
+    --grid-line: rgba(29, 36, 33, .10);
+    position: relative; overflow: hidden; isolation: isolate;
+    width: var(--screen-w); height: var(--screen-h);
+    display: grid; grid-template-rows: 24px 182px 34px;
+    border-radius: 6px;
+    color: var(--ink);
+    background: linear-gradient(180deg, #f7f4ee 0%, #f1ede5 100%);
+    font-family: var(--font-sans);
+    user-select: none;
+  }
+  .screen * { min-width: 0; }
+
+  .tbar {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 24px; padding: 0 12px;
+  }
+  .room { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; }
+  .room::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+  .tbar-r { display: flex; align-items: center; gap: 8px; }
+  .outdoor { font-size: 9px; color: var(--muted); }
+  .clock { font-family: var(--font-mono); font-size: 10px; font-variant-numeric: tabular-nums; }
+  .icon-btn { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; color: var(--muted); }
+  .icon-btn.is-on { color: var(--accent); background: var(--accent-soft); }
+  .icon-btn .i { width: 13px; height: 13px; }
+
+  .s-body { min-height: 0; overflow: hidden; padding: 8px 12px; display: flex; flex-direction: column; }
+  .body-home { gap: 4px; }
+  .body-setpoint { gap: 4px; }
+  .body-schedule { gap: 4px; }
+
+  /* 首页 */
+  .home-head { height: 20px; display: flex; align-items: center; justify-content: space-between; flex: none; }
+  .eyebrow { font-size: 9px; color: var(--muted); letter-spacing: .03em; }
+  .mode-chip {
+    height: 20px; display: inline-flex; align-items: center; gap: 4px;
+    padding: 0 7px 0 6px; border: 1px solid var(--line); border-radius: 999px;
+    background: rgba(255, 255, 255, .62); font-size: 9px; color: var(--ink);
+  }
+  .mode-chip .i { width: 11px; height: 11px; color: var(--accent); }
+  .mode-chip .mi { display: none; }
+  .mode-chip[data-mode="cool"] .mi-cool,
+  .mode-chip[data-mode="heat"] .mi-heat,
+  .mode-chip[data-mode="auto"] .mi-auto,
+  .mode-chip[data-mode="fan"] .mi-fan { display: block; }
+
+  .home-hero { height: 54px; display: flex; align-items: flex-start; flex: none; }
+  .big-temp {
+    font-size: 52px; line-height: 52px; font-weight: 400; letter-spacing: -.06em;
+    font-variant-numeric: tabular-nums;
+  }
+  .big-unit { margin: 6px 0 0 4px; font-size: 14px; line-height: 14px; color: var(--muted); }
+
+  .target-row { height: 44px; display: grid; grid-template-columns: 44px 1fr 44px; gap: 8px; align-items: center; flex: none; }
+  .round-btn {
+    width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+    border: 1px solid var(--line); background: #fff; font-size: 22px; line-height: 1;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .05);
+  }
+  .round-btn:active { transform: scale(.96); }
+  .round-btn:disabled { opacity: .4; cursor: default; }
+  .target-center {
+    height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 1px; border-radius: 8px;
+  }
+  .target-label { font-size: 8px; line-height: 8px; color: var(--muted); }
+  .target-value { font-size: 22px; line-height: 22px; font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .target-value small { margin-left: 1px; font-size: 9px; font-weight: 500; color: var(--muted); }
+  .target-sub { font-size: 8px; line-height: 8px; color: var(--muted); }
+
+  .metrics { height: 36px; display: grid; grid-template-columns: 98px 99px 99px; padding-top: 4px; border-top: 1px solid var(--line); flex: none; }
+  .metric { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .metric + .metric { border-left: 1px solid var(--line); }
+  .metric span { font-size: 8px; line-height: 8px; color: var(--muted); }
+  .metric b { font-size: 11px; line-height: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .metric b small { margin-left: 1px; font-size: 8px; font-weight: 500; color: var(--muted); }
+
+  /* 设定页 */
+  .sub-head { height: 14px; display: flex; align-items: center; justify-content: space-between; flex: none; }
+  .sub-head h2 { margin: 0; font-size: 11px; line-height: 12px; font-weight: 600; }
+  .sub-head > span { font-size: 8px; color: var(--muted); }
+  .sp-hero { height: 36px; display: flex; align-items: baseline; justify-content: center; line-height: 1; flex: none; }
+  .sp-hero b { font-size: 36px; line-height: 36px; font-weight: 500; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .sp-hero small { margin-left: 2px; font-size: 12px; color: var(--muted); }
+  .sp-adjust { height: 34px; display: grid; grid-template-columns: 34px 1fr 34px; gap: 8px; align-items: center; flex: none; }
+  .sq-btn {
+    width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center;
+    border: 1px solid var(--line); background: #fff; font-size: 18px; line-height: 1;
+  }
+  .sq-btn:disabled { opacity: .4; cursor: default; }
+  .slider { position: relative; height: 34px; display: flex; align-items: center; touch-action: none; cursor: pointer; }
+  .slider-track { position: absolute; left: 0; right: 0; top: 15px; height: 4px; border-radius: 2px; background: #ddd6ca; overflow: hidden; }
+  .slider-fill { width: var(--pct, 50%); height: 100%; border-radius: 2px; background: var(--accent); }
+  .slider-thumb {
+    position: absolute; top: 50%; left: var(--pct, 50%); width: 16px; height: 16px;
+    border-radius: 50%; background: #fff; border: 3px solid var(--accent);
+    transform: translate(-50%, -50%); box-shadow: 0 1px 2px rgba(0, 0, 0, .16);
+  }
+  .seg { height: 28px; display: grid; grid-template-columns: 68px 68px 68px 68px; justify-content: space-between; flex: none; }
+  .seg button {
+    height: 28px; padding: 0 2px; border: 1px solid var(--line); border-radius: 7px;
+    background: #fff; color: var(--muted); font-size: 9px; line-height: 1;
+  }
+  .seg button.is-active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .seg button:disabled, .chips button:disabled { opacity: .55; cursor: default; }
+  .fan-row { height: 24px; display: grid; grid-template-columns: 28px 1fr; gap: 8px; align-items: center; flex: none; }
+  .fan-row > span { font-size: 9px; color: var(--muted); }
+  .chips { height: 24px; display: grid; grid-template-columns: 56px 56px 56px 56px; justify-content: space-between; }
+  .chips button {
+    height: 24px; border: 1px solid transparent; border-radius: 6px;
+    background: rgba(255, 255, 255, .52); color: var(--muted); font-size: 9px;
+  }
+  .chips button.is-active { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  .tiny { margin: 0; height: 10px; line-height: 10px; font-size: 8px; color: var(--muted); text-align: center; }
+
+  /* 日程页 */
+  .text-btn {
+    height: 14px; padding: 0 7px; border: 1px solid var(--accent); border-radius: 999px;
+    font-size: 8px; line-height: 12px; color: var(--accent); background: transparent;
+  }
+  .days { height: 22px; display: grid; grid-template-columns: repeat(7, 38px); justify-content: space-between; flex: none; }
+  .days button {
+    height: 22px; border: 1px solid transparent; border-radius: 6px;
+    background: rgba(255, 255, 255, .55); color: var(--muted); font-size: 9px;
+  }
+  .days button.is-active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .sched-list { height: 108px; display: flex; flex-direction: column; gap: 3px; flex: none; }
+  .sched-row {
+    width: 100%; height: 34px; display: grid; grid-template-columns: 42px 1fr 40px 28px; gap: 6px;
+    align-items: center; padding: 0 8px; text-align: left;
+    border: 1px solid var(--line); border-radius: 7px; background: #fff;
+  }
+  .sched-row:not(.is-on) { opacity: .55; }
+  .sched-time { font-family: var(--font-mono); font-size: 9px; font-variant-numeric: tabular-nums; }
+  .sched-mode { display: flex; align-items: center; gap: 4px; font-size: 9px; color: var(--muted); }
+  .sched-mode .i { width: 10px; height: 10px; color: var(--accent); }
+  .sched-temp { font-family: var(--font-mono); font-size: 9px; text-align: right; font-variant-numeric: tabular-nums; }
+  .switch { width: 28px; height: 16px; border-radius: 999px; background: #d8d2c7; position: relative; transition: background .15s; }
+  .switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px;
+    border-radius: 50%; background: #fff; box-shadow: 0 1px 1px rgba(0, 0, 0, .15);
+    transition: transform .15s;
+  }
+  .sched-row.is-on .switch { background: var(--accent); }
+  .sched-row.is-on .switch::after { transform: translateX(12px); }
+
+  .tabs {
+    display: grid; grid-template-columns: 106px 107px 107px; height: 34px;
+    border-top: 0; box-shadow: inset 0 1px 0 var(--line); background: rgba(255, 255, 255, .55);
+  }
+  .tab {
+    position: relative; height: 34px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 1px;
+    color: var(--muted); font-size: 9px; line-height: 9px;
+  }
+  .tab .i { width: 12px; height: 12px; }
+  .tab.is-active { color: var(--accent); font-weight: 600; }
+  .tab.is-active::before {
+    content: ""; position: absolute; top: 0; left: 20px; right: 20px; height: 2px;
+    border-radius: 0 0 2px 2px; background: var(--accent);
+  }
+
+  .is-off .home-hero, .is-off .target-row, .is-off .sp-adjust, .is-off .seg, .is-off .fan-row { opacity: .45; }
+  .is-off .mode-chip { color: var(--muted); background: #efece5; }
+  .is-off .round-btn, .is-off .sq-btn { pointer-events: none; }
+  .is-off .big-temp { color: var(--muted); }
+
+  /* 像素网格（设计检查用，不参与布局） */
+  .pixel-grid {
+    position: absolute; inset: 0; z-index: 80; pointer-events: none; opacity: 0;
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 10px 10px;
+    transition: opacity .15s;
+  }
+  body.show-grid .pixel-grid { opacity: 1; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; z-index: 100;
+    transform: translate(-50%, 10px); opacity: 0; pointer-events: none;
+    max-width: min(420px, calc(100vw - 32px)); padding: 8px 13px;
+    border: 1px solid rgba(255, 255, 255, .14); border-radius: 999px;
+    background: rgba(23, 26, 32, .96); color: #f2f4f8; font-size: 11px;
+    box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .8);
+    transition: opacity .18s, transform .18s;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 760px) {
+    .topbar { padding: 16px; }
+    .board { padding: 20px 16px 60px; gap: 20px; }
+    .brand h1 { font-size: 18px; }
+    .card { width: 100%; }
+  }
+
+  /* 只输出单屏的精确 1:1 截图模式 */
+  body.shot {
+    width: 320px; height: 240px; overflow: hidden;
+    background: #f4f1ea;
+  }
+  body.shot .topbar, body.shot .card-head, body.shot .card-note, body.shot .toast { display: none; }
+  body.shot .board { display: block; margin: 0; padding: 0; max-width: none; }
+  body.shot .card { display: none; width: auto; max-width: none; }
+  body.shot .card.is-shot { display: block; }
+  body.shot .card-frame { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+  body.shot .screen { border-radius: 0; }
+  body.shot .pixel-grid { display: none; }
+</style>
+</head>
+<body data-page="01">
+
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3v9"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/>
+  </symbol>
+  <symbol id="i-thermo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 14.5V5a2 2 0 1 1 4 0v9.5a4.5 4.5 0 1 1-4 0Z"/><path d="M12 8v7"/>
+  </symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>
+  </symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="M8 14h2M14 14h2M8 17h2M14 17h2"/>
+  </symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/><path d="m9 4 3 2 3-2M9 20l3-2 3 2"/>
+  </symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+  </symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 4c-8 0-14 4-14 10a6 6 0 0 0 6 6c6 0 8-8 8-16Z"/><path d="M4 20c3-4 6-6 10-8"/>
+  </symbol>
+  <symbol id="i-fan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="2"/><path d="M12 10c-1-4 1-7 4-7 2 0 3 2 2 4-.7 1.7-3.2 2.3-6 3ZM14 12c4-1 7 1 7 4 0 2-2 3-4 2-1.7-.7-2.3-3.2-3-6ZM12 14c1 4-1 7-4 7-2 0-3-2-2-4 .7-1.7 3.2-2.3 6-3ZM10 12c-4 1-7-1-7-4 0-2 2-3 4-2 1.7.7 2.3 3.2 3 6Z"/>
+  </symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="kicker">01 / Simple · Native pixels</div>
+    <h1>T-01 温控面板</h1>
+    <p class="meta">320 × 240 · 3 屏 · 2.8″ QVGA · 1 CSS px = 1 设备 px</p>
+  </div>
+  <div class="toolbar">
+    <nav class="pager" aria-label="原型切换">
+      <a href="01-thermostat-320x240.html" class="is-active" aria-current="page">01 温控</a>
+      <a href="02-mixer-480x272.html">02 音频</a>
+      <a href="03-watch-360x360.html">03 手表</a>
+    </nav>
+    <span class="badge" title="屏幕按原生分辨率 1:1 显示">1:1</span>
+    <button type="button" class="tool-btn" id="gridToggle" aria-pressed="false">像素网格</button>
+  </div>
+  <div class="statebar" id="statebar">目标 23.0° · 制冷 · 自动风 · 电源 开</div>
+</header>
+
+<main class="board" id="board">
+
+  <!-- 01 温控 -->
+  <article class="card" id="card-home" data-screen-card="home">
+    <div class="card-head">
+      <span class="card-no">01</span>
+      <h2>温控 <em>HOME</em></h2>
+      <span class="card-size">320×240</span>
+    </div>
+    <div class="card-frame">
+      <div class="screen" id="screen-home" data-screen="home">
+        <header class="tbar">
+          <span class="room">客厅</span>
+          <div class="tbar-r">
+            <span class="outdoor">室外 16°</span>
+            <button type="button" class="icon-btn is-on" data-act="power" aria-label="电源" aria-pressed="true">
+              <svg class="i"><use href="#i-power"/></svg>
+            </button>
+            <time class="clock">10:56</time>
+          </div>
+        </header>
+
+        <section class="s-body body-home">
+          <div class="home-head">
+            <span class="eyebrow">室内温度</span>
+            <button type="button" class="mode-chip" data-act="mode" data-mode="cool" aria-label="切换模式">
+              <svg class="i mi mi-cool"><use href="#i-snow"/></svg>
+              <svg class="i mi mi-heat"><use href="#i-sun"/></svg>
+              <svg class="i mi mi-auto"><use href="#i-leaf"/></svg>
+              <svg class="i mi mi-fan"><use href="#i-fan"/></svg>
+              <span class="js-mode">制冷</span>
+            </button>
+          </div>
+
+          <div class="home-hero">
+            <span class="big-temp js-current">22.5</span>
+            <span class="big-unit">°C</span>
+          </div>
+
+          <div class="target-row">
+            <button type="button" class="round-btn" data-act="dec" aria-label="降低目标温度">−</button>
+            <button type="button" class="target-center" data-goto="setpoint" aria-label="打开温度设定">
+              <span class="target-label">目标温度</span>
+              <span class="target-value"><b class="js-target">23.0</b><small>°C</small></span>
+              <span class="target-sub js-fan">自动风</span>
+            </button>
+            <button type="button" class="round-btn" data-act="inc" aria-label="升高目标温度">+</button>
+          </div>
+
+          <div class="metrics">
+            <div class="metric"><span>湿度</span><b class="js-humidity">48<small>%</small></b></div>
+            <div class="metric"><span>空气</span><b class="js-air">优</b></div>
+            <div class="metric"><span>室外</span><b class="js-outdoor">16<small>°</small></b></div>
+          </div>
+        </section>
+
+        <nav class="tabs" aria-label="主导航">
+          <button type="button" class="tab is-active" data-goto="home" aria-current="page">
+            <svg class="i"><use href="#i-thermo"/></svg><span>温控</span>
+          </button>
+          <button type="button" class="tab" data-goto="setpoint">
+            <svg class="i"><use href="#i-sliders"/></svg><span>设定</span>
+          </button>
+          <button type="button" class="tab" data-goto="schedule">
+            <svg class="i"><use href="#i-calendar"/></svg><span>日程</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+    <p class="card-note">− / + 调温 0.5°C · 模式循环 · 电源开关</p>
+  </article>
+
+  <!-- 02 设定 -->
+  <article class="card" id="card-setpoint" data-screen-card="setpoint">
+    <div class="card-head">
+      <span class="card-no">02</span>
+      <h2>设定 <em>SETPOINT</em></h2>
+      <span class="card-size">320×240</span>
+    </div>
+    <div class="card-frame">
+      <div class="screen" id="screen-setpoint" data-screen="setpoint">
+        <header class="tbar">
+          <span class="room">客厅</span>
+          <div class="tbar-r">
+            <span class="outdoor">室外 16°</span>
+            <button type="button" class="icon-btn is-on" data-act="power" aria-label="电源" aria-pressed="true">
+              <svg class="i"><use href="#i-power"/></svg>
+            </button>
+            <time class="clock">10:56</time>
+          </div>
+        </header>
+
+        <section class="s-body body-setpoint">
+          <div class="sub-head">
+            <h2>温度设定</h2>
+            <span>16–30°C · 步进 0.5</span>
+          </div>
+
+          <div class="sp-hero">
+            <b class="js-target">23.0</b><small>°C</small>
+          </div>
+
+          <div class="sp-adjust">
+            <button type="button" class="sq-btn" data-act="dec" aria-label="降低目标温度">−</button>
+            <div class="slider" id="targetSlider" role="slider" tabindex="0"
+                 aria-label="目标温度" aria-valuemin="16" aria-valuemax="30" aria-valuenow="23">
+              <div class="slider-track"><div class="slider-fill"></div></div>
+              <div class="slider-thumb"></div>
+            </div>
+            <button type="button" class="sq-btn" data-act="inc" aria-label="升高目标温度">+</button>
+          </div>
+
+          <div class="seg" role="group" aria-label="模式">
+            <button type="button" data-mode="cool">制冷</button>
+            <button type="button" data-mode="heat">制热</button>
+            <button type="button" data-mode="auto">自动</button>
+            <button type="button" data-mode="fan">送风</button>
+          </div>
+
+          <div class="fan-row">
+            <span>风速</span>
+            <div class="chips" role="group" aria-label="风速">
+              <button type="button" data-fan="auto">自动</button>
+              <button type="button" data-fan="low">低</button>
+              <button type="button" data-fan="mid">中</button>
+              <button type="button" data-fan="high">高</button>
+            </div>
+          </div>
+
+          <p class="tiny">点按或拖动滑杆，所有屏实时同步</p>
+        </section>
+
+        <nav class="tabs" aria-label="主导航">
+          <button type="button" class="tab" data-goto="home">
+            <svg class="i"><use href="#i-thermo"/></svg><span>温控</span>
+          </button>
+          <button type="button" class="tab is-active" data-goto="setpoint" aria-current="page">
+            <svg class="i"><use href="#i-sliders"/></svg><span>设定</span>
+          </button>
+          <button type="button" class="tab" data-goto="schedule">
+            <svg class="i"><use href="#i-calendar"/></svg><span>日程</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+    <p class="card-note">滑杆 / ± 同步目标 · 4 段模式 · 4 档风速</p>
+  </article>
+
+  <!-- 03 日程 -->
+  <article class="card" id="card-schedule" data-screen-card="schedule">
+    <div class="card-head">
+      <span class="card-no">03</span>
+      <h2>日程 <em>SCHEDULE</em></h2>
+      <span class="card-size">320×240</span>
+    </div>
+    <div class="card-frame">
+      <div class="screen" id="screen-schedule" data-screen="schedule">
+        <header class="tbar">
+          <span class="room">客厅</span>
+          <div class="tbar-r">
+            <span class="outdoor">室外 16°</span>
+            <button type="button" class="icon-btn is-on" data-act="power" aria-label="电源" aria-pressed="true">
+              <svg class="i"><use href="#i-power"/></svg>
+            </button>
+            <time class="clock">10:56</time>
+          </div>
+        </header>
+
+        <section class="s-body body-schedule">
+          <div class="sub-head">
+            <h2>一周日程</h2>
+            <button type="button" class="text-btn" data-act="copy">复制到工作日</button>
+          </div>
+
+          <div class="days" role="tablist" aria-label="选择星期">
+            <button type="button" data-day="0" role="tab">一</button>
+            <button type="button" data-day="1" role="tab">二</button>
+            <button type="button" data-day="2" role="tab">三</button>
+            <button type="button" data-day="3" role="tab">四</button>
+            <button type="button" data-day="4" role="tab">五</button>
+            <button type="button" data-day="5" role="tab">六</button>
+            <button type="button" data-day="6" role="tab">日</button>
+          </div>
+
+          <div class="sched-list" id="schedList"></div>
+
+          <p class="tiny">本周预计节能 12% · 3 个时段</p>
+        </section>
+
+        <nav class="tabs" aria-label="主导航">
+          <button type="button" class="tab" data-goto="home">
+            <svg class="i"><use href="#i-thermo"/></svg><span>温控</span>
+          </button>
+          <button type="button" class="tab" data-goto="setpoint">
+            <svg class="i"><use href="#i-sliders"/></svg><span>设定</span>
+          </button>
+          <button type="button" class="tab is-active" data-goto="schedule" aria-current="page">
+            <svg class="i"><use href="#i-calendar"/></svg><span>日程</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+    <p class="card-note">星期切换 · 整行开关 · 一键复制到周一至周五</p>
+  </article>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  const MODES = {
+    cool: { label: "制冷", color: "#2f7f8f", soft: "#e3f0f2" },
+    heat: { label: "制热", color: "#d65a31", soft: "#fbe7de" },
+    auto: { label: "自动", color: "#6b7f4e", soft: "#eaf0e2" },
+    fan:  { label: "送风", color: "#5c6b7a", soft: "#e8edf0" },
+  };
+  const FANS = { auto: "自动", low: "低", mid: "中", high: "高" };
+  const DAY_NAMES = ["一", "二", "三", "四", "五", "六", "日"];
+  const BASE_ITEMS = [
+    { time: "07:00", temp: 22.0, mode: "heat", on: true },
+    { time: "09:00", temp: null, mode: "off",  on: true },
+    { time: "18:00", temp: 23.0, mode: "cool", on: true },
+  ];
+
+  const state = {
+    power: true,
+    current: 22.5,
+    target: 23.0,
+    mode: "cool",
+    fan: "auto",
+    humidity: 48,
+    air: "优",
+    outdoor: 16,
+    day: 3,
+    schedules: DAY_NAMES.map(() => BASE_ITEMS.map((item) => ({ ...item }))),
+  };
+
+  const screens = $$(".screen");
+  const statebar = $("#statebar");
+  const toastEl = $("#toast");
+  let toastTimer = 0;
+
+  function fmtTemp(value) {
+    return Number(value).toFixed(1);
+  }
+
+  function setTarget(value) {
+    state.target = clamp(Math.round(value * 2) / 2, 16, 30);
+    render();
+  }
+
+  function setMode(mode) {
+    if (!MODES[mode] || !state.power) return;
+    state.mode = mode;
+    render();
+  }
+
+  function cycleMode() {
+    if (!state.power) return;
+    const order = ["cool", "heat", "auto", "fan"];
+    state.mode = order[(order.indexOf(state.mode) + 1) % order.length];
+    render();
+  }
+
+  function setFan(fan) {
+    if (!state.power || !FANS[fan]) return;
+    state.fan = fan;
+    render();
+  }
+
+  function render() {
+    const mode = MODES[state.mode];
+    const accent = state.power ? mode.color : "#8a928d";
+    const soft = state.power ? mode.soft : "#ece9e2";
+
+    screens.forEach((screen) => {
+      screen.style.setProperty("--accent", accent);
+      screen.style.setProperty("--accent-soft", soft);
+      screen.classList.toggle("is-off", !state.power);
+    });
+
+    $$(".js-current").forEach((el) => { el.textContent = fmtTemp(state.current); });
+    $$(".js-target").forEach((el) => { el.textContent = fmtTemp(state.target); });
+    $$(".js-mode").forEach((el) => { el.textContent = state.power ? mode.label : "已关闭"; });
+    $$(".js-fan").forEach((el) => { el.textContent = FANS[state.fan] + "风"; });
+    $$(".mode-chip").forEach((el) => { el.dataset.mode = state.mode; });
+
+    const humidityEls = $$(".js-humidity");
+    humidityEls.forEach((el) => { el.innerHTML = state.humidity + "<small>%</small>"; });
+    $$(".js-air").forEach((el) => { el.textContent = state.air; });
+    $$(".js-outdoor").forEach((el) => { el.innerHTML = state.outdoor + "<small>°</small>"; });
+
+    $$("[data-mode]").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.mode === state.mode);
+      btn.disabled = !state.power;
+    });
+    $$("[data-fan]").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.fan === state.fan);
+      btn.disabled = !state.power;
+    });
+    $$('[data-act="inc"], [data-act="dec"]').forEach((btn) => { btn.disabled = !state.power; });
+
+    $$('[data-act="power"]').forEach((btn) => {
+      btn.classList.toggle("is-on", state.power);
+      btn.setAttribute("aria-pressed", String(state.power));
+    });
+
+    const slider = $("#targetSlider");
+    if (slider) {
+      const pct = ((state.target - 16) / 14) * 100;
+      slider.style.setProperty("--pct", pct.toFixed(2) + "%");
+      slider.setAttribute("aria-valuenow", fmtTemp(state.target));
+    }
+
+    $$("[data-day]").forEach((btn) => {
+      const active = Number(btn.dataset.day) === state.day;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+
+    renderSchedule();
+
+    statebar.textContent =
+      "目标 " + fmtTemp(state.target) + "° · " +
+      (state.power ? mode.label : "已关闭") + " · " +
+      FANS[state.fan] + "风 · 电源 " + (state.power ? "开" : "关");
+  }
+
+  function renderSchedule() {
+    const list = $("#schedList");
+    if (!list) return;
+    const items = state.schedules[state.day];
+    list.innerHTML = items.map((item, index) => {
+      const isOff = item.mode === "off";
+      const label = isOff ? "关闭" : MODES[item.mode].label;
+      const icon = isOff ? "#i-power" : (item.mode === "heat" ? "#i-sun" : "#i-snow");
+      const temp = item.temp == null ? "—" : fmtTemp(item.temp) + "°";
+      return '<button type="button" class="sched-row' + (item.on ? " is-on" : "") + '" data-sched="' + index + '" aria-pressed="' + item.on + '">' +
+        '<span class="sched-time">' + item.time + "</span>" +
+        '<span class="sched-mode"><svg class="i"><use href="' + icon + '"/></svg><span>' + label + "</span></span>" +
+        '<span class="sched-temp">' + temp + "</span>" +
+        '<span class="switch" aria-hidden="true"></span>' +
+      "</button>";
+    }).join("");
+  }
+
+  function toggleSchedule(index) {
+    const item = state.schedules[state.day][index];
+    if (!item) return;
+    item.on = !item.on;
+    render();
+    toast(item.time + " 时段已" + (item.on ? "启用" : "关闭"));
+  }
+
+  function copyToWeekdays() {
+    const source = state.schedules[state.day].map((item) => ({ ...item }));
+    for (let day = 0; day < 5; day += 1) {
+      state.schedules[day] = source.map((item) => ({ ...item }));
+    }
+    render();
+    toast("已复制到周一至周五");
+  }
+
+  function go(id) {
+    const card = document.getElementById("card-" + id);
+    if (!card) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    card.classList.add("is-target");
+    window.setTimeout(() => card.classList.remove("is-target"), 1200);
+  }
+
+  function toast(message) {
+    if (!toastEl) return;
+    toastEl.textContent = message;
+    toastEl.classList.add("is-on");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toastEl.classList.remove("is-on"), 1600);
+  }
+
+  /* 滑杆：pointer 拖动 + 键盘 */
+  const slider = $("#targetSlider");
+  let sliderDragging = false;
+
+  function sliderFromEvent(event) {
+    if (!slider) return;
+    const rect = slider.getBoundingClientRect();
+    const ratio = clamp((event.clientX - rect.left) / rect.width, 0, 1);
+    setTarget(16 + ratio * 14);
+  }
+
+  if (slider) {
+    slider.addEventListener("pointerdown", (event) => {
+      if (!state.power) return;
+      sliderDragging = true;
+      slider.setPointerCapture(event.pointerId);
+      sliderFromEvent(event);
+      event.preventDefault();
+    });
+    slider.addEventListener("pointermove", (event) => {
+      if (!sliderDragging) return;
+      sliderFromEvent(event);
+    });
+    const stop = (event) => {
+      if (!sliderDragging) return;
+      sliderDragging = false;
+      try { slider.releasePointerCapture(event.pointerId); } catch (error) { /* noop */ }
+    };
+    slider.addEventListener("pointerup", stop);
+    slider.addEventListener("pointercancel", stop);
+    slider.addEventListener("keydown", (event) => {
+      if (!state.power) return;
+      if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
+        setTarget(state.target - 0.5);
+        event.preventDefault();
+      } else if (event.key === "ArrowRight" || event.key === "ArrowUp") {
+        setTarget(state.target + 0.5);
+        event.preventDefault();
+      } else if (event.key === "Home") {
+        setTarget(16);
+        event.preventDefault();
+      } else if (event.key === "End") {
+        setTarget(30);
+        event.preventDefault();
+      }
+    });
+  }
+
+  /* 事件委托 */
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+
+    if (button.dataset.act === "power") {
+      state.power = !state.power;
+      render();
+      toast(state.power ? "已开机" : "已关机");
+      return;
+    }
+    if (button.dataset.act === "inc") { setTarget(state.target + 0.5); return; }
+    if (button.dataset.act === "dec") { setTarget(state.target - 0.5); return; }
+    if (button.dataset.act === "mode") { cycleMode(); return; }
+    if (button.dataset.act === "copy") { copyToWeekdays(); return; }
+    if (button.dataset.mode) { setMode(button.dataset.mode); return; }
+    if (button.dataset.fan) { setFan(button.dataset.fan); return; }
+    if (button.dataset.day != null) {
+      if (!state.power) { toast("设备已关闭"); return; }
+      state.day = Number(button.dataset.day);
+      render();
+      return;
+    }
+    if (button.dataset.sched != null) {
+      if (!state.power) { toast("设备已关闭"); return; }
+      toggleSchedule(Number(button.dataset.sched));
+      return;
+    }
+    if (button.dataset.goto) {
+      go(button.dataset.goto);
+    }
+  });
+
+  /* 像素网格 */
+  $$(".screen").forEach((screen) => {
+    const grid = document.createElement("div");
+    grid.className = "pixel-grid";
+    grid.setAttribute("aria-hidden", "true");
+    screen.appendChild(grid);
+  });
+
+  const gridToggle = $("#gridToggle");
+  if (gridToggle) {
+    gridToggle.addEventListener("click", () => {
+      const on = document.body.classList.toggle("show-grid");
+      gridToggle.classList.toggle("is-on", on);
+      gridToggle.setAttribute("aria-pressed", String(on));
+    });
+  }
+
+  /* 单屏 1:1 截图模式 */
+  function applyShotMode() {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has("shot")) return;
+    const id = params.get("screen") || "home";
+    const card = document.getElementById("card-" + id) || $(".card");
+    document.body.classList.add("shot");
+    $$(".card").forEach((item) => item.classList.toggle("is-shot", item === card));
+    document.body.style.width = "320px";
+    document.body.style.height = "240px";
+  }
+
+  render();
+  applyShotMode();
+})();
+</script>
+</body>
+</html>

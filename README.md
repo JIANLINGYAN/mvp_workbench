@@ -3,11 +3,12 @@
 > 目标：把「参考图 / 网页 / Figma / LVGL IDE 导出 / 既有工程」变成**用户先满意的 HTML 原型**，
 > 再投影成 MVP 架构的 LVGL 工程、SDL 仿真、IO 面板与测试；对既有项目零侵入。
 
-当前状态：**设计闭环 + 生成/验证闭环 + 原生人类验收 + 增量生成**。内置 fixture 可以
+当前状态：**设计闭环 + 生成/验证闭环 + 原生人类验收 + 增量生成**。内置示例可以
 生成 C、编译 SDL 仿真器与测试、跑像素热力图/结构 F1/性能/泄漏门禁，并打出
 “单窗口设备 + 按交互生成的 IO 面板 + 人类报告”的验收包。后续主要是真机传输桥、
-CJK 字体与更多导入器。详见 [`docs/STATUS.md`](docs/STATUS.md)、
-[`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md)、[`docs/INCREMENTAL.md`](docs/INCREMENTAL.md)。
+CJK 字体与更多导入器。详见 [`middleware/docs/ACCEPTANCE.md`](middleware/docs/ACCEPTANCE.md)、
+[`middleware/docs/INCREMENTAL.md`](middleware/docs/INCREMENTAL.md)、
+[`middleware/docs/WORKFLOW.md`](middleware/docs/WORKFLOW.md)。
 
 ## 为什么不是「直接让 AI 写 LVGL C」
 
@@ -29,44 +30,44 @@ inputs → grill（追问）→ prototype.spec.json → prototype.html（固定�
 SDL2。当前机器没有系统工具链，仓库提供**无 root 的便携工具链**：
 
 ```bash
-./tools/scripts/bootstrap.sh          # 下载/解压到 .tools/（不入库）
-./tools/scripts/bootstrap.sh --check  # 只检查
+./middleware/tooling/scripts/bootstrap.sh          # 下载/解压到 tools/（不入库）
+./middleware/tooling/scripts/bootstrap.sh --check  # 只检查
 ```
 
 ```bash
 # 1) 环境检查
-./bin/aiui doctor
+./middleware/bin/aiui doctor --project test_examples/demo-2s
 
 # 2) 看已批准样例的状态（这是仓库内置的验收 fixture）
-./bin/aiui status --project fixtures/demo-2s --json
+./middleware/bin/aiui status --project test_examples/demo-2s --json
 
 # 3) 在浏览器里打开原型（自带设计期 IO 面板）
-./bin/aiui design serve --project fixtures/demo-2s
+./middleware/bin/aiui design serve --project test_examples/demo-2s
 
 # 4) 重算门禁（已批准 fixture 不重渲染；改设计时才用 --render）
-./bin/aiui design check --project fixtures/demo-2s --json
+./middleware/bin/aiui design check --project test_examples/demo-2s --json
 
 # 4b) 像素热力图（参考 vs 当前；diff / overlay / side-by-side）
-python3 -m tools.vision.cli heatmap \
-  fixtures/demo-2s/design/shots/home_idle.png \
-  fixtures/demo-2s/design/shots/home_warm.png \
+python3 -m middleware.tooling.vision.cli heatmap \
+  test_examples/demo-2s/design/shots/home_idle.png \
+  test_examples/demo-2s/design/shots/home_warm.png \
   --out .tmp/heat.png --mode overlay
 
 # 5) 从批准原型投影 + 生成 C 工程
-./bin/aiui gen --project fixtures/demo-2s --json
-./bin/aiui lint --project fixtures/demo-2s --json
+./middleware/bin/aiui gen --project test_examples/demo-2s --json
+./middleware/bin/aiui lint --project test_examples/demo-2s --json
 
 # 6) 编译、跑 C 测试、全量 verify（像素热力图/结构 F1/性能/泄漏）
-./bin/aiui build --project fixtures/demo-2s --json
-./bin/aiui test  --project fixtures/demo-2s --json
-./bin/aiui verify --project fixtures/demo-2s --json
+./middleware/bin/aiui build --project test_examples/demo-2s --json
+./middleware/bin/aiui test  --project test_examples/demo-2s --json
+./middleware/bin/aiui verify --project test_examples/demo-2s --json
 
 # 7) 生成人类验收包（原生 review + report.html）
-./bin/aiui acceptance package --project fixtures/demo-2s --json
-fixtures/demo-2s/acceptance/demo-2s/run.sh
+./middleware/bin/aiui acceptance package --project test_examples/demo-2s --json
+test_examples/demo-2s/acceptance/demo-2s/run.sh
 
 # 8) 开发调试 Web 面板（不是人类验收交付物）
-./bin/aiui panel --project fixtures/demo-2s
+./middleware/bin/aiui panel --project test_examples/demo-2s
 ```
 
 `aiui verify` 的报告在 `.aiui/reports/verify-*/report.html`；每个屏幕都有
@@ -75,11 +76,11 @@ reference / current / heatmap 三联图。
 要体验「改设计 → 审批失效」：
 
 ```bash
-./bin/aiui design reopen --project fixtures/demo-2s --reason "try an edit"
+./middleware/bin/aiui design reopen --project test_examples/demo-2s --reason "try an edit"
 # 改 design/prototype.spec.json，然后
-./bin/aiui design build --project fixtures/demo-2s
-./bin/aiui design shot --project fixtures/demo-2s
-./bin/aiui design approve --project fixtures/demo-2s \
+./middleware/bin/aiui design build --project test_examples/demo-2s
+./middleware/bin/aiui design shot --project test_examples/demo-2s
+./middleware/bin/aiui design approve --project test_examples/demo-2s \
   --by you --confirmation "<用户的明确原话>"
 ```
 
@@ -114,7 +115,7 @@ reference / current / heatmap 三联图。
 | `aiui lint` | 手改/漂移/分层检查 |
 | `aiui mcp-manifest` | 输出 MCP 工具定义 |
 
-所有命令支持 `--json`（`serve` 除外）；错误结构见 [`docs/WORKFLOW.md`](docs/WORKFLOW.md) §6。
+所有命令支持 `--json`（`serve` 除外）；错误结构见 [`middleware/docs/WORKFLOW.md`](middleware/docs/WORKFLOW.md) §6。
 
 ### MCP
 
@@ -123,7 +124,7 @@ reference / current / heatmap 三联图。
   "mcpServers": {
     "aiui": {
       "command": "python3",
-      "args": ["<component-root>/tools/mcp/server.py"],
+      "args": ["<component-root>/middleware/tooling/mcp/server.py"],
       "env": { "AIUI_PROJECT": "<your-project>" }
     }
   }
@@ -132,34 +133,36 @@ reference / current / heatmap 三联图。
 
 22 个工具覆盖设计、导入、生成（含 `gen --plan`）、构建、测试、验证、性能/体积、
 人类验收包/决定；`aiui_design_approve` 强制要求 `user_confirmed=true` 与用户原话。
-详见 [`tools/mcp/README.md`](tools/mcp/README.md)。
+详见 [`middleware/tooling/mcp/README.md`](middleware/tooling/mcp/README.md)。
 
 ## 仓库结构
 
 ```
-middleware/        运行时 SDK（aiui core / port_host / port_bare / lvgl_view）
-generator/         Python 生成器：spec 校验、固定 HTML 运行时、CDP 截图、投影、lint
-  aiui/proto/      固定格式原型运行时（template.html / runtime.js / runtime.css）
-tools/             SDL 引擎、原生 review、像素/热力图、devpanel、MCP、脚本
-  engine/review/   人类验收单窗口程序
-  devpanel/        开发调试 Web 面板（非验收）
-skills/            Agent 工作流：workflow / grill / prototype / approve / import /
-                   codegen / acceptance / incremental / visual-loop / perf / port
-fixtures/demo-2s/  内置验收样例（2 屏、6 scenario、3 张参考图、已批准的 prototype）
-docs/              PROTO-SPEC / WORKFLOW / ACCEPTANCE / INCREMENTAL / REPO-LAYOUT
-tests/generator/   设计/生成/导入/增量/MCP 单测；tests/fixtures 导入样例
-acceptance/        人类验收包输出（生成物，不入库）
-html/              用户准备的外部 HTML 测试素材（不是固定格式原型）
+middleware/                    组件（版本化）
+  include/ src/ cmake/         C 运行时 SDK
+  bin/aiui                     CLI 启动器（零安装）
+  generator/                   Python 生成器：spec 校验、固定 HTML 运行时、CDP 截图、投影、lint
+    aiui/proto/                固定格式原型运行时
+  skills/                      Agent 工作流：workflow / grill / prototype / approve / import / ...
+  tooling/                     engine（SDL/LVGL 宿主）、vision、devpanel、mcp、scripts
+  docs/                        PROTO-SPEC / WORKFLOW / ACCEPTANCE / INCREMENTAL / REPO-LAYOUT / CI
+  tests/                       C 自检 + python/ 单测与导入样例
+test_examples/                 示例与测试素材
+  demo-2s/                     内置验收样例（2 屏、6 scenario、3 张参考图、已批准的 prototype）
+  html/                        外部 HTML 测试素材（不是固定格式原型）
+tools/                         本地安装的宿主工具链（内容不入库；README/requirements 入库）
+.github/workflows/ci.yml       GitHub Actions 适配层（检查逻辑在 middleware/tooling/scripts/ci.sh）
+acceptance/                    人类验收包输出（生成物，不入库）
 ```
 
-## 内置 fixture
+## 内置示例
 
-`fixtures/demo-2s` 是一个 480×480 英文温控 demo：
+`test_examples/demo-2s` 是一个 480×480 英文温控 demo：
 
 - 2 屏（home / settings），图标由脚本生成（CC0），字体 Noto Sans Latin（OFL-1.1）；
 - 交互：+/− 调温、滑杆、设置页亮度、儿童锁、外部温度事件；
 - 6 个 scenario 在 HTML 运行时与 `design check` 中执行；
-- 3 张参考截图 + 完整 approval.json（spec/html/每张图的 sha256）。
+- 3 张参考截图 + 完整 approval.json（spec、html、每张图的 sha256）。
 
 它演示的不只是页面，而是**整条闭环**：HTML 批准 → contract/IR/C 工程 →
 LVGL 480×480 帧（与参考图差异约 1.9%/2.0%/3.3%，结构 F1=1.0）→ 测试与泄漏门禁。
@@ -167,9 +170,9 @@ LVGL 480×480 帧（与参考图差异约 1.9%/2.0%/3.3%，结构 F1=1.0）→ �
 ## 测试
 
 ```bash
-python3 -m unittest discover -s tests/generator -v
-AIUI_TEST_BROWSER=1 python3 -m unittest discover -s tests/generator -v  # 含真实浏览器
-python3 -m tools.vision.cli selftest
+python3 -m unittest discover -s middleware/tests/python -v
+AIUI_TEST_BROWSER=1 python3 -m unittest discover -s middleware/tests/python -v  # 含真实浏览器
+python3 -m middleware.tooling.vision.cli selftest
 make -C middleware test          # 运行时核心（需要 C 工具链）
 make -C middleware freestanding  # 证明 core 无 libc/OS 依赖
 ```
@@ -180,16 +183,18 @@ make -C middleware freestanding  # 证明 core 无 libc/OS 依赖
 - **固定格式 HTML，而不是自由网页**：样式词汇 = LVGL 子集；固定运行时版本化；AI 只改 spec。
 - **用户批准不可绕过**：CLI/MCP 都校验 approval 哈希；没有自动批准。
 - **投影不可手改**：contract/IR/panel/scenarios/reference 由批准原型确定性生成。
-- **`html/` 不是原型格式**：它是后续「外部 HTML 输入」的测试素材；固定格式由
+- **`test_examples/html/` 不是原型格式**：它是后续「外部 HTML 输入」的测试素材；固定格式由
   `prototype.spec.json` 构建。
 - **工具链 Python 标准库**：设计阶段无第三方 Python 依赖；Node 仅未来字体转换可选。
 
 ## 文档与技能
 
-- [`docs/PROTO-SPEC.md`](docs/PROTO-SPEC.md)：HTML-PROTO v1、控件/绑定/规则/错误码。
-- [`docs/WORKFLOW.md`](docs/WORKFLOW.md)：阶段机、门禁、投影、当前实现边界。
-- [`skills/aiui-workflow/SKILL.md`](skills/aiui-workflow/SKILL.md) 及同目录其它 skill。
-- [`docs/THIRD_PARTY.md`](docs/THIRD_PARTY.md)：字体/图标许可。
+- [`middleware/docs/PROTO-SPEC.md`](middleware/docs/PROTO-SPEC.md)：HTML-PROTO v1、控件/绑定/规则/错误码。
+- [`middleware/docs/WORKFLOW.md`](middleware/docs/WORKFLOW.md)：阶段机、门禁、投影、当前实现边界。
+- [`middleware/docs/REPO-LAYOUT.md`](middleware/docs/REPO-LAYOUT.md)：三棵树与工具边界。
+- [`middleware/docs/CI.md`](middleware/docs/CI.md)：组件 CI 的归属、脚本与本地复跑。
+- [`middleware/skills/aiui-workflow/SKILL.md`](middleware/skills/aiui-workflow/SKILL.md) 及同目录其它 skill。
+- [`middleware/docs/THIRD_PARTY.md`](middleware/docs/THIRD_PARTY.md)：字体/图标许可。
 
 ## 路线图
 

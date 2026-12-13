@@ -35,8 +35,21 @@ src/
   port_host.c port_bare.c               ← 端口实现
   scenario_stdio.c                      ← 可选：文件加载 + stdout 报表
   lvgl_view.c                           ← 可选：LVGL 绑定
-tools/gen_contract.py                   contract.json → contract_gen.{h,c}
+
+generator/
+  gen_contract.py                       contract.json → contract_gen.{h,c}
+  aiui/                                 spec 校验 / 固定 HTML 原型 / 投影 / 生成
+skills/                                 Agent 工作流
+tooling/
+  engine/                               SDL/LVGL 仿真宿主 + 原生 review
+  vision/                               PNG 比较 / 热力图 / HTML 渲染
+  devpanel/                             Web 开发面板（非人类验收）
+  mcp/                                  MCP stdio server
+  scripts/                              bootstrap.sh / verify.sh / ci.sh
+docs/                                   PROTO-SPEC / WORKFLOW / 布局 / CI 等
 tests/                                  protocol / bus 自检
+tests/python/                           Python 单测 + 导入样例
+bin/aiui                                CLI 启动器
 ```
 
 ---
@@ -80,7 +93,7 @@ make install PREFIX=/path/to/sdk PORT=host LVGL=1
 4. V 侧：`aiui_view_create()` + 绑定表；控件名字只属于 V。
 5. 测试：`aiui_run_m_buffer()` / `aiui_run_v_buffer()`（或 host 版的 `*_file`）。
 
-完整示范见 `fixtures/demo-2s`。
+完整示范见 `test_examples/demo-2s`。
 
 ---
 
@@ -130,7 +143,7 @@ make install PREFIX=/path/to/sdk PORT=host LVGL=1
 
 | 页面来源 | 谁拥有屏幕生命周期 | 接法 |
 |---|---|---|
-| 为 aiui 写的页面（如 `fixtures/demo-2s`） | `aiui_view` | 声明 `aiui_screen_def[]` + 绑定表，切屏由 screen subject 驱动 |
+| 为 aiui 写的页面（如 `test_examples/demo-2s`） | `aiui_view` | 声明 `aiui_screen_def[]` + 绑定表，切屏由 screen subject 驱动 |
 | GUI Guider / 其他生成器 | 生成代码（`gg_load_screen_animation` + `auto_del`） | 不接管屏幕；在"屏幕加载完成"时把 subject 绑到控件，生成器留给用户的钩子只发命令 |
 
 第二种模式的关键是：**生成代码里的业务钩子只 `aiui_post_cmd/event`，不直接改控件**；

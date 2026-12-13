@@ -1,17 +1,21 @@
 # ---------------------------------------------------------------------------
 # Three top-level trees:
-#   middleware/  the framework (the product, versioned)
-#   examples/    test apps that copy the framework in (NOT versioned)
-#   tools/       engine / scripts / vision / mcp / toolchain
+#   middleware/     the component (runtime SDK + generator + skills + tooling)
+#   test_examples/  bundled examples and test material (versioned)
+#   tools/          host tools installed locally (NOT versioned except docs)
 # ---------------------------------------------------------------------------
 
-# Test apps are scratch space: they are copied into place and must never be a
-# dependency of the framework. Keep the whole tree out of git.
-/examples/
+# ---- local host tools (installed by middleware/tooling/scripts/bootstrap.sh) --
+/tools/*
+!/tools/README.md
+!/tools/requirements.txt
+
+# ---- installed component copies ----------------------------------------
+**/.aiui/component/
 
 # ---- build artifacts ----------------------------------------------------
 middleware/build/
-tools/engine/build/
+middleware/tooling/engine/build/
 build/
 *.exe
 *.obj
@@ -22,9 +26,8 @@ build/
 *.so
 *.dylib
 
-# ---- toolchain & vendored third party (restored by tools/scripts/fetch_lvgl) --
-/tools/toolchain/
-tools/engine/vendor/
+# ---- vendored third party ----------------------------------------------
+middleware/tooling/engine/vendor/
 
 # ---- generated pixel artifacts -----------------------------------------
 **/shots/
@@ -54,24 +57,19 @@ build-win.bat
 
 # ---- aiui design loop scratch ------------------------------------------
 .aiui/preview.png
-fixtures/**/.aiui/*.png
-fixtures/**/.aiui/*.html
-fixtures/**/.aiui/history/
-**/.aiui/component/
+test_examples/**/.aiui/*.png
+test_examples/**/.aiui/*.html
+test_examples/**/.aiui/history/
 **/.aiui/vendor/
 **/.aiui/reports/
-fixtures/**/design/inputs/
-
-# fixture reference shots are committed (the global **/shots/ rule is for scratch)
-!fixtures/**/design/shots/
-!fixtures/**/design/shots/*.png
-!fixtures/**/design/shots/index.json
-
-# ---- portable toolchain (downloaded by tools/scripts/bootstrap.sh) ------
-/.tools/
 **/.aiui/panel/
-fixtures/**/build/
+test_examples/**/design/inputs/
+
+# test-example reference shots are committed (the global **/shots/ rule is for scratch)
+!test_examples/**/design/shots/
+!test_examples/**/design/shots/*.png
+!test_examples/**/design/shots/index.json
 
 # ---- generated human acceptance packages (deliverables, not source) ----
 /acceptance/
-fixtures/**/acceptance/
+test_examples/**/acceptance/

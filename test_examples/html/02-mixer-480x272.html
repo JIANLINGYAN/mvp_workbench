@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSP-8 数字音频处理器 · 480×272 · 1:1</title>
+<style>
+  /* ============================================================
+     DSP-8 · 480×272 · 7 屏
+     固定像素设计：1 CSS px = 1 设备 px；屏内不缩放、不响应式改布局。
+     字体只用系统栈；数字统一 sans + tabular-nums（本机等宽字族度量会塌缩）。
+     ============================================================ */
+  :root {
+    --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --page: #080a0c;
+    --text: #eef1f6;
+    --muted: #8d96a3;
+    --line: #262b33;
+    --accent: #e8b15c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    color: var(--text);
+    background:
+      radial-gradient(1000px 560px at 50% -14%, rgba(232, 177, 92, .09), transparent 62%),
+      var(--page);
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .i { width: 14px; height: 14px; display: block; flex: none; }
+
+  /* ---------- 设计板外壳 ---------- */
+  .topbar {
+    max-width: 1500px; margin: 0 auto; padding: 20px 24px 16px;
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { flex: 1 1 440px; min-width: 280px; }
+  .kicker {
+    font-size: 10px; font-weight: 500; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--accent);
+  }
+  .brand h1 { margin: 4px 0 0; font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: .01em; }
+  .brand .meta { margin: 5px 0 0; font-size: 11px; line-height: 1.45; color: var(--muted); }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; padding-bottom: 1px; }
+  .pager { display: flex; gap: 5px; }
+  .pager a {
+    display: inline-flex; align-items: center; height: 26px; padding: 0 9px;
+    color: var(--muted); text-decoration: none; font-size: 10.5px;
+    border: 1px solid var(--line); border-radius: 999px; white-space: nowrap;
+  }
+  .pager a:hover { color: var(--text); border-color: #434a56; }
+  .pager a.is-active { color: #16120a; background: var(--accent); border-color: var(--accent); font-weight: 600; }
+  .badge {
+    display: inline-flex; align-items: center; height: 26px; padding: 0 9px;
+    font-size: 10px; letter-spacing: .04em;
+    color: var(--accent); border: 1px solid currentColor; border-radius: 999px;
+  }
+  .tool-btn {
+    display: inline-flex; align-items: center; height: 26px; padding: 0 10px;
+    font-size: 10.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px;
+  }
+  .tool-btn:hover { color: var(--text); border-color: #434a56; }
+  .tool-btn.is-on { color: #141518; background: var(--accent); border-color: var(--accent); font-weight: 600; }
+  .statebar {
+    flex: 1 0 100%; display: flex; align-items: center; gap: 8px;
+    font-size: 10.5px; color: var(--muted); min-height: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .statebar::before {
+    content: ""; width: 5px; height: 5px; border-radius: 50%;
+    background: #5bd6a0; box-shadow: 0 0 0 3px rgba(91, 214, 160, .10);
+  }
+
+  .board {
+    max-width: 1500px; margin: 0 auto; padding: 28px 24px 80px;
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 24px;
+  }
+  .card {
+    --screen-w: 480px; --screen-h: 272px; --frame-pad: 6px;
+    width: calc(var(--screen-w) + var(--frame-pad) * 2 + 2px);
+    max-width: 100%;
+  }
+  .card-head { display: flex; align-items: baseline; gap: 8px; padding: 0 2px 8px; }
+  .card-no { font-size: 10px; color: var(--accent); }
+  .card-head h2 { margin: 0; font-size: 12px; line-height: 1.2; font-weight: 600; letter-spacing: .02em; }
+  .card-head h2 em {
+    font-style: normal; font-size: 8.5px; color: var(--muted);
+    letter-spacing: .12em; margin-left: 4px;
+  }
+  .card-size { margin-left: auto; font-size: 9px; color: var(--muted); }
+  .card-frame {
+    width: 100%; padding: var(--frame-pad); overflow-x: auto;
+    border: 1px solid rgba(255, 255, 255, .12); border-radius: 10px;
+    background: linear-gradient(145deg, #242a31, #0e1115 58%);
+    box-shadow: 0 20px 44px -20px rgba(0, 0, 0, .9), inset 0 0 0 1px rgba(255, 255, 255, .03);
+  }
+  .card-note { margin: 9px 2px 0; min-height: 32px; font-size: 11px; line-height: 1.45; color: var(--muted); }
+  .card.is-target .card-frame { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* ---------- 屏幕本体：固定 480×272 ---------- */
+  .screen {
+    --ink: #e9eef4;
+    --muted: #8c98a6;
+    --faint: #5e6a78;
+    --line: #2a313a;
+    --panel: #14181d;
+    --panel2: #1a2027;
+    --amber: #e8b15c;
+    --cyan: #5bc8d6;
+    --green: #5bd6a0;
+    --yellow: #e8c15c;
+    --red: #e45b5b;
+    --grid-line: rgba(255, 255, 255, .07);
+    position: relative; overflow: hidden; isolation: isolate;
+    width: var(--screen-w); height: var(--screen-h);
+    display: grid; grid-template-rows: 24px 218px 30px;
+    border-radius: 4px; color: var(--ink);
+    background:
+      radial-gradient(420px 220px at 8% 0%, rgba(232, 177, 92, .055), transparent 62%),
+      radial-gradient(380px 240px at 100% 100%, rgba(91, 200, 214, .035), transparent 64%),
+      #0b0d10;
+    font-family: var(--font-sans);
+    user-select: none;
+  }
+  .screen * { min-width: 0; }
+  .screen button { touch-action: manipulation; }
+
+  /* 顶栏 / 底栏 */
+  .tbar {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 24px; padding: 0 8px; box-shadow: inset 0 -1px 0 var(--line);
+  }
+  .tbar-l, .tbar-r { display: flex; align-items: center; gap: 6px; }
+  .logo { font-size: 10px; font-weight: 700; letter-spacing: .14em; color: var(--amber); }
+  .preset-chip {
+    height: 18px; padding: 0 5px; display: inline-flex; align-items: center; gap: 3px;
+    border: 1px solid var(--line); border-radius: 3px; font-size: 8px; color: var(--ink);
+    background: rgba(255, 255, 255, .025);
+  }
+  .preset-chip .i { width: 8px; height: 8px; color: var(--muted); }
+  .master-read { font-size: 8px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .clock { font-size: 9px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .icon-btn {
+    width: 18px; height: 18px; display: grid; place-items: center;
+    border: 1px solid transparent; border-radius: 3px; color: var(--muted);
+  }
+  .icon-btn .i { width: 12px; height: 12px; }
+  .icon-btn.is-on { color: var(--red); border-color: rgba(228, 91, 91, .35); background: rgba(228, 91, 91, .08); }
+
+  .tabs {
+    display: grid; grid-template-columns: repeat(7, 68px); justify-content: center;
+    height: 30px; box-shadow: inset 0 1px 0 var(--line); background: rgba(255, 255, 255, .015);
+  }
+  .tab {
+    position: relative; height: 30px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 1px;
+    color: var(--faint); font-size: 8px; line-height: 8px;
+  }
+  .tab .i { width: 12px; height: 12px; }
+  .tab.is-active { color: var(--amber); font-weight: 600; }
+  .tab.is-active::before {
+    content: ""; position: absolute; top: 0; left: 17px; right: 17px; height: 2px;
+    border-radius: 0 0 2px 2px; background: var(--amber);
+  }
+
+  .s-body { min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .body-mix { padding: 4px 8px 8px; gap: 4px; }
+  .body-channel { padding: 2px 8px 6px; gap: 4px; }
+  .body-eq { padding: 2px 8px 4px; gap: 4px; }
+  .body-dyn { padding: 4px 8px 6px; gap: 4px; }
+  .body-fx { padding: 4px 8px 6px; gap: 4px; }
+  .body-presets { padding: 4px 8px 6px; gap: 4px; }
+  .body-menu { padding: 4px 8px 6px; gap: 4px; position: relative; }
+
+  /* 通用 */
+  .head-link {
+    height: 18px; padding: 0 6px; display: inline-flex; align-items: center; gap: 3px;
+    border: 1px solid rgba(232, 177, 92, .38); border-radius: 3px;
+    font-size: 8px; color: var(--amber); white-space: nowrap;
+  }
+  .mini-btn {
+    width: 20px; height: 20px; display: grid; place-items: center;
+    border: 1px solid var(--line); border-radius: 3px; font-size: 12px; line-height: 1; color: var(--muted);
+  }
+  .mini-btn:active { background: rgba(255, 255, 255, .05); }
+  .card-panel { border: 1px solid var(--line); border-radius: 4px; background: var(--panel); }
+  .panel-head { height: 14px; display: flex; align-items: center; justify-content: space-between; font-size: 9px; font-weight: 600; }
+  .panel-head span:last-child { font-weight: 400; font-size: 8px; color: var(--muted); }
+  .switch-sm {
+    width: 24px; height: 14px; border-radius: 999px; background: #2a313a; position: relative;
+    flex: none; transition: background .15s;
+  }
+  .switch-sm::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px;
+    border-radius: 50%; background: #8c98a6; transition: transform .15s, background .15s;
+  }
+  .switch-sm.is-on { background: rgba(232, 177, 92, .25); }
+  .switch-sm.is-on::after { transform: translateX(10px); background: var(--amber); }
+
+  /* 水平滑杆 */
+  .hs { position: relative; height: 22px; display: flex; align-items: center; touch-action: none; cursor: ew-resize; }
+  .hs-track { position: absolute; left: 0; right: 0; top: 9px; height: 4px; border-radius: 2px; background: #080b0e; border: 1px solid #232a32; overflow: hidden; }
+  .hs-fill { height: 100%; width: var(--pct, 50%); background: var(--amber); border-radius: 1px; }
+  .hs-thumb {
+    position: absolute; top: 50%; left: var(--pct, 50%); width: 8px; height: 12px;
+    transform: translate(-50%, -50%); border-radius: 2px; background: #d9e0e8;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .55);
+  }
+  .hs-thumb::after { content: ""; position: absolute; left: 3px; right: 3px; top: 2px; bottom: 2px; background: rgba(232, 177, 92, .8); border-radius: 1px; }
+
+  /* ---------- 混音 ---------- */
+  .mix-head { height: 22px; display: flex; align-items: center; justify-content: space-between; flex: none; }
+  .mix-title { display: flex; align-items: baseline; gap: 6px; font-size: 11px; font-weight: 600; }
+  .mix-title span { font-size: 8px; font-weight: 400; color: var(--muted); }
+  .strips { height: 180px; display: flex; gap: 4px; flex: none; }
+  .strip {
+    width: 48px; height: 180px; flex: none; position: relative;
+    padding: 4px 2px; display: flex; flex-direction: column; gap: 4px;
+    border: 1px solid var(--line); border-radius: 4px; background: #101419;
+  }
+  .strip.master { width: 44px; margin-left: 4px; background: #15191e; }
+  .strip::before {
+    content: ""; position: absolute; top: -1px; left: 5px; right: 5px; height: 2px;
+    border-radius: 0 0 2px 2px; background: transparent;
+  }
+  .strip.is-selected { border-color: rgba(232, 177, 92, .55); background: #151a20; }
+  .strip.is-selected::before { background: var(--amber); }
+  .strip-head { height: 22px; display: flex; flex-direction: column; gap: 1px; flex: none; }
+  .strip-no { font-size: 8px; line-height: 8px; color: var(--faint); letter-spacing: .04em; }
+  .strip.master .strip-no { color: var(--amber); font-size: 8px; letter-spacing: .02em; }
+  .strip-name {
+    width: 100%; height: 11px; text-align: left; font-size: 8px; line-height: 11px;
+    color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .strip-main { height: 104px; display: flex; gap: 3px; align-items: center; flex: none; }
+  .meter { width: 4px; height: 96px; flex: none; align-self: center; }
+  .meter > i {
+    display: block; width: 100%; height: 100%; position: relative; overflow: hidden;
+    background: #070a0c; border: 1px solid #1d242c;
+  }
+  .meter-fill {
+    position: absolute; inset: 0; transform-origin: bottom; transform: scaleY(.08);
+    background: linear-gradient(to top, #5bd6a0 0 62%, #e8c15c 62% 82%, #e45b5b 82% 100%);
+    transition: transform .09s linear;
+  }
+  .strip.master .meter { width: 8px; display: flex; gap: 1px; }
+  .strip.master .meter > i { flex: 1; }
+  .fader { position: relative; flex: 1; height: 104px; touch-action: none; cursor: ns-resize; }
+  .fader-track {
+    position: absolute; left: 50%; top: 6px; bottom: 6px; width: 6px; transform: translateX(-50%);
+    border: 1px solid #232a32; border-radius: 3px; background: #080b0e;
+  }
+  .fader-thumb {
+    position: absolute; left: 50%; width: 18px; height: 10px; transform: translateX(-50%);
+    border-radius: 2px; background: #d9e0e8; box-shadow: 0 1px 2px rgba(0, 0, 0, .55);
+  }
+  .fader-thumb::after {
+    content: ""; position: absolute; left: 3px; right: 3px; top: 4px; height: 1px;
+    background: rgba(232, 177, 92, .9);
+  }
+  .strip-db { height: 14px; font-size: 8px; line-height: 14px; text-align: center; color: var(--ink); font-variant-numeric: tabular-nums; flex: none; }
+  .strip-btns { height: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; flex: none; }
+  .strip.master .strip-btns { grid-template-columns: 1fr; }
+  .ms-btn {
+    height: 18px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 2px;
+    font-size: 8px; line-height: 1; color: var(--muted);
+  }
+  .ms-btn.is-on[data-mute], .ms-btn.js-master-mute.is-on { color: #fff; background: rgba(228, 91, 91, .75); border-color: var(--red); }
+  .ms-btn.is-on[data-solo] { color: #17120a; background: var(--amber); border-color: var(--amber); }
+  .strip.is-muted .strip-main, .strip.is-muted .strip-db, .strip.is-muted .strip-name { opacity: .42; }
+  .strip.is-solo-dim { opacity: .55; }
+
+  /* ---------- 通道 ---------- */
+  .chan-head { height: 26px; display: flex; align-items: center; gap: 4px; flex: none; }
+  .chan-title { flex: 1; font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chan-title span { color: var(--amber); }
+  .chan-nav { display: flex; gap: 2px; }
+  .chan-nav .mini-btn { width: 18px; height: 18px; font-size: 11px; }
+  .chan-ms { display: flex; gap: 3px; }
+  .chan-ms .ms-btn { width: 30px; height: 18px; }
+  .chan-cards { height: 180px; display: flex; gap: 8px; flex: none; }
+  .input-card { width: 140px; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; }
+  .eq-card { width: 168px; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; }
+  .dyn-card { width: 140px; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; }
+  .knob-wrap { height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+  .knob {
+    width: 52px; height: 52px; border-radius: 50%; position: relative;
+    background: radial-gradient(circle at 35% 30%, #2d3742, #0b0f13 62%);
+    border: 1px solid #3a4552; box-shadow: inset 0 1px 2px rgba(255, 255, 255, .08);
+  }
+  .knob i {
+    position: absolute; left: 50%; top: 7px; width: 2px; height: 12px; border-radius: 1px;
+    background: var(--amber); transform-origin: 50% 19px;
+    transform: translateX(-50%) rotate(var(--angle, 0deg));
+  }
+  .knob-value { font-size: 9px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .toggle-row { height: 24px; display: flex; gap: 4px; }
+  .toggle-chip {
+    flex: 1; height: 24px; border: 1px solid var(--line); border-radius: 3px;
+    font-size: 8px; color: var(--muted);
+  }
+  .toggle-chip.is-on { color: var(--amber); border-color: rgba(232, 177, 92, .5); background: rgba(232, 177, 92, .08); }
+  .mini-row { height: 24px; display: flex; align-items: center; gap: 3px; font-size: 8px; color: var(--muted); }
+  .mini-row b { flex: 1; font-size: 9px; font-weight: 500; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+  .step {
+    width: 18px; height: 18px; display: grid; place-items: center; border: 1px solid var(--line);
+    border-radius: 2px; font-size: 11px; line-height: 1; color: var(--muted);
+  }
+  .in-meter { height: 12px; display: flex; align-items: center; gap: 4px; font-size: 8px; color: var(--faint); }
+  .in-meter .meter-line { flex: 1; height: 4px; background: #080b0e; border: 1px solid #232a32; overflow: hidden; }
+  .in-meter .meter-line i { display: block; height: 100%; width: var(--pct, 55%); background: linear-gradient(90deg, var(--green), var(--yellow)); }
+  .mini-eq { width: 144px; height: 62px; display: block; margin: 0 auto; background: #0a0d10; border: 1px solid #1e252d; border-radius: 2px; }
+  .band-chips { height: 44px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .band-chip {
+    height: 20px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 4px; border: 1px solid var(--line); border-radius: 2px;
+    font-size: 8px; color: var(--muted);
+  }
+  .band-chip b { font-size: 8px; font-weight: 500; color: var(--amber); font-variant-numeric: tabular-nums; }
+  .mini-note { height: 10px; line-height: 10px; text-align: center; font-size: 8px; color: var(--faint); }
+  .gr-row { height: 14px; display: flex; align-items: center; gap: 4px; font-size: 8px; color: var(--muted); }
+  .gr-row .mini-meter { flex: 1; height: 4px; background: #080b0e; border: 1px solid #232a32; overflow: hidden; }
+  .gr-row .mini-meter i { display: block; height: 100%; width: var(--pct, 30%); background: var(--amber); }
+  .gr-row b { font-size: 8px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .param-row { height: 26px; display: grid; grid-template-columns: 24px 1fr 32px; gap: 3px; align-items: center; font-size: 8px; color: var(--muted); }
+  .param-row b { font-size: 8px; font-weight: 500; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+  .param-row .hs { height: 26px; }
+  .wide-btn { height: 20px; width: 100%; border: 1px solid var(--line); border-radius: 3px; font-size: 8px; color: var(--muted); }
+  .wide-btn.is-on { color: var(--red); border-color: rgba(228, 91, 91, .4); background: rgba(228, 91, 91, .07); }
+
+  /* ---------- EQ ---------- */
+  .eq-head { height: 26px; display: flex; align-items: center; gap: 4px; flex: none; }
+  .eq-title { flex: 1; font-size: 10px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini-toggle {
+    height: 18px; padding: 0 5px; display: inline-flex; align-items: center;
+    border: 1px solid var(--line); border-radius: 3px; font-size: 8px; color: var(--muted);
+  }
+  .mini-toggle.is-on { color: var(--amber); border-color: rgba(232, 177, 92, .5); background: rgba(232, 177, 92, .08); }
+  .eq-main { height: 146px; display: flex; gap: 8px; flex: none; }
+  .eq-graph-card { width: 300px; height: 146px; padding: 4px; }
+  .eq-graph { width: 292px; height: 126px; display: block; touch-action: none; }
+  .eq-grid line { stroke: #222a32; stroke-width: 1; }
+  .eq-grid line.zero { stroke: #3a4552; }
+  .eq-grid text { fill: var(--faint); font-size: 8px; font-family: var(--font-sans); }
+  .eq-zone { fill: rgba(91, 200, 214, .08); stroke: none; }
+  .eq-line { fill: none; stroke: var(--cyan); stroke-width: 1.5; }
+  .eq-node-hit { fill: transparent; cursor: grab; }
+  .eq-node { fill: #0b0d10; stroke: var(--cyan); stroke-width: 1.5; pointer-events: none; }
+  .eq-node.is-selected { fill: #241f13; stroke: var(--amber); stroke-width: 2; }
+  .eq-graph.is-bypassed .eq-line, .eq-graph.is-bypassed .eq-node { opacity: .3; }
+  .eq-list { width: 156px; height: 146px; padding: 2px; }
+  .eq-list-head { height: 12px; display: grid; grid-template-columns: 12px 38px 1fr 28px; gap: 2px; align-items: center; padding: 0 2px; font-size: 8px; color: var(--faint); }
+  .eq-row {
+    height: 16px; display: grid; grid-template-columns: 12px 38px 1fr 28px; gap: 2px;
+    align-items: center; padding: 0 2px; border-left: 2px solid transparent;
+    font-size: 8px; color: var(--muted); text-align: left; width: 100%;
+    font-variant-numeric: tabular-nums;
+  }
+  .eq-row b { font-weight: 500; color: var(--ink); font-size: 8px; }
+  .eq-row.is-selected { border-left-color: var(--amber); background: rgba(232, 177, 92, .08); color: var(--ink); }
+  .eq-bottom { height: 32px; display: flex; gap: 10px; flex: none; }
+  .eq-param { width: 148px; height: 32px; padding: 3px 5px; border: 1px solid var(--line); border-radius: 3px; display: flex; flex-direction: column; gap: 1px; }
+  .eq-param > span { font-size: 8px; line-height: 8px; color: var(--faint); }
+  .eq-param > div { height: 18px; display: grid; grid-template-columns: 18px 1fr 18px; gap: 2px; align-items: center; }
+  .eq-param button { width: 18px; height: 18px; border: 1px solid var(--line); border-radius: 2px; font-size: 11px; line-height: 1; color: var(--muted); }
+  .eq-param b { text-align: center; font-size: 9px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  /* ---------- 动态 ---------- */
+  .dyn-head, .fx-head { height: 24px; display: flex; align-items: center; justify-content: space-between; flex: none; }
+  .dyn-title, .fx-title { font-size: 10px; font-weight: 600; }
+  .dyn-actions, .fx-actions { display: flex; gap: 4px; align-items: center; }
+  .dyn-cards { height: 180px; display: flex; gap: 10px; flex: none; }
+  .dyn-card { width: 148px; height: 180px; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; }
+  .dyn-card-head { height: 14px; display: flex; align-items: center; justify-content: space-between; font-size: 8px; font-weight: 600; }
+  .dyn-curve { width: 120px; height: 42px; display: block; margin: 0 auto; background: #0a0d10; border: 1px solid #1e252d; border-radius: 2px; }
+  .dyn-row { height: 22px; display: grid; grid-template-columns: 32px 1fr 38px; gap: 3px; align-items: center; font-size: 8px; color: var(--muted); }
+  .dyn-row b { font-size: 8px; font-weight: 500; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+  .dyn-row .hs { height: 22px; }
+  .dyn-card.is-bypassed { opacity: .45; }
+  .gr-big { height: 40px; border: 1px solid #1e252d; background: #0a0d10; border-radius: 2px; padding: 3px 4px; }
+  .gr-big-head { display: flex; justify-content: space-between; font-size: 8px; color: var(--muted); }
+  .gr-big-meter { height: 6px; margin-top: 8px; background: #070a0c; border: 1px solid #232a32; overflow: hidden; }
+  .gr-big-meter i { display: block; height: 100%; width: var(--pct, 30%); background: linear-gradient(90deg, var(--amber), var(--red)); }
+
+  /* ---------- FX / DUCKING ---------- */
+  .fx-cards { height: 180px; display: flex; gap: 8px; flex: none; }
+  .duck-card { width: 220px; height: 180px; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
+  .duck-head { height: 14px; display: flex; align-items: center; justify-content: space-between; font-size: 8px; font-weight: 600; }
+  .source-btn {
+    width: 100%; height: 22px; padding: 0 5px; display: flex; align-items: center; gap: 4px;
+    border: 1px solid var(--line); border-radius: 3px; font-size: 8px; color: var(--muted);
+  }
+  .source-btn b { flex: 1; text-align: left; font-size: 8px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .source-btn .i { width: 8px; height: 8px; }
+  .duck-row { height: 18px; display: grid; grid-template-columns: 38px 1fr 32px; gap: 3px; align-items: center; font-size: 8px; color: var(--muted); }
+  .duck-row b { font-size: 8px; font-weight: 500; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+  .duck-row .hs { height: 18px; }
+  .duck-env { width: 100%; height: 36px; display: block; background: #0a0d10; border: 1px solid #1e252d; border-radius: 2px; }
+  .send-card { width: 236px; height: 180px; padding: 6px; }
+  .send-head { height: 14px; display: flex; justify-content: space-between; align-items: center; font-size: 8px; font-weight: 600; }
+  .send-head span:last-child { color: var(--muted); font-weight: 400; }
+  .send-row { height: 50px; border-top: 1px solid rgba(255, 255, 255, .05); padding-top: 2px; }
+  .send-row-head { height: 14px; display: flex; align-items: center; justify-content: space-between; font-size: 8px; }
+  .send-param { height: 16px; display: grid; grid-template-columns: 30px 1fr 34px; gap: 3px; align-items: center; font-size: 8px; color: var(--muted); }
+  .send-param b { font-size: 8px; font-weight: 500; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+  .send-param .hs { height: 16px; }
+  .send-param .hs-track { top: 6px; }
+  .fx-card.is-bypassed { opacity: .45; }
+  .source-pop {
+    position: absolute; left: 8px; top: 30px; width: 160px; z-index: 60;
+    background: #171c22; border: 1px solid #3a4552; border-radius: 4px;
+    box-shadow: 0 14px 30px -10px rgba(0, 0, 0, .8); padding: 4px;
+  }
+  .source-head { height: 16px; display: flex; align-items: center; padding: 0 4px; font-size: 8px; color: var(--faint); }
+  .source-opt {
+    width: 100%; height: 18px; display: flex; align-items: center; padding: 0 6px;
+    font-size: 8px; color: var(--muted); text-align: left; border-radius: 2px;
+  }
+  .source-opt.is-active { color: var(--amber); background: rgba(232, 177, 92, .08); }
+
+  /* ---------- 预设 ---------- */
+  .presets-head { height: 22px; display: flex; align-items: center; justify-content: space-between; flex: none; }
+  .presets-head > div { font-size: 11px; font-weight: 600; }
+  .presets-head > div span { font-size: 8px; font-weight: 400; color: var(--muted); margin-left: 4px; }
+  .preset-grid {
+    height: 168px; display: grid; grid-template-columns: repeat(3, 148px); grid-template-rows: repeat(2, 80px);
+    gap: 8px 10px; justify-content: center; flex: none;
+  }
+  .preset-card {
+    width: 148px; height: 80px; padding: 6px; display: flex; flex-direction: column;
+    border: 1px solid var(--line); border-radius: 4px; background: #101419; text-align: left;
+  }
+  .preset-card.is-active { border-color: rgba(232, 177, 92, .7); background: #171a16; }
+  .preset-card .p-name { font-size: 10px; line-height: 12px; font-weight: 600; }
+  .preset-card .p-desc { font-size: 8px; line-height: 11px; color: var(--muted); margin-top: 1px; }
+  .preset-card .p-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; font-size: 8px; color: var(--faint); }
+  .preset-card .p-foot b { font-weight: 500; color: var(--amber); }
+  .preset-card.is-active .p-foot b { color: var(--amber); }
+  .preset-note { height: 10px; line-height: 10px; text-align: center; font-size: 8px; color: var(--faint); }
+
+  /* ---------- 菜单 ---------- */
+  .menu-head { height: 24px; display: flex; align-items: center; justify-content: space-between; flex: none; }
+  .menu-title { font-size: 11px; font-weight: 600; }
+  .crumb { font-size: 8px; color: var(--muted); }
+  .menu-main { height: 180px; display: flex; gap: 8px; flex: none; }
+  .menu-cats { width: 156px; height: 180px; padding: 2px; }
+  .menu-cats-head { height: 16px; display: flex; align-items: center; padding: 0 4px; font-size: 8px; color: var(--faint); }
+  .cat-btn {
+    width: 100%; height: 32px; display: flex; align-items: center; gap: 6px;
+    padding: 0 6px; border-radius: 3px; font-size: 9px; color: var(--muted); text-align: left;
+  }
+  .cat-btn .i { width: 12px; height: 12px; }
+  .cat-btn.is-active { color: var(--amber); background: rgba(232, 177, 92, .09); font-weight: 600; }
+  .menu-detail { width: 300px; height: 180px; padding: 6px; }
+  .menu-detail-head { height: 18px; display: flex; align-items: center; justify-content: space-between; font-size: 9px; font-weight: 600; }
+  .menu-detail-head span:last-child { font-size: 8px; font-weight: 400; color: var(--green); }
+  .menu-rows { height: 130px; }
+  .menu-row { height: 26px; display: grid; grid-template-columns: 74px 1fr 56px; gap: 4px; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, .05); font-size: 8px; }
+  .menu-row > span:first-child { color: var(--muted); }
+  .menu-row > span:nth-child(2) { color: var(--ink); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .menu-row .switch-sm { justify-self: end; }
+  .menu-row .hs { height: 26px; }
+  .menu-footer { height: 20px; display: flex; align-items: center; justify-content: space-between; }
+  .menu-footer span { font-size: 8px; color: var(--faint); }
+  .reset-btn { height: 18px; padding: 0 7px; border: 1px solid rgba(228, 91, 91, .5); border-radius: 3px; font-size: 8px; color: var(--red); }
+  .overlay {
+    position: absolute; inset: 0; z-index: 70; display: grid; place-items: center;
+    background: rgba(0, 0, 0, .66);
+  }
+  .dialog {
+    width: 280px; height: 120px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
+    background: #171c22; border: 1px solid #3a4552; border-radius: 6px;
+    box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .9);
+  }
+  .dialog h3 { margin: 0; font-size: 11px; font-weight: 600; }
+  .dialog p { margin: 4px 0 0; font-size: 8px; line-height: 1.5; color: var(--muted); }
+  .dialog-actions { display: flex; justify-content: flex-end; gap: 6px; }
+  .dialog-actions button { height: 24px; padding: 0 10px; border: 1px solid var(--line); border-radius: 3px; font-size: 8px; color: var(--muted); }
+  .dialog-actions .danger { color: #fff; background: rgba(228, 91, 91, .8); border-color: var(--red); }
+
+  /* 像素网格 / toast */
+  .pixel-grid {
+    position: absolute; inset: 0; z-index: 90; pointer-events: none; opacity: 0;
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 10px 10px; transition: opacity .15s;
+  }
+  body.show-grid .pixel-grid { opacity: 1; }
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; z-index: 100;
+    transform: translate(-50%, 10px); opacity: 0; pointer-events: none;
+    max-width: min(460px, calc(100vw - 32px)); padding: 8px 13px;
+    border: 1px solid rgba(255, 255, 255, .14); border-radius: 999px;
+    background: rgba(23, 28, 34, .96); color: #f2f4f8; font-size: 11px;
+    box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .8);
+    transition: opacity .18s, transform .18s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 760px) {
+    .topbar { padding: 16px; }
+    .board { padding: 20px 16px 60px; gap: 20px; }
+    .brand h1 { font-size: 18px; }
+    .card { width: 100%; }
+  }
+
+  body.shot { width: 480px; height: 272px; overflow: hidden; background: #0b0d10; }
+  body.shot .topbar, body.shot .card-head, body.shot .card-note, body.shot .toast { display: none; }
+  body.shot .board { display: block; margin: 0; padding: 0; max-width: none; }
+  body.shot .card { display: none; width: auto; max-width: none; }
+  body.shot .card.is-shot { display: block; }
+  body.shot .card-frame { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+  body.shot .screen { border-radius: 0; }
+  body.shot .pixel-grid { display: none; }
+</style>
+</head>
+<body data-page="02">
+
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M17 9a4 4 0 0 1 0 6"/><path d="m17 4 4 16"/></symbol>
+  <symbol id="i-mix" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 4v16M12 4v16M18 4v16"/><rect x="3" y="8" width="6" height="4" rx="1" fill="currentColor" stroke="none"/><rect x="9" y="13" width="6" height="4" rx="1" fill="currentColor" stroke="none"/><rect x="15" y="6" width="6" height="4" rx="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-channel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+  <symbol id="i-eq" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16c3 0 3-8 6-8s3 6 6 6 3-5 6-5"/><path d="M3 20h18"/></symbol>
+  <symbol id="i-dyn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V7M4 18h16"/><path d="M4 14h5l3-7 3 11 2-4h3"/></symbol>
+  <symbol id="i-fx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-preset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v17l-6-4-6 4V4Z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1L14.5 3h-5L9 6.1a7 7 0 0 0-1.7 1l-2.3-1-2 3.4L5 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.5 3.1h5l.5-3.1a7 7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5a7 7 0 0 0 .1-1Z"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a13 13 0 0 1 18 0M6.5 12.5a8.5 8.5 0 0 1 11 0M10 16a4 4 0 0 1 4 0"/><circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-display" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-audio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-4M8 18V6M12 15V9M16 20V4M20 14v-4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="kicker">02 / Complex · Pro audio</div>
+    <h1>DSP-8 数字音频处理器</h1>
+    <p class="meta">480 × 272 · 7 屏 · 4.3″ WQVGA · 8 通道 / 8 段 EQ / DUCKING / FX · 1 CSS px = 1 设备 px</p>
+  </div>
+  <div class="toolbar">
+    <nav class="pager" aria-label="原型切换">
+      <a href="01-thermostat-320x240.html">01 温控</a>
+      <a href="02-mixer-480x272.html" class="is-active" aria-current="page">02 音频</a>
+      <a href="03-watch-360x360.html">03 手表</a>
+    </nav>
+    <span class="badge" title="屏幕按原生分辨率 1:1 显示">1:1</span>
+    <button type="button" class="tool-btn" id="gridToggle" aria-pressed="false">像素网格</button>
+  </div>
+  <div class="statebar" id="statebar">CH3 吉他 · −8.0 dB · 预设 LIVE A · 主输出 −3.0 dB</div>
+</header>
+
+<main class="board" id="board">
+
+  <!-- 01 混音 -->
+  <article class="card" id="card-mix" data-screen-card="mix">
+    <div class="card-head"><span class="card-no">01</span><h2>混音 <em>MIX</em></h2><span class="card-size">480×272</span></div>
+    <div class="card-frame">
+      <div class="screen" id="screen-mix" data-screen="mix">
+        <header class="tbar">
+          <div class="tbar-l"><span class="logo">DSP-8</span><button type="button" class="preset-chip" data-goto="presets"><span class="js-preset">LIVE A</span><svg class="i"><use href="#i-chevron"/></svg></button></div>
+          <div class="tbar-r"><span class="master-read js-master-db">M −3.0 dB</span><span class="clock">10:56</span><button type="button" class="icon-btn js-master-mute" data-act="master-mute" aria-label="主输出静音" aria-pressed="false"><svg class="i"><use href="#i-speaker"/></svg></button></div>
+        </header>
+        <section class="s-body body-mix">
+          <div class="mix-head">
+            <div class="mix-title">通道混音 <span>8 CH · 48 kHz</span></div>
+            <button type="button" class="head-link" data-goto="channel"><span class="js-sel-no">CH3</span> <span class="js-sel-name">主唱</span> ›</button>
+          </div>
+          <div class="strips" id="strips"></div>
+        </section>
+        <nav class="tabs" aria-label="主导航">
+          <button type="button" class="tab is-active" data-goto="mix"><svg class="i"><use href="#i-mix"/></svg><span>混音</span></button>
+          <button type="button" class="tab" data-goto="channel"><svg class="i"><use href="#i-channel"/></svg><span>通道</span></button>
+          <button type="button" class="tab" data-goto="eq"><svg class="i"><use href="#i-eq"/></svg><span>EQ</span></button>
+          <button type="button" class="tab" data-goto="dyn"><svg class="i"><use href="#i-dyn"/></svg><span>动态</span></button>
+          <button type="button" class="tab" data-goto="fx"><svg class="i"><use href="#i-fx"/></svg><span>效果</span></button>
+          <button type="button" class="tab" data-goto="presets"><svg class="i"><use href="#i-preset"/></svg><span>预设</span></button>
+          <button type="button" class="tab" data-goto="menu"><svg class="i"><use href="#i-menu"/></svg><span>菜单</span></button>
+        </nav>
+      </div>
+    </div>
+    <p class="card-note">拖动推子 · M/S 静音/独奏 · 点通道名选中 · 主输出与 8 通道电平实时走动</p>
+  </article>
+
+  <!-- 02 通道 -->
+  <article class="card" id="card-channel" data-screen-card="channel">
+    <div class="card-head"><span class="card-no">02</span><h2>通道 <em>CHANNEL</em></h2><span class="card-size">480×272</span></div>
+    <div class="card-frame">
+      <div class="screen" id="screen-channel" data-screen="channel">
+        <header class="tbar">
+          <div class="tbar-l"><span class="logo">DSP-8</span><button type="button" class="preset-chip" data-goto="presets"><span class="js-preset">LIVE A</span><svg class="i"><use href="#i-chevron"/></svg></button></div>
+          <div class="tbar-r"><span class="master-read js-master-db">M −3.0 dB</span><span class="clock">10:56</span><button type="button" class="icon-btn js-master-mute" data-act="master-mute" aria-label="主输出静音" aria-pressed="false"><svg class="i"><use href="#i-speaker"/></svg></button></div>
+        </header>
+        <section class="s-body body-channel">
+          <div class="chan-head">
+            <button type="button" class="mini-btn" data-goto="mix" aria-label="返回混音">‹</button>
+            <div class="chan-title"><span class="js-ch-no">CH3</span> <span class="js-ch-name">主唱</span></div>
+            <div class="chan-nav"><button type="button" class="mini-btn" data-ch-prev aria-label="上一个通道">‹</button><button type="button" class="mini-btn" data-ch-next aria-label="下一个通道">›</button></div>
+            <div class="chan-ms"><button type="button" class="ms-btn js-ch-mute" data-mute-sel>M</button><button type="button" class="ms-btn js-ch-solo" data-solo-sel>S</button></div>
+          </div>
+          <div class="chan-cards">
+            <section class="card-panel input-card">
+              <div class="panel-head"><span>输入</span><span>GAIN</span></div>
+              <div class="knob-wrap">
+                <div class="knob" data-knob="gain" role="slider" tabindex="0" aria-label="输入增益" aria-valuemin="-60" aria-valuemax="6"><i></i></div>
+                <div class="knob-value js-input-db">−6.0 dB</div>
+              </div>
+              <div class="toggle-row">
+                <button type="button" class="toggle-chip js-phantom" data-toggle="phantom">48V</button>
+                <button type="button" class="toggle-chip js-phase" data-toggle="phase">Ø 相位</button>
+              </div>
+              <div class="mini-row"><span>HPF</span><b class="js-hpf">80 Hz</b><button type="button" class="step" data-hpf="-10">−</button><button type="button" class="step" data-hpf="10">+</button></div>
+              <div class="in-meter"><span>IN</span><div class="meter-line"><i style="--pct:58%"></i></div></div>
+            </section>
+            <section class="card-panel eq-card">
+              <div class="panel-head"><span>8 段 EQ</span><button type="button" class="head-link" data-goto="eq">编辑 ›</button></div>
+              <svg class="mini-eq" viewBox="0 0 144 62" aria-label="EQ 缩略曲线"><path class="eq-zone" id="miniEqZone" d=""/><path class="eq-line" id="miniEqPath" d=""/></svg>
+              <div class="band-chips">
+                <div class="band-chip"><span>125</span><b class="js-band-2">−2.0</b></div>
+                <div class="band-chip"><span>500</span><b class="js-band-4">+2.0</b></div>
+                <div class="band-chip"><span>1k</span><b class="js-band-5">0.0</b></div>
+                <div class="band-chip"><span>4k</span><b class="js-band-7">−1.0</b></div>
+              </div>
+              <p class="mini-note">8 段参数均衡 · 点按编辑</p>
+            </section>
+            <section class="card-panel dyn-card">
+              <div class="panel-head"><span>动态 / 发送</span><button type="button" class="head-link" data-goto="dyn">详情 ›</button></div>
+              <div class="gr-row"><span>GR</span><div class="mini-meter"><i class="js-gr-fill"></i></div><b class="js-gr">−3.2</b></div>
+              <div class="param-row"><span>阈值</span><div class="hs" data-hs="comp.threshold"><div class="hs-track"><div class="hs-fill"></div></div><div class="hs-thumb"></div></div><b class="js-comp-thr">−18</b></div>
+              <div class="param-row"><span>压缩比</span><div class="hs" data-hs="comp.ratio"><div class="hs-track"><div class="hs-fill"></div></div><div class="hs-thumb"></div></div><b class="js-comp-ratio">3.0</b></div>
+              <div class="param-row"><span>混响</span><div class="hs" data-hs="send.reverb"><div class="hs-track"><div class="hs-fill"></div></div><div class="hs-thumb"></div></div><b class="js-send-reverb">15%</b></div>
+              <button type="button" class="wide-btn js-dyn-bypass" data-act="dyn-bypass">旁通</button>
+            </section>
+          </div>
+        </section>
+        <nav class="tabs" aria-label="主导航">
+          <button type="button" class="tab" data-goto="mix"><svg class="i"><use href="#i-mix"/></svg><span>混音</span></button>
+          <button type="button" class="tab is-active" data-goto="channel"><svg class="i"><use href="#i-channel"/></svg><span>通道</span></button>
+          <button type="button" class="tab" data-goto="eq"><svg class="i"><use href="#i-eq"/></svg><span>EQ</span></button>
+          <button type="button" class="tab" data-goto="dyn"><svg class="i"><use href="#i-dyn"/></svg><span>动态</span></button>
+          <button type="button" class="tab" data-goto="fx"><svg class="i"><use href="#i-fx"/></svg><span>效果</span></button>
+          <button type="button" class="tab" data-goto="presets"><svg class="i"><use href="#i-preset"/></svg><span>预设</span></button>
+          <button type="button" class="tab" data-goto="menu"><svg class="i"><use href="#i-menu"/></svg><span>菜单</span></button>
+        </nav>
+      </div>
+    </div>
+    <p class="card-note">增益旋钮上下拖 · 48V/相位开关 · EQ 缩略图 · 阈值/压缩比/混响发送</p>
+  </article>
+
+  <!-- 03 EQ -->
+  <article class="card" id="card-eq" data-screen-card="eq">
+    <div class="card-head"><span class="card-no">03</span><h2>EQ <em>PARAMETRIC</em></h2><span class="card-size">480×272</span></div>
+    <div class="card-frame">
+      <div class="screen" id="screen-eq" data-screen="eq">
+        <header class="tbar">
+          <div class="tbar-l"><span class="logo">DSP-8</span><button type="button" class="preset-chip" data-goto="presets"><span class="js-preset">LIVE A</span><svg class="i"><use href="#i-chevron"/></svg></button></div>
+          <div class="tbar-r"><span class="master-read js-master-db">M −3.0 dB</span><span class="clock">10:56</span><button type="button" class="icon-btn js-master-mute" data-act="master-mute" aria-label="主输出静音" aria-pressed="false"><svg class="i"><use href="#i-speaker"/></svg></button></div>
+        </header>
+        <section class="s-body body-eq">
+          <div class="eq-head">
+            <button type="button" class="mini-btn" data-goto="channel" aria-label="返回通道">‹</button>
+            <div class="eq-title"><span class="js-ch-no">CH3</span> · 8 段参数均衡</div>
+            <div class="chan-nav"><button type="button" class="mini-btn" data-ch-prev aria-label="上一个通道">‹</button><button type="button" class="mini-btn" data-ch-next aria-label="下一个通道">›</button></div>
+            <button type="button" class="mini-toggle js-eq-ab" data-act="eq-ab" aria-label="A/B 对比">A</button>
+            <button type="button" class="mini-toggle js-eq-bypass" data-act="eq-bypass" aria-pressed="false">BYPASS</button>
+            <button type="button" class="mini-toggle js-eq-flat" data-act="eq-flat">FLAT</button>
+          </div>
+          <div class="eq-main">
+            <div class="eq-graph-card">
+              <div class="panel-head"><span>频率响应</span><span>20 Hz — 20 kHz</span></div>
+              <svg class="eq-graph js-eq-graph" viewBox="0 0 292 126" aria-label="8 段参数 EQ 曲线">
+                <g class="eq-grid" aria-hidden="true">
+                  <line x1="0" y1="10" x2="292" y2="10"/><line x1="0" y1="36" x2="292" y2="36"/>
+                  <line x1="0" y1="63" x2="292" y2="63" class="zero"/>
+                  <line x1="0" y1="90" x2="292" y2="90"/><line x1="0" y1="116" x2="292" y2="116"/>
+                  <line x1="68" y1="0" x2="68" y2="126"/><line x1="165" y1="0" x2="165" y2="126"/><line x1="263" y1="0" x2="263" y2="126"/>
+                  <text x="3" y="9">+12</text><text x="3" y="62">0</text><text x="3" y="115">−12</text>
+                  <text x="48" y="124">100</text><text x="145" y="124">1k</text><text x="243" y="124">10k</text>
+                </g>
+                <path class="eq-zone" id="eqZone" d=""/>
+                <path class="eq-line" id="eqPath" d=""/>
+                <g id="eqNodes"></g>
+              </svg>
+            </div>
+            <div class="eq-list card-panel" id="eqList"></div>
+          </div>
+          <div class="eq-bottom">
+            <div class="eq-param"><span>频率 FREQ</span><div><button type="button" data-eq-step="freq:-1">−</button><b class="js-eq-freq">125 Hz</b><button type="button" data-eq-step="freq:1">+</button></div></div>
+            <div class="eq-param"><span>增益 GAIN</span><div><button type="button" data-eq-step="gain:-1">−</button><b class="js-eq-gain">−2.0 dB</b><button type="button" data-eq-step="gain:1">+</button></div></div>
+            <div class="eq-param"><span>Q 值</span><div><button type="button" data-eq-step="q:-1">−</button><b class="js-eq-q">1.00</b><button type="button" data-eq-step="q:1">+</button></div></div>
+          </div>
+        </section>
+        <nav class="tabs" aria-label="主导航">
+          <button type="button" class="tab" data-goto="mix"><svg class="i"><use href="#i-mix"/></svg><span>混音</span></button>
+          <button type="button" class="tab" data-goto="channel"><svg class="i"><use href="#i-channel"/></svg><span>通道</span></button>
+          <button type="button" class="tab is-active" data-goto="eq"><svg class="i"><use href="#i-eq"/></svg><span>EQ</span></button>
+          <button type="button" class="tab" data-goto="dyn"><svg class="i"><use href="#i-dyn"/></svg><span>动态</span></button>
+          <button type="button" class="tab" data-goto="fx"><svg class="i"><use href="#i-fx"/></svg><span>效果</span></button>
+          <button type="button" class="tab" data-goto="presets"><svg class="i"><use href="#i-preset"/></svg><span>预设</span></button>
+          <button type="button" class="tab" data-goto="menu"><svg class="i"><use href="#i-menu"/></svg><span>菜单</span></button>
+        </nav>
+      </div>
+    </div>
+    <p class="card-note">拖动节点改频率/增益 · 8 行频段直选 · A/B、BYPASS、FLAT · 通道前后切换</p>
+  </article>
+
+  <!-- 04 动态 -->
+  <article class="card" id="card-dyn" data-screen-card="dyn">
+    <div class="card-head"><span class="card-no">04</span><h2>动态 <em>DYNAMICS</em></h2><span class="card-size">480×272</span></div>
+    <div class="card-frame">
+      <div class="screen" id="screen-dyn" data-screen="dyn">
+        <header class="tbar">
+          <div class="tbar-l"><span class="logo">DSP-8</span><button type="button" class="preset-chip" data-goto="presets"><span class="js-preset">LIVE A</span><svg class="i"><use href="#i-chevron"/></svg></button></div>
+          <div class="tbar-r"><span class="master-read js-master-db">M −3.0 dB</span><span class="clock">10:56</span><button type="button" class="icon-btn js-master-mute" data-act="master-mute" aria-label="主输出静音" aria-pressed="false"><svg class="i"><use href="#i-speaker"/></svg></button></div>
+        </header>
+        <section class="s-body body-dyn">
+          <div class="dyn-head">
+            <div class="dyn-title"><span class="js-ch-no">CH3</span> · 动态处理</div>
+            <div class="dyn-actions"><button type="button" class="mini-toggle js-dyn-bypass" data-act="dyn-bypass" aria-pressed="false">BYPASS</button><button type="button" class="mini-btn" data-ch-prev>‹</button><button type="button" class="mini-btn" data-ch-next>›</button></div>
+          </div>
+          <div class="dyn-cards" id="dynCards"></div>
+        </section>
+        <nav class="tabs" aria-label="主导航">
+          <button type="button" class="tab" data-goto="mix"><svg class="i"><use href="#i-mix"/></svg><span>混音</span></button>
+          <button type="button" class="tab" data-goto="channel"><svg class="i"><use href="#i-channel"/></svg><span>通道</span></button>
+          <button type="button" class="tab" data-goto="eq"><svg class="i"><use href="#i-eq"/></svg><span>EQ</span></button>
+          <button type="button" class="tab is-active" data-goto="dyn"><svg class="i"><use href="#i-dyn"/></svg><span>动态</span></button>
+          <button type="button" class="tab" data-goto="fx"><svg class="i"><use href="#i-fx"/></svg><span>效果</span></button>
+          <button type="button" class="tab" data-goto="presets"><svg class="i"><use href="#i-preset"/></svg><span>预设</span></button>
+          <button type="button" class="tab" data-goto="menu"><svg class="i"><use href="#i-menu"/></svg><span>菜单</span></button>
+        </nav>
+      </div>
+    </div>
+    <p class="card-note">Gate / Compressor / Limiter 三段 · 拖动参数滑杆 · 每卡 enable · 全局 BYPASS</p>
+  </article>
+
+  <!-- 05 效果 / 闪避 -->
+  <article class="card" id="card-fx" data-screen-card="fx">
+    <div class="card-head"><span class="card-no">05</span><h2>效果 <em>DUCKING / FX</em></h2><span class="card-size">480×272</span></div>
+    <div class="card-frame">
+      <div class="screen" id="screen-fx" data-screen="fx">
+        <header class="tbar">
+          <div class="tbar-l"><span class="logo">DSP-8</span><button type="button" class="preset-chip" data-goto="presets"><span class="js-preset">LIVE A</span><svg class="i"><use href="#i-chevron"/></svg></button></div>
+          <div class="tbar-r"><span class="master-read js-master-db">M −3.0 dB</span><span class="clock">10:56</span><button type="button" class="icon-btn js-master-mute" data-act="master-mute" aria-label="主输出静音" aria-pressed="false"><svg class="i"><use href="#i-speaker"/></svg></button></div>
+        </header>
+        <section class="s-body body-fx">
+          <div class="fx-head">
+            <div class="fx-title"><span class="js-ch-no">CH3</span> · 效果与闪避</div>
+            <div class="fx-actions"><button type="button" class="mini-toggle js-fx-bypass" data-act="fx-bypass" aria-pressed="false">BYPASS</button><button type="button" class="mini-btn" data-ch-prev>‹</button><button type="button" class="mini-btn" data-ch-next>›</button></div>
+          </div>
+          <div class="fx-cards">
+            <section class="card-panel duck-card fx-card">
+              <div class="duck-head"><span>DUCKING</span><button type="button" class="switch-sm js-duck-on" data-act="duck-on" aria-pressed="true"></button></div>
+              <button type="button" class="source-btn" id="duckSource" data-act="duck-source"><span>源</span><b class="js-duck-source">CH1 主唱</b><svg class="i"><use href="#i-chevron"/></svg></button>
+              <div class="duck-row"><span>深度</span><div class="hs" data-hs="duck.depth"><div class="hs-track"><div class="hs-fill"></div></div><div class="hs-thumb"></div></div><b class="js-duck-depth">−18</b></div>
+              <div class="duck-row"><span>阈值</span><div class="hs" data-hs="duck.threshold"><div class="hs-track"><div class="hs-fill"></div></div><div class="hs-thumb"></div></div><b class="js-duck-thr">−30</b></div>
+              <div class="duck-row"><span>启动</span><div class="hs" data-hs="duck.attack"><div class="hs-track"><div class="hs-fill"></div></div><div class="hs-thumb"></div></div><b class="js-duck-atk">10</b></div>
+              <div class="duck-row"><span>保持</span><div class="hs" data-hs="duck.hold"><div class="hs-track"><div class="hs-fill"></div></div><div class="hs-thumb"></div></div><b class="js-duck-hold">200</b></div>
+              <div class="duck-row"><span>释放</span><div class="hs" data-hs="duck.release"><div class="hs-track"><div class="hs-fill"></div></div><div class="hs-thumb"></div></div><b class="js-duck-rel">300</b></div>
+              <svg class="duck-env" viewBox="0 0 208 36" aria-label="闪避包络"><path id="duckEnvPath" fill="none" stroke="currentColor" stroke-width="1.2" d=""/></svg>
+            </section>
+            <section class="card-panel send-card fx-card">
+              <div class="send-head"><span>FX SEND</span><span class="js-ch-no">CH3</span></div>
+              <div class="send-row">
+                <div class="send-row-head"><span>REVERB</span><button type="button" class="switch-sm" data-fx-on="reverb" aria-pressed="true"></button></div>
+                <div class="send-param"><span>时间</span><div class="hs" data-hs="fx.reverb.time"><div class="hs-track"><div class="hs-fill"></div></div><div class="hs-thumb"></div></div><b class="js-fx-reverb-time">1.8s</b></div>
+                <div class="send-param"><span>混合</span><div class="hs" data-hs="fx.reverb.mix"><div class="hs-track"><div class="hs-fill"></div></div><div class="hs-thumb"></div></div><b class="js-fx-reverb-mix">15%</b></div>
+              </div>
+              <div class="send-row">
+                <div class="send-row-head"><span>DELAY</span><button type="button" class="switch-sm" data-fx-on="delay" aria-pressed="false"></button></div>
+                <div class="send-param"><span>时间</span><div class="hs" data-hs="fx.delay.time"><div class="hs-track"><div class="hs-fill"></div></div><div class="hs-thumb"></div></div><b class="js-fx-delay-time">250ms</b></div>
+                <div class="send-param"><span>反馈</span><div class="hs" data-hs="fx.delay.feedback"><div class="hs-track"><div class="hs-fill"></div></div><div class="hs-thumb"></div></div><b class="js-fx-delay-fb">20%</b></div>
+              </div>
+              <div class="send-row">
+                <div class="send-row-head"><span>CHORUS</span><button type="button" class="switch-sm" data-fx-on="chorus" aria-pressed="false"></button></div>
+                <div class="send-param"><span>速率</span><div class="hs" data-hs="fx.chorus.rate"><div class="hs-track"><div class="hs-fill"></div></div><div class="hs-thumb"></div></div><b class="js-fx-chorus-rate">0.6Hz</b></div>
+                <div class="send-param"><span>深度</span><div class="hs" data-hs="fx.chorus.depth"><div class="hs-track"><div class="hs-fill"></div></div><div class="hs-thumb"></div></div><b class="js-fx-chorus-depth">30%</b></div>
+              </div>
+            </section>
+          </div>
+          <div class="source-pop" id="sourcePop" hidden>
+            <div class="source-head">选择 DUCKING 源通道</div>
+            <div id="sourceList"></div>
+          </div>
+        </section>
+        <nav class="tabs" aria-label="主导航">
+          <button type="button" class="tab" data-goto="mix"><svg class="i"><use href="#i-mix"/></svg><span>混音</span></button>
+          <button type="button" class="tab" data-goto="channel"><svg class="i"><use href="#i-channel"/></svg><span>通道</span></button>
+          <button type="button" class="tab" data-goto="eq"><svg class="i"><use href="#i-eq"/></svg><span>EQ</span></button>
+          <button type="button" class="tab" data-goto="dyn"><svg class="i"><use href="#i-dyn"/></svg><span>动态</span></button>
+          <button type="button" class="tab is-active" data-goto="fx"><svg class="i"><use href="#i-fx"/></svg><span>效果</span></button>
+          <button type="button" class="tab" data-goto="presets"><svg class="i"><use href="#i-preset"/></svg><span>预设</span></button>
+          <button type="button" class="tab" data-goto="menu"><svg class="i"><use href="#i-menu"/></svg><span>菜单</span></button>
+        </nav>
+      </div>
+    </div>
+    <p class="card-note">DUCKING 源/深度/阈值/包络 · REVERB / DELAY / CHORUS 发送与混合</p>
+  </article>
+
+  <!-- 06 预设 -->
+  <article class="card" id="card-presets" data-screen-card="presets">
+    <div class="card-head"><span class="card-no">06</span><h2>预设 <em>PRESETS</em></h2><span class="card-size">480×272</span></div>
+    <div class="card-frame">
+      <div class="screen" id="screen-presets" data-screen="presets">
+        <header class="tbar">
+          <div class="tbar-l"><span class="logo">DSP-8</span><button type="button" class="preset-chip" data-goto="presets"><span class="js-preset">LIVE A</span><svg class="i"><use href="#i-chevron"/></svg></button></div>
+          <div class="tbar-r"><span class="master-read js-master-db">M −3.0 dB</span><span class="clock">10:56</span><button type="button" class="icon-btn js-master-mute" data-act="master-mute" aria-label="主输出静音" aria-pressed="false"><svg class="i"><use href="#i-speaker"/></svg></button></div>
+        </header>
+        <section class="s-body body-presets">
+          <div class="presets-head"><div>场景预设 <span>6 个</span></div><button type="button" class="head-link" data-act="save-preset">保存当前</button></div>
+          <div class="preset-grid" id="presetGrid"></div>
+          <p class="preset-note">点按卡片载入完整快照 · 保存会覆盖当前预设</p>
+        </section>
+        <nav class="tabs" aria-label="主导航">
+          <button type="button" class="tab" data-goto="mix"><svg class="i"><use href="#i-mix"/></svg><span>混音</span></button>
+          <button type="button" class="tab" data-goto="channel"><svg class="i"><use href="#i-channel"/></svg><span>通道</span></button>
+          <button type="button" class="tab" data-goto="eq"><svg class="i"><use href="#i-eq"/></svg><span>EQ</span></button>
+          <button type="button" class="tab" data-goto="dyn"><svg class="i"><use href="#i-dyn"/></svg><span>动态</span></button>
+          <button type="button" class="tab" data-goto="fx"><svg class="i"><use href="#i-fx"/></svg><span>效果</span></button>
+          <button type="button" class="tab is-active" data-goto="presets"><svg class="i"><use href="#i-preset"/></svg><span>预设</span></button>
+          <button type="button" class="tab" data-goto="menu"><svg class="i"><use href="#i-menu"/></svg><span>菜单</span></button>
+        </nav>
+      </div>
+    </div>
+    <p class="card-note">6 个场景快照 · 载入后混音/EQ/FX 全屏同步 · 保存当前覆盖</p>
+  </article>
+
+  <!-- 07 菜单 -->
+  <article class="card" id="card-menu" data-screen-card="menu">
+    <div class="card-head"><span class="card-no">07</span><h2>菜单 <em>SYSTEM</em></h2><span class="card-size">480×272</span></div>
+    <div class="card-frame">
+      <div class="screen" id="screen-menu" data-screen="menu">
+        <header class="tbar">
+          <div class="tbar-l"><span class="logo">DSP-8</span><button type="button" class="preset-chip" data-goto="presets"><span class="js-preset">LIVE A</span><svg class="i"><use href="#i-chevron"/></svg></button></div>
+          <div class="tbar-r"><span class="master-read js-master-db">M −3.0 dB</span><span class="clock">10:56</span><button type="button" class="icon-btn js-master-mute" data-act="master-mute" aria-label="主输出静音" aria-pressed="false"><svg class="i"><use href="#i-speaker"/></svg></button></div>
+        </header>
+        <section class="s-body body-menu">
+          <div class="menu-head"><div class="menu-title">系统菜单</div><span class="crumb" id="menuCrumb">主菜单 / 网络</span></div>
+          <div class="menu-main">
+            <div class="menu-cats card-panel" id="menuCats">
+              <div class="menu-cats-head">分类</div>
+              <button type="button" class="cat-btn" data-cat="system"><svg class="i"><use href="#i-settings"/></svg>系统</button>
+              <button type="button" class="cat-btn is-active" data-cat="network"><svg class="i"><use href="#i-wifi"/></svg>网络</button>
+              <button type="button" class="cat-btn" data-cat="display"><svg class="i"><use href="#i-display"/></svg>显示</button>
+              <button type="button" class="cat-btn" data-cat="audio"><svg class="i"><use href="#i-audio"/></svg>音频</button>
+              <button type="button" class="cat-btn" data-cat="about"><svg class="i"><use href="#i-info"/></svg>关于</button>
+            </div>
+            <div class="menu-detail card-panel" id="menuDetail"></div>
+          </div>
+          <div class="overlay" id="resetModal" hidden>
+            <div class="dialog" role="dialog" aria-modal="true" aria-label="恢复出厂设置确认">
+              <div><h3>恢复出厂设置？</h3><p>当前混音、EQ、动态、效果与系统设置都会回到初始值。此操作不可撤销。</p></div>
+              <div class="dialog-actions"><button type="button" data-act="reset-cancel">取消</button><button type="button" class="danger" data-act="reset-confirm">确认重置</button></div>
+            </div>
+          </div>
+        </section>
+        <nav class="tabs" aria-label="主导航">
+          <button type="button" class="tab" data-goto="mix"><svg class="i"><use href="#i-mix"/></svg><span>混音</span></button>
+          <button type="button" class="tab" data-goto="channel"><svg class="i"><use href="#i-channel"/></svg><span>通道</span></button>
+          <button type="button" class="tab" data-goto="eq"><svg class="i"><use href="#i-eq"/></svg><span>EQ</span></button>
+          <button type="button" class="tab" data-goto="dyn"><svg class="i"><use href="#i-dyn"/></svg><span>动态</span></button>
+          <button type="button" class="tab" data-goto="fx"><svg class="i"><use href="#i-fx"/></svg><span>效果</span></button>
+          <button type="button" class="tab" data-goto="presets"><svg class="i"><use href="#i-preset"/></svg><span>预设</span></button>
+          <button type="button" class="tab is-active" data-goto="menu"><svg class="i"><use href="#i-menu"/></svg><span>菜单</span></button>
+        </nav>
+      </div>
+    </div>
+    <p class="card-note">5 类系统菜单 · 网络/显示/音频参数 · 恢复出厂二次确认</p>
+  </article>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const clone = (value) => JSON.parse(JSON.stringify(value));
+  const SHOT = new URLSearchParams(window.location.search).has("shot");
+  const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const CH_NAMES = ["主唱", "和声", "吉他", "贝斯", "鼓", "键盘", "主持", "备用"];
+  const BASE_GAINS = [-6, -9, -8, -10, -7, -11, -5, -12];
+  const EQ_BASE = [
+    { f: 32, g: 0, q: 1.0 }, { f: 64, g: -1, q: 1.2 }, { f: 125, g: -2, q: 1.0 },
+    { f: 250, g: 1, q: 1.4 }, { f: 500, g: 2, q: 1.0 }, { f: 1000, g: 0, q: 1.2 },
+    { f: 2000, g: 1, q: 1.0 }, { f: 4000, g: -1, q: 1.4 },
+  ];
+
+  function makeChannel(index) {
+    return {
+      id: index + 1,
+      name: CH_NAMES[index],
+      gainDb: BASE_GAINS[index],
+      mute: false,
+      solo: false,
+      phantom: false,
+      phase: false,
+      hpf: 80,
+      eq: EQ_BASE.map((band) => ({ ...band })),
+      gate: { on: true, threshold: -40, range: -20, attack: 10, release: 200, hold: 50 },
+      comp: { on: true, threshold: -18, ratio: 3.0, attack: 15, release: 180, makeup: 3.0, gr: 3.2 },
+      limiter: { on: true, ceiling: -1.0, release: 80, lookahead: 2.0 },
+      send: { reverb: 15, delay: 10 },
+      fx: {
+        reverb: { on: true, time: 1.8, mix: 15 },
+        delay: { on: false, time: 250, feedback: 20, mix: 10 },
+        chorus: { on: false, rate: 0.6, depth: 30, mix: 0 },
+      },
+    };
+  }
+
+  const PRESET_DEFS = [
+    { id: "live_a", name: "LIVE A", desc: "平衡 / 现场", mods: {} },
+    { id: "live_b", name: "LIVE B", desc: "人声 / 明亮", mods: { gains: { 0: 1.5, 1: 0.5, 4: -1 }, master: -2 } },
+    { id: "speech", name: "SPEECH", desc: "语言 / 清晰", mods: { gains: { 0: 3, 1: -6, 2: -6, 3: -8, 4: -12, 5: -12, 6: 1, 7: -12 }, master: -2, duck: true } },
+    { id: "dj", name: "DJ", desc: "低频 / 舞池", mods: { gains: { 0: -3, 1: -3, 3: 2, 4: 2 }, master: -1 } },
+    { id: "band", name: "BAND", desc: "乐队 / 宽动态", mods: { gains: { 0: 1, 2: 1, 4: 2 }, master: -3 } },
+    { id: "studio", name: "STUDIO", desc: "录音 / 余量", mods: { gains: { 0: -2, 1: -2, 2: -2, 3: -2, 4: -2, 5: -2, 6: -2, 7: -2 }, master: -4 } },
+  ];
+
+  function makeChannels() { return CH_NAMES.map((_, index) => makeChannel(index)); }
+
+  function buildPresetSnapshot(def) {
+    const channels = makeChannels();
+    const mods = def.mods || {};
+    if (mods.gains) {
+      Object.entries(mods.gains).forEach(([index, offset]) => {
+        channels[Number(index)].gainDb = clamp(channels[Number(index)].gainDb + offset, -60, 6);
+      });
+    }
+    const master = { gainDb: mods.master == null ? -3 : mods.master, mute: false };
+    const duck = { enabled: mods.duck === true, source: 0, depth: -18, threshold: -30, attack: 10, hold: 200, release: 300 };
+    return { channels, master, duck };
+  }
+
+  const state = {
+    channels: makeChannels(),
+    master: { gainDb: -3.0, mute: false },
+    selected: 2,
+    presetIndex: 0,
+    presets: PRESET_DEFS.map((def) => ({ ...def, snapshot: null, saved: false })),
+    duck: { enabled: true, source: 0, depth: -18, threshold: -30, attack: 10, hold: 200, release: 300 },
+    eqBand: 2,
+    bypassEq: false,
+    bypassDyn: false,
+    bypassFx: false,
+    eqActive: "A",
+    eqSlots: null,
+    menuCat: "network",
+    settings: { fanAuto: true, brightness: 70, autoOff: 30, beep: true, dhcp: true, theme: "深色" },
+    toastTimer: 0,
+  };
+
+  const fmtDb = (value) => {
+    if (value <= -59.5) return "−∞";
+    if (Math.abs(value) < 0.05) return "0.0";
+    const abs = Math.abs(value).toFixed(1);
+    return (value > 0 ? "+" : "−") + abs;
+  };
+  const fmtGainDb = (value) => fmtDb(value) + " dB";
+  const fmtHz = (value) => {
+    if (value >= 1000) {
+      const k = value / 1000;
+      return (k >= 10 ? k.toFixed(0) : k.toFixed(1).replace(/\.0$/, "")) + "k";
+    }
+    return Math.round(value) + "";
+  };
+  const fmtMs = (value) => value >= 1000 ? (value / 1000).toFixed(1).replace(/\.0$/, "") + "s" : Math.round(value) + "ms";
+  const selectedChannel = () => state.channels[state.selected];
+  const anySolo = () => state.channels.some((channel) => channel.solo);
+  const fmtPercent = (value) => Math.round(value) + "%";
+
+  /* ---------- 构建混音条 ---------- */
+  function buildStrips() {
+    const host = $("#strips");
+    if (!host) return;
+    host.innerHTML = state.channels.map((channel, index) => (
+      '<div class="strip" data-strip="' + index + '">' +
+        '<div class="strip-head"><span class="strip-no">CH' + (index + 1) + '</span><button type="button" class="strip-name" data-select="' + index + '">' + channel.name + "</button></div>" +
+        '<div class="strip-main">' +
+          '<div class="meter"><i><span class="meter-fill" data-meter="' + index + '"></span></i></div>' +
+          '<div class="fader" data-fader="' + index + '" role="slider" tabindex="0" aria-label="CH' + (index + 1) + ' 音量" aria-valuemin="-60" aria-valuemax="6" aria-valuenow="' + channel.gainDb + '">' +
+            '<div class="fader-track"></div><div class="fader-thumb"></div>' +
+          "</div>" +
+        "</div>" +
+        '<div class="strip-db" data-db="' + index + '">' + fmtDb(channel.gainDb) + "</div>" +
+        '<div class="strip-btns"><button type="button" class="ms-btn" data-mute="' + index + '" aria-label="CH' + (index + 1) + ' 静音">M</button><button type="button" class="ms-btn" data-solo="' + index + '" aria-label="CH' + (index + 1) + ' 独奏">S</button></div>' +
+      "</div>"
+    )).join("") + (
+      '<div class="strip master" data-strip="master">' +
+        '<div class="strip-head"><span class="strip-no">MASTER</span><button type="button" class="strip-name" data-goto="mix">主输出</button></div>' +
+        '<div class="strip-main">' +
+          '<div class="meter"><i><span class="meter-fill" data-meter-master="L"></span></i><i><span class="meter-fill" data-meter-master="R"></span></i></div>' +
+          '<div class="fader" data-fader="master" role="slider" tabindex="0" aria-label="主输出音量" aria-valuemin="-60" aria-valuemax="6" aria-valuenow="' + state.master.gainDb + '">' +
+            '<div class="fader-track"></div><div class="fader-thumb"></div>' +
+          "</div>" +
+        "</div>" +
+        '<div class="strip-db" data-db="master">' + fmtDb(state.master.gainDb) + "</div>" +
+        '<div class="strip-btns"><button type="button" class="ms-btn js-master-mute" data-act="master-mute" aria-label="主输出静音">MUTE</button></div>' +
+      "</div>"
+    );
+  }
+
+  /* ---------- EQ 路径 ---------- */
+  function eqPath(channel, width, height) {
+    const points = [];
+    const steps = 96;
+    for (let step = 0; step <= steps; step += 1) {
+      const x = (step / steps) * width;
+      const f = 20 * Math.pow(1000, step / steps);
+      let db = 0;
+      channel.eq.forEach((band) => {
+        const oct = Math.log2(f / band.f);
+        const bw = 1.35 / Math.max(0.35, band.q);
+        db += band.g * Math.exp(-0.5 * Math.pow(oct / bw, 2));
+      });
+      db = clamp(db, -15, 15);
+      const y = height / 2 - (db / 12) * (height / 2 - 9);
+      points.push([x.toFixed(1), y.toFixed(1)]);
+    }
+    return "M" + points.map((point) => point[0] + " " + point[1]).join(" L ");
+  }
+
+  function eqYForGain(gain, height) { return height / 2 - (gain / 12) * (height / 2 - 9); }
+  function eqXForFreq(freq, width) { return (Math.log10(freq / 20) / 3) * width; }
+
+  /* ---------- 构建 EQ 列表 / 节点 ---------- */
+  function buildEqList() {
+    const list = $("#eqList");
+    if (!list) return;
+    list.innerHTML = '<div class="eq-list-head"><span>#</span><span>FREQ</span><span>GAIN</span><span>Q</span></div>' +
+      selectedChannel().eq.map((band, index) => (
+        '<button type="button" class="eq-row" data-band="' + index + '">' +
+          "<span>" + (index + 1) + "</span><span>" + fmtHz(band.f) + "Hz</span><b>" + fmtDb(band.g) + "</b><span>" + band.q.toFixed(2) + "</span>" +
+        "</button>"
+      )).join("");
+  }
+
+  function buildEqNodes() {
+    const host = $("#eqNodes");
+    if (!host) return;
+    host.innerHTML = selectedChannel().eq.map((band, index) => (
+      '<g><circle class="eq-node-hit" data-band="' + index + '" cx="' + eqXForFreq(band.f, 292) + '" cy="' + eqYForGain(band.g, 126) + '" r="10"/><circle class="eq-node" data-node="' + index + '" data-band="' + index + '" cx="' + eqXForFreq(band.f, 292) + '" cy="' + eqYForGain(band.g, 126) + '" r="3.5"/></g>'
+    )).join("");
+  }
+
+  /* ---------- 动态卡 ---------- */
+  const DYN_CARDS = [
+    {
+      id: "gate", label: "GATE 噪声门",
+      params: [
+        ["threshold", "阈值", -60, 0, "dB"], ["range", "范围", -60, 0, "dB"],
+        ["attack", "启动", 0, 100, "ms"], ["release", "释放", 20, 1000, "ms"], ["hold", "保持", 0, 500, "ms"],
+      ],
+    },
+    {
+      id: "comp", label: "COMP 压缩",
+      params: [
+        ["threshold", "阈值", -40, 0, "dB"], ["ratio", "压缩比", 1, 20, "×"],
+        ["attack", "启动", 0, 100, "ms"], ["release", "释放", 20, 1000, "ms"], ["makeup", "补偿", 0, 12, "dB"],
+      ],
+    },
+    {
+      id: "limiter", label: "LIMIT 限幅",
+      params: [
+        ["ceiling", "上限", -12, 0, "dB"], ["release", "释放", 10, 500, "ms"], ["lookahead", "前瞻", 0, 10, "ms"],
+      ],
+      meter: true,
+    },
+  ];
+
+  function dynValueText(cardId, key, value) {
+    if (key === "ratio") return value.toFixed(1) + ":1";
+    if (key === "attack" || key === "release" || key === "hold" || key === "lookahead") return fmtMs(value);
+    return (value > 0 ? "+" : "") + value.toFixed(1) + " dB";
+  }
+
+  function buildDynCards() {
+    const host = $("#dynCards");
+    if (!host) return;
+    host.innerHTML = DYN_CARDS.map((card) => {
+      const channel = selectedChannel();
+      const rows = card.params.map(([key, label, min, max]) => {
+        const value = channel[card.id][key];
+        const pct = ((value - min) / (max - min)) * 100;
+        return '<div class="dyn-row"><span>' + label + '</span><div class="hs" data-hs="' + card.id + "." + key + '" data-min="' + min + '" data-max="' + max + '"><div class="hs-track"><div class="hs-fill" style="--pct:' + pct + '%"></div></div><div class="hs-thumb" style="--pct:' + pct + '%"></div></div><b class="js-dyn-' + card.id + "-" + key + '">' + dynValueText(card.id, key, value) + "</b></div>";
+      }).join("");
+      return '<section class="card-panel dyn-card" data-dyn-card="' + card.id + '">' +
+        '<div class="dyn-card-head"><span>' + card.label + '</span><button type="button" class="switch-sm" data-dyn-on="' + card.id + '" aria-pressed="true"></button></div>' +
+        '<svg class="dyn-curve" viewBox="0 0 120 42" aria-hidden="true"><path class="eq-grid" d="M1 41H119M1 1V41" fill="none" stroke="#222a32"/><path class="js-dyn-curve" data-curve="' + card.id + '" fill="none" stroke="#e8b15c" stroke-width="1.2" d=""/></svg>' +
+        rows +
+        (card.meter ? '<div class="gr-big"><div class="gr-big-head"><span>GAIN REDUCTION</span><b class="js-gr-big">−3.2 dB</b></div><div class="gr-big-meter"><i style="--pct:32%"></i></div></div>' : "") +
+        "</section>";
+    }).join("");
+  }
+
+  /* ---------- 预设 ---------- */
+  function buildPresets() {
+    const grid = $("#presetGrid");
+    if (!grid) return;
+    grid.innerHTML = state.presets.map((preset, index) => (
+      '<button type="button" class="preset-card" data-preset="' + index + '">' +
+        '<span class="p-name">' + preset.name + '</span>' +
+        '<span class="p-desc">' + preset.desc + '</span>' +
+        '<span class="p-foot"><span>' + (preset.saved ? "快照已保存" : "工厂预置") + '</span><b>' + (index === state.presetIndex ? "当前" : "载入") + "</b></span>" +
+      "</button>"
+    )).join("");
+  }
+
+  /* ---------- 菜单 ---------- */
+  const MENU_CONFIG = {
+    system: {
+      label: "系统", status: "", items: [
+        { label: "设备名称", value: "DSP-8" }, { label: "固件版本", value: "v1.4.2" },
+        { label: "语言", value: "简体中文" }, { label: "风扇", type: "switch", key: "fanAuto" },
+        { label: "运行时间", value: "12 天 06:24" },
+      ],
+    },
+    network: {
+      label: "网络", status: "已连接", items: [
+        { label: "DHCP", type: "switch", key: "dhcp" }, { label: "IP 地址", value: "192.168.1.42" },
+        { label: "子网掩码", value: "255.255.255.0" }, { label: "网关", value: "192.168.1.1" },
+        { label: "连接状态", value: "已连接 · 1 Gbps" },
+      ],
+    },
+    display: {
+      label: "显示", status: "", items: [
+        { label: "亮度", type: "range", key: "brightness", min: 10, max: 100, unit: "%" },
+        { label: "自动息屏", value: "30 s" }, { label: "触摸提示音", type: "switch", key: "beep" },
+        { label: "主题", value: "深色" }, { label: "屏幕方向", value: "横屏" },
+      ],
+    },
+    audio: {
+      label: "音频", status: "", items: [
+        { label: "采样率", value: "48 kHz" }, { label: "时钟源", value: "内部" },
+        { label: "处理延迟", value: "2.1 ms" }, { label: "主输出", value: "−3.0 dB" },
+        { label: "固件版本", value: "v1.4.2" },
+      ],
+    },
+    about: {
+      label: "关于", status: "", items: [
+        { label: "型号", value: "DSP-8" }, { label: "序列号", value: "D8-2401-0042" },
+        { label: "设备温度", value: "41 °C" }, { label: "运行时间", value: "12 天 06:24" },
+        { label: "许可", value: "Pro Audio OS" },
+      ],
+    },
+  };
+
+  function buildMenuDetail() {
+    const detail = $("#menuDetail");
+    if (!detail) return;
+    const config = MENU_CONFIG[state.menuCat];
+    const rows = config.items.map((item) => {
+      let status = item.value || "";
+      let control = "";
+      if (item.type === "switch") {
+        status = state.settings[item.key] ? "开启" : "关闭";
+        control = '<button type="button" class="switch-sm" data-toggle="' + item.key + '" aria-pressed="' + Boolean(state.settings[item.key]) + '"></button>';
+      } else if (item.type === "range") {
+        status = state.settings[item.key] + item.unit;
+        const pct = ((state.settings[item.key] - item.min) / (item.max - item.min)) * 100;
+        control = '<div class="hs" data-hs="menu.' + item.key + '" data-min="' + item.min + '" data-max="' + item.max + '"><div class="hs-track"><div class="hs-fill" style="--pct:' + pct + '%"></div></div><div class="hs-thumb" style="--pct:' + pct + '%"></div></div>';
+      }
+      return '<div class="menu-row"><span>' + item.label + '</span><span class="js-menu-value">' + status + "</span>" + control + "</div>";
+    }).join("");
+    detail.dataset.cat = state.menuCat;
+    detail.innerHTML = '<div class="menu-detail-head"><span>' + config.label + '</span><span>' + (config.status || "本地") + '</span></div><div class="menu-rows">' + rows + '</div><div class="menu-footer"><span>DSP-8 · 48 kHz</span><button type="button" class="reset-btn" data-act="reset-request">恢复出厂设置</button></div>';
+  }
+
+  /* ---------- 渲染 ---------- */
+  let eqBuiltFor = -1;
+
+  function renderTop() {
+    const preset = state.presets[state.presetIndex];
+    $$(".js-preset").forEach((el) => { el.textContent = preset.name; });
+    $$(".js-master-db").forEach((el) => { el.textContent = "M " + fmtGainDb(state.master.gainDb); });
+    $$(".js-master-mute").forEach((el) => { el.classList.toggle("is-on", state.master.mute); el.setAttribute("aria-pressed", String(state.master.mute)); });
+    $$(".js-sel-no").forEach((el) => { el.textContent = "CH" + (state.selected + 1); });
+    $$(".js-sel-name").forEach((el) => { el.textContent = selectedChannel().name; });
+    $$(".js-ch-no").forEach((el) => { el.textContent = "CH" + (state.selected + 1); });
+    $$(".js-ch-name").forEach((el) => { el.textContent = selectedChannel().name; });
+  }
+
+  function renderMix() {
+    const solo = anySolo();
+    state.channels.forEach((channel, index) => {
+      const strip = document.querySelector('[data-strip="' + index + '"]');
+      if (!strip) return;
+      strip.classList.toggle("is-selected", index === state.selected);
+      strip.classList.toggle("is-muted", channel.mute);
+      strip.classList.toggle("is-solo-dim", solo && !channel.solo);
+      const db = strip.querySelector('[data-db="' + index + '"]');
+      if (db) db.textContent = fmtDb(channel.gainDb);
+      const fader = strip.querySelector('[data-fader="' + index + '"]');
+      if (fader) {
+        const pos = (channel.gainDb + 60) / 66;
+        const thumb = fader.querySelector(".fader-thumb");
+        if (thumb) thumb.style.bottom = (6 + pos * 82) + "px";
+        fader.setAttribute("aria-valuenow", channel.gainDb.toFixed(1));
+      }
+      const muteBtn = strip.querySelector('[data-mute="' + index + '"]');
+      if (muteBtn) { muteBtn.classList.toggle("is-on", channel.mute); muteBtn.setAttribute("aria-pressed", String(channel.mute)); }
+      const soloBtn = strip.querySelector('[data-solo="' + index + '"]');
+      if (soloBtn) { soloBtn.classList.toggle("is-on", channel.solo); soloBtn.setAttribute("aria-pressed", String(channel.solo)); }
+    });
+    const masterStrip = document.querySelector('[data-strip="master"]');
+    if (masterStrip) {
+      const db = masterStrip.querySelector('[data-db="master"]');
+      if (db) db.textContent = fmtDb(state.master.gainDb);
+      const fader = masterStrip.querySelector('[data-fader="master"]');
+      if (fader) {
+        const pos = (state.master.gainDb + 60) / 66;
+        const thumb = fader.querySelector(".fader-thumb");
+        if (thumb) thumb.style.bottom = (6 + pos * 82) + "px";
+        fader.setAttribute("aria-valuenow", state.master.gainDb.toFixed(1));
+      }
+    }
+  }
+
+  function renderChannel() {
+    const channel = selectedChannel();
+    $$(".js-input-db").forEach((el) => { el.textContent = fmtGainDb(channel.gainDb); });
+    $$(".js-hpf").forEach((el) => { el.textContent = channel.hpf + " Hz"; });
+    $$(".js-phantom").forEach((el) => { el.classList.toggle("is-on", channel.phantom); el.setAttribute("aria-pressed", String(channel.phantom)); });
+    $$(".js-phase").forEach((el) => { el.classList.toggle("is-on", channel.phase); el.setAttribute("aria-pressed", String(channel.phase)); });
+    $$(".js-ch-mute").forEach((el) => { el.classList.toggle("is-on", channel.mute); el.setAttribute("aria-pressed", String(channel.mute)); });
+    $$(".js-ch-solo").forEach((el) => { el.classList.toggle("is-on", channel.solo); el.setAttribute("aria-pressed", String(channel.solo)); });
+    $$(".js-dyn-bypass").forEach((el) => { el.classList.toggle("is-on", state.bypassDyn); el.setAttribute("aria-pressed", String(state.bypassDyn)); });
+    const knob = $('[data-knob="gain"]');
+    if (knob) {
+      const angle = -135 + ((channel.gainDb + 60) / 66) * 270;
+      knob.style.setProperty("--angle", angle.toFixed(1) + "deg");
+      knob.setAttribute("aria-valuenow", channel.gainDb.toFixed(1));
+    }
+    const miniPath = $("#miniEqPath");
+    const miniZone = $("#miniEqZone");
+    if (miniPath) miniPath.setAttribute("d", eqPath(channel, 144, 62));
+    if (miniZone) miniZone.setAttribute("d", eqPath(channel, 144, 62).replace(/^M/, "M") + " L144 31 L0 31 Z");
+    [2, 4, 5, 7].forEach((index) => {
+      $$(".js-band-" + index).forEach((el) => { el.textContent = fmtDb(channel.eq[index].g); });
+    });
+    $$(".js-comp-thr").forEach((el) => { el.textContent = channel.comp.threshold.toFixed(0); });
+    $$(".js-comp-ratio").forEach((el) => { el.textContent = channel.comp.ratio.toFixed(1); });
+    $$(".js-send-reverb").forEach((el) => { el.textContent = fmtPercent(channel.send.reverb); });
+    $$(".js-gr").forEach((el) => { el.textContent = "−" + channel.comp.gr.toFixed(1); });
+    $$(".js-gr-fill").forEach((el) => { el.style.setProperty("--pct", clamp(channel.comp.gr / 12 * 100, 3, 100) + "%"); });
+    $$('[data-hs="comp.threshold"]').forEach((el) => { setHSVisual(el, (channel.comp.threshold - -40) / 40); });
+    $$('[data-hs="comp.ratio"]').forEach((el) => { setHSVisual(el, (channel.comp.ratio - 1) / 19); });
+    $$('[data-hs="send.reverb"]').forEach((el) => { setHSVisual(el, channel.send.reverb / 100); });
+  }
+
+  function renderEq() {
+    const channel = selectedChannel();
+    if (eqBuiltFor !== state.selected) {
+      buildEqList();
+      buildEqNodes();
+      state.eqSlots = { A: clone(channel.eq), B: clone(channel.eq) };
+      state.eqActive = "A";
+      eqBuiltFor = state.selected;
+    }
+    const path = eqPath(channel, 292, 126);
+    const line = $("#eqPath");
+    const zone = $("#eqZone");
+    if (line) line.setAttribute("d", path);
+    if (zone) zone.setAttribute("d", path + " L292 63 L0 63 Z");
+    selectedChannel().eq.forEach((band, index) => {
+      const cx = eqXForFreq(band.f, 292);
+      const cy = eqYForGain(band.g, 126);
+      $$('[data-band="' + index + '"]').forEach((el) => {
+        if (el.tagName === "circle") { el.setAttribute("cx", cx); el.setAttribute("cy", cy); }
+      });
+      const row = $('.eq-row[data-band="' + index + '"]');
+      if (row) {
+        row.classList.toggle("is-selected", index === state.eqBand);
+        row.querySelector("b").textContent = fmtDb(band.g);
+        row.children[1].textContent = fmtHz(band.f) + "Hz";
+        row.children[3].textContent = band.q.toFixed(2);
+      }
+      const node = $('[data-node="' + index + '"]');
+      if (node) node.classList.toggle("is-selected", index === state.eqBand);
+    });
+    $$(".js-eq-graph").forEach((el) => { el.classList.toggle("is-bypassed", state.bypassEq); });
+    $$(".js-eq-bypass").forEach((el) => { el.classList.toggle("is-on", state.bypassEq); el.setAttribute("aria-pressed", String(state.bypassEq)); });
+    $$(".js-eq-ab").forEach((el) => { el.textContent = state.eqActive; });
+    const band = channel.eq[state.eqBand];
+    $$(".js-eq-freq").forEach((el) => { el.textContent = fmtHz(band.f) + " Hz"; });
+    $$(".js-eq-gain").forEach((el) => { el.textContent = fmtDb(band.g) + " dB"; });
+    $$(".js-eq-q").forEach((el) => { el.textContent = band.q.toFixed(2); });
+  }
+
+  function setHSVisual(el, ratio) {
+    const pct = clamp(ratio, 0, 1) * 100;
+    el.style.setProperty("--pct", pct + "%");
+    const fill = el.querySelector(".hs-fill");
+    const thumb = el.querySelector(".hs-thumb");
+    if (fill) fill.style.setProperty("--pct", pct + "%");
+    if (thumb) thumb.style.setProperty("--pct", pct + "%");
+  }
+
+  function renderDyn() {
+    const channel = selectedChannel();
+    DYN_CARDS.forEach((card) => {
+      const data = channel[card.id];
+      const node = document.querySelector('[data-dyn-card="' + card.id + '"]');
+      if (!node) return;
+      node.classList.toggle("is-bypassed", state.bypassDyn);
+      const switchEl = node.querySelector("[data-dyn-on]");
+      if (switchEl) { switchEl.classList.toggle("is-on", data.on); switchEl.setAttribute("aria-pressed", String(data.on)); }
+      card.params.forEach(([key, , min, max]) => {
+        const value = data[key];
+        const pct = ((value - min) / (max - min)) * 100;
+        const hs = node.querySelector('[data-hs="' + card.id + "." + key + '"]');
+        if (hs) setHSVisual(hs, pct / 100);
+        const label = node.querySelector(".js-dyn-" + card.id + "-" + key);
+        if (label) label.textContent = dynValueText(card.id, key, value);
+      });
+    });
+    $$(".js-dyn-bypass").forEach((el) => { el.classList.toggle("is-on", state.bypassDyn); el.setAttribute("aria-pressed", String(state.bypassDyn)); });
+    drawDynCurves(channel);
+    const grBig = $(".js-gr-big");
+    if (grBig) grBig.textContent = "−" + channel.comp.gr.toFixed(1) + " dB";
+  }
+
+  function drawDynCurves(channel) {
+    const gate = channel.gate;
+    const comp = channel.comp;
+    const limit = channel.limiter;
+    const gatePath = [];
+    const compPath = [];
+    const limPath = [];
+    for (let x = 0; x <= 120; x += 2) {
+      const input = -60 + (x / 120) * 60;
+      let gateOut = input;
+      if (input < gate.threshold) gateOut = input + gate.range;
+      gateOut = clamp(gateOut, -60, 0);
+      gatePath.push((x) + " " + (42 - ((gateOut + 60) / 60) * 40).toFixed(1));
+      let compOut = input;
+      if (input > comp.threshold) compOut = comp.threshold + (input - comp.threshold) / Math.max(1, comp.ratio);
+      compOut += comp.makeup;
+      compOut = clamp(compOut, -60, 0);
+      compPath.push((x) + " " + (42 - ((compOut + 60) / 60) * 40).toFixed(1));
+      const limOut = Math.min(input, limit.ceiling);
+      limPath.push((x) + " " + (42 - ((limOut + 60) / 60) * 40).toFixed(1));
+    }
+    const set = (id, points) => {
+      const path = document.querySelector('[data-curve="' + id + '"]');
+      if (path) path.setAttribute("d", "M" + points.join(" L "));
+    };
+    set("gate", gatePath); set("comp", compPath); set("limiter", limPath);
+  }
+
+  function renderFx() {
+    const channel = selectedChannel();
+    $$(".js-duck-on").forEach((el) => { el.classList.toggle("is-on", state.duck.enabled); el.setAttribute("aria-pressed", String(state.duck.enabled)); });
+    $$(".js-duck-source").forEach((el) => { el.textContent = "CH" + (state.duck.source + 1) + " " + state.channels[state.duck.source].name; });
+    $$(".source-opt").forEach((el) => { el.classList.toggle("is-active", Number(el.dataset.source) === state.duck.source); });
+    $$(".js-duck-depth").forEach((el) => { el.textContent = state.duck.depth.toFixed(0); });
+    $$(".js-duck-thr").forEach((el) => { el.textContent = state.duck.threshold.toFixed(0); });
+    $$(".js-duck-atk").forEach((el) => { el.textContent = fmtMs(state.duck.attack); });
+    $$(".js-duck-hold").forEach((el) => { el.textContent = fmtMs(state.duck.hold); });
+    $$(".js-duck-rel").forEach((el) => { el.textContent = fmtMs(state.duck.release); });
+    const duckMap = { depth: [-40, 0], threshold: [-60, 0], attack: [1, 100], hold: [0, 500], release: [10, 1000] };
+    Object.entries(duckMap).forEach(([key, [min, max]]) => {
+      $$('[data-hs="duck.' + key + '"]').forEach((el) => { setHSVisual(el, (state.duck[key] - min) / (max - min)); });
+    });
+    $$(".js-fx-bypass").forEach((el) => { el.classList.toggle("is-on", state.bypassFx); el.setAttribute("aria-pressed", String(state.bypassFx)); });
+    $$(".fx-card").forEach((el) => { el.classList.toggle("is-bypassed", state.bypassFx); });
+    const fx = channel.fx;
+    [["reverb", "time", 0.3, 6, "s"], ["reverb", "mix", 0, 100, "%"], ["delay", "time", 20, 800, "ms"], ["delay", "feedback", 0, 80, "%"], ["chorus", "rate", 0.1, 4, "Hz"], ["chorus", "depth", 0, 100, "%"]].forEach(([effect, key, min, max]) => {
+      $$('[data-hs="fx.' + effect + "." + key + '"]').forEach((el) => { setHSVisual(el, (fx[effect][key] - min) / (max - min)); });
+    });
+    $$(".js-fx-reverb-time").forEach((el) => { el.textContent = fx.reverb.time.toFixed(1) + "s"; });
+    $$(".js-fx-reverb-mix").forEach((el) => { el.textContent = fmtPercent(fx.reverb.mix); });
+    $$(".js-fx-delay-time").forEach((el) => { el.textContent = fmtMs(fx.delay.time); });
+    $$(".js-fx-delay-fb").forEach((el) => { el.textContent = fmtPercent(fx.delay.feedback); });
+    $$(".js-fx-chorus-rate").forEach((el) => { el.textContent = fx.chorus.rate.toFixed(1) + "Hz"; });
+    $$(".js-fx-chorus-depth").forEach((el) => { el.textContent = fmtPercent(fx.chorus.depth); });
+    $$("[data-fx-on]").forEach((el) => { el.classList.toggle("is-on", fx[el.dataset.fxOn].on); el.setAttribute("aria-pressed", String(fx[el.dataset.fxOn].on)); });
+    const env = $("#duckEnvPath");
+    if (env) {
+      const depth = clamp(Math.abs(state.duck.depth) / 40, 0, 1);
+      const hold = 78;
+      const d = "M0 10 L54 10 L60 10 L68 " + (10 + depth * 20).toFixed(1) + " L" + (68 + hold) + " " + (10 + depth * 20).toFixed(1) + " L" + (68 + hold + 28) + " 10 L208 10";
+      env.setAttribute("d", d);
+    }
+  }
+
+  function renderPresets() {
+    $$(".preset-card").forEach((card, index) => {
+      card.classList.toggle("is-active", index === state.presetIndex);
+      const foot = card.querySelector(".p-foot b");
+      if (foot) foot.textContent = index === state.presetIndex ? "当前" : "载入";
+    });
+    const preset = state.presets[state.presetIndex];
+    $$(".js-preset").forEach((el) => { el.textContent = preset.name; });
+  }
+
+  function renderMenu() {
+    $$(".cat-btn").forEach((btn) => { btn.classList.toggle("is-active", btn.dataset.cat === state.menuCat); });
+    const config = MENU_CONFIG[state.menuCat];
+    const crumb = $("#menuCrumb");
+    if (crumb) crumb.textContent = "主菜单 / " + config.label;
+    const detail = $("#menuDetail");
+    if (!detail || detail.dataset.cat !== state.menuCat) {
+      buildMenuDetail();
+      if (detail) detail.dataset.cat = state.menuCat;
+    }
+    $$("[data-toggle]").forEach((el) => { const on = Boolean(state.settings[el.dataset.toggle]); el.classList.toggle("is-on", on); el.setAttribute("aria-pressed", String(on)); });
+    $$(".js-menu-value").forEach((el) => { /* values are set by buildMenuDetail and refresh below */ });
+    $$(".menu-row").forEach((row) => {
+      const key = row.querySelector("[data-toggle]")?.dataset.toggle;
+      if (key) {
+        const valueEl = row.querySelector(".js-menu-value");
+        if (valueEl) valueEl.textContent = state.settings[key] ? "开启" : "关闭";
+      }
+      const range = row.querySelector("[data-hs^='menu.']");
+      if (range) {
+        const item = MENU_CONFIG[state.menuCat].items.find((entry) => "menu." + entry.key === range.dataset.hs);
+        if (item) {
+          const valueEl = row.querySelector(".js-menu-value");
+          if (valueEl) valueEl.textContent = state.settings[item.key] + item.unit;
+          setHSVisual(range, (state.settings[item.key] - item.min) / (item.max - item.min));
+        }
+      }
+    });
+  }
+
+  function renderStatebar() {
+    const channel = selectedChannel();
+    const preset = state.presets[state.presetIndex];
+    const bits = ["CH" + (channel.id) + " " + channel.name, fmtGainDb(channel.gainDb), "预设 " + preset.name, "主输出 " + fmtGainDb(state.master.gainDb)];
+    if (state.master.mute) bits.push("主输出静音");
+    if (anySolo()) bits.push("SOLO");
+    const bar = $("#statebar");
+    if (bar) bar.textContent = bits.join(" · ");
+  }
+
+  function renderAll() {
+    renderTop();
+    renderMix();
+    renderChannel();
+    renderEq();
+    renderDyn();
+    renderFx();
+    renderPresets();
+    renderMenu();
+    renderStatebar();
+  }
+
+  /* ---------- 参数映射 ---------- */
+  const HS_PARAMS = {
+    "comp.threshold": { get: (ch) => ch.comp.threshold, set: (ch, v) => { ch.comp.threshold = v; }, min: -40, max: 0, target: "channel" },
+    "comp.ratio": { get: (ch) => ch.comp.ratio, set: (ch, v) => { ch.comp.ratio = v; }, min: 1, max: 20, target: "channel" },
+    "send.reverb": { get: (ch) => ch.send.reverb, set: (ch, v) => { ch.send.reverb = v; }, min: 0, max: 100, target: "channel" },
+    "duck.depth": { get: () => state.duck.depth, set: (v) => { state.duck.depth = v; }, min: -40, max: 0, target: "fx" },
+    "duck.threshold": { get: () => state.duck.threshold, set: (v) => { state.duck.threshold = v; }, min: -60, max: 0, target: "fx" },
+    "duck.attack": { get: () => state.duck.attack, set: (v) => { state.duck.attack = v; }, min: 1, max: 100, target: "fx" },
+    "duck.hold": { get: () => state.duck.hold, set: (v) => { state.duck.hold = v; }, min: 0, max: 500, target: "fx" },
+    "duck.release": { get: () => state.duck.release, set: (v) => { state.duck.release = v; }, min: 10, max: 1000, target: "fx" },
+    "fx.reverb.time": { get: (ch) => ch.fx.reverb.time, set: (ch, v) => { ch.fx.reverb.time = v; }, min: 0.3, max: 6, target: "fx" },
+    "fx.reverb.mix": { get: (ch) => ch.fx.reverb.mix, set: (ch, v) => { ch.fx.reverb.mix = v; }, min: 0, max: 100, target: "fx" },
+    "fx.delay.time": { get: (ch) => ch.fx.delay.time, set: (ch, v) => { ch.fx.delay.time = v; }, min: 20, max: 800, target: "fx" },
+    "fx.delay.feedback": { get: (ch) => ch.fx.delay.feedback, set: (ch, v) => { ch.fx.delay.feedback = v; }, min: 0, max: 80, target: "fx" },
+    "fx.chorus.rate": { get: (ch) => ch.fx.chorus.rate, set: (ch, v) => { ch.fx.chorus.rate = v; }, min: 0.1, max: 4, target: "fx" },
+    "fx.chorus.depth": { get: (ch) => ch.fx.chorus.depth, set: (ch, v) => { ch.fx.chorus.depth = v; }, min: 0, max: 100, target: "fx" },
+  };
+
+  function applyHS(el, ratio) {
+    const key = el.dataset.hs;
+    if (!key) return;
+    if (key.startsWith("menu.")) {
+      const item = MENU_CONFIG[state.menuCat].items.find((entry) => "menu." + entry.key === key);
+      if (!item) return;
+      state.settings[item.key] = Math.round(item.min + clamp(ratio, 0, 1) * (item.max - item.min));
+      renderMenu();
+      return;
+    }
+    const dynMatch = key.match(/^(gate|comp|limiter)\.(\w+)$/);
+    if (dynMatch) {
+      const card = DYN_CARDS.find((entry) => entry.id === dynMatch[1]);
+      const def = card && card.params.find((entry) => entry[0] === dynMatch[2]);
+      if (!def) return;
+      const value = def[2] + clamp(ratio, 0, 1) * (def[3] - def[2]);
+      selectedChannel()[dynMatch[1]][dynMatch[2]] = value;
+      renderDyn();
+      renderChannel();
+      return;
+    }
+    const param = HS_PARAMS[key];
+    if (!param) return;
+    const value = param.min + clamp(ratio, 0, 1) * (param.max - param.min);
+    if (key.startsWith("duck.")) {
+      const field = key.split(".")[1];
+      state.duck[field] = value;
+      renderFx();
+    } else if (key.startsWith("fx.")) {
+      const [, effect, field] = key.split(".");
+      selectedChannel().fx[effect][field] = value;
+      renderFx();
+      renderChannel();
+    } else {
+      param.set(selectedChannel(), value);
+      renderChannel();
+    }
+  }
+
+  function setHSFromEvent(el, event) {
+    const rect = el.getBoundingClientRect();
+    applyHS(el, (event.clientX - rect.left) / rect.width);
+  }
+
+  /* ---------- 滑杆 / 推子 / 旋钮 / EQ 节点拖动 ---------- */
+  let dragHS = null;
+  let dragFader = null;
+  let dragKnob = null;
+  let dragNode = null;
+
+  document.addEventListener("pointerdown", (event) => {
+    const hs = event.target.closest("[data-hs]");
+    if (hs) { dragHS = hs; setHSFromEvent(hs, event); event.preventDefault(); return; }
+
+    const fader = event.target.closest("[data-fader]");
+    if (fader) {
+      dragFader = fader;
+      const rect = fader.getBoundingClientRect();
+      const value = (1 - clamp((event.clientY - rect.top) / rect.height, 0, 1));
+      setFaderValue(fader.dataset.fader, value);
+      event.preventDefault();
+      return;
+    }
+
+    const knob = event.target.closest('[data-knob="gain"]');
+    if (knob) {
+      dragKnob = { el: knob, startY: event.clientY, startGain: selectedChannel().gainDb };
+      event.preventDefault();
+      return;
+    }
+
+    const node = event.target.closest("[data-band]");
+    const graph = node && node.closest(".eq-graph");
+    if (node && graph) {
+      state.eqBand = Number(node.dataset.band);
+      dragNode = { graph };
+      updateNodeFromEvent(graph, event);
+      renderEq();
+      renderChannel();
+      event.preventDefault();
+    }
+  });
+
+  document.addEventListener("pointermove", (event) => {
+    if (dragHS) { setHSFromEvent(dragHS, event); event.preventDefault(); return; }
+    if (dragFader) {
+      const rect = dragFader.getBoundingClientRect();
+      const value = (1 - clamp((event.clientY - rect.top) / rect.height, 0, 1));
+      setFaderValue(dragFader.dataset.fader, value);
+      event.preventDefault();
+      return;
+    }
+    if (dragKnob) {
+      const delta = (dragKnob.startY - event.clientY) / 2.2;
+      selectedChannel().gainDb = clamp(Math.round((dragKnob.startGain + delta) * 10) / 10, -60, 6);
+      renderMix(); renderChannel(); renderStatebar();
+      event.preventDefault();
+      return;
+    }
+    if (dragNode) {
+      updateNodeFromEvent(dragNode.graph, event);
+      renderEq();
+      renderChannel();
+      event.preventDefault();
+    }
+  });
+
+  const endDrag = () => { dragHS = null; dragFader = null; dragKnob = null; dragNode = null; };
+  document.addEventListener("pointerup", endDrag);
+  document.addEventListener("pointercancel", endDrag);
+
+  function setFaderValue(target, ratio) {
+    const value = -60 + clamp(ratio, 0, 1) * 66;
+    if (target === "master") {
+      state.master.gainDb = Math.round(value * 10) / 10;
+      renderMix(); renderTop(); renderStatebar();
+    } else {
+      const channel = state.channels[Number(target)];
+      if (!channel) return;
+      channel.gainDb = Math.round(value * 10) / 10;
+      renderMix(); renderChannel(); renderStatebar();
+    }
+  }
+
+  function updateNodeFromEvent(graph, event) {
+    const rect = graph.getBoundingClientRect();
+    const x = clamp(((event.clientX - rect.left) / rect.width) * 292, 0, 292);
+    const y = clamp(((event.clientY - rect.top) / rect.height) * 126, 9, 117);
+    const band = selectedChannel().eq[state.eqBand];
+    band.f = clamp(20 * Math.pow(1000, x / 292), 20, 20000);
+    band.g = clamp(((126 / 2 - y) / (126 / 2 - 9)) * 12, -12, 12);
+  }
+
+  /* ---------- 事件 ---------- */
+  document.addEventListener("click", (event) => {
+    const pop = $("#sourcePop");
+    if (pop && !pop.hidden && !event.target.closest("#sourcePop") && !event.target.closest("#duckSource")) {
+      pop.hidden = true;
+    }
+    const button = event.target.closest("button");
+    if (!button) return;
+
+    if (button.dataset.goto) { go(button.dataset.goto); return; }
+
+    if (button.dataset.act === "master-mute") {
+      state.master.mute = !state.master.mute;
+      renderMix(); renderTop(); renderStatebar();
+      toast(state.master.mute ? "主输出已静音" : "主输出已取消静音");
+      return;
+    }
+    if (button.dataset.act === "dyn-bypass") {
+      state.bypassDyn = !state.bypassDyn;
+      renderDyn(); renderChannel(); toast(state.bypassDyn ? "动态处理已旁通" : "动态处理已启用");
+      return;
+    }
+    if (button.dataset.act === "fx-bypass") {
+      state.bypassFx = !state.bypassFx;
+      renderFx(); toast(state.bypassFx ? "效果已旁通" : "效果已启用");
+      return;
+    }
+    if (button.dataset.act === "duck-on") {
+      state.duck.enabled = !state.duck.enabled;
+      renderFx(); toast("DUCKING 已" + (state.duck.enabled ? "启用" : "关闭"));
+      return;
+    }
+    if (button.dataset.act === "duck-source") {
+      const pop = $("#sourcePop");
+      if (pop) pop.hidden = !pop.hidden;
+      return;
+    }
+    if (button.dataset.source != null) {
+      state.duck.source = Number(button.dataset.source);
+      const pop = $("#sourcePop"); if (pop) pop.hidden = true;
+      renderFx(); toast("DUCKING 源已切换到 CH" + (state.duck.source + 1));
+      return;
+    }
+    if (button.dataset.act === "save-preset") {
+      state.presets[state.presetIndex].snapshot = makeSnapshot();
+      state.presets[state.presetIndex].saved = true;
+      buildPresets(); renderPresets(); toast("已保存到 " + state.presets[state.presetIndex].name);
+      return;
+    }
+    if (button.dataset.preset != null) {
+      loadPreset(Number(button.dataset.preset));
+      return;
+    }
+    if (button.dataset.act === "eq-ab") { switchEqAB(); return; }
+    if (button.dataset.act === "eq-bypass") { state.bypassEq = !state.bypassEq; renderEq(); toast(state.bypassEq ? "EQ 已旁通" : "EQ 已启用"); return; }
+    if (button.dataset.act === "eq-flat") { selectedChannel().eq.forEach((band) => { band.g = 0; }); renderEq(); renderChannel(); toast("EQ 已推平"); return; }
+    if (button.dataset.act === "reset-request") { const modal = $("#resetModal"); if (modal) modal.hidden = false; return; }
+    if (button.dataset.act === "reset-cancel") { const modal = $("#resetModal"); if (modal) modal.hidden = true; return; }
+    if (button.dataset.act === "reset-confirm") {
+      resetAll();
+      const modal = $("#resetModal"); if (modal) modal.hidden = true;
+      toast("已恢复出厂设置");
+      return;
+    }
+    if (button.dataset.band != null && button.classList.contains("eq-row")) {
+      state.eqBand = Number(button.dataset.band);
+      renderEq();
+      return;
+    }
+    if (button.dataset.select != null) {
+      state.selected = Number(button.dataset.select);
+      eqBuiltFor = -1;
+      renderAll();
+      toast("已选中 CH" + (state.selected + 1) + " " + selectedChannel().name);
+      return;
+    }
+    if (button.dataset.mute != null) {
+      const channel = state.channels[Number(button.dataset.mute)];
+      channel.mute = !channel.mute;
+      renderMix(); renderChannel(); renderStatebar();
+      return;
+    }
+    if (button.dataset.solo != null) {
+      const channel = state.channels[Number(button.dataset.solo)];
+      channel.solo = !channel.solo;
+      renderMix(); renderChannel(); renderStatebar();
+      return;
+    }
+    if (button.dataset.muteSel != null) {
+      selectedChannel().mute = !selectedChannel().mute;
+      renderMix(); renderChannel(); renderStatebar();
+      return;
+    }
+    if (button.dataset.soloSel != null) {
+      selectedChannel().solo = !selectedChannel().solo;
+      renderMix(); renderChannel(); renderStatebar();
+      return;
+    }
+    if (button.dataset.chPrev != null || button.hasAttribute("data-ch-prev")) {
+      state.selected = (state.selected + 7) % 8; eqBuiltFor = -1; renderAll(); return;
+    }
+    if (button.dataset.chNext != null || button.hasAttribute("data-ch-next")) {
+      state.selected = (state.selected + 1) % 8; eqBuiltFor = -1; renderAll(); return;
+    }
+    if (button.dataset.toggle) {
+      const key = button.dataset.toggle;
+      state.settings[key] = !state.settings[key];
+      renderMenu(); return;
+    }
+    if (button.dataset.dynOn) {
+      const channel = selectedChannel();
+      channel[button.dataset.dynOn].on = !channel[button.dataset.dynOn].on;
+      renderDyn(); return;
+    }
+    if (button.dataset.fxOn) {
+      const channel = selectedChannel();
+      channel.fx[button.dataset.fxOn].on = !channel.fx[button.dataset.fxOn].on;
+      renderFx(); return;
+    }
+    if (button.dataset.hpf) {
+      selectedChannel().hpf = clamp(selectedChannel().hpf + Number(button.dataset.hpf), 20, 200);
+      renderChannel(); return;
+    }
+    if (button.dataset.toggle === "phantom" || button.dataset.toggle === "phase") {
+      // handled above by data-toggle; kept for clarity
+    }
+    if (button.dataset.eqStep) {
+      const [field, dir] = button.dataset.eqStep.split(":");
+      const band = selectedChannel().eq[state.eqBand];
+      if (field === "freq") band.f = clamp(band.f * (Number(dir) > 0 ? 1.06 : 0.94), 20, 20000);
+      if (field === "gain") band.g = clamp(Math.round((band.g + Number(dir) * 0.5) * 2) / 2, -12, 12);
+      if (field === "q") band.q = clamp(Math.round((band.q + Number(dir) * 0.05) * 100) / 100, 0.3, 10);
+      renderEq(); renderChannel(); return;
+    }
+    if (button.dataset.cat) {
+      state.menuCat = button.dataset.cat;
+      buildMenuDetail();
+      renderMenu();
+      return;
+    }
+  });
+
+  // data-toggle 兼容 48V/相位 与菜单开关
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-toggle]");
+    if (!button) return;
+    const key = button.dataset.toggle;
+    if (key === "phantom") {
+      selectedChannel().phantom = !selectedChannel().phantom;
+      renderChannel();
+      event.stopImmediatePropagation();
+    } else if (key === "phase") {
+      selectedChannel().phase = !selectedChannel().phase;
+      renderChannel();
+      event.stopImmediatePropagation();
+    }
+  }, true);
+
+  function switchEqAB() {
+    const channel = selectedChannel();
+    if (!state.eqSlots) state.eqSlots = { A: clone(channel.eq), B: clone(channel.eq) };
+    state.eqSlots[state.eqActive] = clone(channel.eq);
+    state.eqActive = state.eqActive === "A" ? "B" : "A";
+    channel.eq = clone(state.eqSlots[state.eqActive]);
+    renderEq(); renderChannel(); toast("已切换到 EQ " + state.eqActive);
+  }
+
+  function makeSnapshot() {
+    return { channels: clone(state.channels), master: clone(state.master), duck: clone(state.duck) };
+  }
+
+  function applySnapshot(snapshot) {
+    state.channels = clone(snapshot.channels);
+    state.master = clone(snapshot.master);
+    state.duck = clone(snapshot.duck);
+    state.selected = clamp(state.selected, 0, 7);
+    eqBuiltFor = -1;
+    renderAll();
+  }
+
+  function loadPreset(index) {
+    const preset = state.presets[index];
+    if (!preset) return;
+    if (!preset.snapshot) preset.snapshot = buildPresetSnapshot(preset);
+    state.presetIndex = index;
+    applySnapshot(preset.snapshot);
+    toast("已载入 " + preset.name);
+  }
+
+  function resetAll() {
+    state.channels = makeChannels();
+    state.master = { gainDb: -3.0, mute: false };
+    state.duck = { enabled: true, source: 0, depth: -18, threshold: -30, attack: 10, hold: 200, release: 300 };
+    state.settings = { fanAuto: true, brightness: 70, autoOff: 30, beep: true, dhcp: true, theme: "深色" };
+    state.selected = 2;
+    state.presetIndex = 0;
+    state.eqBand = 2;
+    state.bypassEq = false;
+    state.bypassDyn = false;
+    state.bypassFx = false;
+    state.eqActive = "A";
+    state.menuCat = "network";
+    state.presets.forEach((preset) => { preset.snapshot = buildPresetSnapshot(preset); preset.saved = false; });
+    buildPresets();
+    eqBuiltFor = -1;
+    state.eqSlots = null;
+    renderAll();
+  }
+
+  function go(id) {
+    const card = document.getElementById("card-" + id);
+    if (!card) return;
+    const reduce = REDUCED;
+    card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    card.classList.add("is-target");
+    window.setTimeout(() => card.classList.remove("is-target"), 1200);
+  }
+
+  function toast(message) {
+    const el = $("#toast");
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add("is-on");
+    window.clearTimeout(state.toastTimer);
+    state.toastTimer = window.setTimeout(() => el.classList.remove("is-on"), 1600);
+  }
+
+  /* ---------- 电平表 ---------- */
+  const meterLevels = state.channels.map(() => 0.2);
+  const meterTargets = state.channels.map(() => 0.2);
+  let meterTimer = 0;
+
+  function updateMeterDom() {
+    state.channels.forEach((channel, index) => {
+      const fill = document.querySelector('[data-meter="' + index + '"]');
+      if (fill) fill.style.transform = "scaleY(" + meterLevels[index].toFixed(3) + ")";
+    });
+    const master = Math.max(...meterLevels) * (state.master.mute ? 0 : 0.92);
+    $$('[data-meter-master]').forEach((fill) => { fill.style.transform = "scaleY(" + master.toFixed(3) + ")"; });
+  }
+
+  function tickMeters() {
+    const solo = anySolo();
+    state.channels.forEach((channel, index) => {
+      const audible = !channel.mute && !state.master.mute && (!solo || channel.solo);
+      const gainNorm = clamp((channel.gainDb + 60) / 66, 0, 1);
+      const target = audible ? clamp(0.12 + gainNorm * 0.62 + (Math.random() - 0.5) * 0.22, 0.03, 0.98) : 0.025;
+      meterTargets[index] = target;
+      meterLevels[index] = meterLevels[index] * 0.55 + target * 0.45;
+    });
+    updateMeterDom();
+  }
+
+  function setStaticMeters() {
+    const values = [0.72, 0.48, 0.61, 0.39, 0.83, 0.35, 0.57, 0.26];
+    values.forEach((value, index) => { meterLevels[index] = value; });
+    updateMeterDom();
+  }
+
+  function startMeters() {
+    if (SHOT || REDUCED) { setStaticMeters(); return; }
+    tickMeters();
+    meterTimer = window.setInterval(tickMeters, 125);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { window.clearInterval(meterTimer); meterTimer = 0; }
+    else if (!meterTimer && !SHOT && !REDUCED) { meterTimer = window.setInterval(tickMeters, 125); }
+  });
+
+  /* ---------- 初始化 ---------- */
+  function init() {
+    buildStrips();
+    buildEqList();
+    buildEqNodes();
+    state.eqSlots = { A: clone(selectedChannel().eq), B: clone(selectedChannel().eq) };
+    eqBuiltFor = state.selected;
+    buildDynCards();
+    state.presets.forEach((preset) => { if (!preset.snapshot) preset.snapshot = buildPresetSnapshot(preset); });
+    buildPresets();
+    buildMenuDetail();
+    const sourceList = $("#sourceList");
+    if (sourceList) {
+      sourceList.innerHTML = state.channels.map((channel, index) => '<button type="button" class="source-opt" data-source="' + index + '">CH' + (index + 1) + " " + channel.name + "</button>").join("");
+    }
+    $$(".screen").forEach((screen) => {
+      const grid = document.createElement("div");
+      grid.className = "pixel-grid";
+      grid.setAttribute("aria-hidden", "true");
+      screen.appendChild(grid);
+    });
+    renderAll();
+    startMeters();
+    applyShotMode();
+  }
+
+  const gridToggle = $("#gridToggle");
+  if (gridToggle) {
+    gridToggle.addEventListener("click", () => {
+      const on = document.body.classList.toggle("show-grid");
+      gridToggle.classList.toggle("is-on", on);
+      gridToggle.setAttribute("aria-pressed", String(on));
+    });
+  }
+
+  function applyShotMode() {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has("shot")) return;
+    const id = params.get("screen") || "mix";
+    const card = document.getElementById("card-" + id) || $(".card");
+    document.body.classList.add("shot");
+    $$(".card").forEach((item) => item.classList.toggle("is-shot", item === card));
+    document.body.style.width = "480px";
+    document.body.style.height = "272px";
+  }
+
+  // 初始预设快照
+  init();
+})();
+</script>
+</body>
+</html>

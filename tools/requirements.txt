@@ -1,0 +1,22 @@
+# aiui host toolchain requirements
+#
+# This is a pinned, human-readable manifest — NOT a pip install list. The
+# Python generator uses the standard library only.
+#
+# Python
+#   python >= 3.10
+#
+# Build / verify
+#   gcc >= 13        (or clang)
+#   cmake >= 3.24
+#   make
+#   SDL2 dev >= 2.0.20   (libsdl2-dev)
+#
+# Design stage
+#   Chrome / Edge / Chromium
+#
+# Pinned components
+#   lvgl == 9.5.0
+#   lv_font_conv == 1.5.3   # optional (Node); builtin fonts are the fallback
+#
+# Provisioned into tools/ by middleware/tooling/scripts/bootstrap.sh.
