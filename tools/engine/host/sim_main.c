@@ -303,6 +303,16 @@ static void poll_pipe(void)
 
 /* ---- 主循环 ----------------------------------------------------------- */
 
+/* Observe SDL_QUIT without consuming events: LVGL's SDL driver owns the event
+ * queue and turns mouse/keyboard events into indev input.  Calling
+ * SDL_PollEvent here would steal every click before LVGL sees it. */
+static int quit_watch(void *userdata, SDL_Event *event)
+{
+    (void)userdata;
+    if (event->type == SDL_QUIT) g_running = 0;
+    return 1;
+}
+
 static void post_key(const char *name)
 {
     if (APP->post_cmd && name) APP->post_cmd(name, 0);
@@ -332,6 +342,7 @@ int main(int argc, char **argv)
     lv_display_t *disp = port_sdl_init(APP->width, APP->height, APP->title);
     if (!disp) return 1;
 
+    SDL_AddEventWatch(quit_watch, NULL);
     APP->init(disp);
     printf("[sim] %s %dx%d ready%s\n", APP->title, APP->width, APP->height,
            g_pipe ? " (pipe)" : "");
@@ -341,10 +352,6 @@ int main(int argc, char **argv)
     memset(prev, 0, sizeof(prev));
 
     while (g_running) {
-        SDL_Event ev;
-        while (SDL_PollEvent(&ev)) {
-            if (ev.type == SDL_QUIT) g_running = 0;
-        }
         const Uint8 *keys = SDL_GetKeyboardState(NULL);
 #define EDGE(sc) (keys[sc] && !prev[sc])
         if (EDGE(SDL_SCANCODE_ESCAPE) || EDGE(SDL_SCANCODE_Q)) g_running = 0;
@@ -361,6 +368,7 @@ int main(int argc, char **argv)
         SDL_Delay(5);
     }
 
+    SDL_DelEventWatch(quit_watch, NULL);
     printf("[sim] bye\n");
     return 0;
 }

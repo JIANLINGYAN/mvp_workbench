@@ -315,6 +315,23 @@ class _Ctx:
                 f"input must be one of {sorted(INPUT_MODES)}",
                 "encoder UIs need focus styling; keys need a key map",
             )
+        touch = meta.get("touch")
+        if touch is not None:
+            if not isinstance(touch, dict):
+                self.err("SP002", "/meta/touch", "touch must be an object")
+            else:
+                for key in ("tap", "long_press", "swipe", "multi_touch"):
+                    if key in touch and not isinstance(touch[key], bool):
+                        self.err("SP002", pointer("meta", "touch", key), f"touch.{key} must be a boolean")
+                if mode == "touch" and touch.get("tap") is False:
+                    self.err("SP002", "/meta/touch/tap", "touch input requires tap=true", "MVP implements single-finger tap")
+                if touch.get("long_press") or touch.get("swipe") or touch.get("multi_touch"):
+                    self.warn(
+                        "SP032",
+                        "/meta/touch",
+                        "long_press/swipe/multi_touch requested; MVP only implements tap",
+                        "record as a known limitation or reduce the scope to tap",
+                    )
         if not isinstance(meta.get("language", "en"), str):
             self.err("SP002", "/meta/language", "language must be a BCP-47-like string")
         target = meta.get("lvgl_target", "9.5.0")

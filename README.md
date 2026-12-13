@@ -3,10 +3,11 @@
 > 目标：把「参考图 / 网页 / Figma / LVGL IDE 导出 / 既有工程」变成**用户先满意的 HTML 原型**，
 > 再投影成 MVP 架构的 LVGL 工程、SDL 仿真、IO 面板与测试；对既有项目零侵入。
 
-当前状态：**P0-A 设计闭环 + P0-B 生成/验证闭环已完成**。内置 fixture 可以一条命令
-生成 C、编译 SDL 仿真器与测试、跑像素热力图/结构 F1/性能/泄漏门禁，并打开 Web IO 面板。
-后续主要是 Figma/原生 IDE 导入、CJK 字体与设备传输桥。详见
-[`docs/STATUS.md`](docs/STATUS.md) 与 [`docs/WORKFLOW.md`](docs/WORKFLOW.md)。
+当前状态：**设计闭环 + 生成/验证闭环 + 原生人类验收 + 增量生成**。内置 fixture 可以
+生成 C、编译 SDL 仿真器与测试、跑像素热力图/结构 F1/性能/泄漏门禁，并打出
+“单窗口设备 + 按交互生成的 IO 面板 + 人类报告”的验收包。后续主要是真机传输桥、
+CJK 字体与更多导入器。详见 [`docs/STATUS.md`](docs/STATUS.md)、
+[`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md)、[`docs/INCREMENTAL.md`](docs/INCREMENTAL.md)。
 
 ## 为什么不是「直接让 AI 写 LVGL C」
 
@@ -42,8 +43,8 @@ SDL2。当前机器没有系统工具链，仓库提供**无 root 的便携工�
 # 3) 在浏览器里打开原型（自带设计期 IO 面板）
 ./bin/aiui design serve --project fixtures/demo-2s
 
-# 4) 重算门禁 + 渲染参考图 + 跑 6 个 scenario
-./bin/aiui design check --project fixtures/demo-2s --render --json
+# 4) 重算门禁（已批准 fixture 不重渲染；改设计时才用 --render）
+./bin/aiui design check --project fixtures/demo-2s --json
 
 # 4b) 像素热力图（参考 vs 当前；diff / overlay / side-by-side）
 python3 -m tools.vision.cli heatmap \
@@ -60,7 +61,11 @@ python3 -m tools.vision.cli heatmap \
 ./bin/aiui test  --project fixtures/demo-2s --json
 ./bin/aiui verify --project fixtures/demo-2s --json
 
-# 7) 打开 PC Web IO 面板
+# 7) 生成人类验收包（原生 review + report.html）
+./bin/aiui acceptance package --project fixtures/demo-2s --json
+fixtures/demo-2s/acceptance/demo-2s/run.sh
+
+# 8) 开发调试 Web 面板（不是人类验收交付物）
 ./bin/aiui panel --project fixtures/demo-2s
 ```
 
@@ -100,7 +105,10 @@ reference / current / heatmap 三联图。
 | `aiui test` | 跑契约/UI/场景 C 测试 |
 | `aiui verify` | 构建+测试+像素+结构+性能+泄漏门禁 |
 | `aiui perf` / `size` | 堆/帧耗时；section 体积 |
-| `aiui sim` / `panel` | 启动 SDL 仿真器 / Web IO 面板 |
+| `aiui sim` / `panel` | 启动 SDL 仿真器 / Web 开发面板 |
+| `aiui acceptance package` | 原生 review + 人类报告 + Accept/Reject |
+| `aiui acceptance status/accept/reject` | 读取/记录人类最终验收 |
+| `aiui gen --plan/--adopt/--new` | 增量生成计划/冲突处理 |
 | `aiui import lvgl-c` | IDE 导出 C → spec 草稿 |
 | `aiui install` / `fetch-lvgl` / `init` | 组件分发与工程脚手架 |
 | `aiui lint` | 手改/漂移/分层检查 |
@@ -122,9 +130,9 @@ reference / current / heatmap 三联图。
 }
 ```
 
-19 个工具覆盖 status/doctor/ingest/build/shot/preview/check/approve/reopen/gen/
-lint/build/test/verify/perf/size；`aiui_design_approve` 强制要求
-`user_confirmed=true` 与用户原话。详见 [`tools/mcp/README.md`](tools/mcp/README.md)。
+22 个工具覆盖设计、导入、生成（含 `gen --plan`）、构建、测试、验证、性能/体积、
+人类验收包/决定；`aiui_design_approve` 强制要求 `user_confirmed=true` 与用户原话。
+详见 [`tools/mcp/README.md`](tools/mcp/README.md)。
 
 ## 仓库结构
 
@@ -132,11 +140,15 @@ lint/build/test/verify/perf/size；`aiui_design_approve` 强制要求
 middleware/        运行时 SDK（aiui core / port_host / port_bare / lvgl_view）
 generator/         Python 生成器：spec 校验、固定 HTML 运行时、CDP 截图、投影、lint
   aiui/proto/      固定格式原型运行时（template.html / runtime.js / runtime.css）
-tools/             SDL 仿真引擎、像素/热力图、Web 面板、MCP server、脚本
-skills/            Agent 工作流：workflow / grill / prototype / approve / import / codegen
+tools/             SDL 引擎、原生 review、像素/热力图、devpanel、MCP、脚本
+  engine/review/   人类验收单窗口程序
+  devpanel/        开发调试 Web 面板（非验收）
+skills/            Agent 工作流：workflow / grill / prototype / approve / import /
+                   codegen / acceptance / incremental / visual-loop / perf / port
 fixtures/demo-2s/  内置验收样例（2 屏、6 scenario、3 张参考图、已批准的 prototype）
-docs/              PROTO-SPEC / WORKFLOW / THIRD_PARTY
-tests/generator/   设计/生成/导入/MCP 单测；tests/fixtures 导入样例
+docs/              PROTO-SPEC / WORKFLOW / ACCEPTANCE / INCREMENTAL / REPO-LAYOUT
+tests/generator/   设计/生成/导入/增量/MCP 单测；tests/fixtures 导入样例
+acceptance/        人类验收包输出（生成物，不入库）
 html/              用户准备的外部 HTML 测试素材（不是固定格式原型）
 ```
 
@@ -185,6 +197,6 @@ make -C middleware freestanding  # 证明 core 无 libc/OS 依赖
   MCP server、fixture。
 - **P0-B（已完成）**：C 屏幕/绑定/sim_app/tests/CMake 生成；SDL 构建；热力图/结构 F1；
   性能/堆/泄漏门禁；Web IO 面板；便携工具链。
-- **P1（进行中）**：源码级 LVGL C 导入、Figma REST 转换器、ASAN/fuzz 已可用；
-  运行时内省、外部 HTML 结构导入、CJK 字体、设备传输桥仍在后续。
-- **P2（后续）**：原生 IDE 工程文件、Windows/9.3/9.6 矩阵、GitHub Actions。
+- **P1（进行中）**：源码级 LVGL C 导入、Figma REST 转换器、ASAN/fuzz、原生验收、
+  稳定 ID/增量生成已可用；真机 UART/TCP、CJK 字体、运行时内省仍在后续。
+- **P2（后续）**：原生 IDE 工程文件、Windows/9.3/9.6 矩阵、更细的面板/测试拆分。

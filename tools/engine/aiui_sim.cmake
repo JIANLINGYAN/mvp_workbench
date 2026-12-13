@@ -119,7 +119,7 @@ function(aiui_require_core)
 endfunction()
 
 function(aiui_project_sources out)
-  file(GLOB _ui "${AIUI_PROJECT}/ui/src/*.c")
+  file(GLOB _ui "${AIUI_PROJECT}/ui/src/*.c" "${AIUI_PROJECT}/ui/src/screens/*.c")
   file(GLOB _app "${AIUI_PROJECT}/app/src/*.c")
   set(${out} ${_ui} ${_app} "${AIUI_PROJECT}/contract/gen/aiui/contract_gen.c" PARENT_SCOPE)
 endfunction()
@@ -136,6 +136,35 @@ function(aiui_sim_add target)
   )
   target_include_directories(${target} PRIVATE
     "${AIUI_ROOT}/middleware/include"
+    "${AIUI_ROOT}/tools/engine/review"
+    "${AIUI_ROOT}/tools/engine/host"
+    "${AIUI_ROOT}/tools/engine/port/sdl"
+    "${AIUI_PROJECT}/app/include"
+    "${AIUI_PROJECT}/ui/include"
+    "${AIUI_PROJECT}/contract/gen"
+    "${AIUI_LVGL_DIR}"
+    "${AIUI_LVGL_CONF_DIR}")
+  target_link_libraries(${target} PRIVATE aiui_lvgl_view aiui_core aiui_lvgl aiui_sdl2)
+  if(NOT WIN32)
+    target_link_libraries(${target} PRIVATE m pthread dl)
+  endif()
+  target_compile_options(${target} PRIVATE -Wall -Wextra -Werror)
+endfunction()
+
+function(aiui_review_add target)
+  aiui_require_core()
+  aiui_project_sources(_project_sources)
+  add_executable(${target}
+    "${AIUI_ROOT}/tools/engine/review/review_main.c"
+    "${AIUI_ROOT}/tools/engine/review/review_panel.c"
+    "${AIUI_ROOT}/tools/engine/host/png_write.c"
+    "${AIUI_ROOT}/tools/engine/port/sdl/port_sdl.c"
+    "${AIUI_PROJECT}/sim/sim_app.c"
+    ${_project_sources}
+  )
+  target_include_directories(${target} PRIVATE
+    "${AIUI_ROOT}/middleware/include"
+    "${AIUI_ROOT}/tools/engine/review"
     "${AIUI_ROOT}/tools/engine/host"
     "${AIUI_ROOT}/tools/engine/port/sdl"
     "${AIUI_PROJECT}/app/include"
@@ -156,6 +185,9 @@ function(aiui_test_add target)
   add_executable(${target} ${ARGN} ${_project_sources} "${AIUI_PROJECT}/tests/test_display.c")
   target_include_directories(${target} PRIVATE
     "${AIUI_ROOT}/middleware/include"
+    "${AIUI_ROOT}/tools/engine/review"
+    "${AIUI_ROOT}/tools/engine/host"
+    "${AIUI_ROOT}/tools/engine/port/sdl"
     "${AIUI_PROJECT}/app/include"
     "${AIUI_PROJECT}/ui/include"
     "${AIUI_PROJECT}/contract/gen"

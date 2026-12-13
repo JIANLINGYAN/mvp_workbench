@@ -115,7 +115,7 @@ def create(
     name: str,
     width: int,
     height: int,
-    input_mode: str = "touch",
+    input_mode: str | None = None,
     language: str = "en",
     force: bool = False,
 ) -> dict[str, Any]:
@@ -128,7 +128,15 @@ def create(
         )
     if project.spec_path.exists() and force:
         wfmod.invalidate(project, wfmod.load(project), "--force design new")
-    spec = project.new_spec(name=name, width=width, height=height, input_mode=input_mode, language=language)
+    resolved_input = input_mode or "touch"
+    spec = project.new_spec(
+        name=name,
+        width=width,
+        height=height,
+        input_mode=resolved_input,
+        language=language,
+        input_confirmed=input_mode is not None,
+    )
     write_json(project.spec_path, spec)
     write_text(project.brief_path, brief_template(spec))
     evidence = {"version": EVIDENCE_VERSION, "items": [], "suggested_questions": []}

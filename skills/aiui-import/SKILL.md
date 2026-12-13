@@ -16,6 +16,7 @@ aiui import ref --project <dir> <files-or-dirs...> --json
 
 # LVGL IDE 导出 C → spec 草稿（源码级）
 aiui import lvgl-c --project <dir> --src <dir> --width 480 --height 480 --json
+# 面板/交互仍需 grill；生成面板会从 spec 的 interactions 派生
 # 草稿在 design/imports/lvgl-c/；确认后再 --apply 写入 prototype.spec.json
 ```
 

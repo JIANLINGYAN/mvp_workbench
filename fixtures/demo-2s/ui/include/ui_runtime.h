@@ -6,6 +6,8 @@
 #include "aiui/backend.h"
 
 aiui_view *aiui_ui_create(lv_display_t *disp);
+aiui_view *aiui_ui_create_in(lv_display_t *disp, lv_obj_t *viewport);
+void aiui_ui_set_viewport(lv_obj_t *viewport);
 void aiui_ui_destroy(void);
 void aiui_ui_pump(void);
 const char *aiui_ui_text(const char *widget);

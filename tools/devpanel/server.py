@@ -23,7 +23,7 @@ from urllib.parse import parse_qs, urlparse
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from tools.panel.client import SimClient  # noqa: E402
+from tools.devpanel.client import SimClient  # noqa: E402
 from tools.vision import CompareOptions, HeatmapOptions, compare_files, create_heatmap  # noqa: E402
 
 STATIC = Path(__file__).resolve().parent / "static"

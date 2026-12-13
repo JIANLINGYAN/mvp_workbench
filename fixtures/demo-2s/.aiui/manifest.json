@@ -1,21 +1,27 @@
 {
   "version": 1,
   "component": "0.3.0",
-  "spec_sha256": "ea9466a8575b7882b91349db16ccf156b625057534c451067e4848c97008946f",
+  "generator": "56869ab696a833b649e05205b87ad3eec154dcc227b1a71ce034146c1ce01a01",
+  "spec_sha256": "098a3edc740f34038a5a6c83c4915e10cb2d6babdadbcfd090ea61449afc0f88",
   "files": [
     {
+      "path": ".aiui/ids.json",
+      "sha256": "3c9f4337764397f5a63959a6e96340c7bd30eb804d7ab0d837d7b0f168489ece",
+      "category": "generated"
+    },
+    {
       "path": "contract/contract.json",
-      "sha256": "74da9b86524747e56cb38ce89b931196a9d72b56bc416f962f7ce4bee8d71f8e",
+      "sha256": "62221a1672c96f424a67d5aa15a1896e1e0b5236ddba86dc6ec54c0d8f57add0",
       "category": "generated"
     },
     {
       "path": "ui/ui.ir.json",
-      "sha256": "f1ed1229b1340710b26301e5f2aa9fe969535c49edbca228e9232a70f8dcb9a6",
+      "sha256": "18e3929ccf38cc6bf2508e29b2b6b1d8bb36ca706734f868716fc8fdac53133f",
       "category": "generated"
     },
     {
       "path": "panel/panel.json",
-      "sha256": "4f2837f0420eef8af26a430adbf203d003d4b7625bd4bb8efc0d09f6ceb8609a",
+      "sha256": "c5cd21cb73021635bdf3601cd241d8e7b132db30667cfd0c5e9fe39bbc4413a9",
       "category": "generated"
     },
     {
@@ -65,7 +71,7 @@
     },
     {
       "path": "reference/index.json",
-      "sha256": "83aed2809dd5cc40b5773a51e33f70f2cdfa47e78f41feb209000a2354ebaa10",
+      "sha256": "049dd79101dfc2aa88d339b74c09cce5c7db1a4948a91fae5429f2cb5757e527",
       "category": "generated"
     },
     {
@@ -80,7 +86,7 @@
     },
     {
       "path": "contract/gen/aiui/contract_gen.h",
-      "sha256": "54e40527e6704935f296f5608dea3510748f13bf7ca0b2909478f4e5ac88fe0b",
+      "sha256": "50e791aa07697e72c8b83fd447e3133a250b16349769ac8b75728d187992ce5d",
       "category": "generated"
     },
     {
@@ -115,12 +121,27 @@
     },
     {
       "path": "ui/src/ui_runtime.c",
-      "sha256": "cc856eef99e004562632dd3a542f97b6809a2e9c81c2badaffabd339e5258f85",
+      "sha256": "67864553bb813e5b750fb3b328795891285f3ea1536977c709cd13a16fa04eba",
       "category": "generated"
     },
     {
       "path": "ui/src/ui_screens.c",
-      "sha256": "03f509fadeee107264188138562bac55784a4b3a2609407388d7a1f876d2e43e",
+      "sha256": "8dd1193a188c53ebe893869f52d4ac4dc60936bad867d8ccf6f944584103ab48",
+      "category": "generated"
+    },
+    {
+      "path": "ui/src/screens/home.c",
+      "sha256": "4694fc0b4f396a002b9a50fedac158b38dcb4d56303b0a37e4bbae91eaa0afc7",
+      "category": "generated"
+    },
+    {
+      "path": "ui/src/screens/settings.c",
+      "sha256": "f942b8d6c5b6ab7d2ae707b0eee3f7919d5e1131f63b677cbf7ca17d3e116faf",
+      "category": "generated"
+    },
+    {
+      "path": "ui/src/review_panel_gen.c",
+      "sha256": "fd6a89cbb091ba91333174cf0962a5ef6e47e861fa5459975f14c7469ade9695",
       "category": "generated"
     },
     {
@@ -135,12 +156,12 @@
     },
     {
       "path": "ui/include/ui_runtime.h",
-      "sha256": "acf0635ac89c086d21ca5cf769b667cfad7486fa3b3493a063776032f1e4eb39",
+      "sha256": "8b8be41ccc6bd1f63a3b85c4c054f3a3bc0ae23ba8ca29fc09d16302c7928424",
       "category": "generated"
     },
     {
       "path": "ui/include/ui_screens.h",
-      "sha256": "8e996abc80e68f03b2feaa679334773a32854fbcc2348490b7c1ca261c8ea1c2",
+      "sha256": "e3733ff29ec0de704fc254483547c049cbf9e53fffad6683df423243047fc16f",
       "category": "generated"
     },
     {
@@ -170,12 +191,12 @@
     },
     {
       "path": "sim/CMakeLists.txt",
-      "sha256": "91a478597a62a5d8883159d5d88e77def22add679d019f2bc44f7cf55754aaee",
+      "sha256": "2d4a18b07ea9ec6fbb8f4f27b5f22ff8fb5429614f7f3f8c06cf883d6ab5cfba",
       "category": "generated"
     },
     {
       "path": "sim/sim_app.c",
-      "sha256": "c60533cbe9cb598b787f49f763f45feca3cbd8001b3e7a33c18df40d7ed6259d",
+      "sha256": "36528f4a37f27a9f1ad1b9676a81d2e9779bcdd89683898f69321a67a7919a0b",
       "category": "generated"
     },
     {
@@ -221,6 +242,11 @@
     {
       "path": "tests/test_display.c",
       "sha256": "2600deb78be39d54ea8992cdbf9561a03556771433905d0fb86568c9a4d0c92f",
+      "category": "generated"
+    },
+    {
+      "path": "tests/v/test_input.c",
+      "sha256": "dacd7a2964a3efdbd5eab2a05be04a04efb5687fabea902e2b848b85040f008c",
       "category": "generated"
     },
     {

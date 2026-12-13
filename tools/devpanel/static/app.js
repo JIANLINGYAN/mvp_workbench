@@ -44,56 +44,111 @@
 
   function buildPanel() {
     el("project").textContent = panel.project || "project";
-    el("meta").textContent = panel.display ? (panel.display.width + "×" + panel.display.height + " · " + (panel.input || "touch") + " · " + panel.screens.length + " screens") : "";
+    var input = panel.input;
+    if (input && typeof input === "object") input = input.kind || "touch";
+    el("meta").textContent = panel.display ? (panel.display.width + "×" + panel.display.height + " · " + (input || "touch") + " · " + panel.screens.length + " screens") : "";
     var screens = el("screens");
     panel.screens.forEach(function (s) {
       screens.appendChild(button(s.id, "", function () { send("screen", s.id, 0); }));
     });
-    panel.commands.forEach(function (c) {
-      if (c.exposed === false) return;
-      var row = document.createElement("div"); row.className = "row";
-      var arg = null;
-      if (c.arg === "int") { arg = document.createElement("input"); arg.type = "number"; arg.value = "0"; arg.className = "num"; }
-      row.appendChild(button(c.name, "", function () { send("cmd", c.name, arg ? parseInt(arg.value, 10) : 0); }));
-      if (arg) row.appendChild(arg);
-      el("commands").appendChild(row);
-    });
-    panel.events.forEach(function (e) {
-      if (e.exposed === false) return;
-      var row = document.createElement("div"); row.className = "row";
-      var arg = null;
-      if (e.arg === "int") { arg = document.createElement("input"); arg.type = "number"; arg.value = "0"; arg.className = "num"; }
-      row.appendChild(button(e.name, "", function () { send("event", e.name, arg ? parseInt(arg.value, 10) : 0); }));
-      if (arg) row.appendChild(arg);
-      el("events").appendChild(row);
-    });
-    panel.subjects.forEach(function (s) {
-      if (s.exposed === false) return;
-      var wrap = document.createElement("div"); wrap.className = "subject";
-      var head = document.createElement("div"); head.className = "head";
-      head.appendChild(document.createElement("span")).textContent = s.name;
-      var val = document.createElement("span"); val.textContent = ""; head.appendChild(val);
-      wrap.appendChild(head);
-      if (s.type === "int") {
-        var input = document.createElement("input"); input.type = "range";
-        var lo = s.min != null ? s.min : (s.values ? 0 : -100);
-        var hi = s.max != null ? s.max : (s.values ? s.values.length - 1 : 100);
-        input.min = lo; input.max = hi; input.step = 1; input.value = s.init != null ? s.init : lo;
-        input.oninput = function () { val.textContent = input.value; };
-        input.onchange = function () { send("state", s.name, parseInt(input.value, 10)); };
-        wrap.appendChild(input);
-        val.textContent = input.value;
-      } else if (s.type === "bool") {
-        var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!s.init;
-        cb.onchange = function () { send("state", s.name, cb.checked ? "true" : "false"); };
-        wrap.appendChild(cb); val.textContent = String(!!s.init);
-      } else {
-        var text = document.createElement("input"); text.type = "text"; text.value = s.init || ""; text.style.width = "100%";
-        text.onchange = function () { send("state", s.name, text.value); };
-        wrap.appendChild(text); val.textContent = text.value;
+    function addControl(parent, c) {
+      var box = document.createElement("div"); box.className = "ctrl";
+      var name = document.createElement("div"); name.className = "name";
+      name.textContent = c.label || c.id; box.appendChild(name);
+      if (c.kind === "command") {
+        box.appendChild(button(c.label || c.command, c.primary ? "primary" : "", function () { send("cmd", c.command, 0); }));
+      } else if (c.kind === "event") {
+        if (c.control === "number") {
+          var n = document.createElement("input"); n.type = "number"; n.value = "0"; n.className = "num";
+          var sendBtn = button("send", "", function () { send("event", c.event, parseInt(n.value, 10)); });
+          var er = document.createElement("div"); er.className = "row"; er.appendChild(n); er.appendChild(sendBtn); box.appendChild(er);
+        } else {
+          box.appendChild(button(c.label || c.event, "", function () { send("event", c.event, 0); }));
+        }
+      } else if (c.kind === "subject") {
+        var val = document.createElement("span"); val.className = "value";
+        if (c.control === "slider") {
+          var s = document.createElement("input"); s.type = "range";
+          s.min = c.min != null ? c.min : 0; s.max = c.max != null ? c.max : 100; s.step = 1;
+          s.value = c.init != null ? c.init : s.min;
+          s.oninput = function () { val.textContent = s.value + (c.unit || ""); };
+          s.onchange = function () { send("state", c.subject, parseInt(s.value, 10)); };
+          box.appendChild(s); box.appendChild(val); val.textContent = s.value + (c.unit || "");
+        } else if (c.control === "switch") {
+          var cb = document.createElement("input"); cb.type = "checkbox";
+          cb.onchange = function () { send("state", c.subject, cb.checked ? "true" : "false"); };
+          box.appendChild(cb); box.appendChild(val); val.textContent = "off";
+        } else {
+          var t = document.createElement("input"); t.type = "text"; t.value = c.init || ""; t.style.width = "100%";
+          t.onchange = function () { send("state", c.subject, t.value); };
+          box.appendChild(t);
+        }
       }
-      el("subjects").appendChild(wrap);
-    });
+      if (c.hint) { var h = document.createElement("div"); h.className = "hint"; h.textContent = c.hint; box.appendChild(h); }
+      parent.appendChild(box);
+    }
+
+    if (panel.controls && panel.controls.length) {
+      el("events").parentElement.style.display = "none";
+      el("subjects").parentElement.style.display = "none";
+      var byGroup = {};
+      panel.controls.forEach(function (c) {
+        if (c.kind === "screen") return;
+        var g = c.group || "actions";
+        (byGroup[g] = byGroup[g] || []).push(c);
+      });
+      var groups = (panel.groups || []).filter(function (g) { return byGroup[g.id]; });
+      groups.forEach(function (g) {
+        var h = document.createElement("h2"); h.textContent = g.label || g.id;
+        el("commands").appendChild(h);
+        byGroup[g.id].forEach(function (c) { addControl(el("commands"), c); });
+      });
+    } else {
+      panel.commands.forEach(function (c) {
+        if (c.exposed === false) return;
+        var row = document.createElement("div"); row.className = "row";
+        var arg = null;
+        if (c.arg === "int") { arg = document.createElement("input"); arg.type = "number"; arg.value = "0"; arg.className = "num"; }
+        row.appendChild(button(c.name, "", function () { send("cmd", c.name, arg ? parseInt(arg.value, 10) : 0); }));
+        if (arg) row.appendChild(arg);
+        el("commands").appendChild(row);
+      });
+      panel.events.forEach(function (e) {
+        if (e.exposed === false) return;
+        var row = document.createElement("div"); row.className = "row";
+        var arg = null;
+        if (e.arg === "int") { arg = document.createElement("input"); arg.type = "number"; arg.value = "0"; arg.className = "num"; }
+        row.appendChild(button(e.name, "", function () { send("event", e.name, arg ? parseInt(arg.value, 10) : 0); }));
+        if (arg) row.appendChild(arg);
+        el("events").appendChild(row);
+      });
+      panel.subjects.forEach(function (s) {
+        if (s.exposed === false) return;
+        var wrap = document.createElement("div"); wrap.className = "subject";
+        var head = document.createElement("div"); head.className = "head";
+        head.appendChild(document.createElement("span")).textContent = s.name;
+        var val = document.createElement("span"); val.textContent = ""; head.appendChild(val);
+        wrap.appendChild(head);
+        if (s.type === "int") {
+          var input = document.createElement("input"); input.type = "range";
+          var lo = s.min != null ? s.min : (s.values ? 0 : -100);
+          var hi = s.max != null ? s.max : (s.values ? s.values.length - 1 : 100);
+          input.min = lo; input.max = hi; input.step = 1; input.value = s.init != null ? s.init : lo;
+          input.oninput = function () { val.textContent = input.value; };
+          input.onchange = function () { send("state", s.name, parseInt(input.value, 10)); };
+          wrap.appendChild(input); val.textContent = input.value;
+        } else if (s.type === "bool") {
+          var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!s.init;
+          cb.onchange = function () { send("state", s.name, cb.checked ? "true" : "false"); };
+          wrap.appendChild(cb); val.textContent = String(!!s.init);
+        } else {
+          var text = document.createElement("input"); text.type = "text"; text.value = s.init || ""; text.style.width = "100%";
+          text.onchange = function () { send("state", s.name, text.value); };
+          wrap.appendChild(text); val.textContent = text.value;
+        }
+        el("subjects").appendChild(wrap);
+      });
+    }
     var sel = el("widgetSelect");
     panel.widgets.forEach(function (w) {
       if (!w.id) return;

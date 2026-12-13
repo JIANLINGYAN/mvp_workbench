@@ -6,7 +6,8 @@ write this file; neither keeps its own copy of the stage in memory.
 
 Stages (in order):
 
-    intake -> grill -> prototype -> review -> approved -> generated -> verified -> ported
+    intake -> grill -> prototype -> review -> approved -> extracted -> generated
+           -> verified -> accepted -> ported
 
 ``review`` is where a human looks at the rendered prototype.  The transition to
 ``approved`` is only made by ``aiui design approve`` and records the user's own
@@ -32,6 +33,7 @@ STAGES = [
     "extracted",
     "generated",
     "verified",
+    "accepted",
     "ported",
 ]
 
@@ -43,6 +45,7 @@ DEFAULT_GATES = {
     "user_approved": False,
     "generated": False,
     "verified": False,
+    "accepted": False,
 }
 
 
@@ -112,12 +115,14 @@ def next_actions(data: dict[str, Any]) -> list[str]:
     if stage == "extracted":
         actions.append("aiui gen --check                  # confirm projections match the approval")
         actions.append("aiui lint                         # generated-file and architecture hygiene")
-        actions.append("P0-B: C screen/sim/test codegen + build/verify (next milestone)")
-    if stage in ("generated", "verified"):
+        actions.append("aiui gen                          # write the C project")
+    if stage in ("generated", "verified", "accepted"):
         if not gates.get("verified"):
             actions.append("aiui build && aiui test && aiui verify")
+        elif not gates.get("accepted"):
+            actions.append("aiui acceptance package           # build the human review app + report")
+            actions.append("run acceptance/<project>/run.sh and record Accept/Reject")
         else:
-            actions.append("aiui record <name>                # save an accepted scenario")
             actions.append("aiui port                         # device integration checklist")
     if data.get("open_questions", {}).get("blocking", 0):
         actions.insert(0, f"BLOCKING: {data['open_questions']['blocking']} unanswered open question(s)")
@@ -163,13 +168,14 @@ def invalidate(project: Project, data: dict[str, Any], reason: str) -> dict[str,
     data["gates"]["user_approved"] = False
     data["gates"]["generated"] = False
     data["gates"]["verified"] = False
+    data["gates"]["accepted"] = False
     data["hashes"]["approved_spec"] = None
     data["hashes"]["approved_html"] = None
     data["hashes"]["contract"] = None
     data["hashes"]["ir"] = None
     data["last_invalidation"] = {"reason": reason, "at": now_iso()}
     if archived:
-        data["last_invalidation"]["archived_approval"] = str(archived)
+        data["last_invalidation"]["archived_approval"] = project.rel(archived)
     return save(project, data)
 
 

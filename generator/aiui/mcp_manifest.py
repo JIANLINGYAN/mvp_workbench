@@ -171,6 +171,24 @@ def manifest() -> dict:
                 "lint --project {project} --json",
             ),
             _tool(
+                "aiui_gen_plan",
+                "Show the incremental generation plan without writing files.",
+                COMMON_PROJECT,
+                "gen --project {project} --plan --json",
+            ),
+            _tool(
+                "aiui_acceptance_package",
+                "Build the native human review app + human report (requires verify green).",
+                COMMON_PROJECT,
+                "acceptance package --project {project} --json",
+            ),
+            _tool(
+                "aiui_acceptance_status",
+                "Read the human Accept/Reject decision from the acceptance package.",
+                COMMON_PROJECT,
+                "acceptance status --project {project} --json",
+            ),
+            _tool(
                 "aiui_build",
                 "Compile the generated simulator and tests (LVGL 9.5 + SDL2).",
                 COMMON_PROJECT,

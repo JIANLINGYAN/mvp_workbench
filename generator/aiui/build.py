@@ -222,5 +222,11 @@ def run_tests(project: Project) -> dict[str, Any]:
                 "output": (proc.stdout + proc.stderr).strip()[-4000:],
             }
         )
+    review = build_dir / "sim_review"
+    if review.is_file():
+        proc = subprocess.run([str(review), "--selftest"], capture_output=True, text=True, timeout=120,
+                              cwd=str(project.root), env=env)
+        results.append({"name": "sim_review", "ok": proc.returncode == 0, "exit": proc.returncode,
+                        "output": (proc.stdout + proc.stderr).strip()[-2000:]})
     ok = bool(results) and all(r["ok"] for r in results)
     return {"ok": ok, "results": results}

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "subjects": {
+    "target_c": 0,
+    "mode": 1,
+    "status": 2,
+    "brightness": 3,
+    "child_lock": 4
+  },
+  "commands": {
+    "TEMP_UP": 0,
+    "TEMP_DOWN": 1,
+    "GO_SETTINGS": 2,
+    "GO_HOME": 3
+  },
+  "events": {
+    "TEMP_SET": 0,
+    "BRIGHTNESS_SET": 1,
+    "CHILD_LOCK_CHANGED": 2,
+    "TEMP_SENSOR": 3
+  },
+  "screens": {
+    "home": 0,
+    "settings": 1
+  },
+  "next": {
+    "subjects": 5,
+    "commands": 4,
+    "events": 4,
+    "screens": 2
+  }
+}

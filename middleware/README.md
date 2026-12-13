@@ -80,7 +80,7 @@ make install PREFIX=/path/to/sdk PORT=host LVGL=1
 4. V 侧：`aiui_view_create()` + 绑定表；控件名字只属于 V。
 5. 测试：`aiui_run_m_buffer()` / `aiui_run_v_buffer()`（或 host 版的 `*_file`）。
 
-完整示范见 `examples/KnobDash`。
+完整示范见 `fixtures/demo-2s`。
 
 ---
 
@@ -101,6 +101,8 @@ make install PREFIX=/path/to/sdk PORT=host LVGL=1
   设备默认关闭。
 - `aiui_view` 新增 `widget_count/name/obj/name_of/hit_test/screen_index/state`
   内省，供 `TREE?`、`WIDGETS?` 与 PC 面板点击命中。
+- `aiui_view_cfg.viewport` / `aiui_view_create_in()`：屏幕根对象可挂到容器里，
+  用于单窗口 review（左设备右面板）；为空时保持旧行为。
 - `screen_ready_event` 在每屏加载后 post；`aiui_view_pump` 用端口 tick 推进 LVGL。
 - 瞬时 UI 状态（hover/pressed/scroll/动画）**不进契约**。
 - V 可以本地反应，但不能本地做业务决定。
@@ -128,7 +130,7 @@ make install PREFIX=/path/to/sdk PORT=host LVGL=1
 
 | 页面来源 | 谁拥有屏幕生命周期 | 接法 |
 |---|---|---|
-| 为 aiui 写的页面（如 KnobDash） | `aiui_view` | 声明 `aiui_screen_def[]` + 绑定表，切屏由 screen subject 驱动 |
+| 为 aiui 写的页面（如 `fixtures/demo-2s`） | `aiui_view` | 声明 `aiui_screen_def[]` + 绑定表，切屏由 screen subject 驱动 |
 | GUI Guider / 其他生成器 | 生成代码（`gg_load_screen_animation` + `auto_del`） | 不接管屏幕；在"屏幕加载完成"时把 subject 绑到控件，生成器留给用户的钩子只发命令 |
 
 第二种模式的关键是：**生成代码里的业务钩子只 `aiui_post_cmd/event`，不直接改控件**；

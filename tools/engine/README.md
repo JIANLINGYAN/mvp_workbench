@@ -31,7 +31,7 @@ aiui sim   --project <dir> --headless
 | `PERF?` | `PERF {json}` | heap、帧耗时 p50/p95/max、计数 |
 | `QUIT` | `OK QUIT` | 退出 |
 
-未知名字返回 `ERR ...`。面板/verify 用 `tools/panel/client.py`。
+未知名字返回 `ERR ...`。面板/verify 用 `tools/devpanel/client.py`。
 
 ## 一个生成工程提供什么
 

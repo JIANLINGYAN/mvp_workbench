@@ -9,7 +9,7 @@
     },
     "lvgl": "9.5.0",
     "source": "approved-prototype",
-    "spec_sha256": "ea9466a8575b7882b91349db16ccf156b625057534c451067e4848c97008946f"
+    "spec_sha256": "098a3edc740f34038a5a6c83c4915e10cb2d6babdadbcfd090ea61449afc0f88"
   },
   "screen_count": 2,
   "screens": [
@@ -24,7 +24,8 @@
       "min": 10,
       "max": 30,
       "unit": "°C",
-      "exposed": true
+      "exposed": true,
+      "id": 0
     },
     {
       "name": "mode",
@@ -35,14 +36,16 @@
         "Cool",
         "Auto"
       ],
-      "exposed": true
+      "exposed": true,
+      "id": 1
     },
     {
       "name": "status",
       "type": "string",
       "init": "Comfort mode",
       "storage": "flash",
-      "exposed": true
+      "exposed": true,
+      "id": 2
     },
     {
       "name": "brightness",
@@ -51,57 +54,67 @@
       "min": 0,
       "max": 100,
       "unit": "%",
-      "exposed": true
+      "exposed": true,
+      "id": 3
     },
     {
       "name": "child_lock",
       "type": "bool",
       "init": false,
-      "exposed": true
+      "exposed": true,
+      "id": 4
     }
   ],
   "commands": [
     {
       "name": "TEMP_UP",
       "arg": "none",
-      "exposed": true
+      "exposed": true,
+      "id": 0
     },
     {
       "name": "TEMP_DOWN",
       "arg": "none",
-      "exposed": true
+      "exposed": true,
+      "id": 1
     },
     {
       "name": "GO_SETTINGS",
       "arg": "none",
-      "exposed": true
+      "exposed": true,
+      "id": 2
     },
     {
       "name": "GO_HOME",
       "arg": "none",
-      "exposed": true
+      "exposed": true,
+      "id": 3
     }
   ],
   "events": [
     {
       "name": "TEMP_SET",
       "arg": "int",
-      "exposed": false
+      "exposed": false,
+      "id": 0
     },
     {
       "name": "BRIGHTNESS_SET",
       "arg": "int",
-      "exposed": false
+      "exposed": false,
+      "id": 1
     },
     {
       "name": "CHILD_LOCK_CHANGED",
       "arg": "int",
-      "exposed": false
+      "exposed": false,
+      "id": 2
     },
     {
       "name": "TEMP_SENSOR",
       "arg": "int",
-      "exposed": true
+      "exposed": true,
+      "id": 3
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "project": "AURA Mini",
   "display": {
     "width": 480,
@@ -7,6 +7,12 @@
     "color_depth": 16
   },
   "input": "touch",
+  "touch": {
+    "tap": true,
+    "long_press": false,
+    "swipe": false,
+    "multi_touch": false
+  },
   "language": "en",
   "screens": [
     {
@@ -18,6 +24,298 @@
       "id": "settings",
       "index": 1,
       "title": ""
+    }
+  ],
+  "groups": [
+    {
+      "id": "screens",
+      "label": "Screens",
+      "order": 0
+    },
+    {
+      "id": "actions",
+      "label": "Actions",
+      "order": 10
+    },
+    {
+      "id": "temp",
+      "label": "Temperature",
+      "order": 10
+    },
+    {
+      "id": "navigation",
+      "label": "Navigation",
+      "order": 20
+    },
+    {
+      "id": "controls",
+      "label": "Settings",
+      "order": 30
+    },
+    {
+      "id": "simulate",
+      "label": "Simulate",
+      "order": 90
+    }
+  ],
+  "controls": [
+    {
+      "id": "home.btn_minus.TEMP_DOWN",
+      "kind": "command",
+      "command": "TEMP_DOWN",
+      "label": "Cooler",
+      "widget": "btn_minus",
+      "hint": "Tap: 21 -> 20 C",
+      "screen": "home",
+      "group": "temp",
+      "order": 20,
+      "primary": true,
+      "danger": false
+    },
+    {
+      "id": "home.btn_plus.TEMP_UP",
+      "kind": "command",
+      "command": "TEMP_UP",
+      "label": "Warmer",
+      "widget": "btn_plus",
+      "hint": "Tap: 21 -> 22 C",
+      "screen": "home",
+      "group": "temp",
+      "order": 10,
+      "primary": true,
+      "danger": false
+    },
+    {
+      "id": "home.btn_settings.GO_SETTINGS",
+      "kind": "command",
+      "command": "GO_SETTINGS",
+      "label": "Open settings",
+      "widget": "btn_settings",
+      "hint": "Settings -> GO_SETTINGS",
+      "screen": "home",
+      "group": "navigation",
+      "order": 10,
+      "primary": false,
+      "danger": false
+    },
+    {
+      "id": "home.temp_slider",
+      "kind": "subject",
+      "subject": "target_c",
+      "control": "slider",
+      "label": "Target temperature",
+      "widget": "temp_slider",
+      "min": 10,
+      "max": 30,
+      "unit": "°C",
+      "init": 21,
+      "hint": "Target c 10..30",
+      "screen": "home",
+      "group": "temp",
+      "order": 30,
+      "primary": false,
+      "danger": false
+    },
+    {
+      "id": "settings.btn_back.GO_HOME",
+      "kind": "command",
+      "command": "GO_HOME",
+      "label": "Back",
+      "widget": "btn_back",
+      "hint": "Back -> GO_HOME",
+      "screen": "settings",
+      "group": "navigation",
+      "order": 10,
+      "primary": false,
+      "danger": false
+    },
+    {
+      "id": "settings.brightness_slider",
+      "kind": "subject",
+      "subject": "brightness",
+      "control": "slider",
+      "label": "Brightness",
+      "widget": "brightness_slider",
+      "min": 0,
+      "max": 100,
+      "unit": "%",
+      "init": 70,
+      "hint": "Brightness 0..100",
+      "screen": "settings",
+      "group": "controls",
+      "order": 10,
+      "primary": true,
+      "danger": false
+    },
+    {
+      "id": "settings.child_lock_switch",
+      "kind": "subject",
+      "subject": "child_lock",
+      "control": "switch",
+      "label": "Child lock",
+      "init": false,
+      "widget": "child_lock_switch",
+      "screen": "settings",
+      "group": "controls",
+      "order": 20,
+      "primary": true,
+      "danger": false
+    },
+    {
+      "id": "settings.btn_home.GO_HOME",
+      "kind": "command",
+      "command": "GO_HOME",
+      "label": "Home",
+      "widget": "btn_home",
+      "hint": "Home -> GO_HOME",
+      "screen": "settings",
+      "group": "navigation",
+      "order": 10,
+      "primary": false,
+      "danger": false
+    },
+    {
+      "id": "global.evt.TEMP_SENSOR",
+      "kind": "event",
+      "event": "TEMP_SENSOR",
+      "control": "number",
+      "label": "TEMP SENSOR",
+      "hint": "inject TEMP_SENSOR",
+      "group": "simulate",
+      "screen": "global",
+      "order": 1,
+      "primary": false,
+      "danger": false
+    },
+    {
+      "id": "global.subj.mode",
+      "kind": "subject",
+      "subject": "mode",
+      "control": "select",
+      "label": "Mode",
+      "group": "simulate",
+      "min": 0,
+      "max": 100,
+      "unit": "",
+      "values": [
+        "Heat",
+        "Cool",
+        "Auto"
+      ],
+      "screen": "global",
+      "order": 2,
+      "primary": false,
+      "danger": false
+    },
+    {
+      "id": "global.subj.status",
+      "kind": "subject",
+      "subject": "status",
+      "control": "text",
+      "label": "Status",
+      "group": "simulate",
+      "min": 0,
+      "max": 100,
+      "unit": "",
+      "values": [],
+      "screen": "global",
+      "order": 3,
+      "primary": false,
+      "danger": false
+    },
+    {
+      "id": "screen.home",
+      "kind": "screen",
+      "screen": "home",
+      "label": "Home",
+      "group": "screens",
+      "order": 0,
+      "primary": false,
+      "danger": false
+    },
+    {
+      "id": "screen.settings",
+      "kind": "screen",
+      "screen": "settings",
+      "label": "Settings",
+      "group": "screens",
+      "order": 0,
+      "primary": false,
+      "danger": false
+    }
+  ],
+  "checklist": [
+    {
+      "scenario": "temp_buttons",
+      "step": "触发 “Warmer”",
+      "expect": "Target temperature = 22°C",
+      "control": "TEMP_UP"
+    },
+    {
+      "scenario": "temp_buttons",
+      "step": "触发 “Warmer”",
+      "expect": "Target temperature = 23°C",
+      "control": "TEMP_UP"
+    },
+    {
+      "scenario": "temp_buttons",
+      "step": "触发 “Cooler”",
+      "expect": "Target temperature = 22°C；Temp value = 22°C",
+      "control": "TEMP_DOWN"
+    },
+    {
+      "scenario": "sensor",
+      "step": "注入 “TEMP SENSOR”（参数 18）",
+      "expect": "Target temperature = 18°C；Temp value = 18°C",
+      "control": "TEMP_SENSOR"
+    },
+    {
+      "scenario": "slider",
+      "step": "把 “Target temperature” 设为 25",
+      "expect": "Target temperature = 25°C；Temp value = 25°C",
+      "control": "temp_slider"
+    },
+    {
+      "scenario": "nav",
+      "step": "触发 “Open settings”",
+      "expect": "屏幕 = settings",
+      "control": "GO_SETTINGS"
+    },
+    {
+      "scenario": "nav",
+      "step": "触发 “Home”",
+      "expect": "屏幕 = home",
+      "control": "GO_HOME"
+    },
+    {
+      "scenario": "settings_controls",
+      "step": "触发 “Open settings”",
+      "expect": "",
+      "control": "GO_SETTINGS"
+    },
+    {
+      "scenario": "settings_controls",
+      "step": "把 “Brightness” 设为 40",
+      "expect": "Brightness = 40%；Brightness value = 40%",
+      "control": "brightness_slider"
+    },
+    {
+      "scenario": "settings_controls",
+      "step": "点击 “Child lock”",
+      "expect": "Child lock = True；Child lock = 1",
+      "control": "child_lock_switch"
+    },
+    {
+      "scenario": "clamp",
+      "step": "注入 “TEMP SENSOR”（参数 10）",
+      "expect": "",
+      "control": "TEMP_SENSOR"
+    },
+    {
+      "scenario": "clamp",
+      "step": "触发 “Cooler”",
+      "expect": "Target temperature = 10°C",
+      "control": "TEMP_DOWN"
     }
   ],
   "subjects": [

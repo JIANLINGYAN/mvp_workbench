@@ -33,8 +33,14 @@
   `.tools/npm`，不随生成固件分发。
 - 便携 GCC/CMake/SDL2 来自 Ubuntu/Debian 包，仅用于本地构建；不随仓库分发。
 
+## 报告字体
+
+`generator/aiui/assets/NotoSansSC-subset.woff2` 与 `NotoSansLatin-Regular.woff`
+用于人类验收报告的 `report.html` 内嵌字体（SIL OFL-1.1），不链接进固件。
+见 `generator/aiui/assets/README.md`。
+
 ## 面板字体
 
-`tools/panel/static/AIUISans.woff` 是 Noto Sans Latin 子集（OFL-1.1），
+`tools/devpanel/static/AIUISans.woff` 是 Noto Sans Latin 子集（OFL-1.1），
 与 `fixtures/demo-2s` 使用的是同一字体；许可证见
-`tools/panel/static/AIUISans-OFL-1.1.txt`。
+`tools/devpanel/static/AIUISans-OFL-1.1.txt`。

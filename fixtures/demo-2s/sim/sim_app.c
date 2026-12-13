@@ -141,7 +141,8 @@ static void tree_node(lv_obj_t *obj, char *buf, size_t cap, size_t *n, const aiu
 static int tree(char *buf, size_t cap)
 {
     size_t n = 0;
-    tree_node(lv_screen_active(), buf, cap, &n, aiui_ui_view());
+    lv_obj_t *root = aiui_view_root(aiui_ui_view());
+    tree_node(root ? root : lv_screen_active(), buf, cap, &n, aiui_ui_view());
     buf[n < cap ? n : cap - 1] = '\0';
     return 0;
 }

@@ -35,7 +35,7 @@ class TempProject:
         self.project = Project.at(self.root)
 
     def create(self, *, width: int = 240, height: int = 320) -> Project:
-        design_mod.create(self.project, name="Test", width=width, height=height)
+        design_mod.create(self.project, name="Test", width=width, height=height, input_mode="touch")
         return self.project
 
     def close(self) -> None:
@@ -264,6 +264,32 @@ class TestImporter(unittest.TestCase):
             self.assertEqual(spec["screens"][0]["root"]["children"][0]["type"], "label")
             issues = validate(spec, tp.project)
             self.assertFalse(issues.has_errors(), [i.as_dict() for i in issues.errors])
+        finally:
+            tp.close()
+
+
+class TestInputAndPanel(unittest.TestCase):
+    def test_input_question_blocks_until_answered(self) -> None:
+        tp = TempProject()
+        try:
+            # explicit input answers q_input
+            design_mod.create(tp.project, name="Explicit", width=240, height=320, input_mode="touch")
+            spec = tp.project.load_spec()
+            q = [x for x in spec.get("open_questions", []) if x.get("id") == "q_input"]
+            self.assertEqual(q[0]["status"], "answered")
+            self.assertEqual(spec["meta"]["touch"]["tap"], True)
+        finally:
+            tp.close()
+
+    def test_panel_ux_audit(self) -> None:
+        from aiui import panel_ux
+
+        tp = TempProject()
+        try:
+            design_mod.create(tp.project, name="Panel", width=240, height=320, input_mode="touch")
+            spec = tp.project.load_spec()
+            report = panel_ux.audit(spec)
+            self.assertTrue(report["ok"], report)
         finally:
             tp.close()
 

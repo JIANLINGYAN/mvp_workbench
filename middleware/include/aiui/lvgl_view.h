@@ -65,9 +65,17 @@ typedef struct {
     /* NULL  = create a headless display with a dummy flush (CI, frame capture)
      * other = use the caller's display (SDL window, fbdev, RGB panel...) */
     lv_display_t        *display;
+
+    /* Optional review viewport: when set, screen roots are children of this
+     * container instead of display screens.  Used by the split-window review
+     * app (device on the left, IO panel on the right). */
+    lv_obj_t            *viewport;
 } aiui_view_cfg;
 
 aiui_view *aiui_view_create(const aiui_view_cfg *cfg);
+aiui_view *aiui_view_create_in(const aiui_view_cfg *cfg, lv_obj_t *viewport);
+void       aiui_view_set_viewport(aiui_view *v, lv_obj_t *viewport);
+lv_obj_t  *aiui_view_viewport(aiui_view *v);
 void       aiui_view_destroy(aiui_view *v);
 
 /* Page-building helpers, called from aiui_screen_def::build. */

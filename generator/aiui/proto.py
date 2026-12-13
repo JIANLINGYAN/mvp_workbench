@@ -452,7 +452,7 @@ def check(project: Project, *, render: bool = False, browser: str | None = None)
         }
     )
     if approved_ok:
-        if data["stage"] not in ("extracted", "generated", "verified", "ported"):
+        if data["stage"] not in ("extracted", "generated", "verified", "accepted", "ported"):
             data["stage"] = "approved"
     elif issues.has_errors():
         data["stage"] = "prototype"
@@ -475,11 +475,16 @@ def check(project: Project, *, render: bool = False, browser: str | None = None)
             "run `aiui design check --render` and read the failures",
         ),
         _check("user_approved", approved_ok, "prototype has not been explicitly approved", "run `aiui design approve` after the user says yes"),
+        _check("questions", not blocking, f"{blocking} blocking open question(s)", "resolve them with the aiui-grill skill"),
     ]
+    from . import panel_ux
+
+    panel_audit = panel_ux.audit(spec)
     return {
-        "ok": all(c["pass"] for c in checks) and not issues.has_errors(),
+        "ok": all(c["pass"] for c in checks) and not issues.has_errors() and panel_audit["ok"] and not blocking,
         "stage": data["stage"],
         "checks": checks,
+        "panel": panel_audit,
         "issues": issues.as_list(),
         "hashes": data["hashes"],
         "open_questions": data["open_questions"],
@@ -513,6 +518,8 @@ def approve(
     report = check(project, render=render, browser=browser)
     # ``user_approved`` is the outcome of this command, not a precondition.
     failing = [c for c in report["checks"] if not c["pass"] and c["name"] != "user_approved"]
+    if report.get("panel") and not report["panel"].get("ok"):
+        failing.append({"name": "panel", "message": "panel UX has errors"})
     if failing:
         raise AIUIError(
             "E_GATE",
@@ -552,6 +559,7 @@ def approve(
     data["gates"]["user_approved"] = True
     data["gates"]["generated"] = False
     data["gates"]["verified"] = False
+    data["gates"]["accepted"] = False
     data["hashes"]["approved_spec"] = spec_hash
     data["hashes"]["approved_html"] = html_hash
     data["approval"] = {

@@ -22,7 +22,7 @@ projects that *use* aiui, see `generator/aiui/templates/AGENTS.md`.
 ```bash
 # design loop on the fixture
 ./bin/aiui status --project fixtures/demo-2s --json
-./bin/aiui design check --project fixtures/demo-2s --render --json
+./bin/aiui design check --project fixtures/demo-2s --json   # --render only before re-approval
 ./bin/aiui gen --project fixtures/demo-2s --check --json
 ./bin/aiui lint --project fixtures/demo-2s --json
 
@@ -31,7 +31,13 @@ projects that *use* aiui, see `generator/aiui/templates/AGENTS.md`.
 ./bin/aiui build --project fixtures/demo-2s --clean --json
 ./bin/aiui test --project fixtures/demo-2s --json
 ./bin/aiui verify --project fixtures/demo-2s --json
-./bin/aiui panel --project fixtures/demo-2s
+./bin/aiui acceptance package --project fixtures/demo-2s --json
+fixtures/demo-2s/acceptance/demo-2s/run.sh
+./bin/aiui panel --project fixtures/demo-2s   # dev only
+
+# incremental generation
+./bin/aiui gen --project fixtures/demo-2s --plan --json
+./bin/aiui gen --project fixtures/demo-2s --json
 
 # tests
 python3 -m unittest discover -s tests/generator -v

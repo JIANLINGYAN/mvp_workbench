@@ -9,7 +9,13 @@
     },
     "input": "touch",
     "language": "en",
-    "lvgl_target": "9.5.0"
+    "lvgl_target": "9.5.0",
+    "touch": {
+      "tap": true,
+      "long_press": false,
+      "swipe": false,
+      "multi_touch": false
+    }
   },
   "theme": {
     "colors": {
@@ -966,10 +972,96 @@
       "status": "answered",
       "question": "缺失素材如何处理？",
       "answer": "demo 仅用程序化生成的太阳图标（CC0）；真实项目须由用户提供或授权生成"
+    },
+    {
+      "id": "q_input",
+      "severity": "blocking",
+      "status": "answered",
+      "question": "输入方式？触摸（单击/长按/滑动/多点）还是编码器/按键？",
+      "options": [
+        "touch: tap only",
+        "touch: tap+long_press",
+        "touch: tap+swipe",
+        "encoder",
+        "keys"
+      ],
+      "answer": "touch: tap only; mouse simulates finger in the simulator"
     }
   ],
   "source": {
     "kind": "hand",
     "path": "design/brief.md"
+  },
+  "panel": {
+    "groups": [
+      {
+        "id": "temp",
+        "label": "Temperature",
+        "order": 10
+      },
+      {
+        "id": "navigation",
+        "label": "Navigation",
+        "order": 20
+      },
+      {
+        "id": "controls",
+        "label": "Settings",
+        "order": 30
+      },
+      {
+        "id": "simulate",
+        "label": "Simulate",
+        "order": 90
+      }
+    ],
+    "controls": {
+      "btn_plus": {
+        "label": "Warmer",
+        "group": "temp",
+        "order": 10,
+        "primary": true,
+        "hint": "Tap: 21 -> 22 C"
+      },
+      "btn_minus": {
+        "label": "Cooler",
+        "group": "temp",
+        "order": 20,
+        "primary": true,
+        "hint": "Tap: 21 -> 20 C"
+      },
+      "temp_slider": {
+        "label": "Target temperature",
+        "group": "temp",
+        "order": 30
+      },
+      "btn_settings": {
+        "label": "Open settings",
+        "group": "navigation",
+        "order": 10
+      },
+      "btn_home": {
+        "label": "Home",
+        "group": "navigation",
+        "order": 10
+      },
+      "btn_back": {
+        "label": "Back",
+        "group": "navigation",
+        "order": 10
+      },
+      "brightness_slider": {
+        "label": "Brightness",
+        "group": "controls",
+        "order": 10,
+        "primary": true
+      },
+      "child_lock_switch": {
+        "label": "Child lock",
+        "group": "controls",
+        "order": 20,
+        "primary": true
+      }
+    }
   }
 }

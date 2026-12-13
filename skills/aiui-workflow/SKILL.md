@@ -16,11 +16,12 @@ intake → grill → prototype → review → approved → extracted → generat
 - `intake`：`aiui design ingest <inputs...>` 收编图片/HTML/LVGL C/笔记。
 - `grill`：用 `aiui-grill` 追问，写 `design/brief.md`，把 `open_questions` 的状态改成 `answered`。
 - `prototype`：改 `design/prototype.spec.json`，`aiui design build`，`aiui design serve` 给用户看。
-- `review`：`aiui design shot` + `aiui design check --render`，把 `design/shots/*.png` 给用户看。
+- `review`：`aiui design shot` + `aiui design check --json   # 已批准 fixture 不重渲染；改设计后再 --render`，把 `design/shots/*.png` 给用户看。
 - `approved`：只有用户明确说「通过/可以/OK/approved」后，才能 `aiui design approve`。
 - `extracted`：`aiui gen` 把批准产物投影成 contract/IR/panel/scenarios/参考图 + contract C 头。
 - `generated`：`aiui gen` 已写出 C/sim/tests；`aiui build` + `aiui test`。
 - `verified`：`aiui verify` 全绿（像素热力图/结构 F1/性能/泄漏）。
+- `accepted`：人类在 `review` 里 Accept；`aiui acceptance status` 同步。
 - `ported`：设备接入（后续）。
 
 ## 生成后必跑
@@ -29,7 +30,8 @@ intake → grill → prototype → review → approved → extracted → generat
 aiui build --project <dir> --json
 aiui test  --project <dir> --json
 aiui verify --project <dir> --json
-aiui panel --project <dir>          # 人工点一遍
+aiui acceptance package --project <dir> --json
+acceptance/<dir>/run.sh             # 人类验收（不是 aiui panel）
 ```
 
 失败时读 `.aiui/reports/verify-*/report.json` 的 `failures` / `next_actions`；

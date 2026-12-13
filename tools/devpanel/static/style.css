@@ -12,6 +12,13 @@ aside { overflow:auto; padding:12px; background:var(--panel); }
 section { margin-bottom:16px; }
 h2 { margin:0 0 8px; color:var(--muted); font:10px "AIUI Panel","Noto Sans",monospace; letter-spacing:.12em; text-transform:uppercase; }
 .row { display:flex; gap:6px; align-items:center; margin-bottom:6px; }
+.ctrl { margin-bottom:10px; }
+.ctrl .name { color:var(--muted); font:10px "AIUI Panel","Noto Sans",monospace; letter-spacing:.04em; margin-bottom:3px; }
+.ctrl .value { color:var(--accent); font:11px "AIUI Panel","Noto Sans",monospace; margin-left:6px; }
+.ctrl .hint { color:var(--muted); font:10px "AIUI Panel","Noto Sans",monospace; margin-top:3px; }
+.ctrl button { width:100%; }
+.ctrl input[type=range] { width:calc(100% - 48px); accent-color:var(--accent); vertical-align:middle; }
+.ctrl input[type=text] { width:100%; }
 .wrap { flex-wrap:wrap; }
 button { background:#25201a; color:var(--text); border:1px solid var(--line); border-radius:7px; padding:6px 9px; cursor:pointer; font:11px "AIUI Panel","Noto Sans",monospace; }
 button:hover { border-color:var(--accent); }

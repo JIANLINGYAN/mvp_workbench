@@ -101,8 +101,8 @@ if [ ! -x "$TOOLS/npm/node_modules/.bin/lv_font_conv" ] && have pnpm; then
 fi
 
 # ---- 4) headless browser (design stage) ---------------------------------
-if ! have google-chrome && ! have chromium && ! have msedge; then
-  say "WARNING: no Chrome/Edge/Chromium; design shots and verify need one"
+if ! have google-chrome && ! have chromium && ! have msedge && ! have brave-origin && ! have brave-browser; then
+  say "WARNING: no Chrome/Edge/Chromium/Brave; design shots need one"
 fi
 
 status

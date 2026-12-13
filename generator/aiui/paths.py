@@ -132,13 +132,15 @@ class Project:
             )
         return read_json(self.approved_spec_path, what="approved prototype spec")
 
-    def new_spec(self, *, name: str, width: int, height: int, input_mode: str, language: str) -> dict:
+    def new_spec(self, *, name: str, width: int, height: int, input_mode: str, language: str, input_confirmed: bool = False) -> dict:
+        input_answer = input_mode if input_confirmed else None
         return {
             "proto_version": PROTO_VERSION,
             "meta": {
                 "name": name,
                 "display": {"width": width, "height": height, "color_depth": 16},
                 "input": input_mode,
+                "touch": {"tap": True, "long_press": False, "swipe": False, "multi_touch": False},
                 "language": language,
                 "lvgl_target": "9.5.0",
             },
@@ -179,7 +181,16 @@ class Project:
             "rules": [],
             "scenarios": [],
             "shots": [{"name": "main_idle", "screen": "main", "set": {}}],
-            "open_questions": [],
+            "open_questions": [
+                {
+                    "id": "q_input",
+                    "severity": "blocking",
+                    "status": "answered" if input_answer else "open",
+                    "question": "输入方式？触摸（单击/长按/滑动/多点）还是编码器/按键？",
+                    "options": ["touch: tap only", "touch: tap+long_press", "touch: tap+swipe", "encoder", "keys"],
+                    **({"answer": input_answer} if input_answer else {}),
+                }
+            ],
         }
 
     def write_workflow(self, data: dict) -> None:

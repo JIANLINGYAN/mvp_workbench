@@ -24,7 +24,7 @@ from . import workflow as wfmod
 
 sys.path.insert(0, str(COMPONENT_ROOT))
 try:
-    from tools.panel.client import SimClient
+    from tools.devpanel.client import SimClient
     from tools.vision import CompareOptions, compare_files, create_heatmap
 except Exception:  # noqa: BLE001
     SimClient = None  # type: ignore
@@ -345,8 +345,10 @@ def verify(project: Project, *, rebuild: bool = True, strict: bool = False) -> d
         data["stage"] = "verified"
         data["gates"]["generated"] = True
         data["gates"]["verified"] = True
+        data["gates"]["accepted"] = False
     else:
         data["gates"]["verified"] = False
+        data["gates"]["accepted"] = False
     wfmod.save(project, data)
     report["report_dir"] = str(report_dir)
     return report

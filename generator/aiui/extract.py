@@ -16,11 +16,13 @@ Hand edits to these files are detected by ``aiui gen --check`` and ``aiui lint``
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from pathlib import Path
 from typing import Any
 
 from . import CONTRACT_VERSION, IR_VERSION
+from . import ids as idlock
 from .errors import AIUIError
 from .hashing import sha256_file, sha256_value
 from .jsonio import read_json, write_json, write_text
@@ -31,10 +33,10 @@ from . import workflow as wfmod
 
 
 # ------------------------------------------------------------------ builders
-def build_contract(spec: dict[str, Any], approval: dict[str, Any]) -> dict[str, Any]:
+def build_contract(spec: dict[str, Any], approval: dict[str, Any], lock: dict[str, Any] | None = None) -> dict[str, Any]:
     meta = spec.get("meta") or {}
     screens = spec.get("screens") or []
-    return {
+    contract = {
         "version": CONTRACT_VERSION,
         "meta": {
             "name": meta.get("name", "project"),
@@ -49,6 +51,9 @@ def build_contract(spec: dict[str, Any], approval: dict[str, Any]) -> dict[str, 
         "commands": spec.get("commands") or [],
         "events": spec.get("events") or [],
     }
+    if lock is not None:
+        idlock.decorate_contract(contract, spec, lock)
+    return contract
 
 
 def build_ir(spec: dict[str, Any], approval: dict[str, Any]) -> dict[str, Any]:
@@ -70,43 +75,301 @@ def build_ir(spec: dict[str, Any], approval: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _human_label(value: str) -> str:
+    text = re.sub(r"[_-]+", " ", str(value or "")).strip()
+    text = text.replace("−", "-").replace("→", "->").replace("—", "-")
+    return text[:1].upper() + text[1:] if text else str(value or "")
+
+
+def _bind_value(node: dict[str, Any], prop: str) -> dict[str, Any] | None:
+    bind = node.get("bind")
+    if isinstance(bind, dict):
+        return bind if bind.get("prop") == prop else None
+    for item in bind or []:
+        if isinstance(item, dict) and item.get("prop") == prop:
+            return item
+    return None
+
+
+def _event_for(node: dict[str, Any], on: str) -> str | None:
+    for event in node.get("events") or []:
+        if isinstance(event, dict) and event.get("on") == on:
+            return event.get("event")
+    return None
+
+
 def build_panel(spec: dict[str, Any], shots: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     meta = spec.get("meta") or {}
     screens = spec.get("screens") or []
+    subjects = {s.get("name"): s for s in (spec.get("subjects") or [])}
+    commands = {c.get("name"): c for c in (spec.get("commands") or [])}
+    events = {e.get("name"): e for e in (spec.get("events") or [])}
+    overrides = ((spec.get("panel") or {}).get("controls") or {})
+    hide = set((spec.get("panel") or {}).get("hide") or [])
+    group_overrides = ((spec.get("panel") or {}).get("groups") or [])
+    groups: dict[str, dict[str, Any]] = {
+        "screens": {"id": "screens", "label": "Screens", "order": 0},
+        "actions": {"id": "actions", "label": "Actions", "order": 10},
+        "controls": {"id": "controls", "label": "Controls", "order": 20},
+        "simulate": {"id": "simulate", "label": "Simulate", "order": 90},
+    }
+    for group in group_overrides:
+        if isinstance(group, dict) and group.get("id"):
+            groups[group["id"]] = {
+                "id": group["id"],
+                "label": group.get("label", _human_label(group["id"])),
+                "order": int(group.get("order", 50)),
+            }
+
+    controls: list[dict[str, Any]] = []
     widgets: list[dict[str, Any]] = []
-    for index, screen in enumerate(screens):
+    bound_commands: set[str] = set()
+    bound_events: set[str] = set()
+    represented_subjects: set[str] = set()
+    order_by_screen: dict[str, int] = {}
+
+    def add_control(screen_id: str, control: dict[str, Any], node: dict[str, Any] | None = None) -> None:
+        cid = control.get("id") or f"{screen_id}.{control.get('widget') or control.get('command') or control.get('event') or control.get('subject')}"
+        control["id"] = cid
+        if cid in hide or (node and node.get("id") in hide):
+            return
+        control.setdefault("screen", screen_id)
+        control.setdefault("group", "actions" if control.get("kind") == "command" else "controls")
+        control.setdefault("order", order_by_screen.get(screen_id, 0) + 1)
+        order_by_screen[screen_id] = int(control["order"])
+        control.setdefault("primary", False)
+        control.setdefault("danger", False)
+        override = overrides.get(cid) or (overrides.get(node.get("id")) if node else None) or {}
+        control.update(override)
+        controls.append(control)
+
+    for screen_index, screen in enumerate(screens):
+        screen_id = screen.get("id")
         root = screen.get("root")
         if not isinstance(root, dict):
             continue
+        order_by_screen[screen_id] = 0
         stack = [root]
         while stack:
             node = stack.pop()
             if not isinstance(node, dict):
                 continue
-            widgets.append(
-                {
-                    "id": node.get("id"),
-                    "screen": screen.get("id"),
-                    "type": node.get("type"),
-                    "bind": node.get("bind"),
-                    "events": node.get("events") or [],
-                    "layout": node.get("layout"),
-                }
-            )
+            node_id = node.get("id")
+            typ = node.get("type")
+            if node_id:
+                widgets.append(
+                    {
+                        "id": node_id,
+                        "screen": screen_id,
+                        "type": typ,
+                        "bind": node.get("bind"),
+                        "events": node.get("events") or [],
+                        "layout": node.get("layout"),
+                    }
+                )
+            events_here = node.get("events") or []
+            for event in events_here:
+                if not isinstance(event, dict):
+                    continue
+                cmd = event.get("cmd")
+                ev = event.get("event")
+                if cmd and cmd in commands:
+                    bound_commands.add(cmd)
+                    label = (node.get("props") or {}).get("text") or _human_label(node_id or cmd)
+                    add_control(
+                        screen_id,
+                        {
+                            "id": f"{screen_id}.{node_id}.{cmd}",
+                            "kind": "command",
+                            "command": cmd,
+                            "label": label,
+                            "widget": node_id,
+                            "hint": f"{label} -> {cmd}",
+                        },
+                        node,
+                    )
+                if ev and ev in events:
+                    bound_events.add(ev)
+                    # Widget-bound events are already exercised by the widget
+                    # itself; expose them only if the design marks them primary.
+                    if events[ev].get("exposed"):
+                        add_control(
+                            screen_id,
+                            {
+                                "id": f"{screen_id}.{node_id}.{ev}",
+                                "kind": "event",
+                                "event": ev,
+                                "control": "number" if events[ev].get("arg") == "int" else "button",
+                                "label": _human_label(ev),
+                                "widget": node_id,
+                                "group": "simulate",
+                            },
+                            node,
+                        )
+            # A bound subject becomes a panel control, not a raw list entry.
+            if typ in ("slider", "arc", "bar"):
+                bind = _bind_value(node, "value")
+                if bind and bind.get("subject") in subjects:
+                    subj = subjects[bind["subject"]]
+                    represented_subjects.add(bind["subject"])
+                    add_control(
+                        screen_id,
+                        {
+                            "id": f"{screen_id}.{node_id}",
+                            "kind": "subject",
+                            "subject": bind["subject"],
+                            "control": "slider",
+                            "label": _human_label(bind["subject"]),
+                            "widget": node_id,
+                            "min": (node.get("props") or {}).get("min", subj.get("min", 0)),
+                            "max": (node.get("props") or {}).get("max", subj.get("max", 100)),
+                            "unit": subj.get("unit", ""),
+                            "init": subj.get("init"),
+                            "hint": f"{_human_label(bind['subject'])} {subj.get('min', '')}..{subj.get('max', '')}",
+                        },
+                        node,
+                    )
+            elif typ in ("switch", "checkbox"):
+                bind = _bind_value(node, "checked")
+                if bind and bind.get("subject") in subjects:
+                    represented_subjects.add(bind["subject"])
+                    subj = subjects[bind["subject"]]
+                    add_control(
+                        screen_id,
+                        {
+                            "id": f"{screen_id}.{node_id}",
+                            "kind": "subject",
+                            "subject": bind["subject"],
+                            "control": "switch",
+                            "label": _human_label(bind["subject"]),
+                            "init": subj.get("init"),
+                            "widget": node_id,
+                        },
+                        node,
+                    )
+            elif typ in ("dropdown", "roller"):
+                bind = _bind_value(node, "selected")
+                if bind and bind.get("subject") in subjects:
+                    represented_subjects.add(bind["subject"])
+                    subj = subjects[bind["subject"]]
+                    add_control(
+                        screen_id,
+                        {
+                            "id": f"{screen_id}.{node_id}",
+                            "kind": "subject",
+                            "subject": bind["subject"],
+                            "control": "select",
+                            "label": _human_label(bind["subject"]),
+                            "widget": node_id,
+                            "values": subj.get("values") or [],
+                        },
+                        node,
+                    )
             for child in reversed(node.get("children") or []):
                 if isinstance(child, dict):
                     stack.append(child)
+
+    # Commands/events not tied to a widget still need an acceptance entry.
+    for name, command in commands.items():
+        if command.get("exposed") is False or name in bound_commands:
+            continue
+        add_control("global", {"id": f"global.cmd.{name}", "kind": "command", "command": name,
+                               "label": _human_label(name), "hint": f"send {name}", "group": "actions"})
+    for name, event in events.items():
+        if event.get("exposed") is False or name in bound_events:
+            continue
+        add_control("global", {"id": f"global.evt.{name}", "kind": "event", "event": name,
+                               "control": "number" if event.get("arg") == "int" else "button",
+                               "label": _human_label(name), "hint": f"inject {name}", "group": "simulate"})
+    for name, subject in subjects.items():
+        if subject.get("exposed") is False or name in represented_subjects:
+            continue
+        if subject.get("type") == "bool":
+            control = "switch"
+        elif subject.get("values"):
+            control = "select"
+        elif subject.get("type") == "int":
+            control = "slider"
+        else:
+            control = "text"
+        add_control("global", {"id": f"global.subj.{name}", "kind": "subject", "subject": name,
+                               "control": control, "label": _human_label(name), "group": "simulate",
+                               "min": subject.get("min", 0), "max": subject.get("max", 100),
+                               "unit": subject.get("unit", ""), "values": subject.get("values") or []})
+
+    # Screens are a first-class group.
+    for screen in screens:
+        add_control("global", {"id": f"screen.{screen.get('id')}", "kind": "screen",
+                               "screen": screen.get("id"), "label": screen.get("title") or _human_label(screen.get("id")),
+                               "group": "screens", "order": screen.get("index", 0)})
+
+    # Human acceptance checklist derived from scenarios, using the same labels
+    # as the generated panel.
+    widget_labels = {c.get("widget"): c.get("label") for c in controls if c.get("widget") and c.get("label")}
+    command_labels = {c.get("command"): c.get("label") for c in controls if c.get("command") and c.get("label")}
+    event_labels = {c.get("event"): c.get("label") for c in controls if c.get("event") and c.get("label")}
+    subject_labels = {c.get("subject"): c.get("label") for c in controls if c.get("subject") and c.get("label")}
+    subject_units = {s.get("name"): s.get("unit", "") for s in (spec.get("subjects") or [])}
+    checklist: list[dict[str, Any]] = []
+    for scenario in spec.get("scenarios") or []:
+        name = scenario.get("name") or "scenario"
+        for step in scenario.get("steps") or []:
+            if not isinstance(step, dict):
+                continue
+            text = None
+            control = None
+            if "tap" in step:
+                label = widget_labels.get(step["tap"], _human_label(step["tap"]))
+                text = f"点击 “{label}”"
+                control = step["tap"]
+            elif "set" in step:
+                label = widget_labels.get(step["set"], _human_label(step["set"]))
+                text = f"把 “{label}” 设为 {step.get('value')}"
+                control = step["set"]
+            elif "cmd" in step:
+                label = command_labels.get(step["cmd"], _human_label(step["cmd"]))
+                text = f"触发 “{label}”" + (f"（参数 {step.get('arg')}）" if step.get("arg") is not None else "")
+                control = step["cmd"]
+            elif "event" in step:
+                label = event_labels.get(step["event"], _human_label(step["event"]))
+                text = f"注入 “{label}”" + (f"（参数 {step.get('arg')}）" if step.get("arg") is not None else "")
+                control = step["event"]
+            expect = step.get("expect") or {}
+            expected = ""
+            if expect:
+                bits = []
+                if "subject" in expect:
+                    subj = expect["subject"]
+                    bits.append(f"{subject_labels.get(subj, _human_label(subj))} = {expect.get('value')}{subject_units.get(subj, '')}")
+                if "screen" in expect:
+                    bits.append(f"屏幕 = {expect['screen']}")
+                if "widget" in expect:
+                    wid = expect["widget"]
+                    bits.append(f"{widget_labels.get(wid, _human_label(wid))} = {expect.get('text', expect.get('value'))}")
+                expected = "；".join(bits)
+            if text:
+                row = {"scenario": name, "step": text, "expect": expected, "control": control}
+                if not any(x["step"] == text and x["expect"] == expected for x in checklist):
+                    checklist.append(row)
+            elif expected and checklist:
+                prev = checklist[-1]
+                prev["expect"] = (prev["expect"] + "；" if prev["expect"] else "") + expected
+
     shot_list = shots or []
     return {
-        "version": 1,
+        "version": 2,
         "project": meta.get("name", "project"),
         "display": meta.get("display"),
         "input": meta.get("input", "touch"),
+        "touch": meta.get("touch"),
         "language": meta.get("language", "en"),
         "screens": [
             {"id": screen.get("id"), "index": index, "title": screen.get("title", "")}
             for index, screen in enumerate(screens)
         ],
+        "groups": sorted(groups.values(), key=lambda g: int(g.get("order", 50))),
+        "controls": controls,
+        "checklist": checklist,
         "subjects": [
             {
                 "name": subject.get("name"),
@@ -132,6 +395,7 @@ def build_panel(spec: dict[str, Any], shots: list[dict[str, Any]] | None = None)
             for shot in shot_list
         ],
     }
+
 
 
 def scenario_steps(scenario: dict[str, Any]) -> list[dict[str, Any]]:
@@ -262,7 +526,8 @@ def extract(project: Project) -> dict[str, Any]:
         )
 
     shots = reference_shots(project, approval)
-    contract = build_contract(spec, approval)
+    lock = idlock.assign(project, spec)
+    contract = build_contract(spec, approval, lock)
     ir = build_ir(spec, approval)
     panel = build_panel(spec, shots)
     presenter_plan = build_presenter_plan(spec)
@@ -356,8 +621,9 @@ def expected_hashes(project: Project) -> dict[str, str]:
     _verify_approval(project, approval)
     spec = load_approved_html_spec(project)
     shots = reference_shots(project, approval)
+    lock = idlock.assign(project, spec, write=False)
     return {
-        "contract": sha256_value(build_contract(spec, approval)),
+        "contract": sha256_value(build_contract(spec, approval, lock)),
         "ir": sha256_value(build_ir(spec, approval)),
         "panel": sha256_value(build_panel(spec, shots)),
         "presenter": sha256_value(build_presenter_plan(spec)),

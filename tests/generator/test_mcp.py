@@ -45,7 +45,7 @@ class TestMCP(unittest.TestCase):
         names = {t["name"] for t in tools["result"]["tools"]}
         self.assertIn("aiui_status", names)
         self.assertIn("aiui_design_approve", names)
-        self.assertEqual(len(names), 19)
+        self.assertEqual(len(names), 22)
 
     def test_status_tool(self) -> None:
         messages = rpc(
@@ -62,7 +62,7 @@ class TestMCP(unittest.TestCase):
         result = next(m for m in messages if m.get("id") == 2)["result"]
         self.assertFalse(result["isError"])
         data = json.loads(result["content"][0]["text"])
-        self.assertIn(data["stage"], ("approved", "extracted", "generated", "verified"))
+        self.assertIn(data["stage"], ("approved", "extracted", "generated", "verified", "accepted"))
 
     def test_approve_requires_user_confirmation(self) -> None:
         messages = rpc(

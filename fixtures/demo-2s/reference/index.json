@@ -1,6 +1,6 @@
 {
-  "spec_sha256": "ea9466a8575b7882b91349db16ccf156b625057534c451067e4848c97008946f",
-  "html_sha256": "64f223d1b56b14a319755f20b3b771a47ec2b60cfe2a050dd71c347e27ac76c4",
+  "spec_sha256": "098a3edc740f34038a5a6c83c4915e10cb2d6babdadbcfd090ea61449afc0f88",
+  "html_sha256": "22a0aedff1fce4381e08c1ed075f6dd659a8a75ca1f04e946c5f1fae2be4b123",
   "shots": [
     {
       "name": "home_idle",

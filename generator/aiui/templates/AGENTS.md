@@ -10,7 +10,8 @@ This project uses the aiui design-first component. Read `docs/WORKFLOW.md` and
 2. Do not generate code before the user explicitly approves the prototype.
 3. `contract/`, `ui/`, `panel/`, `tests/scenarios/gen/`, `reference/` are
    deterministic projections. Never edit them by hand; change the spec and
-   regenerate.
+   regenerate. Generated C is split per screen under `ui/src/screens/`; use
+   `aiui gen --plan` before updating an existing project.
 4. After any spec/build change, approval is invalid. Re-render, ask the user
    again, and re-approve.
 5. Never write the user's approval words for them. Quote their exact message in
@@ -27,7 +28,12 @@ aiui design check --project . --render --json
 aiui design approve --project . --by <you> --confirmation "<user words>" --json
 aiui gen --project . --json
 aiui gen --project . --check --json
+aiui gen --project . --plan --json      # incremental preview
 aiui lint --project . --json
+aiui build --project . --json
+aiui test --project . --json
+aiui verify --project . --json
+aiui acceptance package --project . --json
 ```
 
 ## Done checklist
@@ -35,5 +41,8 @@ aiui lint --project . --json
 - [ ] All blocking grill questions answered in `design/brief.md` and spec.
 - [ ] `design check --render` green (spec, shots, scenarios).
 - [ ] User explicitly approved; `approval.json` exists with their words.
+- [ ] Input mode/touch answered (`q_input`) and recorded in `meta.touch`.
 - [ ] `aiui gen --check` green; `aiui lint` green.
+- [ ] `aiui build/test/verify` green; generated C tests include `test_input`.
+- [ ] Human acceptance package built; the human (not the agent) clicks Accept.
 - [ ] Unimplemented items are listed honestly (no fake build/test claims).

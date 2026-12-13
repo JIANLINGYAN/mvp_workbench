@@ -17,6 +17,7 @@ from typing import Any
 
 from .errors import AIUIError
 from .fontconv import convert_fonts
+from .jsonio import read_json
 from .paths import COMPONENT_ROOT, Project
 
 # tools/vision is shipped with the component; it is only used at generation
@@ -101,6 +102,10 @@ class Codegen:
         self.map_arrays: list[str] = []
         self.files: dict[str, str] = {}
         self.seeds: dict[str, str] = {}
+        try:
+            self.panel = read_json(project.root / "panel" / "panel.json", what="panel")
+        except Exception:  # noqa: BLE001
+            self.panel = {"version": 2, "controls": [], "groups": [], "checklist": []}
 
     # -- style -----------------------------------------------------------
     def color(self, token: str) -> tuple[int, int]:
@@ -686,19 +691,19 @@ class Codegen:
             "#define AIUI_UI_SCREENS_H",
             '#include "aiui/lvgl_view.h"',
             "",
-            "const aiui_screen_def *aiui_project_screens(int *count);",
-            "const aiui_bind *aiui_project_binds(int *count);",
-            "",
-            "#endif",
         ]
-        self.files["ui/include/ui_screens.h"] = "\n".join(h) + "\n"
-
-        body: list[str] = []
-        build_funcs: list[str] = []
+        build_funcs: list[tuple[dict[str, Any], str]] = []
+        screen_sources: dict[str, str] = {}
         for screen in self.screens:
-            func = "build_" + cname(screen["id"])
+            sid = cname(screen["id"])
+            func = "aiui_screen_" + sid + "_build"
             build_funcs.append((screen, func))
-            body += [f"static void {func}(aiui_view *v)", "{"]
+            h.append(f"void {func}(aiui_view *v);")
+
+            # Preludes such as line point arrays belong to this screen file.
+            self.file_prelude = []
+            body: list[str] = []
+            body += [f"void {func}(aiui_view *v)", "{"]
             body.append("    lv_obj_t *root = aiui_view_root(v);")
             self.emit_layout(body, "root", screen.get("root") or {}, is_root=True)
             self.emit_style(body, "root", screen.get("root") or {})
@@ -706,9 +711,29 @@ class Codegen:
             for child in (screen.get("root") or {}).get("children") or []:
                 self.emit_node(body, child, "root")
             body += ["}", ""]
+            prelude = "\n".join(self.file_prelude)
+            source = [
+                "/* @generated from the approved prototype - do not edit */",
+                '#include "ui_screens.h"',
+                '#include "ui_assets_gen.h"',
+                '#include "ui_fonts_gen.h"',
+                "",
+            ]
+            if prelude:
+                source += [prelude, ""]
+            source += body
+            screen_sources[f"ui/src/screens/{sid}.c"] = "\n".join(source)
+        self.file_prelude = []
+        h += [
+            "const aiui_screen_def *aiui_project_screens(int *count);",
+            "const aiui_bind *aiui_project_binds(int *count);",
+            "",
+            "#endif",
+        ]
+        self.files["ui/include/ui_screens.h"] = "\n".join(h) + "\n"
+        self.files.update(screen_sources)
 
         screen_defs = ", ".join(f'{{"{s["id"]}", {func}}}' for s, func in build_funcs)
-        body += [f"static const aiui_screen_def SCREENS[] = {{{screen_defs}}};"]
 
         bind_entries: list[str] = []
         for screen in self.screens:
@@ -783,8 +808,8 @@ class Codegen:
                 for child in node.get("children") or []:
                     stack.append(child)
 
-        prelude = "\n".join(self.map_arrays + self.file_prelude)
-        body += [""]
+        prelude = "\n".join(self.map_arrays)
+        body = [f"static const aiui_screen_def SCREENS[] = {{{screen_defs}}};", ""]
         if bind_entries:
             body += ["static const aiui_bind BINDS[] = {"] + bind_entries + ["};", ""]
         body += [
@@ -817,6 +842,8 @@ class Codegen:
             '#include "aiui/backend.h"',
             "",
             "aiui_view *aiui_ui_create(lv_display_t *disp);",
+            "aiui_view *aiui_ui_create_in(lv_display_t *disp, lv_obj_t *viewport);",
+            "void aiui_ui_set_viewport(lv_obj_t *viewport);",
             "void aiui_ui_destroy(void);",
             "void aiui_ui_pump(void);",
             "const char *aiui_ui_text(const char *widget);",
@@ -841,6 +868,7 @@ class Codegen:
             "#include <string.h>",
             "",
             "static aiui_view *g_view;",
+            "static lv_obj_t *g_viewport;",
             f"static const struct {{ const char *name; int index; }} SCREEN_INDEX[] = {{{screens}}};",
             f"static const int SCREEN_COUNT = {len(self.screens)};",
             "",
@@ -857,9 +885,16 @@ class Codegen:
             "    cfg.screen_subject = AIUI_SUBJ_SCREEN;",
             "    cfg.screen_ready_event = AIUI_EV_SCREEN_READY;",
             "    cfg.display = disp;",
+            "    cfg.viewport = g_viewport;",
             "    g_view = aiui_view_create(&cfg);",
             "    return g_view;",
             "}",
+            "aiui_view *aiui_ui_create_in(lv_display_t *disp, lv_obj_t *viewport)",
+            "{",
+            "    g_viewport = viewport;",
+            "    return aiui_ui_create(disp);",
+            "}",
+            "void aiui_ui_set_viewport(lv_obj_t *viewport) { g_viewport = viewport; }",
             "void aiui_ui_destroy(void) { aiui_view_destroy(g_view); g_view = NULL; }",
             "void aiui_ui_pump(void) { aiui_view_pump(g_view); }",
             "const char *aiui_ui_text(const char *w) { return aiui_view_text(g_view, w); }",
@@ -893,6 +928,87 @@ class Codegen:
             "",
         ]
         self.files["ui/src/ui_runtime.c"] = "\n".join(c)
+
+    # -- review panel descriptors -----------------------------------------
+    def gen_review_panel(self) -> None:
+        panel = self.panel or {}
+        controls = panel.get("controls") or []
+        groups = panel.get("groups") or []
+        steps = panel.get("checklist") or []
+        input_mode = panel.get("input") or "touch"
+        touch = panel.get("touch") or {}
+        gestures = [k for k in ("tap", "long_press", "swipe", "multi_touch") if touch.get(k)]
+        input_label = input_mode + (" (" + ", ".join(gestures) + ")" if gestures else "")
+        if input_mode == "touch":
+            input_label += " - mouse simulates finger"
+
+        screen_index = {s.get("id"): i for i, s in enumerate(panel.get("screens") or [])}
+
+        def target_for(control: dict[str, Any]) -> tuple[str, str]:
+            kind = control.get("kind")
+            if kind == "command":
+                return "REVIEW_KIND_COMMAND", enum_command(control.get("command", ""))
+            if kind == "event":
+                return "REVIEW_KIND_EVENT", enum_event(control.get("event", ""))
+            if kind == "subject":
+                return "REVIEW_KIND_SUBJECT", enum_subject(control.get("subject", ""))
+            return "REVIEW_KIND_SCREEN", str(screen_index.get(control.get("screen"), 0))
+
+        control_enum = {
+            "button": "REVIEW_CONTROL_BUTTON",
+            "slider": "REVIEW_CONTROL_SLIDER",
+            "switch": "REVIEW_CONTROL_SWITCH",
+            "number": "REVIEW_CONTROL_NUMBER",
+            "select": "REVIEW_CONTROL_SELECT",
+            "text": "REVIEW_CONTROL_NUMBER",
+        }
+        c = [
+            "/* @generated from panel.json - do not edit */",
+            '#include "review_panel.h"',
+            '#include "aiui/contract_gen.h"',
+            "",
+            "static const review_control_def CONTROLS[] = {",
+        ]
+        for control in controls:
+            kind_enum, target = target_for(control)
+            ctrl = control_enum.get(control.get("control") or "button", "REVIEW_CONTROL_BUTTON")
+            c.append(
+                "    {"
+                f".id={cstr(control.get('id'))}, .screen={cstr(control.get('screen'))}, "
+                f".label={cstr(control.get('label'))}, .hint={cstr(control.get('hint'))}, "
+                f".group={cstr(control.get('group'))}, .unit={cstr(control.get('unit'))}, "
+                f".widget={cstr(control.get('widget'))}, "
+                f".kind={kind_enum}, .control={ctrl}, .target={target}, "
+                f".min={int(control.get('min') or 0)}, .max={int(control.get('max') or 0)}, "
+                f".order={int(control.get('order') or 0)}, .primary={1 if control.get('primary') else 0}, "
+                f".danger={1 if control.get('danger') else 0}"
+                "},"
+            )
+        c += ["};", "", "static const review_group_def GROUPS[] = {"]
+        for group in groups:
+            c.append(
+                f"    {{.id={cstr(group.get('id'))}, .label={cstr(group.get('label'))}, .order={int(group.get('order') or 0)}}},"
+            )
+        c += ["};", "", "static const review_step_def STEPS[] = {"]
+        for step in steps:
+            c.append(
+                f"    {{.screen={cstr(step.get('screen'))}, .step={cstr(step.get('step'))}, "
+                f".expect={cstr(step.get('expect'))}, .control={cstr(step.get('control'))}}},"
+            )
+        c += [
+            "};",
+            "",
+            "const review_panel_def REVIEW_PANEL = {",
+            f"    .title={cstr(panel.get('project') or self.spec.get('meta', {}).get('name', 'project'))},",
+            f"    .input_label={cstr(input_label)},",
+            '    .report_hint="Open report.html for the full report; this is simulator acceptance.",',
+            "    .controls=CONTROLS, .n_controls=(int)(sizeof(CONTROLS)/sizeof(CONTROLS[0])),",
+            "    .groups=GROUPS, .n_groups=(int)(sizeof(GROUPS)/sizeof(GROUPS[0])),",
+            "    .steps=STEPS, .n_steps=(int)(sizeof(STEPS)/sizeof(STEPS[0])),",
+            "};",
+            "",
+        ]
+        self.files["ui/src/review_panel_gen.c"] = "\n".join(c)
 
     # -- assets ----------------------------------------------------------
     def gen_assets(self) -> None:
@@ -1106,7 +1222,8 @@ class Codegen:
             "static int tree(char *buf, size_t cap)",
             "{",
             "    size_t n = 0;",
-            "    tree_node(lv_screen_active(), buf, cap, &n, aiui_ui_view());",
+            "    lv_obj_t *root = aiui_view_root(aiui_ui_view());",
+            "    tree_node(root ? root : lv_screen_active(), buf, cap, &n, aiui_ui_view());",
             "    buf[n < cap ? n : cap - 1] = '\\0';",
             "    return 0;",
             "}",
@@ -1390,6 +1507,69 @@ class Codegen:
         ]
         self.files["tests/fuzz/test_fuzz.c"] = "\n".join(fuzz)
 
+        # Native pointer test: push real SDL mouse events through LVGL's SDL
+        # indev.  This is the regression test for the simulator stealing events
+        # or never running lv_timer_handler.
+        input_test = [
+            '#include <SDL2/SDL.h>',
+            '#include "lvgl.h"',
+            '#include "aiui.h"',
+            '#include "aiui/contract_gen.h"',
+            '#include "aiui/lvgl_view.h"',
+            '#include "app.h"',
+            '#include "ui_runtime.h"',
+            '#include "port_sdl.h"',
+            '#include <stdio.h>',
+            '#include <stdlib.h>',
+            '',
+            'static void push_mouse(uint32_t wid, uint32_t type, int x, int y)',
+            '{',
+            '    SDL_Event ev;',
+            '    SDL_zero(ev);',
+            '    ev.type = type;',
+            '    ev.button.windowID = wid;',
+            '    ev.button.which = 0;',
+            '    ev.button.button = SDL_BUTTON_LEFT;',
+            '    ev.button.state = (type == SDL_MOUSEBUTTONDOWN) ? SDL_PRESSED : SDL_RELEASED;',
+            '    ev.button.clicks = 1;',
+            '    ev.button.x = x;',
+            '    ev.button.y = y;',
+            '    ev.motion.x = x;',
+            '    ev.motion.y = y;',
+            '    SDL_PushEvent(&ev);',
+            '}',
+            '',
+            'int main(void)',
+            '{',
+            '    SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);',
+            '    lv_init();',
+            f'    lv_display_t *disp = port_sdl_init({self.width}, {self.height}, "input-test");',
+            '    if (!disp) { printf("no display\\n"); return 1; }',
+            '    aiui_app_init();',
+            '    aiui_ui_create(disp);',
+            '    aiui_app_tick();',
+            '    aiui_ui_pump();',
+            '    lv_obj_t *btn = aiui_view_obj(aiui_ui_view(), "btn_plus");',
+            '    if (!btn) { printf("btn_plus missing\\n"); return 1; }',
+            '    lv_area_t a; lv_obj_get_coords(btn, &a);',
+            '    int x = (int)((a.x1 + a.x2) / 2), y = (int)((a.y1 + a.y2) / 2);',
+            '    SDL_Window *win = lv_sdl_window_get_window(disp);',
+            '    uint32_t wid = SDL_GetWindowID(win);',
+            '    aiui_state st; aiui_latest(AIUI_SUBJ_TARGET_C, &st); int before = st.v.i;',
+            '    push_mouse(wid, SDL_MOUSEBUTTONDOWN, x, y);',
+            '    SDL_Delay(15);',
+            '    aiui_app_tick(); aiui_ui_pump();',
+            '    push_mouse(wid, SDL_MOUSEBUTTONUP, x, y);',
+            '    SDL_Delay(15);',
+            '    for (int i = 0; i < 20; i++) { aiui_app_tick(); aiui_ui_pump(); SDL_Delay(5); }',
+            '    aiui_latest(AIUI_SUBJ_TARGET_C, &st); int after = st.v.i;',
+            '    printf("input: btn_plus %d,%d before=%d after=%d\\n", x, y, before, after);',
+            '    return after == before + 1 ? 0 : 1;',
+            '}',
+            '',
+        ]
+        self.files["tests/v/test_input.c"] = "\n".join(input_test)
+
     # -- cmake -----------------------------------------------------------
     def gen_cmake(self) -> None:
         cmake = f'''cmake_minimum_required(VERSION 3.16)
@@ -1429,6 +1609,7 @@ endif()
 
 include("${{AIUI_ROOT}}/tools/engine/aiui_sim.cmake")
 aiui_sim_add(sim_sdl)
+aiui_review_add(sim_review)
 
 enable_testing()
 aiui_test_add(test_contract ../tests/m/test_contract.c)
@@ -1441,6 +1622,10 @@ if(EXISTS "${{CMAKE_CURRENT_SOURCE_DIR}}/../tests/fuzz/test_fuzz.c")
   aiui_test_add(test_fuzz ../tests/fuzz/test_fuzz.c)
   add_test(NAME fuzz COMMAND test_fuzz)
 endif()
+if(EXISTS "${{CMAKE_CURRENT_SOURCE_DIR}}/../tests/v/test_input.c")
+  aiui_test_add(test_input ../tests/v/test_input.c "${{AIUI_ROOT}}/tools/engine/port/sdl/port_sdl.c")
+  add_test(NAME input COMMAND test_input)
+endif()
 add_test(NAME contract COMMAND test_contract)
 add_test(NAME ui COMMAND test_ui)
 '''
@@ -1452,6 +1637,7 @@ add_test(NAME ui COMMAND test_ui)
         self.gen_presenter()
         self.gen_ui_screens()
         self.gen_ui_runtime()
+        self.gen_review_panel()
         self.gen_assets()
         self.gen_sim()
         self.gen_tests()

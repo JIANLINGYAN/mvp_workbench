@@ -8,7 +8,7 @@ Two capture paths exist:
 * **flag** (``AIUI_BROWSER_MODE=flag``): the old one-shot ``--screenshot``
   path, kept only for hosts where remote debugging is blocked.
 
-Chrome/Edge is the only external dependency of the design loop, so a missing
+Chrome/Edge/Chromium/Brave is the only external dependency of the design loop, so a missing
 browser is an environment error with an install hint.
 """
 
@@ -36,6 +36,10 @@ COMMON_NAMES = (
     "msedge",
     "microsoft-edge",
     "headless_shell",
+    "brave-origin",
+    "brave-origin-stable",
+    "brave-browser",
+    "brave",
 )
 
 WINDOWS_PATHS = (
@@ -67,7 +71,7 @@ def _playwright_candidates() -> list[Path]:
 
 
 def find_browser(explicit: str | Path | None = None) -> Path:
-    """Locate a Chrome/Edge/Chromium binary or raise EnvironmentError."""
+    """Locate a Chrome/Edge/Chromium/Brave binary or raise EnvironmentError."""
     if explicit:
         path = Path(explicit).expanduser()
         if path.is_file():

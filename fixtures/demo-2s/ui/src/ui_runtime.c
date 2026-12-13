@@ -5,6 +5,7 @@
 #include <string.h>
 
 static aiui_view *g_view;
+static lv_obj_t *g_viewport;
 static const struct { const char *name; int index; } SCREEN_INDEX[] = {{"home", 0}, {"settings", 1}};
 static const int SCREEN_COUNT = 2;
 
@@ -21,9 +22,16 @@ aiui_view *aiui_ui_create(lv_display_t *disp)
     cfg.screen_subject = AIUI_SUBJ_SCREEN;
     cfg.screen_ready_event = AIUI_EV_SCREEN_READY;
     cfg.display = disp;
+    cfg.viewport = g_viewport;
     g_view = aiui_view_create(&cfg);
     return g_view;
 }
+aiui_view *aiui_ui_create_in(lv_display_t *disp, lv_obj_t *viewport)
+{
+    g_viewport = viewport;
+    return aiui_ui_create(disp);
+}
+void aiui_ui_set_viewport(lv_obj_t *viewport) { g_viewport = viewport; }
 void aiui_ui_destroy(void) { aiui_view_destroy(g_view); g_view = NULL; }
 void aiui_ui_pump(void) { aiui_view_pump(g_view); }
 const char *aiui_ui_text(const char *w) { return aiui_view_text(g_view, w); }

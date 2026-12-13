@@ -44,7 +44,11 @@ aiui gen --project <dir> --json
 aiui build --project <dir> --clean --json
 aiui test  --project <dir> --json
 aiui verify --project <dir> --json
+aiui acceptance package --project <dir> --json
 ```
+
+增量更新先用 `aiui gen --plan` 看 added/changed/conflicts；手改生成文件默认拒绝，
+用 `--force/--adopt/--new` 明确处理。详见 `docs/INCREMENTAL.md`。
 
 `verify` 的顺序：lint → gen 一致性 → build → C 测试 → 逐屏截图/像素/热力图 →
 结构 F1 → 200 次切屏泄漏 → heap/帧耗时预算 → HTML 报告。

@@ -28,7 +28,8 @@
 | `approved` | `design approve` | `aiui gen` |
 | `extracted` | `aiui gen` | C 代码生成/构建（P0-B） |
 | `generated` | `aiui gen` 写出 C/sim/tests | `aiui build` + `aiui test` |
-| `verified` | `aiui verify` 全绿 | 上板 |
+| `verified` | `aiui verify` 全绿 | 人类验收包 |
+| `accepted` | 人类在 review 中 Accept | 上板 |
 | `ported` | 设备接入 | — |
 
 状态存 `.aiui/workflow.json`：`stage`、`gates`、`hashes`、`open_questions`、`approval`、
@@ -54,7 +55,9 @@
 | `aiui test` | 跑契约/UI/场景 C 测试 |
 | `aiui verify [--strict]` | 构建+测试+像素热力图+结构 F1+性能+泄漏门禁 |
 | `aiui perf` / `aiui size` | 堆与帧耗时 / section 体积 |
-| `aiui sim` / `aiui panel` | SDL 仿真器 / Web IO 面板 |
+| `aiui sim` / `aiui panel` | SDL 仿真器 / Web 开发面板 |
+| `aiui acceptance package` | 原生 review + 人类报告（需 verify 绿） |
+| `aiui acceptance status/accept/reject` | 人类最终验收记录 |
 | `aiui import lvgl-c` | IDE 导出 C → spec 草稿 |
 | `aiui install` / `fetch-lvgl` / `init` | 组件分发/拉取 LVGL/脚手架 |
 | `aiui lint` | 投影漂移/手改/分层检查 |
@@ -184,16 +187,27 @@ heap/帧耗时预算 → `report.json` + `report.html`。
 fixture 当前结果：home_idle 1.87%、home_warm 2.0%、settings 3.32%，
 结构 F1=1.000，泄漏 delta≈0.5KB（阈值 4KB），全部通过。
 
-### 8.4 Web IO 面板
+### 8.4 人类验收包
+
+`aiui acceptance package` 生成 `acceptance/<project>/`：单窗口 `review`（设备 + 按交互
+生成的面板）、`report.html`、`run.sh`、`acceptance.json`。详见 `docs/ACCEPTANCE.md`。
+`review` 的 Accept/Reject 由 `aiui acceptance status` 同步到 workflow `accepted` 阶段。
+
+### 8.5 增量生成
+
+稳定 ID + 按屏幕拆分 + baseline 冲突检测；详见 `docs/INCREMENTAL.md`。
+`aiui gen --plan` 不写盘；默认只写变化文件；手改生成文件会拒绝覆盖。
+
+### 8.6 Web 开发面板
 
 `aiui panel` 启动本地 Web 面板：命令/事件/subject/屏幕/控件 TAP-SET、实时帧、
 点击命中、State/Tree/Perf/Log、录制回放、参考对比热力图。详见
-`tools/panel/README.md`。
+`tools/devpanel/README.md`。
 
 ### 8.5 当前边界
 
 已实现并测试：设计闭环、C 生成、构建、C 测试、像素/结构/性能/泄漏门禁、
-Web 面板、MCP 19 工具、源码级 LVGL C 导入、便携工具链。
+Web 面板、MCP 22 工具、源码级 LVGL C 导入、便携工具链。
 
 未完成：
 - Figma REST、原生 IDE 工程文件、外部 HTML DOM 结构导入；

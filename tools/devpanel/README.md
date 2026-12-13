@@ -1,7 +1,8 @@
 # Web IO 面板
 
 `aiui panel --project <dir>` 启动一个本地 Web 面板：一个仿真器进程、静态单页 UI、
-REST API。它是 PC 侧的“上位机 + IO 面板”，所有业务效果仍由生成的 M/V 代码决定。
+REST API。它是**开发调试工具**，不是人类验收交付物；人类验收用
+`aiui acceptance package` 生成的原生 `review` 程序 + `report.html`。
 
 ```bash
 aiui build --project <dir>
@@ -34,7 +35,7 @@ aiui panel --project <dir> --port 8080 --no-open
 ## 无 UI 客户端
 
 ```python
-from tools.panel.client import SimClient
+from tools.devpanel.client import SimClient
 with SimClient("build/sim_sdl", ".") as sim:
     sim.cmd("TEMP_UP")
     print(sim.state())

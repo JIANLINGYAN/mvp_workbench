@@ -46,7 +46,7 @@
 - 性能/体积：`aiui perf`（heap/帧耗时）、`aiui size`（section 体积）。
 - Web IO 面板：`aiui panel`（screens/commands/events/subjects/widgets TAP-SET/
   实时帧/点击命中/录制回放/参考对比热力图/状态树）。
-- MCP：19 个工具，覆盖设计、生成、构建、测试、验证、性能、体积；批准工具
+- MCP：22 个工具，覆盖设计、生成、构建、测试、验证、性能、体积；批准工具
   强制 `user_confirmed`。
 - 分发：`aiui install` / `fetch-lvgl` / `init` / `doctor`；
   `tools/scripts/bootstrap.sh` 可无 root 安装便携 GCC/CMake/SDL2/LVGL。

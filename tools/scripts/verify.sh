@@ -15,11 +15,11 @@ fi
 echo "== vision selftest =="
 python3 -m tools.vision.cli selftest
 
-echo "== design checks on a temp copy (needs a browser) =="
+echo "== design checks on a temp copy (frozen shots; no re-render) =="
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 cp -R fixtures/demo-2s "$TMP/demo-2s"
-./bin/aiui design check --project "$TMP/demo-2s" --render --json >/dev/null
+./bin/aiui design check --project "$TMP/demo-2s" --json >/dev/null
 ./bin/aiui gen --project "$TMP/demo-2s" --force --json >/dev/null
 ./bin/aiui lint --project "$TMP/demo-2s" --json >/dev/null
 

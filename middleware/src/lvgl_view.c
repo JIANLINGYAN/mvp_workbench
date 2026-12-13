@@ -64,6 +64,9 @@ struct aiui_view {
 
     aiui_id         screen_subject;
     aiui_id         screen_ready_event;
+    lv_obj_t       *viewport;
+    int             width;
+    int             height;
     int             cur_screen;
     uint32_t        last_tick;
     bool            owns_display;
@@ -224,13 +227,17 @@ static void on_screen_changed(lv_observer_t *obs, lv_subject_t *subject)
 static bool build_screen(aiui_view *v, int idx)
 {
     v->n_widgets = 0;
-    v->root = lv_obj_create(NULL);
+    v->root = lv_obj_create(v->viewport);
     if (!v->root) return false;
     lv_obj_remove_flag(v->root, LV_OBJ_FLAG_SCROLLABLE);
+    if (v->viewport) {
+        lv_obj_set_pos(v->root, 0, 0);
+        lv_obj_set_size(v->root, v->width, v->height);
+    }
     if (v->defs[idx].build) v->defs[idx].build(v);
     apply_binds(v, v->defs[idx].name);
     apply_fmt_bindings(v, v->defs[idx].name);
-    lv_screen_load(v->root);
+    if (!v->viewport) lv_screen_load(v->root);
     if (v->screen_ready_event != AIUI_ID_NONE) {
         aiui_post_event(v->screen_ready_event, idx);
     }
@@ -398,6 +405,9 @@ aiui_view *aiui_view_create(const aiui_view_cfg *cfg)
     v->n_binds = cfg->n_binds;
     v->screen_subject = cfg->screen_subject;
     v->screen_ready_event = cfg->screen_ready_event;
+    v->viewport = cfg->viewport;
+    v->width = cfg->width;
+    v->height = cfg->height;
     v->cur_screen = -1;
     v->last_tick = aiui_port_tick_ms();
     g_view = v;
@@ -427,6 +437,22 @@ aiui_view *aiui_view_create(const aiui_view_cfg *cfg)
     aiui_view_set_screen(v, 0);
     return v;
 }
+
+aiui_view *aiui_view_create_in(const aiui_view_cfg *cfg, lv_obj_t *viewport)
+{
+    if (!cfg) return NULL;
+    aiui_view_cfg copy = *cfg;
+    copy.viewport = viewport;
+    return aiui_view_create(&copy);
+}
+
+void aiui_view_set_viewport(aiui_view *v, lv_obj_t *viewport)
+{
+    if (!v) return;
+    v->viewport = viewport;
+}
+
+lv_obj_t *aiui_view_viewport(aiui_view *v) { return v ? v->viewport : NULL; }
 
 void aiui_view_destroy(aiui_view *v)
 {

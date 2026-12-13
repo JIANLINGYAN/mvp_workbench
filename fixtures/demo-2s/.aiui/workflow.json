@@ -1,14 +1,14 @@
 {
   "version": 1,
   "stage": "verified",
-  "updated_at": "2026-12-13T02:28:25+08:00",
+  "updated_at": "2026-12-13T12:38:44+08:00",
   "hashes": {
-    "spec": "ea9466a8575b7882b91349db16ccf156b625057534c451067e4848c97008946f",
-    "html": "64f223d1b56b14a319755f20b3b771a47ec2b60cfe2a050dd71c347e27ac76c4",
-    "approved_spec": "ea9466a8575b7882b91349db16ccf156b625057534c451067e4848c97008946f",
-    "approved_html": "64f223d1b56b14a319755f20b3b771a47ec2b60cfe2a050dd71c347e27ac76c4",
-    "contract": "bf692beae630c21267f523a5364b5ad44c3ff464676a80db47f3843363a36034",
-    "ir": "ccfe045a6a1034a8bbf1d43625e11c49a45833f42663d6540219db3228737c6d"
+    "spec": "098a3edc740f34038a5a6c83c4915e10cb2d6babdadbcfd090ea61449afc0f88",
+    "html": "22a0aedff1fce4381e08c1ed075f6dd659a8a75ca1f04e946c5f1fae2be4b123",
+    "approved_spec": "098a3edc740f34038a5a6c83c4915e10cb2d6babdadbcfd090ea61449afc0f88",
+    "approved_html": "22a0aedff1fce4381e08c1ed075f6dd659a8a75ca1f04e946c5f1fae2be4b123",
+    "contract": "150101bc6a202bd572587bfc1ae876350f88f6aa0fb63c31ba8a11e5637ce1c8",
+    "ir": "186cafb78c2d4ed036553869e9068dafaeb5fd4502d9bc1556dfb8d7c0be5785"
   },
   "gates": {
     "brief": true,
@@ -17,7 +17,8 @@
     "scenarios": true,
     "user_approved": true,
     "generated": true,
-    "verified": true
+    "verified": true,
+    "accepted": false
   },
   "open_questions": {
     "blocking": 0,
@@ -25,14 +26,24 @@
     "assumed": 0
   },
   "approval": {
-    "spec_sha256": "ea9466a8575b7882b91349db16ccf156b625057534c451067e4848c97008946f",
-    "html_sha256": "64f223d1b56b14a319755f20b3b771a47ec2b60cfe2a050dd71c347e27ac76c4",
+    "spec_sha256": "098a3edc740f34038a5a6c83c4915e10cb2d6babdadbcfd090ea61449afc0f88",
+    "html_sha256": "22a0aedff1fce4381e08c1ed075f6dd659a8a75ca1f04e946c5f1fae2be4b123",
     "approved_by": "aiui maintainers",
-    "created_at": "2026-12-13T02:26:00+08:00",
+    "created_at": "2026-12-13T12:01:26+08:00",
     "file": "design/approved/approval.json"
   },
   "next_actions": [
-    "aiui record <name>                # save an accepted scenario",
-    "aiui port                         # device integration checklist"
-  ]
+    "aiui acceptance package           # build the human review app + report",
+    "run acceptance/<project>/run.sh and record Accept/Reject"
+  ],
+  "last_invalidation": {
+    "reason": "prototype changed after approval",
+    "at": "2026-12-13T12:01:17+08:00",
+    "archived_approval": "fixtures/demo-2s/.aiui/history/approval-20261213-120117.json"
+  },
+  "acceptance": {
+    "package": "acceptance/demo-2s",
+    "scope": "simulator",
+    "decision": null
+  }
 }

@@ -21,7 +21,7 @@
 - 需要 Python 3.10+；设计阶段需要无头 Chrome/Edge。
 - 服务器只读/写该项目内的文件；没有网络服务。
 
-## 工具（19 个）
+## 工具（22 个）
 
 | 工具 | 作用 |
 |---|---|
@@ -33,6 +33,8 @@
 | `aiui_design_reopen` | 撤销批准 |
 | `aiui_import_lvgl_c` / `ref` / `figma` | IDE C / 参考素材 / Figma 导入 |
 | `aiui_gen` / `aiui_lint` | 投影生成 / 漂移检查 |
+| `aiui_gen_plan` | 增量生成计划（不写盘） |
+| `aiui_acceptance_package` / `status` | 人类验收包 / 读取决定 |
 | `aiui_build` / `aiui_test` | 编译生成工程 / 跑 C 测试 |
 | `aiui_verify` | 构建 + 测试 + 热力图/结构 F1/性能/泄漏门禁 |
 | `aiui_perf` / `aiui_size` | 堆与帧耗时 / section 体积 |

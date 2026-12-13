@@ -103,9 +103,34 @@ def build_parser() -> argparse.ArgumentParser:
     init.add_argument("--name", required=True)
     init.add_argument("--width", type=int, default=480)
     init.add_argument("--height", type=int, default=480)
-    init.add_argument("--input", default="touch", choices=["touch", "encoder", "keys", "touch+encoder"])
+    init.add_argument("--input", default=None, choices=["touch", "encoder", "keys", "touch+encoder"],
+                      help="explicitly answer the blocking q_input question; omit to leave it open")
     init.add_argument("--language", default="en")
     add_json(init)
+
+    # human acceptance
+    acc = sub.add_parser("acceptance", help="build/read the human acceptance package")
+    asub = acc.add_subparsers(dest="acceptance_command", required=True)
+    ap = asub.add_parser("package", help="build native review app + human report (requires verify green)")
+    ap.add_argument("--project", default=".")
+    ap.add_argument("--out", default=None)
+    ap.add_argument("--no-verify", action="store_true")
+    ap.add_argument("--force", action="store_true")
+    add_json(ap)
+    ast = asub.add_parser("status", help="read the human decision")
+    ast.add_argument("--project", default=".")
+    ast.add_argument("--package", default=None)
+    add_json(ast)
+    aac = asub.add_parser("accept", help="record human acceptance")
+    aac.add_argument("--project", default=".")
+    aac.add_argument("--package", default=None)
+    aac.add_argument("--note", default="")
+    add_json(aac)
+    arj = asub.add_parser("reject", help="record human rejection")
+    arj.add_argument("--project", default=".")
+    arj.add_argument("--package", default=None)
+    arj.add_argument("--note", default="")
+    add_json(arj)
 
     # importers
     imp = sub.add_parser("import", help="convert foreign inputs into design evidence/spec drafts")
@@ -141,7 +166,8 @@ def build_parser() -> argparse.ArgumentParser:
     new.add_argument("--name", required=True)
     new.add_argument("--width", type=int, required=True)
     new.add_argument("--height", type=int, required=True)
-    new.add_argument("--input", default="touch", choices=["touch", "encoder", "keys", "touch+encoder"])
+    new.add_argument("--input", default=None, choices=["touch", "encoder", "keys", "touch+encoder"],
+                     help="explicitly answer the blocking q_input question; omit to leave it open")
     new.add_argument("--language", default="en")
     new.add_argument("--force", action="store_true")
     add_json(new)
@@ -203,7 +229,11 @@ def build_parser() -> argparse.ArgumentParser:
     gen = sub.add_parser("gen", help="generate code and artifacts from the approved prototype")
     gen.add_argument("--project", default=".")
     gen.add_argument("--check", action="store_true")
+    gen.add_argument("--plan", action="store_true", help="show the incremental change plan without writing")
     gen.add_argument("--force", action="store_true")
+    gen.add_argument("--adopt", action="append", default=[], metavar="PATH", help="treat a generated file as user-owned")
+    gen.add_argument("--new", dest="new_mode", action="store_true", help="write .new instead of overwriting a modified generated file")
+    gen.add_argument("--migrate", action="store_true", help="migrate an older generated layout (currently a safe update)")
     add_json(gen)
 
     # build / test / verify
@@ -241,7 +271,7 @@ def build_parser() -> argparse.ArgumentParser:
     replay.add_argument("file")
     add_json(replay)
 
-    panel = sub.add_parser("panel", help="launch the web IO panel")
+    panel = sub.add_parser("panel", help="launch the developer Web panel (not the human acceptance app)")
     panel.add_argument("--project", default=".")
     panel.add_argument("--host", default="127.0.0.1")
     panel.add_argument("--port", type=int, default=0)
@@ -298,6 +328,31 @@ def cmd_status(args: argparse.Namespace) -> int:
         print("next:")
         for action in report["next_actions"]:
             print(f"  - {action}")
+    return EXIT_OK
+
+
+def cmd_acceptance(args: argparse.Namespace) -> int:
+    from . import acceptance
+
+    project = _project(args, create=True)
+    if args.acceptance_command == "package":
+        out = Path(args.out).expanduser().resolve() if args.out else None
+        report = acceptance.package(project, out=out, no_verify=args.no_verify, force=args.force)
+    elif args.acceptance_command == "status":
+        report = acceptance.status(project, args.package)
+    elif args.acceptance_command == "accept":
+        report = acceptance.decide(project, True, args.note, args.package)
+    else:
+        report = acceptance.decide(project, False, args.note, args.package)
+    if args.json:
+        _print(report, True)
+    else:
+        if args.acceptance_command == "package":
+            print(f"package: {report['package']}")
+            print(f"run:     {report['run']}")
+            print(f"report:  {report['report']}")
+        else:
+            print(json.dumps(report, ensure_ascii=False, indent=2))
     return EXIT_OK
 
 
@@ -571,7 +626,14 @@ def cmd_gen(args: argparse.Namespace) -> int:
     from . import gen as gen_mod
 
     project = _project(args)
-    report = gen_mod.generate(project, check=args.check, force=args.force)
+    report = gen_mod.generate(
+        project,
+        check=args.check,
+        force=args.force or args.migrate,
+        plan=args.plan,
+        adopt=args.adopt,
+        new_mode=args.new_mode,
+    )
     if args.json:
         _print(report, True)
     else:
@@ -644,7 +706,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
 
 def cmd_perf(args: argparse.Namespace) -> int:
     from . import build as build_mod
-    from tools.panel.client import SimClient
+    from tools.devpanel.client import SimClient
 
     project = _project(args)
     build_info = build_mod.build(project) if not (project.root / "build" / "build.json").is_file() else None
@@ -710,7 +772,7 @@ def cmd_sim(args: argparse.Namespace) -> int:
 
 
 def cmd_replay(args: argparse.Namespace) -> int:
-    from tools.panel.client import SimClient
+    from tools.devpanel.client import SimClient
 
     project = _project(args)
     sim = project.root / "build" / "sim_sdl"
@@ -743,9 +805,10 @@ def cmd_replay(args: argparse.Namespace) -> int:
 
 
 def cmd_panel(args: argparse.Namespace) -> int:
-    from tools.panel.server import serve as serve_panel
+    from tools.devpanel.server import serve as serve_panel
 
     project = _project(args)
+    print("developer panel only; human acceptance is `aiui acceptance package` + run.sh", flush=True)
     return serve_panel(project.root, args.host, args.port, not args.no_open)
 
 
@@ -777,6 +840,7 @@ HANDLERS: dict[str, Callable[[argparse.Namespace], int]] = {
     "fetch-lvgl": cmd_fetch_lvgl,
     "init": cmd_init,
     "import": cmd_import,
+    "acceptance": cmd_acceptance,
     "doctor": cmd_doctor,
     "status": cmd_status,
     "extract": cmd_extract,

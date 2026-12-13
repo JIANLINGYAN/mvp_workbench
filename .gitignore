@@ -71,3 +71,7 @@ fixtures/**/design/inputs/
 /.tools/
 **/.aiui/panel/
 fixtures/**/build/
+
+# ---- generated human acceptance packages (deliverables, not source) ----
+/acceptance/
+fixtures/**/acceptance/
