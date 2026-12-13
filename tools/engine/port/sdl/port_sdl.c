@@ -1,4 +1,5 @@
 #include "port_sdl.h"
+#include <SDL2/SDL.h>
 #include <stdio.h>
 
 lv_display_t * port_sdl_init(int32_t hor, int32_t ver, const char * title)
@@ -36,6 +37,18 @@ lv_display_t * port_sdl_init(int32_t hor, int32_t ver, const char * title)
 
     printf("[port_sdl] display %dx%d ready\n", (int)hor, (int)ver);
     return disp;
+}
+
+void port_sdl_set_resizeable(lv_display_t * disp, bool resizeable)
+{
+    if (disp) lv_sdl_window_set_resizeable(disp, resizeable);
+}
+
+void port_sdl_set_min_size(lv_display_t * disp, int32_t hor, int32_t ver)
+{
+    if (!disp) return;
+    SDL_Window *win = lv_sdl_window_get_window(disp);
+    if (win) SDL_SetWindowMinimumSize(win, hor, ver);
 }
 
 void port_sdl_poll(void)

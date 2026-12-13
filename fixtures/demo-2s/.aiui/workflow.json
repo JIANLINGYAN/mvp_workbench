@@ -1,14 +1,14 @@
 {
   "version": 1,
   "stage": "verified",
-  "updated_at": "2026-12-13T12:38:44+08:00",
+  "updated_at": "2026-12-13T16:48:35+08:00",
   "hashes": {
-    "spec": "098a3edc740f34038a5a6c83c4915e10cb2d6babdadbcfd090ea61449afc0f88",
-    "html": "22a0aedff1fce4381e08c1ed075f6dd659a8a75ca1f04e946c5f1fae2be4b123",
-    "approved_spec": "098a3edc740f34038a5a6c83c4915e10cb2d6babdadbcfd090ea61449afc0f88",
-    "approved_html": "22a0aedff1fce4381e08c1ed075f6dd659a8a75ca1f04e946c5f1fae2be4b123",
-    "contract": "150101bc6a202bd572587bfc1ae876350f88f6aa0fb63c31ba8a11e5637ce1c8",
-    "ir": "186cafb78c2d4ed036553869e9068dafaeb5fd4502d9bc1556dfb8d7c0be5785"
+    "spec": "b107ac3fccf3f4799942d5070531d9561acf2d9eb80c23888f83e52918b49b65",
+    "html": "bee0b33d89d1f8ed015084c5f10a42157716bf84c4c5993c3470a51a8cf8ceb5",
+    "approved_spec": "b107ac3fccf3f4799942d5070531d9561acf2d9eb80c23888f83e52918b49b65",
+    "approved_html": "bee0b33d89d1f8ed015084c5f10a42157716bf84c4c5993c3470a51a8cf8ceb5",
+    "contract": "54d396aee0b2baa47106da3c1a2fc3574fdee9c8f889d3aa1c6fb6a245dfa8c6",
+    "ir": "35adf0744fe46778a9dfb0e47733f87ec7515cffdd2752024343eb71a6b670cb"
   },
   "gates": {
     "brief": true,
@@ -26,10 +26,10 @@
     "assumed": 0
   },
   "approval": {
-    "spec_sha256": "098a3edc740f34038a5a6c83c4915e10cb2d6babdadbcfd090ea61449afc0f88",
-    "html_sha256": "22a0aedff1fce4381e08c1ed075f6dd659a8a75ca1f04e946c5f1fae2be4b123",
+    "spec_sha256": "b107ac3fccf3f4799942d5070531d9561acf2d9eb80c23888f83e52918b49b65",
+    "html_sha256": "bee0b33d89d1f8ed015084c5f10a42157716bf84c4c5993c3470a51a8cf8ceb5",
     "approved_by": "aiui maintainers",
-    "created_at": "2026-12-13T12:01:26+08:00",
+    "created_at": "2026-12-13T16:40:31+08:00",
     "file": "design/approved/approval.json"
   },
   "next_actions": [
@@ -38,8 +38,8 @@
   ],
   "last_invalidation": {
     "reason": "prototype changed after approval",
-    "at": "2026-12-13T12:01:17+08:00",
-    "archived_approval": "fixtures/demo-2s/.aiui/history/approval-20261213-120117.json"
+    "at": "2026-12-13T16:40:26+08:00",
+    "archived_approval": ".aiui/history/approval-20261213-164026.json"
   },
   "acceptance": {
     "package": "acceptance/demo-2s",

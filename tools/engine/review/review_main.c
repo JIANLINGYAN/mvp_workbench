@@ -16,6 +16,9 @@
 #include "ui_runtime.h"
 
 #define PANEL_WIDTH 360
+#define REVIEW_MARGIN 12
+#define REVIEW_BOTTOM_MARGIN 32
+#define REVIEW_MIN_HEIGHT 600
 
 static const sim_app_t *APP;
 static int running = 1;
@@ -42,10 +45,15 @@ int main(int argc, char **argv)
     }
 
     lv_init();
-    int width = APP->width + PANEL_WIDTH;
-    int height = APP->height > 480 ? APP->height : 480;
+    /* Do not lock the window to the device size: a native review window must
+     * be resizable, and the panel needs vertical scrolling for long forms. */
+    int width = APP->width + PANEL_WIDTH + REVIEW_MARGIN * 3;
+    int height = (APP->height > REVIEW_MIN_HEIGHT ? APP->height : REVIEW_MIN_HEIGHT)
+                 + REVIEW_MARGIN + REVIEW_BOTTOM_MARGIN;
     lv_display_t *disp = port_sdl_init(width, height, APP->title);
     if (!disp) return 1;
+    port_sdl_set_resizeable(disp, true);
+    port_sdl_set_min_size(disp, APP->width + PANEL_WIDTH / 2, 320);
     SDL_AddEventWatch(quit_watch, NULL);
 
     lv_obj_t *screen = lv_screen_active();
@@ -53,8 +61,13 @@ int main(int argc, char **argv)
     lv_obj_set_style_bg_opa(screen, 255, 0);
     lv_obj_set_flex_flow(screen, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(screen, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_set_style_pad_all(screen, 0, 0);
-    lv_obj_set_style_pad_column(screen, 0, 0);
+    lv_obj_set_style_pad_top(screen, REVIEW_MARGIN, 0);
+    lv_obj_set_style_pad_left(screen, REVIEW_MARGIN, 0);
+    lv_obj_set_style_pad_right(screen, REVIEW_MARGIN, 0);
+    lv_obj_set_style_pad_bottom(screen, REVIEW_BOTTOM_MARGIN, 0);
+    lv_obj_set_style_pad_column(screen, REVIEW_MARGIN, 0);
+    lv_obj_add_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_scrollbar_mode(screen, LV_SCROLLBAR_MODE_AUTO);
 
     lv_obj_t *device = lv_obj_create(screen);
     lv_obj_remove_flag(device, LV_OBJ_FLAG_SCROLLABLE);
@@ -66,9 +79,12 @@ int main(int argc, char **argv)
     lv_obj_set_style_pad_all(device, 0, 0);
 
     lv_obj_t *panel = lv_obj_create(screen);
-    lv_obj_set_size(panel, PANEL_WIDTH, height);
+    lv_obj_set_width(panel, PANEL_WIDTH);
     lv_obj_set_height(panel, LV_PCT(100));
     lv_obj_set_style_border_width(panel, 0, 0);
+    lv_obj_set_style_border_side(panel, LV_BORDER_SIDE_LEFT, 0);
+    lv_obj_set_style_border_width(panel, 1, 0);
+    lv_obj_set_style_border_color(panel, lv_color_hex(0x332D24), 0);
     lv_obj_set_style_radius(panel, 0, 0);
     lv_obj_set_style_pad_all(panel, 0, 0);
 
@@ -79,7 +95,6 @@ int main(int argc, char **argv)
     }
     APP->init(disp);
     review_panel_create(panel, APP);
-
     if (shot) {
         lv_refr_now(disp);
         lv_obj_t *scr = lv_screen_active();

@@ -201,8 +201,12 @@ static void add_control(lv_obj_t *parent, const review_control_def *def)
             lv_obj_t *s = lv_slider_create(r);
             lv_obj_set_width(s, LV_PCT(100));
             lv_slider_set_range(s, def->min, def->max);
-            lv_slider_set_value(s, latest_int(def->target), LV_ANIM_OFF);
+            int32_t current = latest_int(def->target);
+            lv_slider_set_value(s, current, LV_ANIM_OFF);
             lv_obj_t *v = label(head, "", 12, 0xE96B3A);
+            char initial[64];
+            snprintf(initial, sizeof(initial), "%d%s", (int)current, def->unit ? def->unit : "");
+            lv_label_set_text(v, initial);
             if (g_ctx.n_subjects < REVIEW_MAX_SUBJECT_UI) {
                 subject_ui_t *ui = &g_ctx.subjects[g_ctx.n_subjects++];
                 ui->def = def;
@@ -284,6 +288,8 @@ void review_panel_create(lv_obj_t *parent, const sim_app_t *app)
     lv_obj_set_style_border_width(content, 0, 0);
     lv_obj_set_style_pad_all(content, 0, 0);
     lv_obj_set_style_pad_row(content, 10, 0);
+    lv_obj_set_scroll_dir(content, LV_DIR_VER);
+    lv_obj_set_scrollbar_mode(content, LV_SCROLLBAR_MODE_AUTO);
 
     for (int gi = 0; gi < REVIEW_PANEL.n_groups; gi++) {
         const review_group_def *group = &REVIEW_PANEL.groups[gi];

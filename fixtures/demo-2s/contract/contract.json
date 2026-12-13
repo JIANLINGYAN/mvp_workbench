@@ -9,7 +9,7 @@
     },
     "lvgl": "9.5.0",
     "source": "approved-prototype",
-    "spec_sha256": "098a3edc740f34038a5a6c83c4915e10cb2d6babdadbcfd090ea61449afc0f88"
+    "spec_sha256": "b107ac3fccf3f4799942d5070531d9561acf2d9eb80c23888f83e52918b49b65"
   },
   "screen_count": 2,
   "screens": [

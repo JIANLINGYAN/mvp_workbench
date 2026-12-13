@@ -595,7 +595,7 @@
   "source": {
     "kind": "approved-prototype",
     "proto_version": 1,
-    "spec_sha256": "098a3edc740f34038a5a6c83c4915e10cb2d6babdadbcfd090ea61449afc0f88",
-    "html_sha256": "22a0aedff1fce4381e08c1ed075f6dd659a8a75ca1f04e946c5f1fae2be4b123"
+    "spec_sha256": "b107ac3fccf3f4799942d5070531d9561acf2d9eb80c23888f83e52918b49b65",
+    "html_sha256": "bee0b33d89d1f8ed015084c5f10a42157716bf84c4c5993c3470a51a8cf8ceb5"
   }
 }

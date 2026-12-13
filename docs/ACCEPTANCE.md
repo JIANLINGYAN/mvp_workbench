@@ -34,6 +34,7 @@ acceptance/<project>/
 ## review 程序
 
 - 单窗口：左侧设备（生成的 LVGL 屏），右侧按交互生成的 IO 面板。
+- 窗口可自由缩放；设备保持 1:1，面板内容可滚动，底部 Accept/Reject 始终可见。
 - 鼠标 = 单指触摸；面板按 `panel.json` 的分组/标签/顺序/主次生成。
 - 面板显示 state、最近操作、报告提示；底部 Accept/Reject。
 - 自检：`review --selftest`（CI/打包 smoke test）。

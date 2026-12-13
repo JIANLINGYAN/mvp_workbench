@@ -10,7 +10,7 @@
 ```bash
 SDL_VIDEODRIVER=dummy build/sim_review --selftest
 SDL_VIDEODRIVER=dummy build/sim_review --shot out.png
-build/sim_review              # human window
+build/sim_review              # human window (resizable; panel scrolls)
 ```
 
 The panel is **not** the developer Web panel; it is the human acceptance surface.

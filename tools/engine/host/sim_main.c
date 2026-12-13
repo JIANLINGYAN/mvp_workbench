@@ -341,6 +341,7 @@ int main(int argc, char **argv)
     lv_init();
     lv_display_t *disp = port_sdl_init(APP->width, APP->height, APP->title);
     if (!disp) return 1;
+    port_sdl_set_resizeable(disp, true);
 
     SDL_AddEventWatch(quit_watch, NULL);
     APP->init(disp);

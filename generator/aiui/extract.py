@@ -303,6 +303,13 @@ def build_panel(spec: dict[str, Any], shots: list[dict[str, Any]] | None = None)
                                "screen": screen.get("id"), "label": screen.get("title") or _human_label(screen.get("id")),
                                "group": "screens", "order": screen.get("index", 0)})
 
+    controls.sort(key=lambda c: (
+        str(c.get("group") or ""),
+        int(c.get("order") or 0),
+        c.get("screen") or "",
+        c.get("id") or "",
+    ))
+
     # Human acceptance checklist derived from scenarios, using the same labels
     # as the generated panel.
     widget_labels = {c.get("widget"): c.get("label") for c in controls if c.get("widget") and c.get("label")}

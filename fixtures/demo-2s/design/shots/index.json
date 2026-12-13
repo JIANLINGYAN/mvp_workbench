@@ -1,6 +1,6 @@
 {
-  "spec_sha256": "098a3edc740f34038a5a6c83c4915e10cb2d6babdadbcfd090ea61449afc0f88",
-  "html_sha256": "22a0aedff1fce4381e08c1ed075f6dd659a8a75ca1f04e946c5f1fae2be4b123",
+  "spec_sha256": "b107ac3fccf3f4799942d5070531d9561acf2d9eb80c23888f83e52918b49b65",
+  "html_sha256": "bee0b33d89d1f8ed015084c5f10a42157716bf84c4c5993c3470a51a8cf8ceb5",
   "width": 480,
   "height": 480,
   "shots": [
@@ -9,10 +9,10 @@
       "screen": "home",
       "set": {},
       "file": "home_idle.png",
-      "sha256": "8a60be2b6c739e221a22418c32ce7839fc60047b2ad2f837d3ce2532f357d65a",
+      "sha256": "8cac2c6022c81352a4cbde1d519609c6b203b128d928c558573065afad61ed3e",
       "width": 480,
       "height": 480,
-      "bytes": 19089
+      "bytes": 19098
     },
     {
       "name": "home_warm",
@@ -21,20 +21,20 @@
         "target_c": 26
       },
       "file": "home_warm.png",
-      "sha256": "3712b499c4cfcb24a343ff442a58c560f56077bbc7e81b0c947f0ec1dbb9874c",
+      "sha256": "fd677a30ac1adb232c745c7c18fcca3e66faa2ef81621cb9d3c32c8f4368c52a",
       "width": 480,
       "height": 480,
-      "bytes": 20533
+      "bytes": 20540
     },
     {
       "name": "settings",
       "screen": "settings",
       "set": {},
       "file": "settings.png",
-      "sha256": "3de972ee1fcf9417d131391bc944eb82686c6f67716f76561250c61aaf964ba2",
+      "sha256": "055c382d0f1d07d700bf89db995487378666d3f63f2bf102c40fc978917a9f10",
       "width": 480,
       "height": 480,
-      "bytes": 20042
+      "bytes": 20047
     }
   ]
 }

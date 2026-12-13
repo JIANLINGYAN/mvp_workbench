@@ -230,6 +230,11 @@ static bool build_screen(aiui_view *v, int idx)
     v->root = lv_obj_create(v->viewport);
     if (!v->root) return false;
     lv_obj_remove_flag(v->root, LV_OBJ_FLAG_SCROLLABLE);
+    /* Absolute positions in the prototype are relative to the screen edge.
+     * The default object padding would shift every child by ~22 px when the
+     * screen root is parented into a review viewport. */
+    lv_obj_set_style_pad_all(v->root, 0, 0);
+    lv_obj_set_style_border_width(v->root, 0, 0);
     if (v->viewport) {
         lv_obj_set_pos(v->root, 0, 0);
         lv_obj_set_size(v->root, v->width, v->height);

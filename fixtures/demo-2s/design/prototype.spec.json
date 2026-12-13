@@ -1019,7 +1019,7 @@
       "btn_plus": {
         "label": "Warmer",
         "group": "temp",
-        "order": 10,
+        "order": 30,
         "primary": true,
         "hint": "Tap: 21 -> 22 C"
       },
@@ -1033,7 +1033,8 @@
       "temp_slider": {
         "label": "Target temperature",
         "group": "temp",
-        "order": 30
+        "order": 10,
+        "primary": true
       },
       "btn_settings": {
         "label": "Open settings",
