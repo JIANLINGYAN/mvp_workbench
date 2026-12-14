@@ -135,6 +135,18 @@ static int pipe_read(char *dst, size_t cap)
 #endif
 }
 
+/* Optional hot-reload hook provided by the data-driven live sandbox
+ * (engine/live/sim_app_data.c).  Weak so the generated-C sims, which never
+ * define it, keep linking and just answer "ERR reload unsupported". */
+#if defined(_WIN32)
+static int live_reload_available(void) { return 0; }
+static int live_reload(char *buf, size_t cap) { (void)buf; (void)cap; return -1; }
+#else
+extern int aiui_live_sim_reload(char *buf, size_t cap) __attribute__((weak));
+static int live_reload_available(void) { return aiui_live_sim_reload != NULL; }
+static int live_reload(char *buf, size_t cap) { return aiui_live_sim_reload(buf, cap); }
+#endif
+
 static void reply(const char *line)
 {
     if (!g_pipe) return;
@@ -248,6 +260,19 @@ static void handle_line(char *line)
                 app_tick_timed();
                 reply("OK STATE");
             }
+        }
+    } else if (strcmp(cmd, "RELOAD") == 0) {
+        /* Data-driven live sandbox: re-read ui.bin and rebuild the active
+         * screen.  Defined only by engine/live/sim_app_data.c (weak hook), so
+         * generated-C sims keep linking unchanged. */
+        if (!live_reload_available()) {
+            reply("ERR reload unsupported");
+        } else {
+            char buf[1024] = { 0 };
+            live_reload(buf, sizeof(buf));
+            char out[1100];
+            snprintf(out, sizeof(out), "OK RELOAD %s", buf[0] ? buf : "{}");
+            reply(out);
         }
     } else if (strcmp(cmd, "TICK") == 0 && a1) {
         int32_t ms = 0;
