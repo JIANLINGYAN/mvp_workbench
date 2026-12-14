@@ -55,7 +55,7 @@ if(AIUI_WITH_LVGL)
     if(NOT AIUI_LVGL_ROOT)
         message(FATAL_ERROR "AIUI_WITH_LVGL=ON requires -DAIUI_LVGL_ROOT=<lvgl>")
     endif()
-    add_library(aiui_lvgl STATIC src/lvgl_view.c)
+    add_library(aiui_lvgl STATIC src/lvgl_view.c src/ui_data.c)
     add_library(aiui::lvgl ALIAS aiui_lvgl)
     target_link_libraries(aiui_lvgl PUBLIC aiui)
     # PRIVATE: consumers get LVGL through their own lvgl target; exporting a
@@ -110,4 +110,32 @@ if(AIUI_BUILD_TESTS)
     target_link_libraries(aiui_test_bus PRIVATE aiui)
     add_test(NAME protocol COMMAND aiui_test_protocol)
     add_test(NAME bus COMMAND aiui_test_bus)
+
+    # --- data-driven UI loader tests (need LVGL 9.5.0 + its lv_conf.h) ------
+    if(AIUI_WITH_LVGL)
+        if(NOT AIUI_WITH_HOST_PORT)
+            message(FATAL_ERROR "AIUI_BUILD_TESTS with LVGL requires AIUI_WITH_HOST_PORT=ON")
+        endif()
+        file(GLOB_RECURSE AIUI_LVGL_SOURCES CONFIGURE_DEPENDS "${AIUI_LVGL_ROOT}/src/*.c")
+        add_library(aiui_lvgl_core STATIC ${AIUI_LVGL_SOURCES})
+        target_include_directories(aiui_lvgl_core PUBLIC ${AIUI_LVGL_ROOT} ${AIUI_LVGL_CONF_DIR})
+        target_compile_definitions(aiui_lvgl_core PUBLIC LV_CONF_INCLUDE_SIMPLE)
+        if(NOT MSVC)
+            target_compile_options(aiui_lvgl_core PRIVATE -w)
+        endif()
+
+        add_executable(aiui_test_ui_data tests/test_ui_data.c)
+        # aiui_host (the port) goes last so bus/lvgl_view port symbols resolve
+        target_link_libraries(aiui_test_ui_data PRIVATE aiui_lvgl aiui_lvgl_core aiui aiui_host)
+        target_include_directories(aiui_test_ui_data PRIVATE ${AIUI_LVGL_ROOT} ${AIUI_LVGL_CONF_DIR})
+        target_compile_definitions(aiui_test_ui_data PRIVATE
+            LV_CONF_INCLUDE_SIMPLE
+            AIUI_UI_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures"
+            AIUI_UI_EXTRA_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/tests/python/fixtures/ui_bin/ui.bin")
+        if(NOT MSVC)
+            target_compile_options(aiui_test_ui_data PRIVATE -Wall -Wextra -Werror -pedantic)
+            target_link_libraries(aiui_test_ui_data PRIVATE m pthread)
+        endif()
+        add_test(NAME ui_data COMMAND aiui_test_ui_data)
+    endif()
 endif()

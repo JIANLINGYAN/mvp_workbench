@@ -239,6 +239,10 @@ static bool build_screen(aiui_view *v, int idx)
         lv_obj_set_pos(v->root, 0, 0);
         lv_obj_set_size(v->root, v->width, v->height);
     }
+    /* The data-driven loader (ui_data.c) has no closure: its build callback
+     * reads the target screen index via aiui_view_screen_index(), so publish
+     * it before invoking build.  Screen switching code below still sets it. */
+    v->cur_screen = idx;
     if (v->defs[idx].build) v->defs[idx].build(v);
     apply_binds(v, v->defs[idx].name);
     apply_fmt_bindings(v, v->defs[idx].name);
@@ -619,6 +623,17 @@ static void apply_fmt_bindings(aiui_view *v, const char *screen_name)
         if (!subj) continue;
         lv_subject_add_observer_obj(subj, on_int_format, obj, e);
     }
+}
+
+/* Internal hook for the data-driven UI loader (ui_data.c).  The normal
+ * screen_def path is bound by build_screen() itself; a direct
+ * aiui_ui_build_screen() call bypasses that path and re-runs the subset of the
+ * binding table for the screen here. */
+void aiui_view_apply_screen_binds(aiui_view *v, const char *screen_name)
+{
+    if (!v || !screen_name) return;
+    apply_binds(v, screen_name);
+    apply_fmt_bindings(v, screen_name);
 }
 
 void aiui_view_tap(aiui_view *v, const char *widget)

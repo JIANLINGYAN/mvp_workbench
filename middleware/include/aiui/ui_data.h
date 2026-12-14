@@ -4,7 +4,7 @@
 /*
  * Runtime UI data loader (AIUI-UI-BIN v1).
  *
- * The UI is data, not generated C: the host compiler turns design/*.ui.xml into
+ * The UI is data, not generated C: the host compiler turns design *.ui.xml files into
  * ui.bin, and this loader builds the same LVGL widget tree on the desktop sim
  * and on the device.  Contract names are resolved through aiui_schema(); image
  * and font payloads are supplied by the generated asset/font tables through the
