@@ -46,7 +46,7 @@
   <events>
     <event name="TEMP_SET" arg="int" exposed="true"/>
     <event name="BRIGHTNESS_SET" arg="int" exposed="true"/>
-    <event name="CHILD_LOCK_CHANGED" arg="none" exposed="true"/>
+    <event name="CHILD_LOCK_CHANGED" arg="int" exposed="true"/>
     <event name="TEMP_SENSOR" arg="int" exposed="false"/>
   </events>
 
@@ -92,7 +92,8 @@
       <set target="brightness" op="set" value-from="arg"/>
     </rule>
     <rule on="event:CHILD_LOCK_CHANGED">
-      <set target="child_lock" op="toggle"/>
+      <!-- two-way switch already wrote the subject locally; the event is a fact -->
+      <set target="child_lock" op="set" value-from="arg"/>
     </rule>
     <rule on="event:TEMP_SENSOR">
       <set target="target_c" op="set" value-from="arg"/>

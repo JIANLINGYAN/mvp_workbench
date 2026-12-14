@@ -146,7 +146,14 @@ design/
 - 保留名：subject `SCREEN`、event `SCREEN_READY`（生成器追加，标记里禁止声明）。
 - `type`: `int` / `bool` / `string`；`init`/`min`/`max`/`values`/`max-len` 与 IR 一致。
 
-### 4.5 布局容器
+### 4.5 屏幕与根节点
+
+- 每个 `<screen>` 必须有且只有一个直接子元素（通常是 `<col>`/`<row>`/`<abs>`）。
+- 编译器自动包一层 **abs `obj` 根**（覆盖整个 display、无 padding），以满足规范 IR
+  中 `screen.root` 必须是 `obj` + 绝对布局的约束；标记里不需要手写这层。
+- 多个直接子元素是 `UI009`（P1 再考虑多根/层叠）。
+
+### 4.6 布局容器
 
 | 标签 | 说明 |
 |---|---|
@@ -170,7 +177,7 @@ design/
 | `style` | 复用 `<styles>` 里的命名样式（P1） |
 | 样式属性 | 见 §4.7 |
 
-### 4.6 控件
+### 4.7 控件
 
 | 标签 | 对应 IR type | 专有属性 | 可绑定 prop | 事件 |
 |---|---|---|---|---|
@@ -185,7 +192,7 @@ design/
 
 容器只有 `<obj>` / `<col>` / `<row>` / `<abs>` 和 `<button>`。
 
-### 4.7 样式属性
+### 4.8 样式属性
 
 只能使用以下键（映射到物理 LVGL style prop，见 `ui_vocab.SPEC_STYLE_PROPS`）：
 
@@ -196,7 +203,7 @@ design/
 - 颜色/字体/圆角/间距优先引用 theme token；字面量警告。
 - 不透明度 `0..255`；`font` 必须引用 `<theme><font>`。
 
-### 4.8 绑定
+### 4.9 绑定
 
 ```xml
 <label bind="target_c" prop="text" fmt="%d°C"/>
@@ -207,7 +214,7 @@ design/
 - 双向输入（slider/arc/bar/switch/checkbox/dropdown/roller）在 UI 侧先写 subject 再发事件；
   M 侧把事件当事实。
 
-### 4.9 事件
+### 4.10 事件
 
 ```xml
 <button cmd="TEMP_UP"/>
@@ -221,7 +228,7 @@ design/
   switch/checkbox → `checked`。
 - `cmd` 映射到 `command`，`event` 映射到 `event`；同一节点可多个事件子元素（P1）。
 
-### 4.10 rules / nav
+### 4.11 rules / nav
 
 ```xml
 <rules>
@@ -242,7 +249,7 @@ design/
 - `nav` 在 rules 之后执行。
 - **禁止**复杂逻辑/脚本；超出表能力时写 `app/src/user_*.c` 钩子，并用 scenario 兜底。
 
-### 4.11 scenarios / shots / questions
+### 4.12 scenarios / shots / questions
 
 与 IR 一一对应：
 
