@@ -15,6 +15,7 @@
 
 # ---- build artifacts ----------------------------------------------------
 middleware/build/
+middleware/build-ui/
 middleware/tooling/engine/build/
 build/
 *.exe

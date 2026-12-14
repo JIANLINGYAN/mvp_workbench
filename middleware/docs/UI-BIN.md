@@ -205,7 +205,7 @@ typedef struct {
 ## 11. 属性 PROPS（定长 16 字节）
 
 ```
-u16 key; u8 type; u8 reserved; u32 value; u32 aux;
+u16 key; u8 type; u8 reserved; u32 value; u32 aux; u32 trailer;  /* 16 B */
 ```
 
 | key | 名称 | type | value/aux |

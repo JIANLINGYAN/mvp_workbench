@@ -1,0 +1,127 @@
+{
+  "proto_version": 1,
+  "meta": {
+    "name": "ui-bin-fixture",
+    "display": {"width": 240, "height": 240, "color_depth": 16},
+    "input": "touch",
+    "language": "en",
+    "lvgl_target": "9.5.0"
+  },
+  "theme": {
+    "colors": {
+      "bg": "#0f1418",
+      "panel": "#1b232b",
+      "text": "#f4f1ea",
+      "muted": "#9aa4ad",
+      "accent": "#ffb347",
+      "danger": "#ff6b6b"
+    },
+    "fonts": {
+      "body": {"builtin": "Montserrat", "size": 16, "weight": 400},
+      "title": {"builtin": "Montserrat", "size": 28, "weight": 700}
+    },
+    "radius": {"card": 12},
+    "space": {"sm": 8, "md": 12}
+  },
+  "assets": [],
+  "subjects": [
+    {"name": "target_c", "type": "int", "init": 21, "min": 10, "max": 30, "unit": "°C", "exposed": true},
+    {"name": "brightness", "type": "int", "init": 70, "min": 0, "max": 100, "unit": "%", "exposed": true},
+    {"name": "child_lock", "type": "bool", "init": false, "exposed": true},
+    {"name": "status", "type": "string", "init": "AURA", "max_len": 64, "exposed": false},
+    {"name": "mode", "type": "int", "init": 0, "values": ["Cool", "Heat"], "exposed": false}
+  ],
+  "commands": [
+    {"name": "TEMP_UP", "exposed": true},
+    {"name": "TEMP_DOWN", "exposed": true},
+    {"name": "GO_HOME", "exposed": true},
+    {"name": "GO_SETTINGS", "exposed": true}
+  ],
+  "events": [
+    {"name": "TEMP_SET", "arg": "int", "exposed": true},
+    {"name": "BRIGHTNESS_SET", "arg": "int", "exposed": true},
+    {"name": "CHILD_LOCK_CHANGED", "arg": "none", "exposed": true},
+    {"name": "TEMP_SENSOR", "arg": "int", "exposed": false}
+  ],
+  "screens": [
+    {
+      "id": "home",
+      "root": {
+        "id": "home_root",
+        "type": "obj",
+        "layout": {"type": "abs", "pos": [0, 0], "size": [240, 240]},
+        "style": {"bg_color": "bg"},
+        "children": [
+          {
+            "id": "home_col",
+            "type": "obj",
+            "layout": {"type": "flex", "dir": "column", "gap": 12, "pad": 12, "size": [240, 240]},
+            "children": [
+              {
+                "id": "status_text",
+                "type": "label",
+                "props": {"text": "AURA"},
+                "bind": {"subject": "status", "prop": "text"},
+                "style": {"font": "body", "text_color": "muted"}
+              },
+              {
+                "id": "temp_value",
+                "type": "label",
+                "bind": {"subject": "target_c", "prop": "text", "fmt": "%d°C"},
+                "style": {"font": "title", "text_color": "text", "text_align": "center"}
+              },
+              {
+                "id": "mode_label",
+                "type": "label",
+                "bind": {"subject": "mode", "prop": "text"},
+                "style": {"font": "body", "text_color": "text"}
+              },
+              {
+                "id": "home_row",
+                "type": "obj",
+                "layout": {"type": "flex", "dir": "row", "gap": 8, "align_main": "center"},
+                "children": [
+                  {
+                    "id": "btn_plus",
+                    "type": "button",
+                    "props": {"text": "+"},
+                    "events": [
+                      {"on": "click", "cmd": "TEMP_UP"},
+                      {"on": "long_press", "cmd": "TEMP_DOWN"}
+                    ],
+                    "style": {"radius": "card", "bg_color": "accent", "text_color": "text"}
+                  },
+                  {
+                    "id": "temp_slider",
+                    "type": "slider",
+                    "layout": {"type": "abs", "pos": [0, 0], "size": [96, 24]},
+                    "props": {"min": 10, "max": 30, "value": 21},
+                    "bind": {"subject": "target_c", "prop": "value"},
+                    "events": [{"on": "value_changed", "event": "TEMP_SET"}],
+                    "style": {"bg_opa": 180}
+                  },
+                  {
+                    "id": "child_lock_switch",
+                    "type": "switch",
+                    "bind": {"subject": "child_lock", "prop": "checked"},
+                    "events": [{"on": "checked", "event": "CHILD_LOCK_CHANGED"}]
+                  }
+                ]
+              },
+              {
+                "id": "home_line",
+                "type": "line",
+                "props": {"points": [[8, 8], [24, 16], [40, 8]]},
+                "style": {"opa": 200}
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "nav": [
+    {"cmd": "GO_SETTINGS", "screen": "home"},
+    {"cmd": "GO_HOME", "screen": "home"}
+  ]
+}
