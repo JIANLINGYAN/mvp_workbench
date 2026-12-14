@@ -39,3 +39,15 @@ pre { margin:0; }
 .tabs button { flex:1; }
 #recordLog { max-height:130px; overflow:auto; background:#100e0b; border:1px solid var(--line); border-radius:7px; padding:8px; }
 @media (max-width:1100px) { main { grid-template-columns:1fr; height:auto; } aside { border:0; } }
+
+/* --- inspector (workstream F: click frame -> edit markup -> hot reload) --- */
+.inspector { border:1px solid var(--line); border-radius:8px; padding:10px; margin-bottom:12px; background:#100e0b; }
+.inspector[hidden] { display:none; }
+.inspector .field { display:flex; gap:6px; align-items:center; margin-bottom:6px; }
+.inspector .field label { color:var(--muted); font:10px "AIUI Panel","Noto Sans",monospace; min-width:34px; }
+.inspector .field input { flex:1; width:auto; }
+.inspector #inspectJson { max-height:180px; overflow:auto; margin-bottom:8px; }
+.inspector .diag { margin-top:6px; min-height:14px; }
+.inspector .diag.bad { color:var(--accent); }
+.inspector .diag.ok { color:#7fce8f; }
+body.live .panel-only { display:none !important; }

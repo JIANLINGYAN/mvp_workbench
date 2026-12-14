@@ -9,6 +9,10 @@
   var records = [];
   var activeTab = "state";
   var frameTimer = null;
+  var liveMode = false;
+  var liveTree = null;
+  var liveHit = null;
+  var lastInspect = null;
 
   function el(id) { return document.getElementById(id); }
 
@@ -173,6 +177,7 @@
   }
 
   function refresh() {
+    if (liveMode) return liveRefresh();
     return Promise.all([
       fetch("/api/state").then(function (r) { return r.json(); }).then(function (d) { state = d; renderState(); }).catch(function () {}),
       fetch("/api/tree").then(function (r) { return r.json(); }).then(function (d) { tree = d; if (activeTab === "tree") renderPane(); }).catch(function () {}),
@@ -189,7 +194,7 @@
     if (activeTab === "state") pane.textContent = JSON.stringify(state, null, 2);
     else if (activeTab === "tree") pane.textContent = JSON.stringify(tree, null, 2);
     else if (activeTab === "perf") pane.textContent = JSON.stringify(perf, null, 2);
-    else pane.textContent = logLines.join("\n");
+    else pane.textContent = (typeof logLines[0] === "string") ? logLines.join("\n") : JSON.stringify(logLines, null, 2);
   }
 
   function tickFrame() {
@@ -239,8 +244,231 @@
     });
   }
 
-  Promise.all([installFont(), fetch("/api/panel").then(function (r) { return r.json(); })]).then(function (results) {
-    panel = results[1]; buildPanel(); bind(); refresh(); tickFrame();
-    frameTimer = setInterval(tickFrame, 900);
-  }).catch(function (e) { el("hint").textContent = String(e); });
+  // ---- live console mode (LIVE-API v1: click -> inspect -> /api/spec/apply) ----
+  function bootLive(status) {
+    liveMode = true;
+    document.body.classList.add("live");
+    el("inspector").hidden = false;
+    installFont();
+    el("project").textContent = status.project || "live project";
+    el("meta").textContent = "session " + ((status.session && status.session.id) || "?") +
+      " · spec " + String(status.spec_sha256 || "").slice(0, 10);
+    bind();
+    bindLiveInspector();
+    liveRefresh();
+    refreshLiveWidgets();
+    tickFrame();
+    frameTimer = setInterval(tickFrame, 1200);
+    setInterval(liveRefresh, 2500);
+  }
+
+  function liveRefresh() {
+    return Promise.all([
+      fetch("/api/status").then(function (r) { return r.json(); }).then(function (d) {
+        if (!d || !d.ok) return;
+        el("meta").textContent = "session " + ((d.session && d.session.id) || "?") +
+          " · spec " + String(d.spec_sha256 || "").slice(0, 10) +
+          " · reload " + ((d.reload && d.reload.last_ms) || 0) + "ms/" + ((d.reload && d.reload.count) || 0);
+      }).catch(function () {}),
+      fetch("/api/state").then(function (r) { return r.json(); }).then(function (d) { if (d && d.ok) { state = d; renderState(); } }).catch(function () {}),
+      fetch("/api/tree").then(function (r) { return r.json(); }).then(function (d) { if (d && d.ok) { liveTree = d; tree = d; if (activeTab === "tree") renderPane(); } }).catch(function () {}),
+      fetch("/api/perf").then(function (r) { return r.json(); }).then(function (d) { if (d && d.ok) { perf = d; if (activeTab === "perf") renderPane(); } }).catch(function () {}),
+      fetch("/api/log?limit=120").then(function (r) { return r.json(); }).then(function (d) { if (d && d.ok) { logLines = d.entries || []; if (activeTab === "log") renderPane(); } }).catch(function () {})
+    ]);
+  }
+
+  function refreshLiveWidgets() {
+    return fetch("/api/tree").then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok) return;
+      liveTree = d; tree = d;
+      var screens = el("screens"); screens.innerHTML = "";
+      d.screens.forEach(function (s) {
+        screens.appendChild(button(s.id, "", function () { liveSend("screen", s.id, 0); }));
+      });
+      var sel = el("widgetSelect"); sel.innerHTML = "";
+      d.screens.forEach(function (s) {
+        (s.widgets || []).forEach(function (w) {
+          if (!w.name) return;
+          var o = document.createElement("option"); o.value = w.name; o.textContent = s.id + "/" + w.name; sel.appendChild(o);
+        });
+      });
+    }).catch(function () {});
+  }
+
+  function liveSend(kind, name, value) {
+    return post("/api/send", { kind: kind, name: name, value: value || 0 }).then(function (r) {
+      if (r && r.ok) { setHint(kind + " " + name + " ok"); tickFrame(); liveRefresh(); }
+      else setHint((r && r.error && r.error.message) || "send failed");
+    });
+  }
+
+  function liveScreenshot() {
+    var name = prompt("screenshot name", "home_idle"); if (!name) return;
+    post("/api/screenshot", { name: name, screen: liveHit && liveHit.screen }).then(function (r) {
+      setHint(r && r.ok ? "saved " + r.file : "screenshot failed");
+    });
+  }
+
+  function bindLiveInspector() {
+    el("refreshBtn").onclick = function () { liveRefresh(); tickFrame(); };
+    el("snapBtn").onclick = liveScreenshot;
+    el("tapBtn").onclick = function () { liveSend("tap", el("widgetSelect").value, 0); };
+    el("setBtn").onclick = function () { liveSend("set", el("widgetSelect").value, parseInt(el("setValue").value, 10)); };
+    el("recordBtn").onclick = function () {
+      recording = !recording;
+      el("recordBtn").classList.toggle("active", recording);
+      el("recordBtn").textContent = recording ? "■ stop" : "● record";
+      if (recording) {
+        records = []; el("recordLog").textContent = "recording…";
+        post("/api/scenario/record", { action: "start" });
+      } else {
+        var save = prompt("save trace as (project-relative)", "design/traces/console.json");
+        post("/api/scenario/record", { action: "stop", save: save || undefined }).then(function (r) {
+          el("recordLog").textContent = r && r.ok ? ("saved " + r.file + " (" + r.steps + " steps)") : "record stop failed";
+        });
+      }
+    };
+    el("exportBtn").onclick = function () {
+      var blob = new Blob([JSON.stringify({ name: "console_recorded", steps: records }, null, 2)], { type: "application/json" });
+      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "scenario.json"; a.click();
+    };
+    el("replayBtn").onclick = function () {
+      post("/api/replay", { steps: records }).then(function (r) {
+        setHint(r && r.ok ? ("replay " + (r.pass ? "passed" : "failed")) : "replay failed");
+        liveRefresh(); tickFrame();
+      });
+    };
+    el("frame").onclick = function (ev) {
+      var img = el("frame"); var r = img.getBoundingClientRect();
+      var x = Math.round((ev.clientX - r.left) * (img.naturalWidth / r.width));
+      var y = Math.round((ev.clientY - r.top) * (img.naturalHeight / r.height));
+      post("/api/inspect", { x: x, y: y }).then(function (hit) {
+        if (!hit || !hit.ok) {
+          liveHit = null; lastInspect = null;
+          el("inspectHeader").textContent = "no widget at " + x + "," + y;
+          el("inspectJson").textContent = ""; clearEditFields(); return;
+        }
+        liveHit = hit; lastInspect = { x: x, y: y };
+        renderInspection(hit);
+        setHint("inspecting " + hit.id + " @" + hit.source.line + ":" + hit.source.column);
+      });
+    };
+    el("applyEditBtn").onclick = applyLiveEdit;
+    el("clearEditBtn").onclick = function () { if (liveHit) renderInspection(liveHit); };
+    el("themeTokenSelect").onchange = function () {
+      var value = el("themeTokenSelect").value; if (!value || !liveHit) return;
+      var theme = (liveHit.markup && liveHit.markup.theme) || {};
+      var parts = value.split(":"); var found = (theme[parts[0] + "s"] || {})[parts[1]];
+      el("themeTokenValue").value = (found != null && typeof found === "object")
+        ? JSON.stringify(found) : (found == null ? "" : String(found));
+    };
+    document.querySelectorAll(".tabs button").forEach(function (b) {
+      b.onclick = function () {
+        document.querySelectorAll(".tabs button").forEach(function (x) { x.classList.remove("active"); });
+        b.classList.add("active"); activeTab = b.dataset.tab; renderPane();
+      };
+    });
+  }
+
+  function clearEditFields() {
+    el("editText").value = ""; el("editStyleName").value = ""; el("editStyleValue").value = "";
+    el("themeTokenSelect").innerHTML = '<option value="">token…</option>';
+    el("themeTokenValue").value = "";
+    el("diagnostics").textContent = ""; el("diagnostics").className = "small diag";
+  }
+
+  function renderInspection(hit, keepDiagnostics) {
+    var attrs = (hit.markup && hit.markup.attrs) || {};
+    el("inspectHeader").textContent = hit.type + " · " + hit.id + " · " + hit.screen +
+      " · node " + hit.node + " · " + (hit.rect || []).join(",");
+    el("inspectWhere").textContent = (hit.source && (hit.source.file + ":" + hit.source.line + ":" + hit.source.column)) || "";
+    el("inspectJson").textContent = JSON.stringify({
+      props: hit.props, style: hit.style, bind: hit.bind, events: hit.events
+    }, null, 2);
+    el("editText").value = attrs.text == null ? "" : attrs.text;
+    var styleKeys = Object.keys(hit.style || {});
+    if (styleKeys.length) {
+      var byKey = (hit.markup && hit.markup.style_attr_by_key) || {};
+      el("editStyleName").value = byKey[styleKeys[0]] || styleKeys[0];
+      el("editStyleValue").value = String(hit.style[styleKeys[0]]);
+    } else {
+      el("editStyleName").value = ""; el("editStyleValue").value = "";
+    }
+    var select = el("themeTokenSelect");
+    select.innerHTML = '<option value="">token…</option>';
+    var theme = (hit.markup && hit.markup.theme) || {};
+    [["color", "colors"], ["font", "fonts"], ["radius", "radius"], ["space", "space"]].forEach(function (pair) {
+      Object.keys(theme[pair[1]] || {}).forEach(function (name) {
+        var o = document.createElement("option"); o.value = pair[0] + ":" + name;
+        o.textContent = pair[0] + "/" + name; select.appendChild(o);
+      });
+    });
+    if (!keepDiagnostics) {
+      el("diagnostics").textContent = ""; el("diagnostics").className = "small diag";
+    }
+  }
+
+  function formatDiagnostics(payload) {
+    if (!payload) return "apply failed";
+    var err = payload.error || {};
+    if (Array.isArray(err.details) && err.details.length) {
+      return (err.message || err.code || "compile failed") + "\n" + err.details.map(function (d) {
+        return (d.file || "?") + ":" + d.line + ":" + d.column + "  " + d.code + "  " + d.message +
+          (d.hint ? "\n    hint: " + d.hint : "");
+      }).join("\n");
+    }
+    return (err.message || err.code || "apply failed") + (err.hint ? "\n" + err.hint : "");
+  }
+
+  function applyLiveEdit() {
+    if (!liveHit) { setHint("click the device frame to inspect a widget first"); return; }
+    var node = liveHit.id;
+    var attrs = (liveHit.markup && liveHit.markup.attrs) || {};
+    var ops = [];
+    var text = el("editText").value;
+    if (text !== (attrs.text == null ? "" : attrs.text)) {
+      ops.push({ op: "set-attr", node: node, name: "text", value: text });
+    }
+    var styleName = el("editStyleName").value.trim();
+    if (styleName) {
+      ops.push({ op: "set-style", node: node, name: styleName, value: el("editStyleValue").value });
+    }
+    var token = el("themeTokenSelect").value;
+    if (token) {
+      var parts = token.split(":");
+      ops.push({ op: "set-token", name: parts[1], kind: parts[0], value: el("themeTokenValue").value });
+    }
+    if (!ops.length) { setHint("nothing to apply"); return; }
+    var diagnostics = el("diagnostics");
+    post("/api/spec/apply", { ops: ops }).then(function (r) {
+      if (!r || !r.ok) {
+        diagnostics.textContent = formatDiagnostics(r);
+        diagnostics.className = "small diag bad";
+        setHint("apply rejected — markup untouched"); return;
+      }
+      diagnostics.textContent = "reloaded in " + ((r.reload && r.reload.ms) || 0) + " ms · spec " +
+        String(r.spec_sha256 || "").slice(0, 12) + " · warnings: " + ((r.diagnostics || []).length);
+      diagnostics.className = "small diag ok";
+      setHint("applied");
+      refreshLiveWidgets(); liveRefresh(); tickFrame();
+      if (lastInspect) {
+        post("/api/inspect", lastInspect).then(function (hit) {
+          if (hit && hit.ok) { liveHit = hit; renderInspection(hit, true); }
+        });
+      }
+    });
+  }
+
+  // ---- mode boot: live console when /api/status answers, else aiui panel ----
+  function bootPanel() {
+    Promise.all([installFont(), fetch("/api/panel").then(function (r) { return r.json(); })]).then(function (results) {
+      panel = results[1]; buildPanel(); bind(); refresh(); tickFrame();
+      frameTimer = setInterval(tickFrame, 900);
+    }).catch(function (e) { el("hint").textContent = String(e); });
+  }
+
+  fetch("/api/status").then(function (r) { return r.ok ? r.json() : null; }).then(function (status) {
+    if (status && status.ok) { bootLive(status); return; }
+    bootPanel();
+  }).catch(function () { bootPanel(); });
 })();

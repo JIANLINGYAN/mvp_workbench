@@ -36,6 +36,18 @@ Design notes / integration points
   be injected to swap it.  The IR hashes (``spec_sha256`` / ``ui_bin_sha256`` /
   ``build_sha256``) are likewise computed from whatever artifacts exist until
   workstream B's compiler lands; ``hash_provider`` overrides them.
+* **Inspector / write-back (workstream F).**  ``/api/inspect`` and
+  ``/api/spec/apply`` delegate to :mod:`aiui.inspect` when that module is
+  importable (the normal case): inspect returns the authoritative IR node,
+  its screen and ``file:line:column``; spec/apply runs a validated atomic
+  markup patch (nothing is written unless the result compiles) and then hot
+  reloads.  ``LiveSession(inspector=..., spec_patcher=...)`` /
+  ``start(..., inspector=..., spec_patcher=...)`` inject alternative
+  providers; ``None`` (default) means "use :mod:`aiui.inspect` if present,
+  else the P0 fallback above".  The shared dev-console assets in
+  ``middleware/tooling/devpanel/static/`` are served additively at
+  ``/console`` (``/`` keeps the self-contained console), and both consoles can
+  click the frame, edit text/style/theme-token and show ``UIxxx`` diagnostics.
 * Approval receipt writing/validation lives in ``ReceiptBackend``.  It is a
   small, self-contained helper so workstream I's receipt module can replace it
   via ``LiveSession(receipt_backend=...)``.  This module deliberately has no
@@ -1727,12 +1739,18 @@ class LiveSession:
         session_id: str | None = None,
         started_at: str | None = None,
         trace_files: list[str | Path] | None = None,
+        inspector: Callable[["LiveSession", dict[str, Any], str, list[int]], dict[str, Any]] | None = None,
+        spec_patcher: Callable[["LiveSession", Path, list[dict[str, Any]]], dict[str, Any]] | None = None,
     ) -> None:
         self.project = Path(project).expanduser().resolve()
         self.allow_remote = allow_remote
         self.markup_path = Path(markup_path).resolve() if markup_path else self.project / "design" / "app.ui.xml"
         self.model_loader = model_loader
         self.hash_provider = hash_provider
+        # Inspector/write-back hooks (workstream F).  ``None`` means "auto":
+        # use aiui.inspect when importable, else keep the P0 fallback below.
+        self.inspector = inspector
+        self.spec_patcher = spec_patcher
         self.receipt_backend = receipt_backend or ReceiptBackend()
         self._transport_factory = transport_factory
         self._sim = sim
@@ -2333,6 +2351,17 @@ class LiveSession:
 
     def _inspect_hit(self, widget: dict[str, Any], screen_id: str,
                      rect: list[int]) -> dict[str, Any]:
+        provider = self.inspector if self.inspector is not None else default_inspector()
+        if provider is not None:
+            try:
+                return provider(self, widget, screen_id, rect)
+            except LiveError as exc:
+                # Unknown fallback-only names keep the P0 behaviour; real
+                # compile/session errors still surface.
+                if exc.code != "LIVE_BAD_REQUEST":
+                    raise
+            except Exception:  # noqa: BLE001 - never break inspect on a provider bug
+                pass
         name = str(widget.get("name", ""))
         node = self.model.widgets.get(name)
         style_keys = STYLE_ATTRS
@@ -2541,6 +2570,9 @@ class LiveSession:
     def spec_apply(self, ops: list[dict[str, Any]]) -> dict[str, Any]:
         self.require_open()
         with self.lock:
+            patcher = self.spec_patcher if self.spec_patcher is not None else default_spec_patcher()
+            if patcher is not None:
+                return self._spec_apply_via_patcher(patcher, ops)
             old_raw = self.model.raw
             old_model = self.model
             new_text, new_model = apply_spec_ops(old_raw, ops, old_model)
@@ -2558,6 +2590,62 @@ class LiveSession:
                 "diagnostics": [d for d in new_model.diagnostics if d.get("severity") != "error"],
                 "reload": {"ok": True, "ms": result["reload"]["last_ms"]},
             }
+
+    def _spec_apply_via_patcher(
+        self,
+        patcher: Callable[["LiveSession", Path, list[dict[str, Any]]], dict[str, Any]],
+        ops: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        """Run the atomic inspector patch, then hot-reload the transport.
+
+        ``aiui.inspect.apply_ops`` writes only after the patched markup compiles
+        with zero errors, so a compile failure never touches the file.  This
+        bridge additionally reloads the session's fallback model/transport and
+        restores the previous bytes if the transport reload fails (LIVE_RELOAD).
+        """
+        old_raw = self.model.raw
+        old_model = self.model
+        try:
+            result = patcher(self, self.markup_path, ops)
+        except LiveError:
+            raise
+        except Exception as exc:  # noqa: BLE001 - wrap unexpected patcher bugs
+            raise LiveError("LIVE_INTERNAL", f"spec patch failed: {exc}",
+                            "inspect the server log") from None
+        try:
+            raw = read_text(self.markup_path)
+            new_model = compile_markup(raw, self.markup_path, self.model.rel_path)
+        except LiveError as exc:
+            atomic_write(self.markup_path, old_raw.encode("utf-8"))
+            self.model = old_model
+            self.hashes = self._compute_hashes()
+            raise LiveError("LIVE_COMPILE", "markup edit does not compile; markup restored",
+                            "fix the diagnostics and retry",
+                            details=exc.details) from None
+        problems = errors_only(new_model.diagnostics)
+        if problems:
+            atomic_write(self.markup_path, old_raw.encode("utf-8"))
+            self.model = old_model
+            self.hashes = self._compute_hashes()
+            raise LiveError("LIVE_COMPILE", "markup edit does not compile; markup restored",
+                            "fix the diagnostics and retry", details=problems)
+        try:
+            reload_result = self._reload_from_model(new_model)
+        except LiveError:
+            atomic_write(self.markup_path, old_raw.encode("utf-8"))
+            self.model = old_model
+            self.hashes = self._compute_hashes()
+            raise
+        return {
+            "ok": True,
+            "changed": bool(result.get("changed", True)),
+            "spec_sha256": reload_result["spec_sha256"],
+            "ir_sha256": result.get("ir_sha256"),
+            "diagnostics": list(result.get("diagnostics") or []),
+            "reload": {"ok": True, "ms": reload_result["reload"]["last_ms"],
+                       "reason": "spec-apply",
+                       "count": reload_result["reload"]["count"]},
+        }
 
     # -- approval / receipt ---------------------------------------------
     def _shots_index(self) -> dict[str, Any]:
@@ -2759,6 +2847,14 @@ class LiveSession:
         if self.closed:
             raise LiveError("LIVE_NO_SESSION", "live session is closed", "start a new `aiui live` session")
         if method == "GET":
+            if path in ("/console", "/console/", "/console/index.html"):
+                asset = console_asset("index.html")
+                if asset is not None:
+                    return asset
+            if path.startswith("/console/"):
+                asset = console_asset(path[len("/console/"):])
+                if asset is not None:
+                    return asset
             if path == "/api/status":
                 return self._json_response(self.status())
             if path == "/api/frame.png":
@@ -2953,6 +3049,73 @@ class LiveServer:
         self.shutdown()
 
 
+# --------------------------------------------------------------------------
+# workstream F integration (aiui.inspect): optional, additive hooks
+# --------------------------------------------------------------------------
+
+#: Static console assets shared with ``aiui panel`` (workstream F inspector UI).
+CONSOLE_STATIC_DIR = Path(__file__).resolve().parents[2] / "tooling" / "devpanel" / "static"
+
+_CONSOLE_ASSETS = {
+    "index.html": "text/html; charset=utf-8",
+    "app.js": "application/javascript; charset=utf-8",
+    "style.css": "text/css; charset=utf-8",
+    "AIUISans.woff": "font/woff",
+}
+
+
+def console_asset(name: str) -> tuple[int, str, bytes] | None:
+    """Serve one ``middleware/tooling/devpanel/static`` asset (or ``None``)."""
+    content_type = _CONSOLE_ASSETS.get(name)
+    if content_type is None:
+        return None
+    target = CONSOLE_STATIC_DIR / name
+    if not target.is_file():
+        return None
+    return 200, content_type, target.read_bytes()
+
+
+def inspector_engine() -> Any:
+    """Import ``aiui.inspect`` lazily; ``None`` keeps the P0 fallback alive."""
+    try:
+        from . import inspect as inspect_engine
+    except Exception:  # pragma: no cover - only if the module is absent/broken
+        return None
+    return inspect_engine
+
+
+def default_inspector() -> Callable[["LiveSession", dict[str, Any], str, list[int]], dict[str, Any]] | None:
+    """Default ``/api/inspect`` delegate: authoritative IR + source locations."""
+    engine = inspector_engine()
+    if engine is None or not hasattr(engine, "inspect_session_hit"):  # pragma: no cover
+        return None
+
+    def hit_provider(session: "LiveSession", widget: dict[str, Any],
+                     screen_id: str, rect: list[int]) -> dict[str, Any]:
+        try:
+            return engine.inspect_session_hit(session, widget, screen_id=screen_id, rect=rect)
+        except engine.InspectError as exc:
+            raise LiveError(exc.code, exc.message, exc.hint, details=exc.details) from None
+
+    return hit_provider
+
+
+def default_spec_patcher() -> Callable[["LiveSession", Path, list[dict[str, Any]]], dict[str, Any]] | None:
+    """Default ``/api/spec/apply`` delegate: validated atomic markup patch."""
+    engine = inspector_engine()
+    if engine is None or not hasattr(engine, "apply_ops"):  # pragma: no cover
+        return None
+
+    def patch_provider(session: "LiveSession", markup_path: Path,
+                       ops: list[dict[str, Any]]) -> dict[str, Any]:
+        try:
+            return engine.apply_ops(markup_path, ops, project=session.project, write=True)
+        except engine.InspectError as exc:
+            raise LiveError(exc.code, exc.message, exc.hint, details=exc.details) from None
+
+    return patch_provider
+
+
 def start(
     project: str | Path,
     *,
@@ -2965,6 +3128,8 @@ def start(
     receipt_backend: ReceiptBackend | None = None,
     allow_remote: bool = False,
     trace_files: list[str | Path] | None = None,
+    inspector: Callable[["LiveSession", dict[str, Any], str, list[int]], dict[str, Any]] | None = None,
+    spec_patcher: Callable[["LiveSession", Path, list[dict[str, Any]]], dict[str, Any]] | None = None,
 ) -> LiveServer:
     """Create + start a live server (used by tests and ``devpanel.server``)."""
 
@@ -2977,6 +3142,8 @@ def start(
         receipt_backend=receipt_backend,
         allow_remote=allow_remote,
         trace_files=trace_files,
+        inspector=inspector,
+        spec_patcher=spec_patcher,
     )
     return LiveServer(session, host=host, port=port, allow_remote=allow_remote).start()
 
@@ -3022,6 +3189,17 @@ CONSOLE_HTML = """<!doctype html>
       <button onclick="reloadFrame()">refresh frame</button>
       <button onclick="shot()">screenshot</button>
     </div>
+    <h2 style="margin-top:14px">Inspect <span id="inspect_where" class="hint"></span></h2>
+    <pre id="inspect_json" class="hint" style="max-height:120px;overflow:auto">click the device frame to pick a widget</pre>
+    <div class="row"><input id="edit_text" placeholder="label text" size="12">
+      <button onclick="applyText()">set text</button></div>
+    <div class="row"><input id="style_name" placeholder="style (font)" size="7">
+      <input id="style_value" placeholder="title" size="7">
+      <button onclick="applyStyle()">set style</button></div>
+    <div class="row"><select id="token_name"><option value="">theme token…</option></select>
+      <input id="token_value" placeholder="new value" size="8">
+      <button onclick="applyToken()">set token</button></div>
+    <pre id="edit_diag" class="hint"></pre>
     <h2 style="margin-top:14px">Send</h2>
     <div class="row">
       <select id="kind">
@@ -3106,6 +3284,81 @@ function shot() {
     hint(r && r.ok ? "saved " + r.file : "screenshot failed", r && r.ok); render();
   });
 }
+// -- click-to-inspect / structured edit (workstream F) ---------------------
+var currentHit = null, lastInspect = null;
+function diagnostics(p) {
+  var e = (p && p.error) || {};
+  if (e.details && e.details.length) {
+    return (e.message || e.code || "apply failed") + "\\n" + e.details.map(function (d) {
+      return (d.file || "?") + ":" + d.line + ":" + d.column + " " + d.code + ": " + d.message;
+    }).join("\\n");
+  }
+  return (e.message || e.code || "apply failed") + (e.hint ? "\\n" + e.hint : "");
+}
+function renderInspect(hit, keepDiagnostics) {
+  currentHit = hit;
+  document.getElementById("inspect_where").textContent =
+    hit.id + " · " + hit.screen + " · " + hit.source.file + ":" + hit.source.line + ":" + hit.source.column;
+  document.getElementById("inspect_json").textContent =
+    JSON.stringify({ props: hit.props, style: hit.style, bind: hit.bind, events: hit.events }, null, 2);
+  var attrs = (hit.markup && hit.markup.attrs) || {};
+  document.getElementById("edit_text").value = attrs.text == null ? "" : attrs.text;
+  var sel = document.getElementById("token_name");
+  sel.innerHTML = '<option value="">theme token…</option>';
+  var theme = (hit.markup && hit.markup.theme) || {};
+  [["color", "colors"], ["font", "fonts"], ["radius", "radius"], ["space", "space"]].forEach(function (pair) {
+    Object.keys(theme[pair[1]] || {}).forEach(function (name) {
+      var o = document.createElement("option"); o.value = pair[0] + ":" + name;
+      o.textContent = pair[0] + "/" + name; sel.appendChild(o);
+    });
+  });
+  if (!keepDiagnostics) document.getElementById("edit_diag").textContent = "";
+}
+function inspectAt(x, y, keepDiagnostics) {
+  lastInspect = { x: x, y: y };
+  api("/api/inspect", lastInspect).then(function (hit) {
+    if (hit && hit.ok) { renderInspect(hit, keepDiagnostics); hint("inspecting " + hit.id, true); }
+    else {
+      currentHit = null;
+      document.getElementById("inspect_json").textContent = "no widget at " + x + "," + y;
+      hint((hit && hit.error && hit.error.message) || "nothing there", false);
+    }
+  });
+}
+function applyOps(ops) {
+  api("/api/spec/apply", { ops: ops }).then(function (r) {
+    var out = document.getElementById("edit_diag");
+    if (!r || !r.ok) {
+      out.textContent = diagnostics(r);
+      out.className = "bad"; hint("apply rejected — markup untouched", false);
+      return;
+    }
+    out.textContent = "reloaded in " + ((r.reload && r.reload.ms) || 0) + " ms · spec " +
+      String(r.spec_sha256 || "").slice(0, 12);
+    out.className = "ok"; hint("applied", true);
+    render(); reloadFrame();
+    if (lastInspect) inspectAt(lastInspect.x, lastInspect.y, true);
+  });
+}
+function applyText() {
+  if (!currentHit) { hint("click the frame first", false); return; }
+  applyOps([{ op: "set-attr", node: currentHit.id, name: "text",
+              value: document.getElementById("edit_text").value }]);
+}
+function applyStyle() {
+  if (!currentHit) { hint("click the frame first", false); return; }
+  var name = document.getElementById("style_name").value.trim();
+  if (!name) { hint("enter a style attribute (e.g. font, text-color)", false); return; }
+  applyOps([{ op: "set-style", node: currentHit.id, name: name,
+              value: document.getElementById("style_value").value }]);
+}
+function applyToken() {
+  var token = document.getElementById("token_name").value;
+  if (!token) { hint("pick a token first", false); return; }
+  var parts = token.split(":");
+  applyOps([{ op: "set-token", name: parts[1], kind: parts[0],
+              value: document.getElementById("token_value").value }]);
+}
 function addWaivers() {
   api("/api/coverage").then(function (c) {
     var uncovered = (c.items || []).filter(function (i) { return !i.exercised; });
@@ -3126,6 +3379,13 @@ function approve() {
     hint(r && r.ok ? "receipt written" : "approval refused", r && r.ok);
   });
 }
+document.getElementById("frame").onclick = function (ev) {
+  var img = document.getElementById("frame");
+  var r = img.getBoundingClientRect();
+  var x = Math.round((ev.clientX - r.left) * (img.naturalWidth / r.width));
+  var y = Math.round((ev.clientY - r.top) * (img.naturalHeight / r.height));
+  inspectAt(x, y);
+};
 render(); reloadFrame(); setInterval(render, 2000);
 </script>
 </body>

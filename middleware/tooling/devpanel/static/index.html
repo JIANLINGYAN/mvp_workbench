@@ -14,9 +14,9 @@
 <main>
   <aside class="left">
     <section><h2>Screens</h2><div id="screens" class="row wrap"></div></section>
-    <section><h2>Commands → model</h2><div id="commands"></div></section>
-    <section><h2>Events → model</h2><div id="events"></div></section>
-    <section><h2>Subjects (state → view)</h2><div id="subjects"></div></section>
+    <section class="panel-only"><h2>Commands → model</h2><div id="commands"></div></section>
+    <section class="panel-only"><h2>Events → model</h2><div id="events"></div></section>
+    <section class="panel-only"><h2>Subjects (state → view)</h2><div id="subjects"></div></section>
     <section><h2>Widgets</h2><div class="row"><select id="widgetSelect"></select><button id="tapBtn">TAP</button></div>
       <div class="row"><input id="setValue" type="number" value="0" class="num"><button id="setBtn">SET</button></div>
     </section>
@@ -30,14 +30,30 @@
     <div class="row wrap toolbar">
       <button id="refreshBtn">refresh</button>
       <button id="snapBtn">snapshot</button>
-      <select id="referenceSelect"></select>
-      <button id="diffBtn">compare reference</button>
+      <select id="referenceSelect" class="panel-only"></select>
+      <button id="diffBtn" class="panel-only">compare reference</button>
       <span id="hint" class="small"></span>
     </div>
     <div id="diffResult" class="small"></div>
     <div class="device"><img id="heatmap" alt="heatmap" style="display:none"></div>
   </section>
   <aside class="right">
+    <div class="inspector" id="inspector" hidden>
+      <h2>Inspect <span id="inspectWhere" class="small"></span></h2>
+      <div class="small" id="inspectHeader">click the device frame to pick a widget</div>
+      <pre id="inspectJson" class="small"></pre>
+      <div class="field"><label for="editText">text</label><input id="editText" placeholder="label text"></div>
+      <div class="row">
+        <input id="editStyleName" placeholder="style (font)" size="9">
+        <input id="editStyleValue" placeholder="value (title)" size="9">
+      </div>
+      <div class="row">
+        <select id="themeTokenSelect" title="theme token"><option value="">token…</option></select>
+        <input id="themeTokenValue" placeholder="new value" size="9">
+      </div>
+      <div class="row"><button id="applyEditBtn" class="primary">apply edit</button><button id="clearEditBtn">clear</button></div>
+      <pre id="diagnostics" class="small diag"></pre>
+    </div>
     <div class="tabs">
       <button data-tab="state" class="active">State</button>
       <button data-tab="tree">Tree</button>
