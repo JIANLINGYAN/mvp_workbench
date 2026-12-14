@@ -213,3 +213,18 @@ Web 面板、MCP 22 工具、源码级 LVGL C 导入、便携工具链。
 - Figma REST、原生 IDE 工程文件、外部 HTML DOM 结构导入；
 - LVGL C **运行时**内省（当前是源码级）；
 - CJK 字体、设备 UART/TCP 传输桥、ASAN/fuzz 进 verify、Windows/9.3/9.6 矩阵；
+
+## 9. P0：运行时 UI 数据契约（进行中）
+
+目标：把"设计真源 + 人工验收面"从 HTML 预览切到**声明式 UI 标记 + 真实 LVGL
+实时设备**；HTML-PROTO 仅保留为 legacy 兼容/可选快照。
+
+- [`UI-MARKUP.md`](UI-MARKUP.md)：`design/*.ui.xml` 语法；只暴露 LVGL **9.5.0**
+  策展子集，机器可读清单为 `middleware/generator/aiui/lvgl95_vocab.json`。
+- [`UI-BIN.md`](UI-BIN.md)：标记编译后的运行时二进制；桌面 sim 与固件共用。
+- [`LIVE-API.md`](LIVE-API.md)：`aiui live` 控制台/CLI/MCP 契约；批准走现场回执。
+- 版本闸门：`lvgl95_vocab.json` 由 `middleware/tooling/scripts/gen_lvgl_vocab.py`
+  从 `tools/opt/lvgl-9.5.0` 源码生成；`middleware/tests/python/test_ui_vocab.py`
+  交叉校验策展词汇，禁止 9.6/Pro-XML 漂移。
+- 并行 fixture：`test_examples/ui-markup/`；LIVE-API 桩：
+  `middleware/tests/python/fixtures/ui_live_stub.py`。

@@ -14,4 +14,4 @@ dependencies = []
 include = ["aiui*"]
 
 [tool.setuptools.package-data]
-aiui = ["proto/*", "schemas/*", "templates/*"]
+aiui = ["proto/*", "schemas/*", "templates/*", "*.json"]

@@ -189,7 +189,10 @@ make -C middleware freestanding  # 证明 core 无 libc/OS 依赖
 
 ## 文档与技能
 
-- [`middleware/docs/PROTO-SPEC.md`](middleware/docs/PROTO-SPEC.md)：HTML-PROTO v1、控件/绑定/规则/错误码。
+- [`middleware/docs/UI-MARKUP.md`](middleware/docs/UI-MARKUP.md)：AIUI-UI-MARKUP v1，AI/人共同编辑的声明式 UI 数据（LVGL 9.5.0 锚定）。
+- [`middleware/docs/UI-BIN.md`](middleware/docs/UI-BIN.md)：运行时 UI 二进制格式，桌面 sim 与固件共用。
+- [`middleware/docs/LIVE-API.md`](middleware/docs/LIVE-API.md)：实时设备/控制台契约（cmd/event/state/tree/log/perf/scenario/approve）。
+- [`middleware/docs/PROTO-SPEC.md`](middleware/docs/PROTO-SPEC.md)：HTML-PROTO v1（legacy 兼容路径）、控件/绑定/规则/错误码。
 - [`middleware/docs/WORKFLOW.md`](middleware/docs/WORKFLOW.md)：阶段机、门禁、投影、当前实现边界。
 - [`middleware/docs/REPO-LAYOUT.md`](middleware/docs/REPO-LAYOUT.md)：三棵树与工具边界。
 - [`middleware/docs/CI.md`](middleware/docs/CI.md)：组件 CI 的归属、脚本与本地复跑。

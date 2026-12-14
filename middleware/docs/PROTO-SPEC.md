@@ -1,6 +1,9 @@
-# HTML-PROTO v1 — 固定格式原型规范
+# HTML-PROTO v1 — 固定格式原型规范（legacy）
 
-> 状态：P0-A 已实现（`middleware/generator/aiui/proto/`）。本文是规范性文档。
+> 状态：P0-A 已实现（`middleware/generator/aiui/proto/`）。本文是 legacy 兼容路径的
+> 规范性文档；**新主路径是声明式 UI 标记 + 真实 LVGL 实时设备**，见
+> [`UI-MARKUP.md`](UI-MARKUP.md)、[`UI-BIN.md`](UI-BIN.md)、[`LIVE-API.md`](LIVE-API.md)。
+> HTML 不再作为批准真源；`design build` 仅保留为可选快照/迁移兼容。
 > 用法见 `middleware/skills/aiui-prototype/SKILL.md`；总流程见 `WORKFLOW.md`。
 
 ## 1. 它是什么

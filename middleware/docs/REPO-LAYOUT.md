@@ -9,6 +9,8 @@
 - `bin/`：`aiui` / `aiui.cmd` 零安装启动器。
 - `generator/`：Python 生成器（`aiui/`、`gen_contract.py`、`pyproject.toml`），
   负责 spec 校验、固定 HTML 运行时、CDP 截图、投影、C 生成、lint、验收打包。
+  - `aiui/ui_vocab.py` + `aiui/lvgl95_vocab.json`：UI-MARKUP 的 9.5.0 词汇表/映射；
+  - `aiui/ui_data.h`（在 `include/aiui/`）：运行时 UI 数据 loader ABI。
 - `skills/`：Agent 工作流（workflow / grill / prototype / approve / import /
   codegen / acceptance / incremental / visual-loop / perf / port）。
 - `tooling/`：组件自带开发工具。
@@ -17,15 +19,18 @@
   - `devpanel/`：**开发调试用** Web IO 面板（不是人类验收交付物）。
   - `mcp/`：MCP stdio server。
   - `scripts/`：`bootstrap.sh`（本地工具链）、`verify.sh`（本地全量验证）、
-    `ci.sh`（组件 CI 门禁的本地可执行定义）。
-- `docs/`：`PROTO-SPEC` / `WORKFLOW` / `ACCEPTANCE` / `INCREMENTAL` /
-  `ARCHITECTURE` / `THIRD_PARTY` / `REPO-LAYOUT` / `CI`。
+    `ci.sh`（组件 CI 门禁的本地可执行定义）、`gen_lvgl_vocab.py`
+    （从 pinned 9.5.0 源码生成 `aiui/lvgl95_vocab.json`）。
+- `docs/`：`PROTO-SPEC`（legacy HTML）/ `UI-MARKUP` / `UI-BIN` / `LIVE-API` /
+  `WORKFLOW` / `ACCEPTANCE` / `INCREMENTAL` / `ARCHITECTURE` / `THIRD_PARTY` /
+  `REPO-LAYOUT` / `CI`。
 - `tests/`：C 自检（`test_protocol.c`、`test_bus.c`）+ `tests/python/` 单测与
   `tests/python/fixtures/lvgl-c/` 导入样例。
 
 ### `test_examples/` — 示例与测试素材（版本化）
 
 - `demo-2s/`：内置验收样例（2 屏、6 scenario、3 张参考图、已批准的 prototype）。
+- `ui-markup/`：UI-MARKUP v1 一致性 fixture，供标记前端/二进制/loader/控制台并行开发。
 - `html/`：外部 HTML 测试素材，**不是**固定格式原型；后续作为 HTML 导入样本。
 
 ### `tools/` — 本地宿主工具链（内容不入库）

@@ -1,0 +1,161 @@
+<!--
+  AIUI UI-MARKUP v1 conformance fixture.
+
+  This is the P0 shared input for the markup frontend (A), the binary compiler
+  (B), the C loader (C) and the live console (E).  It intentionally covers the
+  core vocabulary: theme tokens, subjects/commands/events, flex containers,
+  label/slider/button/switch, bindings, rules, nav, scenarios and shots.
+
+  Rules:
+    * keep it valid against middleware/docs/UI-MARKUP.md;
+    * stable ids: tests and traces reference them;
+    * no assets required (fonts use a builtin) so it runs anywhere;
+    * do not hand-edit generated IR/bin/shots; use the CLI when it exists.
+-->
+<ui version="1" lvgl="9.5.0" name="ui-markup-fixture"
+    width="240" height="240" color-depth="16" input="touch" language="en">
+
+  <theme>
+    <color name="bg"     value="#0f1418"/>
+    <color name="panel"  value="#1b232b"/>
+    <color name="text"   value="#f4f1ea"/>
+    <color name="muted"  value="#9aa4ad"/>
+    <color name="accent" value="#ffb347"/>
+    <color name="danger" value="#ff6b6b"/>
+    <font name="body"    builtin="Montserrat" size="16" weight="400"/>
+    <font name="title"   builtin="Montserrat" size="28" weight="700"/>
+    <radius name="card"  value="12"/>
+    <space name="sm"     value="8"/>
+    <space name="md"     value="12"/>
+  </theme>
+
+  <subjects>
+    <subject name="target_c"   type="int"  init="21" min="10" max="30" unit="°C" exposed="true"/>
+    <subject name="brightness" type="int"  init="70" min="0"  max="100" unit="%" exposed="true"/>
+    <subject name="child_lock" type="bool" init="false" exposed="true"/>
+    <subject name="status"     type="string" init="" max-len="64" exposed="false"/>
+  </subjects>
+
+  <commands>
+    <command name="TEMP_UP" exposed="true"/>
+    <command name="TEMP_DOWN" exposed="true"/>
+    <command name="GO_HOME" exposed="true"/>
+    <command name="GO_SETTINGS" exposed="true"/>
+  </commands>
+
+  <events>
+    <event name="TEMP_SET" arg="int" exposed="true"/>
+    <event name="BRIGHTNESS_SET" arg="int" exposed="true"/>
+    <event name="CHILD_LOCK_CHANGED" arg="none" exposed="true"/>
+    <event name="TEMP_SENSOR" arg="int" exposed="false"/>
+  </events>
+
+  <screens>
+    <screen id="home">
+      <col pad="md" gap="md" size="240 240">
+        <label id="status_text" text="AURA" bind="status" prop="text" font="body" text-color="muted"/>
+        <label id="temp_value" bind="target_c" prop="text" fmt="%d°C" font="title" text-color="text"/>
+        <row gap="sm" align-main="center">
+          <button id="btn_minus" text="−" cmd="TEMP_DOWN"/>
+          <slider id="temp_slider" bind="target_c" prop="value" event="TEMP_SET" size="96 24"/>
+          <button id="btn_plus" text="+" cmd="TEMP_UP"/>
+        </row>
+        <button id="btn_settings" text="Settings" cmd="GO_SETTINGS"/>
+      </col>
+    </screen>
+
+    <screen id="settings">
+      <col pad="md" gap="md" size="240 240">
+        <label id="settings_title" text="Settings" font="title" text-color="text"/>
+        <row gap="sm">
+          <label id="brightness_label" text="Brightness" font="body" text-color="muted"/>
+          <label id="brightness_value" bind="brightness" prop="text" fmt="%d%%" font="body" text-color="text"/>
+        </row>
+        <slider id="brightness_slider" bind="brightness" prop="value" event="BRIGHTNESS_SET" size="200 24"/>
+        <switch id="child_lock_switch" bind="child_lock" prop="checked" event="CHILD_LOCK_CHANGED"/>
+        <button id="btn_back" text="Back" cmd="GO_HOME"/>
+      </col>
+    </screen>
+  </screens>
+
+  <rules>
+    <rule on="cmd:TEMP_UP">
+      <set target="target_c" op="add" value="1"/>
+    </rule>
+    <rule on="cmd:TEMP_DOWN">
+      <set target="target_c" op="add" value="-1"/>
+    </rule>
+    <rule on="event:TEMP_SET">
+      <set target="target_c" op="set" value-from="arg"/>
+    </rule>
+    <rule on="event:BRIGHTNESS_SET">
+      <set target="brightness" op="set" value-from="arg"/>
+    </rule>
+    <rule on="event:CHILD_LOCK_CHANGED">
+      <set target="child_lock" op="toggle"/>
+    </rule>
+    <rule on="event:TEMP_SENSOR">
+      <set target="target_c" op="set" value-from="arg"/>
+      <set target="target_c" op="clamp"/>
+    </rule>
+  </rules>
+
+  <nav>
+    <go cmd="GO_SETTINGS" screen="settings"/>
+    <go cmd="GO_HOME" screen="home"/>
+  </nav>
+
+  <scenarios>
+    <scenario name="temp_buttons">
+      <cmd name="TEMP_UP"/>
+      <expect subject="target_c" value="22"/>
+      <cmd name="TEMP_UP"/>
+      <expect subject="target_c" value="23"/>
+      <cmd name="TEMP_DOWN"/>
+      <expect subject="target_c" value="22"/>
+      <expect widget="temp_value" text="22°C"/>
+    </scenario>
+    <scenario name="slider">
+      <set widget="temp_slider" value="25"/>
+      <expect subject="target_c" value="25"/>
+      <expect widget="temp_value" text="25°C"/>
+    </scenario>
+    <scenario name="sensor">
+      <event name="TEMP_SENSOR" arg="18"/>
+      <expect subject="target_c" value="18"/>
+      <expect widget="temp_value" text="18°C"/>
+    </scenario>
+    <scenario name="nav">
+      <cmd name="GO_SETTINGS"/>
+      <expect screen="settings"/>
+      <cmd name="GO_HOME"/>
+      <expect screen="home"/>
+    </scenario>
+    <scenario name="settings_controls">
+      <cmd name="GO_SETTINGS"/>
+      <set widget="brightness_slider" value="40"/>
+      <expect subject="brightness" value="40"/>
+      <expect widget="brightness_value" text="40%"/>
+      <tap widget="child_lock_switch"/>
+      <expect subject="child_lock" value="true"/>
+    </scenario>
+    <scenario name="clamp">
+      <event name="TEMP_SENSOR" arg="99"/>
+      <expect subject="target_c" value="30"/>
+    </scenario>
+  </scenarios>
+
+  <shots>
+    <shot name="home_idle" screen="home"/>
+    <shot name="home_warm" screen="home" set="target_c:24,status:Warm"/>
+    <shot name="settings" screen="settings" set="brightness:40,child_lock:false"/>
+  </shots>
+
+  <questions>
+    <question id="q-range" severity="normal" status="answered"
+              question="Temperature range?"
+              answer="10..30 °C, initial 21"/>
+    <question id="q-font" severity="normal" status="answered"
+              question="Font?" answer="builtin Montserrat for the fixture"/>
+  </questions>
+</ui>

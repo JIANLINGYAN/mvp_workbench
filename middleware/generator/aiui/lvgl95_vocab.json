@@ -1,0 +1,1917 @@
+{
+  "schema": "aiui.lvgl_vocab/1",
+  "lvgl_version": "9.5.0",
+  "lvgl_version_tuple": [
+    9,
+    5,
+    0
+  ],
+  "source": "tools/opt/lvgl-9.5.0",
+  "source_sha256": "599414c45e595be4c9acd2d673346e96c531fcb2c78714dbcc43fb01529711f3",
+  "counts": {
+    "widgets": 41,
+    "style_props": 128,
+    "style_constants": 133,
+    "events": 73,
+    "parts": 9,
+    "states": 15,
+    "aligns": 22,
+    "flex_flows": 8,
+    "flex_aligns": 6,
+    "obj_flags": 33
+  },
+  "widgets": [
+    {
+      "name": "animimg",
+      "create": "lv_animimg_create",
+      "header": "src/widgets/animimage/lv_animimage.h",
+      "setters": [
+        "lv_animimg_set_completed_cb",
+        "lv_animimg_set_duration",
+        "lv_animimg_set_repeat_count",
+        "lv_animimg_set_reverse_delay",
+        "lv_animimg_set_reverse_duration",
+        "lv_animimg_set_src",
+        "lv_animimg_set_src_reverse",
+        "lv_animimg_set_start_cb"
+      ],
+      "getters": [
+        "lv_animimg_get_anim",
+        "lv_animimg_get_duration",
+        "lv_animimg_get_repeat_count",
+        "lv_animimg_get_src",
+        "lv_animimg_get_src_count"
+      ]
+    },
+    {
+      "name": "arc",
+      "create": "lv_arc_create",
+      "header": "src/widgets/arc/lv_arc.h",
+      "setters": [
+        "lv_arc_set_angles",
+        "lv_arc_set_bg_angles",
+        "lv_arc_set_bg_end_angle",
+        "lv_arc_set_bg_start_angle",
+        "lv_arc_set_change_rate",
+        "lv_arc_set_end_angle",
+        "lv_arc_set_knob_offset",
+        "lv_arc_set_max_value",
+        "lv_arc_set_min_value",
+        "lv_arc_set_mode",
+        "lv_arc_set_range",
+        "lv_arc_set_rotation",
+        "lv_arc_set_start_angle",
+        "lv_arc_set_value"
+      ],
+      "getters": [
+        "lv_arc_get_angle_end",
+        "lv_arc_get_angle_start",
+        "lv_arc_get_bg_angle_end",
+        "lv_arc_get_bg_angle_start",
+        "lv_arc_get_change_rate",
+        "lv_arc_get_knob_offset",
+        "lv_arc_get_max_value",
+        "lv_arc_get_min_value",
+        "lv_arc_get_mode",
+        "lv_arc_get_rotation",
+        "lv_arc_get_value"
+      ]
+    },
+    {
+      "name": "arclabel",
+      "create": "lv_arclabel_create",
+      "header": "src/widgets/arclabel/lv_arclabel.h",
+      "setters": [
+        "lv_arclabel_set_angle_size",
+        "lv_arclabel_set_angle_start",
+        "lv_arclabel_set_center_offset_x",
+        "lv_arclabel_set_center_offset_y",
+        "lv_arclabel_set_dir",
+        "lv_arclabel_set_end_overlap",
+        "lv_arclabel_set_offset",
+        "lv_arclabel_set_overflow",
+        "lv_arclabel_set_radius",
+        "lv_arclabel_set_recolor",
+        "lv_arclabel_set_text",
+        "lv_arclabel_set_text_fmt",
+        "lv_arclabel_set_text_horizontal_align",
+        "lv_arclabel_set_text_static",
+        "lv_arclabel_set_text_vertical_align"
+      ],
+      "getters": [
+        "lv_arclabel_get_angle_size",
+        "lv_arclabel_get_angle_start",
+        "lv_arclabel_get_center_offset_x",
+        "lv_arclabel_get_center_offset_y",
+        "lv_arclabel_get_dir",
+        "lv_arclabel_get_end_overlap",
+        "lv_arclabel_get_overflow",
+        "lv_arclabel_get_radius",
+        "lv_arclabel_get_recolor",
+        "lv_arclabel_get_text_angle",
+        "lv_arclabel_get_text_horizontal_align",
+        "lv_arclabel_get_text_vertical_align"
+      ]
+    },
+    {
+      "name": "bar",
+      "create": "lv_bar_create",
+      "header": "src/widgets/bar/lv_bar.h",
+      "setters": [
+        "lv_bar_set_max_value",
+        "lv_bar_set_min_value",
+        "lv_bar_set_mode",
+        "lv_bar_set_orientation",
+        "lv_bar_set_range",
+        "lv_bar_set_start_value",
+        "lv_bar_set_value"
+      ],
+      "getters": [
+        "lv_bar_get_max_value",
+        "lv_bar_get_min_value",
+        "lv_bar_get_mode",
+        "lv_bar_get_orientation",
+        "lv_bar_get_start_value",
+        "lv_bar_get_value"
+      ]
+    },
+    {
+      "name": "button",
+      "create": "lv_button_create",
+      "header": "src/widgets/button/lv_button.h",
+      "setters": [],
+      "getters": []
+    },
+    {
+      "name": "buttonmatrix",
+      "create": "lv_buttonmatrix_create",
+      "header": "src/widgets/buttonmatrix/lv_buttonmatrix.h",
+      "setters": [
+        "lv_buttonmatrix_set_button_ctrl",
+        "lv_buttonmatrix_set_button_ctrl_all",
+        "lv_buttonmatrix_set_button_width",
+        "lv_buttonmatrix_set_ctrl",
+        "lv_buttonmatrix_set_ctrl_map",
+        "lv_buttonmatrix_set_map",
+        "lv_buttonmatrix_set_one_checked",
+        "lv_buttonmatrix_set_selected_button"
+      ],
+      "getters": [
+        "lv_buttonmatrix_get_button_text",
+        "lv_buttonmatrix_get_map",
+        "lv_buttonmatrix_get_one_checked",
+        "lv_buttonmatrix_get_selected_button"
+      ]
+    },
+    {
+      "name": "calendar",
+      "create": "lv_calendar_create",
+      "header": "src/widgets/calendar/lv_calendar.h",
+      "setters": [
+        "lv_calendar_set_day_names",
+        "lv_calendar_set_highlighted_dates",
+        "lv_calendar_set_month_shown",
+        "lv_calendar_set_shown_month",
+        "lv_calendar_set_shown_year",
+        "lv_calendar_set_today_date",
+        "lv_calendar_set_today_day",
+        "lv_calendar_set_today_month",
+        "lv_calendar_set_today_year"
+      ],
+      "getters": [
+        "lv_calendar_get_btnmatrix",
+        "lv_calendar_get_highlighted_dates",
+        "lv_calendar_get_highlighted_dates_num",
+        "lv_calendar_get_pressed_date",
+        "lv_calendar_get_showed_date",
+        "lv_calendar_get_today_date"
+      ]
+    },
+    {
+      "name": "canvas",
+      "create": "lv_canvas_create",
+      "header": "src/widgets/canvas/lv_canvas.h",
+      "setters": [
+        "lv_canvas_set_buffer",
+        "lv_canvas_set_draw_buf",
+        "lv_canvas_set_palette",
+        "lv_canvas_set_px"
+      ],
+      "getters": [
+        "lv_canvas_get_buf",
+        "lv_canvas_get_draw_buf",
+        "lv_canvas_get_image",
+        "lv_canvas_get_px"
+      ]
+    },
+    {
+      "name": "chart",
+      "create": "lv_chart_create",
+      "header": "src/widgets/chart/lv_chart.h",
+      "setters": [
+        "lv_chart_set_all_values",
+        "lv_chart_set_axis_max_value",
+        "lv_chart_set_axis_min_value",
+        "lv_chart_set_axis_range",
+        "lv_chart_set_cursor_point",
+        "lv_chart_set_cursor_pos",
+        "lv_chart_set_cursor_pos_x",
+        "lv_chart_set_cursor_pos_y",
+        "lv_chart_set_div_line_count",
+        "lv_chart_set_hor_div_line_count",
+        "lv_chart_set_next_value",
+        "lv_chart_set_next_value2",
+        "lv_chart_set_point_count",
+        "lv_chart_set_series_color",
+        "lv_chart_set_series_ext_x_array",
+        "lv_chart_set_series_ext_y_array",
+        "lv_chart_set_series_value_by_id",
+        "lv_chart_set_series_value_by_id2",
+        "lv_chart_set_series_values",
+        "lv_chart_set_series_values2",
+        "lv_chart_set_type",
+        "lv_chart_set_update_mode",
+        "lv_chart_set_ver_div_line_count",
+        "lv_chart_set_x_start_point"
+      ],
+      "getters": [
+        "lv_chart_get_cursor_point",
+        "lv_chart_get_first_point_center_offset",
+        "lv_chart_get_hor_div_line_count",
+        "lv_chart_get_point_count",
+        "lv_chart_get_point_pos_by_id",
+        "lv_chart_get_pressed_point",
+        "lv_chart_get_series_color",
+        "lv_chart_get_series_next",
+        "lv_chart_get_series_x_array",
+        "lv_chart_get_series_y_array",
+        "lv_chart_get_type",
+        "lv_chart_get_update_mode",
+        "lv_chart_get_ver_div_line_count",
+        "lv_chart_get_x_start_point"
+      ]
+    },
+    {
+      "name": "checkbox",
+      "create": "lv_checkbox_create",
+      "header": "src/widgets/checkbox/lv_checkbox.h",
+      "setters": [
+        "lv_checkbox_set_text",
+        "lv_checkbox_set_text_static"
+      ],
+      "getters": [
+        "lv_checkbox_get_text"
+      ]
+    },
+    {
+      "name": "dropdown",
+      "create": "lv_dropdown_create",
+      "header": "src/widgets/dropdown/lv_dropdown.h",
+      "setters": [
+        "lv_dropdown_set_dir",
+        "lv_dropdown_set_options",
+        "lv_dropdown_set_options_static",
+        "lv_dropdown_set_selected",
+        "lv_dropdown_set_selected_highlight",
+        "lv_dropdown_set_symbol",
+        "lv_dropdown_set_text",
+        "lv_dropdown_set_text_static"
+      ],
+      "getters": [
+        "lv_dropdown_get_dir",
+        "lv_dropdown_get_list",
+        "lv_dropdown_get_option_count",
+        "lv_dropdown_get_option_index",
+        "lv_dropdown_get_options",
+        "lv_dropdown_get_selected",
+        "lv_dropdown_get_selected_highlight",
+        "lv_dropdown_get_selected_str",
+        "lv_dropdown_get_symbol",
+        "lv_dropdown_get_text"
+      ]
+    },
+    {
+      "name": "gif",
+      "create": "lv_gif_create",
+      "header": "src/widgets/gif/lv_gif.h",
+      "setters": [
+        "lv_gif_set_auto_pause_invisible",
+        "lv_gif_set_color_format",
+        "lv_gif_set_loop_count",
+        "lv_gif_set_src"
+      ],
+      "getters": [
+        "lv_gif_get_current_frame_index",
+        "lv_gif_get_frame_count",
+        "lv_gif_get_loop_count",
+        "lv_gif_get_size"
+      ]
+    },
+    {
+      "name": "image",
+      "create": "lv_image_create",
+      "header": "src/widgets/image/lv_image.h",
+      "setters": [
+        "lv_image_set_antialias",
+        "lv_image_set_bitmap_map_src",
+        "lv_image_set_blend_mode",
+        "lv_image_set_inner_align",
+        "lv_image_set_offset_x",
+        "lv_image_set_offset_y",
+        "lv_image_set_pivot",
+        "lv_image_set_pivot_x",
+        "lv_image_set_pivot_y",
+        "lv_image_set_rotation",
+        "lv_image_set_scale",
+        "lv_image_set_scale_x",
+        "lv_image_set_scale_y",
+        "lv_image_set_src"
+      ],
+      "getters": [
+        "lv_image_get_antialias",
+        "lv_image_get_bitmap_map_src",
+        "lv_image_get_blend_mode",
+        "lv_image_get_inner_align",
+        "lv_image_get_offset_x",
+        "lv_image_get_offset_y",
+        "lv_image_get_pivot",
+        "lv_image_get_rotation",
+        "lv_image_get_scale",
+        "lv_image_get_scale_x",
+        "lv_image_get_scale_y",
+        "lv_image_get_src",
+        "lv_image_get_src_height",
+        "lv_image_get_src_width",
+        "lv_image_get_transformed_height",
+        "lv_image_get_transformed_width"
+      ]
+    },
+    {
+      "name": "imagebutton",
+      "create": "lv_imagebutton_create",
+      "header": "src/widgets/imagebutton/lv_imagebutton.h",
+      "setters": [
+        "lv_imagebutton_set_src",
+        "lv_imagebutton_set_src_left",
+        "lv_imagebutton_set_src_mid",
+        "lv_imagebutton_set_src_right",
+        "lv_imagebutton_set_state"
+      ],
+      "getters": [
+        "lv_imagebutton_get_src_left",
+        "lv_imagebutton_get_src_middle",
+        "lv_imagebutton_get_src_right"
+      ]
+    },
+    {
+      "name": "ime_pinyin",
+      "create": "lv_ime_pinyin_create",
+      "header": "src/widgets/ime/lv_ime_pinyin.h",
+      "setters": [
+        "lv_ime_pinyin_set_dict",
+        "lv_ime_pinyin_set_keyboard",
+        "lv_ime_pinyin_set_mode"
+      ],
+      "getters": [
+        "lv_ime_pinyin_get_cand_panel",
+        "lv_ime_pinyin_get_dict",
+        "lv_ime_pinyin_get_kb"
+      ]
+    },
+    {
+      "name": "keyboard",
+      "create": "lv_keyboard_create",
+      "header": "src/widgets/keyboard/lv_keyboard.h",
+      "setters": [
+        "lv_keyboard_set_map",
+        "lv_keyboard_set_mode",
+        "lv_keyboard_set_popovers",
+        "lv_keyboard_set_textarea"
+      ],
+      "getters": [
+        "lv_keyboard_get_button_text",
+        "lv_keyboard_get_map_array",
+        "lv_keyboard_get_mode",
+        "lv_keyboard_get_popovers",
+        "lv_keyboard_get_selected_button",
+        "lv_keyboard_get_textarea"
+      ]
+    },
+    {
+      "name": "label",
+      "create": "lv_label_create",
+      "header": "src/widgets/label/lv_label.h",
+      "setters": [
+        "lv_label_set_long_mode",
+        "lv_label_set_recolor",
+        "lv_label_set_text",
+        "lv_label_set_text_fmt",
+        "lv_label_set_text_selection_end",
+        "lv_label_set_text_selection_start",
+        "lv_label_set_text_static",
+        "lv_label_set_text_vfmt",
+        "lv_label_set_translation_tag"
+      ],
+      "getters": [
+        "lv_label_get_letter_on",
+        "lv_label_get_letter_pos",
+        "lv_label_get_long_mode",
+        "lv_label_get_recolor",
+        "lv_label_get_text",
+        "lv_label_get_text_selection_end",
+        "lv_label_get_text_selection_start"
+      ]
+    },
+    {
+      "name": "led",
+      "create": "lv_led_create",
+      "header": "src/widgets/led/lv_led.h",
+      "setters": [
+        "lv_led_set_brightness",
+        "lv_led_set_color"
+      ],
+      "getters": [
+        "lv_led_get_brightness",
+        "lv_led_get_color"
+      ]
+    },
+    {
+      "name": "line",
+      "create": "lv_line_create",
+      "header": "src/widgets/line/lv_line.h",
+      "setters": [
+        "lv_line_set_points",
+        "lv_line_set_points_mutable",
+        "lv_line_set_y_invert"
+      ],
+      "getters": [
+        "lv_line_get_point_count",
+        "lv_line_get_points",
+        "lv_line_get_points_mutable",
+        "lv_line_get_y_invert"
+      ]
+    },
+    {
+      "name": "list",
+      "create": "lv_list_create",
+      "header": "src/widgets/list/lv_list.h",
+      "setters": [
+        "lv_list_set_button_text",
+        "lv_list_set_button_translation_tag"
+      ],
+      "getters": [
+        "lv_list_get_button_text"
+      ]
+    },
+    {
+      "name": "lottie",
+      "create": "lv_lottie_create",
+      "header": "src/widgets/lottie/lv_lottie.h",
+      "setters": [
+        "lv_lottie_set_buffer",
+        "lv_lottie_set_draw_buf",
+        "lv_lottie_set_src_data",
+        "lv_lottie_set_src_file"
+      ],
+      "getters": [
+        "lv_lottie_get_anim"
+      ]
+    },
+    {
+      "name": "menu",
+      "create": "lv_menu_create",
+      "header": "src/widgets/menu/lv_menu.h",
+      "setters": [
+        "lv_menu_set_load_page_event",
+        "lv_menu_set_mode_header",
+        "lv_menu_set_mode_root_back_button",
+        "lv_menu_set_page",
+        "lv_menu_set_page_title",
+        "lv_menu_set_page_title_static",
+        "lv_menu_set_sidebar_page"
+      ],
+      "getters": [
+        "lv_menu_get_cur_main_page",
+        "lv_menu_get_cur_sidebar_page",
+        "lv_menu_get_main_header",
+        "lv_menu_get_main_header_back_button",
+        "lv_menu_get_mode_header",
+        "lv_menu_get_mode_root_back_button",
+        "lv_menu_get_sidebar_header",
+        "lv_menu_get_sidebar_header_back_button"
+      ]
+    },
+    {
+      "name": "menu_cont",
+      "create": "lv_menu_cont_create",
+      "header": "src/widgets/menu/lv_menu.h",
+      "setters": [],
+      "getters": []
+    },
+    {
+      "name": "menu_page",
+      "create": "lv_menu_page_create",
+      "header": "src/widgets/menu/lv_menu.h",
+      "setters": [],
+      "getters": []
+    },
+    {
+      "name": "menu_section",
+      "create": "lv_menu_section_create",
+      "header": "src/widgets/menu/lv_menu.h",
+      "setters": [],
+      "getters": []
+    },
+    {
+      "name": "menu_separator",
+      "create": "lv_menu_separator_create",
+      "header": "src/widgets/menu/lv_menu.h",
+      "setters": [],
+      "getters": []
+    },
+    {
+      "name": "msgbox",
+      "create": "lv_msgbox_create",
+      "header": "src/widgets/msgbox/lv_msgbox.h",
+      "setters": [],
+      "getters": [
+        "lv_msgbox_get_content",
+        "lv_msgbox_get_footer",
+        "lv_msgbox_get_header",
+        "lv_msgbox_get_title"
+      ]
+    },
+    {
+      "name": "obj",
+      "create": "lv_obj_create",
+      "header": "src/core/lv_obj.h",
+      "setters": [
+        "lv_obj_set_flag",
+        "lv_obj_set_id",
+        "lv_obj_set_radio_button",
+        "lv_obj_set_state",
+        "lv_obj_set_user_data"
+      ],
+      "getters": [
+        "lv_obj_get_class",
+        "lv_obj_get_group",
+        "lv_obj_get_id",
+        "lv_obj_get_state",
+        "lv_obj_get_user_data"
+      ]
+    },
+    {
+      "name": "roller",
+      "create": "lv_roller_create",
+      "header": "src/widgets/roller/lv_roller.h",
+      "setters": [
+        "lv_roller_set_options",
+        "lv_roller_set_selected",
+        "lv_roller_set_selected_str",
+        "lv_roller_set_visible_row_count"
+      ],
+      "getters": [
+        "lv_roller_get_option_count",
+        "lv_roller_get_option_str",
+        "lv_roller_get_options",
+        "lv_roller_get_selected",
+        "lv_roller_get_selected_str"
+      ]
+    },
+    {
+      "name": "scale",
+      "create": "lv_scale_create",
+      "header": "src/widgets/scale/lv_scale.h",
+      "setters": [
+        "lv_scale_set_angle_range",
+        "lv_scale_set_draw_ticks_on_top",
+        "lv_scale_set_image_needle_value",
+        "lv_scale_set_label_show",
+        "lv_scale_set_line_needle_value",
+        "lv_scale_set_major_tick_every",
+        "lv_scale_set_max_value",
+        "lv_scale_set_min_value",
+        "lv_scale_set_mode",
+        "lv_scale_set_post_draw",
+        "lv_scale_set_range",
+        "lv_scale_set_rotation",
+        "lv_scale_set_section_max_value",
+        "lv_scale_set_section_min_value",
+        "lv_scale_set_section_range",
+        "lv_scale_set_section_style_indicator",
+        "lv_scale_set_section_style_items",
+        "lv_scale_set_section_style_main",
+        "lv_scale_set_text_src",
+        "lv_scale_set_total_tick_count"
+      ],
+      "getters": [
+        "lv_scale_get_angle_range",
+        "lv_scale_get_label_show",
+        "lv_scale_get_major_tick_every",
+        "lv_scale_get_mode",
+        "lv_scale_get_range_max_value",
+        "lv_scale_get_range_min_value",
+        "lv_scale_get_rotation",
+        "lv_scale_get_total_tick_count"
+      ]
+    },
+    {
+      "name": "slider",
+      "create": "lv_slider_create",
+      "header": "src/widgets/slider/lv_slider.h",
+      "setters": [
+        "lv_slider_set_max_value",
+        "lv_slider_set_min_value",
+        "lv_slider_set_mode",
+        "lv_slider_set_orientation",
+        "lv_slider_set_range",
+        "lv_slider_set_start_value",
+        "lv_slider_set_value"
+      ],
+      "getters": [
+        "lv_slider_get_left_value",
+        "lv_slider_get_max_value",
+        "lv_slider_get_min_value",
+        "lv_slider_get_mode",
+        "lv_slider_get_orientation",
+        "lv_slider_get_value"
+      ]
+    },
+    {
+      "name": "spangroup",
+      "create": "lv_spangroup_create",
+      "header": "src/widgets/span/lv_span.h",
+      "setters": [
+        "lv_spangroup_set_align",
+        "lv_spangroup_set_indent",
+        "lv_spangroup_set_max_lines",
+        "lv_spangroup_set_mode",
+        "lv_spangroup_set_overflow",
+        "lv_spangroup_set_span_style",
+        "lv_spangroup_set_span_text",
+        "lv_spangroup_set_span_text_fmt",
+        "lv_spangroup_set_span_text_static"
+      ],
+      "getters": [
+        "lv_spangroup_get_align",
+        "lv_spangroup_get_child",
+        "lv_spangroup_get_expand_height",
+        "lv_spangroup_get_expand_width",
+        "lv_spangroup_get_indent",
+        "lv_spangroup_get_max_line_height",
+        "lv_spangroup_get_max_lines",
+        "lv_spangroup_get_mode",
+        "lv_spangroup_get_overflow",
+        "lv_spangroup_get_span_by_point",
+        "lv_spangroup_get_span_coords",
+        "lv_spangroup_get_span_count"
+      ]
+    },
+    {
+      "name": "spinbox",
+      "create": "lv_spinbox_create",
+      "header": "src/widgets/spinbox/lv_spinbox.h",
+      "setters": [
+        "lv_spinbox_set_cursor_pos",
+        "lv_spinbox_set_dec_point_pos",
+        "lv_spinbox_set_digit_count",
+        "lv_spinbox_set_digit_format",
+        "lv_spinbox_set_digit_step_direction",
+        "lv_spinbox_set_max_value",
+        "lv_spinbox_set_min_value",
+        "lv_spinbox_set_range",
+        "lv_spinbox_set_rollover",
+        "lv_spinbox_set_step",
+        "lv_spinbox_set_value"
+      ],
+      "getters": [
+        "lv_spinbox_get_dec_point_pos",
+        "lv_spinbox_get_digit_count",
+        "lv_spinbox_get_digit_step_direction",
+        "lv_spinbox_get_max_value",
+        "lv_spinbox_get_min_value",
+        "lv_spinbox_get_rollover",
+        "lv_spinbox_get_step",
+        "lv_spinbox_get_value"
+      ]
+    },
+    {
+      "name": "spinner",
+      "create": "lv_spinner_create",
+      "header": "src/widgets/spinner/lv_spinner.h",
+      "setters": [
+        "lv_spinner_set_anim_duration",
+        "lv_spinner_set_anim_params",
+        "lv_spinner_set_arc_sweep"
+      ],
+      "getters": [
+        "lv_spinner_get_anim_duration",
+        "lv_spinner_get_arc_sweep"
+      ]
+    },
+    {
+      "name": "switch",
+      "create": "lv_switch_create",
+      "header": "src/widgets/switch/lv_switch.h",
+      "setters": [
+        "lv_switch_set_orientation"
+      ],
+      "getters": [
+        "lv_switch_get_orientation"
+      ]
+    },
+    {
+      "name": "table",
+      "create": "lv_table_create",
+      "header": "src/widgets/table/lv_table.h",
+      "setters": [
+        "lv_table_set_cell_ctrl",
+        "lv_table_set_cell_user_data",
+        "lv_table_set_cell_value",
+        "lv_table_set_cell_value_fmt",
+        "lv_table_set_column_count",
+        "lv_table_set_column_width",
+        "lv_table_set_row_count",
+        "lv_table_set_selected_cell"
+      ],
+      "getters": [
+        "lv_table_get_cell_user_data",
+        "lv_table_get_cell_value",
+        "lv_table_get_column_count",
+        "lv_table_get_column_width",
+        "lv_table_get_row_count",
+        "lv_table_get_selected_cell"
+      ]
+    },
+    {
+      "name": "tabview",
+      "create": "lv_tabview_create",
+      "header": "src/widgets/tabview/lv_tabview.h",
+      "setters": [
+        "lv_tabview_set_active",
+        "lv_tabview_set_tab_bar_position",
+        "lv_tabview_set_tab_bar_size",
+        "lv_tabview_set_tab_text",
+        "lv_tabview_set_tab_translation_tag"
+      ],
+      "getters": [
+        "lv_tabview_get_content",
+        "lv_tabview_get_tab_active",
+        "lv_tabview_get_tab_bar",
+        "lv_tabview_get_tab_bar_position",
+        "lv_tabview_get_tab_button",
+        "lv_tabview_get_tab_count"
+      ]
+    },
+    {
+      "name": "templ",
+      "create": "lv_templ_create",
+      "header": "src/widgets/objx_templ/lv_objx_templ.h",
+      "setters": [],
+      "getters": []
+    },
+    {
+      "name": "textarea",
+      "create": "lv_textarea_create",
+      "header": "src/widgets/textarea/lv_textarea.h",
+      "setters": [
+        "lv_textarea_set_accepted_chars",
+        "lv_textarea_set_accepted_chars_static",
+        "lv_textarea_set_align",
+        "lv_textarea_set_cursor_click_pos",
+        "lv_textarea_set_cursor_pos",
+        "lv_textarea_set_insert_replace",
+        "lv_textarea_set_max_length",
+        "lv_textarea_set_one_line",
+        "lv_textarea_set_password_bullet",
+        "lv_textarea_set_password_mode",
+        "lv_textarea_set_password_show_time",
+        "lv_textarea_set_placeholder_text",
+        "lv_textarea_set_text",
+        "lv_textarea_set_text_selection"
+      ],
+      "getters": [
+        "lv_textarea_get_accepted_chars",
+        "lv_textarea_get_current_char",
+        "lv_textarea_get_cursor_click_pos",
+        "lv_textarea_get_cursor_pos",
+        "lv_textarea_get_label",
+        "lv_textarea_get_max_length",
+        "lv_textarea_get_one_line",
+        "lv_textarea_get_password_bullet",
+        "lv_textarea_get_password_mode",
+        "lv_textarea_get_password_show_time",
+        "lv_textarea_get_placeholder_text",
+        "lv_textarea_get_text",
+        "lv_textarea_get_text_selection"
+      ]
+    },
+    {
+      "name": "tileview",
+      "create": "lv_tileview_create",
+      "header": "src/widgets/tileview/lv_tileview.h",
+      "setters": [
+        "lv_tileview_set_tile",
+        "lv_tileview_set_tile_by_index"
+      ],
+      "getters": [
+        "lv_tileview_get_tile_active"
+      ]
+    },
+    {
+      "name": "win",
+      "create": "lv_win_create",
+      "header": "src/widgets/win/lv_win.h",
+      "setters": [],
+      "getters": [
+        "lv_win_get_content",
+        "lv_win_get_header"
+      ]
+    }
+  ],
+  "style_props": [
+    {
+      "prop": "align",
+      "setter": "lv_obj_set_style_align",
+      "style": "LV_STYLE_ALIGN",
+      "params": "lv_obj_t * obj, lv_align_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "anim",
+      "setter": "lv_obj_set_style_anim",
+      "style": "LV_STYLE_ANIM",
+      "params": "lv_obj_t * obj, const lv_anim_t * value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "anim_duration",
+      "setter": "lv_obj_set_style_anim_duration",
+      "style": "LV_STYLE_ANIM_DURATION",
+      "params": "lv_obj_t * obj, uint32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "arc_color",
+      "setter": "lv_obj_set_style_arc_color",
+      "style": "LV_STYLE_ARC_COLOR",
+      "params": "lv_obj_t * obj, lv_color_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "arc_image_src",
+      "setter": "lv_obj_set_style_arc_image_src",
+      "style": "LV_STYLE_ARC_IMAGE_SRC",
+      "params": "lv_obj_t * obj, const void * value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "arc_opa",
+      "setter": "lv_obj_set_style_arc_opa",
+      "style": "LV_STYLE_ARC_OPA",
+      "params": "lv_obj_t * obj, lv_opa_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "arc_rounded",
+      "setter": "lv_obj_set_style_arc_rounded",
+      "style": "LV_STYLE_ARC_ROUNDED",
+      "params": "lv_obj_t * obj, bool value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "arc_width",
+      "setter": "lv_obj_set_style_arc_width",
+      "style": "LV_STYLE_ARC_WIDTH",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "base_dir",
+      "setter": "lv_obj_set_style_base_dir",
+      "style": "LV_STYLE_BASE_DIR",
+      "params": "lv_obj_t * obj, lv_base_dir_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "bg_color",
+      "setter": "lv_obj_set_style_bg_color",
+      "style": "LV_STYLE_BG_COLOR",
+      "params": "lv_obj_t * obj, lv_color_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "bg_grad",
+      "setter": "lv_obj_set_style_bg_grad",
+      "style": "LV_STYLE_BG_GRAD",
+      "params": "lv_obj_t * obj, const lv_grad_dsc_t * value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "bg_grad_color",
+      "setter": "lv_obj_set_style_bg_grad_color",
+      "style": "LV_STYLE_BG_GRAD_COLOR",
+      "params": "lv_obj_t * obj, lv_color_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "bg_grad_dir",
+      "setter": "lv_obj_set_style_bg_grad_dir",
+      "style": "LV_STYLE_BG_GRAD_DIR",
+      "params": "lv_obj_t * obj, lv_grad_dir_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "bg_grad_opa",
+      "setter": "lv_obj_set_style_bg_grad_opa",
+      "style": "LV_STYLE_BG_GRAD_OPA",
+      "params": "lv_obj_t * obj, lv_opa_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "bg_grad_stop",
+      "setter": "lv_obj_set_style_bg_grad_stop",
+      "style": "LV_STYLE_BG_GRAD_STOP",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "bg_image_opa",
+      "setter": "lv_obj_set_style_bg_image_opa",
+      "style": "LV_STYLE_BG_IMAGE_OPA",
+      "params": "lv_obj_t * obj, lv_opa_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "bg_image_recolor",
+      "setter": "lv_obj_set_style_bg_image_recolor",
+      "style": "LV_STYLE_BG_IMAGE_RECOLOR",
+      "params": "lv_obj_t * obj, lv_color_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "bg_image_recolor_opa",
+      "setter": "lv_obj_set_style_bg_image_recolor_opa",
+      "style": "LV_STYLE_BG_IMAGE_RECOLOR_OPA",
+      "params": "lv_obj_t * obj, lv_opa_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "bg_image_src",
+      "setter": "lv_obj_set_style_bg_image_src",
+      "style": "LV_STYLE_BG_IMAGE_SRC",
+      "params": "lv_obj_t * obj, const void * value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "bg_image_tiled",
+      "setter": "lv_obj_set_style_bg_image_tiled",
+      "style": "LV_STYLE_BG_IMAGE_TILED",
+      "params": "lv_obj_t * obj, bool value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "bg_main_opa",
+      "setter": "lv_obj_set_style_bg_main_opa",
+      "style": "LV_STYLE_BG_MAIN_OPA",
+      "params": "lv_obj_t * obj, lv_opa_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "bg_main_stop",
+      "setter": "lv_obj_set_style_bg_main_stop",
+      "style": "LV_STYLE_BG_MAIN_STOP",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "bg_opa",
+      "setter": "lv_obj_set_style_bg_opa",
+      "style": "LV_STYLE_BG_OPA",
+      "params": "lv_obj_t * obj, lv_opa_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "bitmap_mask_src",
+      "setter": "lv_obj_set_style_bitmap_mask_src",
+      "style": "LV_STYLE_BITMAP_MASK_SRC",
+      "params": "lv_obj_t * obj, const void * value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "blend_mode",
+      "setter": "lv_obj_set_style_blend_mode",
+      "style": "LV_STYLE_BLEND_MODE",
+      "params": "lv_obj_t * obj, lv_blend_mode_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "blur_backdrop",
+      "setter": "lv_obj_set_style_blur_backdrop",
+      "style": "LV_STYLE_BLUR_BACKDROP",
+      "params": "lv_obj_t * obj, bool value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "blur_quality",
+      "setter": "lv_obj_set_style_blur_quality",
+      "style": "LV_STYLE_BLUR_QUALITY",
+      "params": "lv_obj_t * obj, lv_blur_quality_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "blur_radius",
+      "setter": "lv_obj_set_style_blur_radius",
+      "style": "LV_STYLE_BLUR_RADIUS",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "border_color",
+      "setter": "lv_obj_set_style_border_color",
+      "style": "LV_STYLE_BORDER_COLOR",
+      "params": "lv_obj_t * obj, lv_color_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "border_opa",
+      "setter": "lv_obj_set_style_border_opa",
+      "style": "LV_STYLE_BORDER_OPA",
+      "params": "lv_obj_t * obj, lv_opa_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "border_post",
+      "setter": "lv_obj_set_style_border_post",
+      "style": "LV_STYLE_BORDER_POST",
+      "params": "lv_obj_t * obj, bool value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "border_side",
+      "setter": "lv_obj_set_style_border_side",
+      "style": "LV_STYLE_BORDER_SIDE",
+      "params": "lv_obj_t * obj, lv_border_side_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "border_width",
+      "setter": "lv_obj_set_style_border_width",
+      "style": "LV_STYLE_BORDER_WIDTH",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "clip_corner",
+      "setter": "lv_obj_set_style_clip_corner",
+      "style": "LV_STYLE_CLIP_CORNER",
+      "params": "lv_obj_t * obj, bool value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "color_filter_dsc",
+      "setter": "lv_obj_set_style_color_filter_dsc",
+      "style": "LV_STYLE_COLOR_FILTER_DSC",
+      "params": "lv_obj_t * obj, const lv_color_filter_dsc_t * value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "color_filter_opa",
+      "setter": "lv_obj_set_style_color_filter_opa",
+      "style": "LV_STYLE_COLOR_FILTER_OPA",
+      "params": "lv_obj_t * obj, lv_opa_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "drop_shadow_color",
+      "setter": "lv_obj_set_style_drop_shadow_color",
+      "style": "LV_STYLE_DROP_SHADOW_COLOR",
+      "params": "lv_obj_t * obj, lv_color_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "drop_shadow_offset_x",
+      "setter": "lv_obj_set_style_drop_shadow_offset_x",
+      "style": "LV_STYLE_DROP_SHADOW_OFFSET_X",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "drop_shadow_offset_y",
+      "setter": "lv_obj_set_style_drop_shadow_offset_y",
+      "style": "LV_STYLE_DROP_SHADOW_OFFSET_Y",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "drop_shadow_opa",
+      "setter": "lv_obj_set_style_drop_shadow_opa",
+      "style": "LV_STYLE_DROP_SHADOW_OPA",
+      "params": "lv_obj_t * obj, lv_opa_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "drop_shadow_quality",
+      "setter": "lv_obj_set_style_drop_shadow_quality",
+      "style": "LV_STYLE_DROP_SHADOW_QUALITY",
+      "params": "lv_obj_t * obj, lv_blur_quality_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "drop_shadow_radius",
+      "setter": "lv_obj_set_style_drop_shadow_radius",
+      "style": "LV_STYLE_DROP_SHADOW_RADIUS",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "flex_cross_place",
+      "setter": "lv_obj_set_style_flex_cross_place",
+      "style": "LV_STYLE_FLEX_CROSS_PLACE",
+      "params": "lv_obj_t * obj, lv_flex_align_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "flex_flow",
+      "setter": "lv_obj_set_style_flex_flow",
+      "style": "LV_STYLE_FLEX_FLOW",
+      "params": "lv_obj_t * obj, lv_flex_flow_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "flex_grow",
+      "setter": "lv_obj_set_style_flex_grow",
+      "style": "LV_STYLE_FLEX_GROW",
+      "params": "lv_obj_t * obj, uint8_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "flex_main_place",
+      "setter": "lv_obj_set_style_flex_main_place",
+      "style": "LV_STYLE_FLEX_MAIN_PLACE",
+      "params": "lv_obj_t * obj, lv_flex_align_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "flex_track_place",
+      "setter": "lv_obj_set_style_flex_track_place",
+      "style": "LV_STYLE_FLEX_TRACK_PLACE",
+      "params": "lv_obj_t * obj, lv_flex_align_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "grid_cell_column_pos",
+      "setter": "lv_obj_set_style_grid_cell_column_pos",
+      "style": "LV_STYLE_GRID_CELL_COLUMN_POS",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "grid_cell_column_span",
+      "setter": "lv_obj_set_style_grid_cell_column_span",
+      "style": "LV_STYLE_GRID_CELL_COLUMN_SPAN",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "grid_cell_row_pos",
+      "setter": "lv_obj_set_style_grid_cell_row_pos",
+      "style": "LV_STYLE_GRID_CELL_ROW_POS",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "grid_cell_row_span",
+      "setter": "lv_obj_set_style_grid_cell_row_span",
+      "style": "LV_STYLE_GRID_CELL_ROW_SPAN",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "grid_cell_x_align",
+      "setter": "lv_obj_set_style_grid_cell_x_align",
+      "style": "LV_STYLE_GRID_CELL_X_ALIGN",
+      "params": "lv_obj_t * obj, lv_grid_align_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "grid_cell_y_align",
+      "setter": "lv_obj_set_style_grid_cell_y_align",
+      "style": "LV_STYLE_GRID_CELL_Y_ALIGN",
+      "params": "lv_obj_t * obj, lv_grid_align_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "grid_column_align",
+      "setter": "lv_obj_set_style_grid_column_align",
+      "style": "LV_STYLE_GRID_COLUMN_ALIGN",
+      "params": "lv_obj_t * obj, lv_grid_align_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "grid_column_dsc_array",
+      "setter": "lv_obj_set_style_grid_column_dsc_array",
+      "style": "LV_STYLE_GRID_COLUMN_DSC_ARRAY",
+      "params": "lv_obj_t * obj, const int32_t * value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "grid_row_align",
+      "setter": "lv_obj_set_style_grid_row_align",
+      "style": "LV_STYLE_GRID_ROW_ALIGN",
+      "params": "lv_obj_t * obj, lv_grid_align_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "grid_row_dsc_array",
+      "setter": "lv_obj_set_style_grid_row_dsc_array",
+      "style": "LV_STYLE_GRID_ROW_DSC_ARRAY",
+      "params": "lv_obj_t * obj, const int32_t * value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "height",
+      "setter": "lv_obj_set_style_height",
+      "style": "LV_STYLE_HEIGHT",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "image_colorkey",
+      "setter": "lv_obj_set_style_image_colorkey",
+      "style": "LV_STYLE_IMAGE_COLORKEY",
+      "params": "lv_obj_t * obj, const lv_image_colorkey_t * value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "image_opa",
+      "setter": "lv_obj_set_style_image_opa",
+      "style": "LV_STYLE_IMAGE_OPA",
+      "params": "lv_obj_t * obj, lv_opa_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "image_recolor",
+      "setter": "lv_obj_set_style_image_recolor",
+      "style": "LV_STYLE_IMAGE_RECOLOR",
+      "params": "lv_obj_t * obj, lv_color_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "image_recolor_opa",
+      "setter": "lv_obj_set_style_image_recolor_opa",
+      "style": "LV_STYLE_IMAGE_RECOLOR_OPA",
+      "params": "lv_obj_t * obj, lv_opa_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "layout",
+      "setter": "lv_obj_set_style_layout",
+      "style": "LV_STYLE_LAYOUT",
+      "params": "lv_obj_t * obj, uint16_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "length",
+      "setter": "lv_obj_set_style_length",
+      "style": "LV_STYLE_LENGTH",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "line_color",
+      "setter": "lv_obj_set_style_line_color",
+      "style": "LV_STYLE_LINE_COLOR",
+      "params": "lv_obj_t * obj, lv_color_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "line_dash_gap",
+      "setter": "lv_obj_set_style_line_dash_gap",
+      "style": "LV_STYLE_LINE_DASH_GAP",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "line_dash_width",
+      "setter": "lv_obj_set_style_line_dash_width",
+      "style": "LV_STYLE_LINE_DASH_WIDTH",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "line_opa",
+      "setter": "lv_obj_set_style_line_opa",
+      "style": "LV_STYLE_LINE_OPA",
+      "params": "lv_obj_t * obj, lv_opa_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "line_rounded",
+      "setter": "lv_obj_set_style_line_rounded",
+      "style": "LV_STYLE_LINE_ROUNDED",
+      "params": "lv_obj_t * obj, bool value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "line_width",
+      "setter": "lv_obj_set_style_line_width",
+      "style": "LV_STYLE_LINE_WIDTH",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "margin_bottom",
+      "setter": "lv_obj_set_style_margin_bottom",
+      "style": "LV_STYLE_MARGIN_BOTTOM",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "margin_left",
+      "setter": "lv_obj_set_style_margin_left",
+      "style": "LV_STYLE_MARGIN_LEFT",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "margin_right",
+      "setter": "lv_obj_set_style_margin_right",
+      "style": "LV_STYLE_MARGIN_RIGHT",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "margin_top",
+      "setter": "lv_obj_set_style_margin_top",
+      "style": "LV_STYLE_MARGIN_TOP",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "max_height",
+      "setter": "lv_obj_set_style_max_height",
+      "style": "LV_STYLE_MAX_HEIGHT",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "max_width",
+      "setter": "lv_obj_set_style_max_width",
+      "style": "LV_STYLE_MAX_WIDTH",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "min_height",
+      "setter": "lv_obj_set_style_min_height",
+      "style": "LV_STYLE_MIN_HEIGHT",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "min_width",
+      "setter": "lv_obj_set_style_min_width",
+      "style": "LV_STYLE_MIN_WIDTH",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "opa",
+      "setter": "lv_obj_set_style_opa",
+      "style": "LV_STYLE_OPA",
+      "params": "lv_obj_t * obj, lv_opa_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "opa_layered",
+      "setter": "lv_obj_set_style_opa_layered",
+      "style": "LV_STYLE_OPA_LAYERED",
+      "params": "lv_obj_t * obj, lv_opa_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "outline_color",
+      "setter": "lv_obj_set_style_outline_color",
+      "style": "LV_STYLE_OUTLINE_COLOR",
+      "params": "lv_obj_t * obj, lv_color_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "outline_opa",
+      "setter": "lv_obj_set_style_outline_opa",
+      "style": "LV_STYLE_OUTLINE_OPA",
+      "params": "lv_obj_t * obj, lv_opa_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "outline_pad",
+      "setter": "lv_obj_set_style_outline_pad",
+      "style": "LV_STYLE_OUTLINE_PAD",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "outline_width",
+      "setter": "lv_obj_set_style_outline_width",
+      "style": "LV_STYLE_OUTLINE_WIDTH",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "pad_bottom",
+      "setter": "lv_obj_set_style_pad_bottom",
+      "style": "LV_STYLE_PAD_BOTTOM",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "pad_column",
+      "setter": "lv_obj_set_style_pad_column",
+      "style": "LV_STYLE_PAD_COLUMN",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "pad_left",
+      "setter": "lv_obj_set_style_pad_left",
+      "style": "LV_STYLE_PAD_LEFT",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "pad_radial",
+      "setter": "lv_obj_set_style_pad_radial",
+      "style": "LV_STYLE_PAD_RADIAL",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "pad_right",
+      "setter": "lv_obj_set_style_pad_right",
+      "style": "LV_STYLE_PAD_RIGHT",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "pad_row",
+      "setter": "lv_obj_set_style_pad_row",
+      "style": "LV_STYLE_PAD_ROW",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "pad_top",
+      "setter": "lv_obj_set_style_pad_top",
+      "style": "LV_STYLE_PAD_TOP",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "radial_offset",
+      "setter": "lv_obj_set_style_radial_offset",
+      "style": "LV_STYLE_RADIAL_OFFSET",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "radius",
+      "setter": "lv_obj_set_style_radius",
+      "style": "LV_STYLE_RADIUS",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "recolor",
+      "setter": "lv_obj_set_style_recolor",
+      "style": "LV_STYLE_RECOLOR",
+      "params": "lv_obj_t * obj, lv_color_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "recolor_opa",
+      "setter": "lv_obj_set_style_recolor_opa",
+      "style": "LV_STYLE_RECOLOR_OPA",
+      "params": "lv_obj_t * obj, lv_opa_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "rotary_sensitivity",
+      "setter": "lv_obj_set_style_rotary_sensitivity",
+      "style": "LV_STYLE_ROTARY_SENSITIVITY",
+      "params": "lv_obj_t * obj, uint32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "shadow_color",
+      "setter": "lv_obj_set_style_shadow_color",
+      "style": "LV_STYLE_SHADOW_COLOR",
+      "params": "lv_obj_t * obj, lv_color_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "shadow_offset_x",
+      "setter": "lv_obj_set_style_shadow_offset_x",
+      "style": "LV_STYLE_SHADOW_OFFSET_X",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "shadow_offset_y",
+      "setter": "lv_obj_set_style_shadow_offset_y",
+      "style": "LV_STYLE_SHADOW_OFFSET_Y",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "shadow_opa",
+      "setter": "lv_obj_set_style_shadow_opa",
+      "style": "LV_STYLE_SHADOW_OPA",
+      "params": "lv_obj_t * obj, lv_opa_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "shadow_spread",
+      "setter": "lv_obj_set_style_shadow_spread",
+      "style": "LV_STYLE_SHADOW_SPREAD",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "shadow_width",
+      "setter": "lv_obj_set_style_shadow_width",
+      "style": "LV_STYLE_SHADOW_WIDTH",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "text_align",
+      "setter": "lv_obj_set_style_text_align",
+      "style": "LV_STYLE_TEXT_ALIGN",
+      "params": "lv_obj_t * obj, lv_text_align_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "text_color",
+      "setter": "lv_obj_set_style_text_color",
+      "style": "LV_STYLE_TEXT_COLOR",
+      "params": "lv_obj_t * obj, lv_color_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "text_decor",
+      "setter": "lv_obj_set_style_text_decor",
+      "style": "LV_STYLE_TEXT_DECOR",
+      "params": "lv_obj_t * obj, lv_text_decor_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "text_font",
+      "setter": "lv_obj_set_style_text_font",
+      "style": "LV_STYLE_TEXT_FONT",
+      "params": "lv_obj_t * obj, const lv_font_t * value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "text_letter_space",
+      "setter": "lv_obj_set_style_text_letter_space",
+      "style": "LV_STYLE_TEXT_LETTER_SPACE",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "text_line_space",
+      "setter": "lv_obj_set_style_text_line_space",
+      "style": "LV_STYLE_TEXT_LINE_SPACE",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "text_opa",
+      "setter": "lv_obj_set_style_text_opa",
+      "style": "LV_STYLE_TEXT_OPA",
+      "params": "lv_obj_t * obj, lv_opa_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "text_outline_stroke_color",
+      "setter": "lv_obj_set_style_text_outline_stroke_color",
+      "style": "LV_STYLE_TEXT_OUTLINE_STROKE_COLOR",
+      "params": "lv_obj_t * obj, lv_color_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "text_outline_stroke_opa",
+      "setter": "lv_obj_set_style_text_outline_stroke_opa",
+      "style": "LV_STYLE_TEXT_OUTLINE_STROKE_OPA",
+      "params": "lv_obj_t * obj, lv_opa_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "text_outline_stroke_width",
+      "setter": "lv_obj_set_style_text_outline_stroke_width",
+      "style": "LV_STYLE_TEXT_OUTLINE_STROKE_WIDTH",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "transform_height",
+      "setter": "lv_obj_set_style_transform_height",
+      "style": "LV_STYLE_TRANSFORM_HEIGHT",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "transform_pivot_x",
+      "setter": "lv_obj_set_style_transform_pivot_x",
+      "style": "LV_STYLE_TRANSFORM_PIVOT_X",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "transform_pivot_y",
+      "setter": "lv_obj_set_style_transform_pivot_y",
+      "style": "LV_STYLE_TRANSFORM_PIVOT_Y",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "transform_rotation",
+      "setter": "lv_obj_set_style_transform_rotation",
+      "style": "LV_STYLE_TRANSFORM_ROTATION",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "transform_scale_x",
+      "setter": "lv_obj_set_style_transform_scale_x",
+      "style": "LV_STYLE_TRANSFORM_SCALE_X",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "transform_scale_y",
+      "setter": "lv_obj_set_style_transform_scale_y",
+      "style": "LV_STYLE_TRANSFORM_SCALE_Y",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "transform_skew_x",
+      "setter": "lv_obj_set_style_transform_skew_x",
+      "style": "LV_STYLE_TRANSFORM_SKEW_X",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "transform_skew_y",
+      "setter": "lv_obj_set_style_transform_skew_y",
+      "style": "LV_STYLE_TRANSFORM_SKEW_Y",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "transform_width",
+      "setter": "lv_obj_set_style_transform_width",
+      "style": "LV_STYLE_TRANSFORM_WIDTH",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "transition",
+      "setter": "lv_obj_set_style_transition",
+      "style": "LV_STYLE_TRANSITION",
+      "params": "lv_obj_t * obj, const lv_style_transition_dsc_t * value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "translate_radial",
+      "setter": "lv_obj_set_style_translate_radial",
+      "style": "LV_STYLE_TRANSLATE_RADIAL",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "translate_x",
+      "setter": "lv_obj_set_style_translate_x",
+      "style": "LV_STYLE_TRANSLATE_X",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "translate_y",
+      "setter": "lv_obj_set_style_translate_y",
+      "style": "LV_STYLE_TRANSLATE_Y",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "width",
+      "setter": "lv_obj_set_style_width",
+      "style": "LV_STYLE_WIDTH",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "x",
+      "setter": "lv_obj_set_style_x",
+      "style": "LV_STYLE_X",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    },
+    {
+      "prop": "y",
+      "setter": "lv_obj_set_style_y",
+      "style": "LV_STYLE_Y",
+      "params": "lv_obj_t * obj, int32_t value, lv_style_selector_t selector"
+    }
+  ],
+  "style_constants": [
+    "LV_STYLE_ALIGN",
+    "LV_STYLE_ANIM",
+    "LV_STYLE_ANIM_DURATION",
+    "LV_STYLE_ARC_COLOR",
+    "LV_STYLE_ARC_IMAGE_SRC",
+    "LV_STYLE_ARC_OPA",
+    "LV_STYLE_ARC_ROUNDED",
+    "LV_STYLE_ARC_WIDTH",
+    "LV_STYLE_BASE_DIR",
+    "LV_STYLE_BG_COLOR",
+    "LV_STYLE_BG_GRAD",
+    "LV_STYLE_BG_GRAD_COLOR",
+    "LV_STYLE_BG_GRAD_DIR",
+    "LV_STYLE_BG_GRAD_OPA",
+    "LV_STYLE_BG_GRAD_STOP",
+    "LV_STYLE_BG_IMAGE_OPA",
+    "LV_STYLE_BG_IMAGE_RECOLOR",
+    "LV_STYLE_BG_IMAGE_RECOLOR_OPA",
+    "LV_STYLE_BG_IMAGE_SRC",
+    "LV_STYLE_BG_IMAGE_TILED",
+    "LV_STYLE_BG_MAIN_OPA",
+    "LV_STYLE_BG_MAIN_STOP",
+    "LV_STYLE_BG_OPA",
+    "LV_STYLE_BITMAP_MASK_SRC",
+    "LV_STYLE_BLEND_MODE",
+    "LV_STYLE_BLUR_BACKDROP",
+    "LV_STYLE_BLUR_QUALITY",
+    "LV_STYLE_BLUR_RADIUS",
+    "LV_STYLE_BORDER_COLOR",
+    "LV_STYLE_BORDER_OPA",
+    "LV_STYLE_BORDER_POST",
+    "LV_STYLE_BORDER_SIDE",
+    "LV_STYLE_BORDER_WIDTH",
+    "LV_STYLE_CLIP_CORNER",
+    "LV_STYLE_COLOR_FILTER_DSC",
+    "LV_STYLE_COLOR_FILTER_OPA",
+    "LV_STYLE_DROP_SHADOW_COLOR",
+    "LV_STYLE_DROP_SHADOW_OFFSET_X",
+    "LV_STYLE_DROP_SHADOW_OFFSET_Y",
+    "LV_STYLE_DROP_SHADOW_OPA",
+    "LV_STYLE_DROP_SHADOW_QUALITY",
+    "LV_STYLE_DROP_SHADOW_RADIUS",
+    "LV_STYLE_FLEX_CROSS_PLACE",
+    "LV_STYLE_FLEX_FLOW",
+    "LV_STYLE_FLEX_GROW",
+    "LV_STYLE_FLEX_MAIN_PLACE",
+    "LV_STYLE_FLEX_TRACK_PLACE",
+    "LV_STYLE_GRID_CELL_COLUMN_POS",
+    "LV_STYLE_GRID_CELL_COLUMN_SPAN",
+    "LV_STYLE_GRID_CELL_ROW_POS",
+    "LV_STYLE_GRID_CELL_ROW_SPAN",
+    "LV_STYLE_GRID_CELL_X_ALIGN",
+    "LV_STYLE_GRID_CELL_Y_ALIGN",
+    "LV_STYLE_GRID_COLUMN_ALIGN",
+    "LV_STYLE_GRID_COLUMN_DSC_ARRAY",
+    "LV_STYLE_GRID_ROW_ALIGN",
+    "LV_STYLE_GRID_ROW_DSC_ARRAY",
+    "LV_STYLE_HEIGHT",
+    "LV_STYLE_IMAGE_COLORKEY",
+    "LV_STYLE_IMAGE_OPA",
+    "LV_STYLE_IMAGE_RECOLOR",
+    "LV_STYLE_IMAGE_RECOLOR_OPA",
+    "LV_STYLE_LAST_BUILT_IN_PROP",
+    "LV_STYLE_LAYOUT",
+    "LV_STYLE_LENGTH",
+    "LV_STYLE_LINE_COLOR",
+    "LV_STYLE_LINE_DASH_GAP",
+    "LV_STYLE_LINE_DASH_WIDTH",
+    "LV_STYLE_LINE_OPA",
+    "LV_STYLE_LINE_ROUNDED",
+    "LV_STYLE_LINE_WIDTH",
+    "LV_STYLE_MARGIN_BOTTOM",
+    "LV_STYLE_MARGIN_LEFT",
+    "LV_STYLE_MARGIN_RIGHT",
+    "LV_STYLE_MARGIN_TOP",
+    "LV_STYLE_MAX_HEIGHT",
+    "LV_STYLE_MAX_WIDTH",
+    "LV_STYLE_MIN_HEIGHT",
+    "LV_STYLE_MIN_WIDTH",
+    "LV_STYLE_NUM_BUILT_IN_PROPS",
+    "LV_STYLE_OPA",
+    "LV_STYLE_OPA_LAYERED",
+    "LV_STYLE_OUTLINE_COLOR",
+    "LV_STYLE_OUTLINE_OPA",
+    "LV_STYLE_OUTLINE_PAD",
+    "LV_STYLE_OUTLINE_WIDTH",
+    "LV_STYLE_PAD_BOTTOM",
+    "LV_STYLE_PAD_COLUMN",
+    "LV_STYLE_PAD_LEFT",
+    "LV_STYLE_PAD_RADIAL",
+    "LV_STYLE_PAD_RIGHT",
+    "LV_STYLE_PAD_ROW",
+    "LV_STYLE_PAD_TOP",
+    "LV_STYLE_PROP_ANY",
+    "LV_STYLE_PROP_CONST",
+    "LV_STYLE_PROP_INV",
+    "LV_STYLE_RADIAL_OFFSET",
+    "LV_STYLE_RADIUS",
+    "LV_STYLE_RECOLOR",
+    "LV_STYLE_RECOLOR_OPA",
+    "LV_STYLE_ROTARY_SENSITIVITY",
+    "LV_STYLE_SHADOW_COLOR",
+    "LV_STYLE_SHADOW_OFFSET_X",
+    "LV_STYLE_SHADOW_OFFSET_Y",
+    "LV_STYLE_SHADOW_OPA",
+    "LV_STYLE_SHADOW_SPREAD",
+    "LV_STYLE_SHADOW_WIDTH",
+    "LV_STYLE_TEXT_ALIGN",
+    "LV_STYLE_TEXT_COLOR",
+    "LV_STYLE_TEXT_DECOR",
+    "LV_STYLE_TEXT_FONT",
+    "LV_STYLE_TEXT_LETTER_SPACE",
+    "LV_STYLE_TEXT_LINE_SPACE",
+    "LV_STYLE_TEXT_OPA",
+    "LV_STYLE_TEXT_OUTLINE_STROKE_COLOR",
+    "LV_STYLE_TEXT_OUTLINE_STROKE_OPA",
+    "LV_STYLE_TEXT_OUTLINE_STROKE_WIDTH",
+    "LV_STYLE_TRANSFORM_HEIGHT",
+    "LV_STYLE_TRANSFORM_PIVOT_X",
+    "LV_STYLE_TRANSFORM_PIVOT_Y",
+    "LV_STYLE_TRANSFORM_ROTATION",
+    "LV_STYLE_TRANSFORM_SCALE_X",
+    "LV_STYLE_TRANSFORM_SCALE_Y",
+    "LV_STYLE_TRANSFORM_SKEW_X",
+    "LV_STYLE_TRANSFORM_SKEW_Y",
+    "LV_STYLE_TRANSFORM_WIDTH",
+    "LV_STYLE_TRANSITION",
+    "LV_STYLE_TRANSLATE_RADIAL",
+    "LV_STYLE_TRANSLATE_X",
+    "LV_STYLE_TRANSLATE_Y",
+    "LV_STYLE_WIDTH",
+    "LV_STYLE_X",
+    "LV_STYLE_Y"
+  ],
+  "events": [
+    "LV_EVENT_ALL",
+    "LV_EVENT_CANCEL",
+    "LV_EVENT_CHILD_CHANGED",
+    "LV_EVENT_CHILD_CREATED",
+    "LV_EVENT_CHILD_DELETED",
+    "LV_EVENT_CLICKED",
+    "LV_EVENT_COLOR_FORMAT_CHANGED",
+    "LV_EVENT_COVER_CHECK",
+    "LV_EVENT_CREATE",
+    "LV_EVENT_DEFOCUSED",
+    "LV_EVENT_DELETE",
+    "LV_EVENT_DOUBLE_CLICKED",
+    "LV_EVENT_DRAW_MAIN",
+    "LV_EVENT_DRAW_MAIN_BEGIN",
+    "LV_EVENT_DRAW_MAIN_END",
+    "LV_EVENT_DRAW_POST",
+    "LV_EVENT_DRAW_POST_BEGIN",
+    "LV_EVENT_DRAW_POST_END",
+    "LV_EVENT_DRAW_TASK_ADDED",
+    "LV_EVENT_FLUSH_FINISH",
+    "LV_EVENT_FLUSH_START",
+    "LV_EVENT_FLUSH_WAIT_FINISH",
+    "LV_EVENT_FLUSH_WAIT_START",
+    "LV_EVENT_FOCUSED",
+    "LV_EVENT_GESTURE",
+    "LV_EVENT_GET_SELF_SIZE",
+    "LV_EVENT_HIT_TEST",
+    "LV_EVENT_HOVER_LEAVE",
+    "LV_EVENT_HOVER_OVER",
+    "LV_EVENT_INDEV_RESET",
+    "LV_EVENT_INSERT",
+    "LV_EVENT_INVALIDATE_AREA",
+    "LV_EVENT_KEY",
+    "LV_EVENT_LAST",
+    "LV_EVENT_LAYOUT_CHANGED",
+    "LV_EVENT_LEAVE",
+    "LV_EVENT_LONG_PRESSED",
+    "LV_EVENT_LONG_PRESSED_REPEAT",
+    "LV_EVENT_MARKED_DELETING",
+    "LV_EVENT_PREPROCESS",
+    "LV_EVENT_PRESSED",
+    "LV_EVENT_PRESSING",
+    "LV_EVENT_PRESS_LOST",
+    "LV_EVENT_READY",
+    "LV_EVENT_REFRESH",
+    "LV_EVENT_REFR_EXT_DRAW_SIZE",
+    "LV_EVENT_REFR_READY",
+    "LV_EVENT_REFR_REQUEST",
+    "LV_EVENT_REFR_START",
+    "LV_EVENT_RELEASED",
+    "LV_EVENT_RENDER_READY",
+    "LV_EVENT_RENDER_START",
+    "LV_EVENT_RESOLUTION_CHANGED",
+    "LV_EVENT_ROTARY",
+    "LV_EVENT_SCREEN_LOADED",
+    "LV_EVENT_SCREEN_LOAD_START",
+    "LV_EVENT_SCREEN_UNLOADED",
+    "LV_EVENT_SCREEN_UNLOAD_START",
+    "LV_EVENT_SCROLL",
+    "LV_EVENT_SCROLL_BEGIN",
+    "LV_EVENT_SCROLL_END",
+    "LV_EVENT_SCROLL_THROW_BEGIN",
+    "LV_EVENT_SHORT_CLICKED",
+    "LV_EVENT_SINGLE_CLICKED",
+    "LV_EVENT_SIZE_CHANGED",
+    "LV_EVENT_STATE_CHANGED",
+    "LV_EVENT_STYLE_CHANGED",
+    "LV_EVENT_TRANSLATION_LANGUAGE_CHANGED",
+    "LV_EVENT_TRIPLE_CLICKED",
+    "LV_EVENT_UPDATE_LAYOUT_COMPLETED",
+    "LV_EVENT_VALUE_CHANGED",
+    "LV_EVENT_VSYNC",
+    "LV_EVENT_VSYNC_REQUEST"
+  ],
+  "parts": [
+    "LV_PART_ANY",
+    "LV_PART_CURSOR",
+    "LV_PART_CUSTOM_FIRST",
+    "LV_PART_INDICATOR",
+    "LV_PART_ITEMS",
+    "LV_PART_KNOB",
+    "LV_PART_MAIN",
+    "LV_PART_SCROLLBAR",
+    "LV_PART_SELECTED"
+  ],
+  "states": [
+    "LV_STATE_ALT",
+    "LV_STATE_ANY",
+    "LV_STATE_CHECKED",
+    "LV_STATE_DEFAULT",
+    "LV_STATE_DISABLED",
+    "LV_STATE_EDITED",
+    "LV_STATE_FOCUSED",
+    "LV_STATE_FOCUS_KEY",
+    "LV_STATE_HOVERED",
+    "LV_STATE_PRESSED",
+    "LV_STATE_SCROLLED",
+    "LV_STATE_USER_1",
+    "LV_STATE_USER_2",
+    "LV_STATE_USER_3",
+    "LV_STATE_USER_4"
+  ],
+  "aligns": [
+    "LV_ALIGN_BOTTOM_LEFT",
+    "LV_ALIGN_BOTTOM_MID",
+    "LV_ALIGN_BOTTOM_RIGHT",
+    "LV_ALIGN_CENTER",
+    "LV_ALIGN_DEFAULT",
+    "LV_ALIGN_LEFT_MID",
+    "LV_ALIGN_OUT_BOTTOM_LEFT",
+    "LV_ALIGN_OUT_BOTTOM_MID",
+    "LV_ALIGN_OUT_BOTTOM_RIGHT",
+    "LV_ALIGN_OUT_LEFT_BOTTOM",
+    "LV_ALIGN_OUT_LEFT_MID",
+    "LV_ALIGN_OUT_LEFT_TOP",
+    "LV_ALIGN_OUT_RIGHT_BOTTOM",
+    "LV_ALIGN_OUT_RIGHT_MID",
+    "LV_ALIGN_OUT_RIGHT_TOP",
+    "LV_ALIGN_OUT_TOP_LEFT",
+    "LV_ALIGN_OUT_TOP_MID",
+    "LV_ALIGN_OUT_TOP_RIGHT",
+    "LV_ALIGN_RIGHT_MID",
+    "LV_ALIGN_TOP_LEFT",
+    "LV_ALIGN_TOP_MID",
+    "LV_ALIGN_TOP_RIGHT"
+  ],
+  "flex_flows": [
+    "LV_FLEX_FLOW_COLUMN",
+    "LV_FLEX_FLOW_COLUMN_REVERSE",
+    "LV_FLEX_FLOW_COLUMN_WRAP",
+    "LV_FLEX_FLOW_COLUMN_WRAP_REVERSE",
+    "LV_FLEX_FLOW_ROW",
+    "LV_FLEX_FLOW_ROW_REVERSE",
+    "LV_FLEX_FLOW_ROW_WRAP",
+    "LV_FLEX_FLOW_ROW_WRAP_REVERSE"
+  ],
+  "flex_aligns": [
+    "LV_FLEX_ALIGN_CENTER",
+    "LV_FLEX_ALIGN_END",
+    "LV_FLEX_ALIGN_SPACE_AROUND",
+    "LV_FLEX_ALIGN_SPACE_BETWEEN",
+    "LV_FLEX_ALIGN_SPACE_EVENLY",
+    "LV_FLEX_ALIGN_START"
+  ],
+  "obj_flags": [
+    "LV_OBJ_FLAG_ADV_HITTEST",
+    "LV_OBJ_FLAG_CHECKABLE",
+    "LV_OBJ_FLAG_CLICKABLE",
+    "LV_OBJ_FLAG_CLICK_FOCUSABLE",
+    "LV_OBJ_FLAG_EVENT_BUBBLE",
+    "LV_OBJ_FLAG_EVENT_TRICKLE",
+    "LV_OBJ_FLAG_FLEX_IN_NEW_TRACK",
+    "LV_OBJ_FLAG_FLOATING",
+    "LV_OBJ_FLAG_GESTURE_BUBBLE",
+    "LV_OBJ_FLAG_HIDDEN",
+    "LV_OBJ_FLAG_IGNORE_LAYOUT",
+    "LV_OBJ_FLAG_LAYOUT_1",
+    "LV_OBJ_FLAG_LAYOUT_2",
+    "LV_OBJ_FLAG_OVERFLOW_VISIBLE",
+    "LV_OBJ_FLAG_PRESS_LOCK",
+    "LV_OBJ_FLAG_SCROLLABLE",
+    "LV_OBJ_FLAG_SCROLL_CHAIN",
+    "LV_OBJ_FLAG_SCROLL_CHAIN_HOR",
+    "LV_OBJ_FLAG_SCROLL_CHAIN_VER",
+    "LV_OBJ_FLAG_SCROLL_ELASTIC",
+    "LV_OBJ_FLAG_SCROLL_MOMENTUM",
+    "LV_OBJ_FLAG_SCROLL_ONE",
+    "LV_OBJ_FLAG_SCROLL_ON_FOCUS",
+    "LV_OBJ_FLAG_SCROLL_WITH_ARROW",
+    "LV_OBJ_FLAG_SEND_DRAW_TASK_EVENTS",
+    "LV_OBJ_FLAG_SNAPPABLE",
+    "LV_OBJ_FLAG_STATE_TRICKLE",
+    "LV_OBJ_FLAG_USER_1",
+    "LV_OBJ_FLAG_USER_2",
+    "LV_OBJ_FLAG_USER_3",
+    "LV_OBJ_FLAG_USER_4",
+    "LV_OBJ_FLAG_WIDGET_1",
+    "LV_OBJ_FLAG_WIDGET_2"
+  ]
+}
