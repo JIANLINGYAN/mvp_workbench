@@ -2,11 +2,24 @@
 
 ## 两个人类参与点
 
-1. **设计批准**：看固定格式 HTML 原型 + IO 面板，确认后 `aiui design approve`。
-2. **最终验收**：跑 `acceptance/<project>/run.sh` 的原生 review 程序，点 Accept/Reject，
-   写 `acceptance.json`。
+1. **设计批准（live 默认路径）**：人类在 `aiui live` 控制台查看真实 LVGL 帧、点选/编辑/
+   跑 scenario/录 trace，输入自己的批准语并点 Approve → 写
+   `design/approved/receipt.json`；agent 只执行
+   `aiui design approve --receipt design/approved/receipt.json` 冻结。
+   **不能自批、不能 `--confirmation` 单独批准**（`E_GATE`/`GATE_RECEIPT`），MCP 无
+   approve 工具（`aiui_design_request_approval` 只返回 `console_url`）。
+   legacy HTML 项目的旧 `approval.json` 仅冻结兼容，`lint`/`check` 带 `GATE_LEGACY`
+   警告（lint `L009`），不再新建。回执/门禁细节见 `LIVE-API.md` §4、`WORKFLOW.md` §4.1。
+2. **最终验收（本文件）**：跑 `acceptance/<project>/run.sh` 的原生 review 程序，点
+   Accept/Reject，写 `acceptance.json`。
 
 AI/开发工具是 `aiui` CLI/MCP；人类验收工具是**验收包**，不需要 Python、浏览器或 build 目录。
+
+> **范围**：`acceptance package` 依赖 `aiui verify` 绿与生成 C 工程，当前只适用于
+> **legacy HTML 生成 C 路径**（如 `test_examples/demo-2s`）。live 标记路径在本里程碑
+> 没有固件 C codegen/verify（`next = firmware codegen pending`），人类验收止于 live
+> 控制台回执 + contract/IR/`ui.bin` 投影；不要为 live 项目伪造 `verify` 或验收包。
+> `test_examples/demo-2s` 保持 legacy/frozen，不迁移到 UI-MARKUP。
 
 ## 生成验收包
 

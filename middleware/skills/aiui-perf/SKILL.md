@@ -5,9 +5,14 @@ description: Measure and tune aiui-generated LVGL RAM, heap, flash proxy and fra
 
 # aiui perf：先测量，再优化
 
+> 范围：`perf`/`size` 针对 **legacy HTML → 生成 C** 工程。live 路径的热重载/编译性能
+> 用 `middleware/tooling/scripts/bench_live.py`（冷启动、属性重载中位/最大、schema
+> 重建；见 `LIVE-API.md` §8.2）；live 沙盒当前不提供正式 `perf`/`size` 门禁。
+
 ```bash
 aiui perf --project <dir> --json
 aiui size --project <dir> --json
+python3 middleware/tooling/scripts/bench_live.py    # live 热重载基准
 ```
 
 - `perf`: `heap_used/heap_max/heap_frag`、帧耗时 p50/p95/max、命令/事件溢出。

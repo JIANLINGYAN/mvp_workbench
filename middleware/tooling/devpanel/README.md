@@ -2,7 +2,12 @@
 
 `aiui panel --project <dir>` 启动一个本地 Web 面板：一个仿真器进程、静态单页 UI、
 REST API。它是**开发调试工具**，不是人类验收交付物；人类验收用
-`aiui acceptance package` 生成的原生 `review` 程序 + `report.html`。
+`aiui acceptance package` 生成的原生 `review` 程序 + `report.html`（legacy 生成 C 路径）。
+
+> **live 路径**：默认人类界面是 `aiui live` 的 LIVE-API v1 控制台（`/`；同一套共享静态
+> 资源也由 `aiui live` 在 `/console` 提供，见 `middleware/docs/LIVE-API.md` §1/§3）。
+> 批准/回执只在 `aiui live` 控制台完成；`aiui panel` 不参与回执批准，仅保留为
+> legacy/开发调试入口。
 
 ```bash
 aiui build --project <dir>

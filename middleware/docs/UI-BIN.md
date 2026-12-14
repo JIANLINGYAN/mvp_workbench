@@ -1,8 +1,8 @@
 # AIUI-UI-BIN v1 — 运行时 UI 二进制格式
 
-> 状态：P0 契约（LVGL **9.5.0**）。
+> 状态：P0 契约（LVGL **9.5.0**）；A 前端 + B 序列化 + C loader + D live 沙盒已实现。
 > 生产者：`middleware/generator/aiui/ui_bin.py`（Python，标准库）。
-> 消费者：`middleware/src/ui_data.c`（C runtime loader）。
+> 消费者：`middleware/src/ui_data.c`（C runtime loader；沙盒与生成 C 共用）。
 > 目标：同一份 `ui.bin` 在桌面 sim 与固件上构建**同一棵 LVGL 控件树**；改 UI
 > 只需替换 bin，不需要重编译。所有整数小端（little-endian）。
 
@@ -307,3 +307,23 @@ aiui_ui_reload(&db, new_blob, new_size, &diag);   // 保留 subject，重建当�
 - `lvgl_*` 与构建时的 LVGL 不一致：拒绝（`AIUI_UI_ERR_LVGL_VERSION`）。
 - 新增段/新增节点类型必须升 `version`；旧 loader 至少能明确报错。
 - 未来固件可选"生成 C"后端；两种后端必须共享同一份 IR，并用像素/结构 parity 测试。
+
+## 21. 实现状态与 live 边界（当前里程碑）
+
+- **已实现**：A 前端 → 规范 IR；B 确定性序列化（同 IR 两次编译逐字节相同，测试
+  `test_ui_bin.py` / `test_ui_markup_fixture.py` 锁 A→B 接缝）；C loader
+  （`ui_data.c`：校验头/段/树，建 LVGL 控件树，`aiui_ui_reload` 原地换 db）；D live
+  沙盒真实 sim（`aiui live --sim real`）。
+- **live 沙盒路径**：`.aiui/live/ui.bin` 是本次会话正在运行的 bin；
+  `.aiui/live/build/aiui_live_sim` 是真实 sim 二进制。`aiui extract`/`gen` 把已批准
+  标记的确定性 `ui.bin` 写到正式投影 `ui/ui.bin`，其 sha256 = `receipt.ui_bin_sha256`。
+  回执还绑定 `build_sha256`（沙盒 sim 二进制）。
+- **字体**：沙盒的字体 resolver 只映射到内置 Montserrat（14/28 最近档）；`ui.bin`
+  THEME 的 `font` 记录已支持 `file`/`builtin`，外部字体加载由生成 C/固件路径后续接入。
+- **素材**：沙盒为 asset-free（不加载 `assets/` 图片/图标）；ASSETS 段与 loader 的
+  resolver 契约保留，图片渲染由生成 C 工程/后续 live 素材加载实现。不要用 live 真实帧
+  判断图片/外部字体像素。
+- **固件 C codegen from markup 未实现**：`aiui gen` 在 live 模式只打包 contract/IR/
+  `ui.bin`（`next = firmware codegen pending`）；当前 `build/test/verify/acceptance
+  package` 仍走 legacy HTML 生成 C 路径。
+- **确定性**：`ui.bin` 不含时间戳/路径/主机信息；A/B 哈希进入 `status`/回执/审计。

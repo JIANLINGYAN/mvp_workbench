@@ -104,7 +104,9 @@ design/
 - `toggle` 只对 bool；`clamp` 用 subject 的 min/max。
 - 切屏：`{"goto":"settings"}` 或顶层 `nav`（命令 → 屏幕）。
 - 规则按声明顺序执行；`nav` 在规则之后。
-- 超出表能力的复杂逻辑：写 `rules_js` 仅用于原型，并明确标注必须人工落到 presenter。
+- 超出表能力的复杂逻辑：`rules_js` **仅限 legacy HTML 原型**（且必须人工落到
+  `presenter.c`）；在 live 标记/审计里 `rules_js` 是 **error（`L027`）**，新设计不要用。
+  优先把可表达逻辑写进 `rules`/`nav`，其余写 `app/src/user_*.c` + scenario/trace 兜底。
 
 ## 6. scenarios
 
@@ -190,17 +192,24 @@ design/
 
 错误结构：`{severity,code,path,message,hint}`，`path` 是 JSON Pointer。
 
-## 10. 审批与真源
+## 10. 审批与真源（legacy 兼容；不再新建）
 
-`aiui design approve` 检查：
+**新设计的批准走 live 回执**：`design/app.ui.xml` → `aiui live` 人类控制台批准 →
+`design/approved/receipt.json` → `aiui design approve --receipt`（见 `LIVE-API.md` §4、
+`WORKFLOW.md` §4.1）。`design approve --confirmation` 单独使用已**被拒绝**
+（`E_GATE` / `GATE_RECEIPT`）；没有 CLI/MCP 自批入口。本节的 HTML 批准规则只用于
+**既有冻结项目**（如 `test_examples/demo-2s`）：
+
+`aiui design approve`（legacy 校验路径）检查：
 1. spec 0 error；
 2. 所有 shots 渲染且哈希匹配当前 spec/html；
 3. scenarios 全过；
 4. brief 存在；
 5. 无 blocking 未答问题；
-6. 用户明确原话。
+6. 旧 `approval.json` 存在且 spec/HTML/shot 哈希一致（确定性 build(spec) 也必须
+   一致；手写/过期 `prototype.html` 被拒）。
 
-通过后冻结：
+既有冻结产物：
 ```
 design/approved/
   prototype.html
@@ -208,5 +217,8 @@ design/approved/
   approval.json   {spec_sha256, html_sha256, shots{name:sha}, approved_by, confirmation, created_at}
 ```
 - spec 哈希是**规范 JSON 哈希**（排序、紧凑）；HTML 是文件哈希。
-- 任何 spec/build 变化 → approval 失效，`gen` 拒绝。
+- 任何 spec/build 变化 → approval 失效，`gen` 拒绝（`GATE_STALE`/`GATE_CORRUPT`）。
 - `aiui gen` 只读 approved HTML 内嵌的 spec，不读工作副本。
+- legacy 批准被 `lint`/`design check`/`gen`/`extract` 接受时带 `GATE_LEGACY` 警告（lint 中为
+  `L009`）：只有旧哈希校验，没有回执/覆盖率/构建证明。迁移：加 `design/app.ui.xml` →
+  `aiui live` → 人类控制台批准 → `design approve --receipt`。

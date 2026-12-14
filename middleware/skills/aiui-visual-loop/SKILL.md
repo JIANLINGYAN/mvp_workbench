@@ -5,6 +5,11 @@ description: Read aiui verify reports, attribute pixel/structure/leak/perf failu
 
 # aiui visual loop：让报告变成下一步动作
 
+> 本 skill 覆盖 **legacy HTML → 生成 C** 的 `verify` 报告（像素/结构/泄漏/性能）。
+> live 默认路径没有 `verify` 参考图门禁：live 的真实帧、覆盖率、审计与回执见
+> `LIVE-API.md` / `aiui-workflow`；视觉改动请在 `aiui live` 控制台重新 review 并让
+> 人类重新批准回执。
+
 ## 先读
 
 ```bash
@@ -32,7 +37,8 @@ cat .aiui/reports/verify-*/report.json
 
 ## 规则
 
-- **只改设计**：视觉/结构/文案/交互变化 → 改 `prototype.spec.json`，重新 build + shot +
+- **只改设计**：视觉/结构/文案/交互变化 → live 改 `design/app.ui.xml` 并重走 live 回执；
+  legacy 改 `prototype.spec.json`，重新 build + shot +
   让用户重批 + gen + verify。不要直接改生成的 C。
 - **只改生成器**：确实是映射 bug（例如带默认主题色的 slider）→ 修 `middleware/generator/aiui/codegen.py`，
   重新 gen，并加回归测试。

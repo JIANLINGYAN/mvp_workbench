@@ -8,9 +8,11 @@
 
 ## 1. 它是什么
 
-`design/*.ui.xml` 是 AI 和人都可编辑的**声明式 UI 数据**；Python 编译器把它变成
-规范 IR（当前为 `prototype.spec.json` v1，后续为 `ui.bin`），再由 C runtime loader
-在桌面 SDL 里构建**真实 LVGL 控件树**。
+`design/*.ui.xml` 是 AI 和人都可编辑的**声明式 UI 数据**（默认设计真源）；A 前端
+（`ui_markup.py`）把它编译成规范 IR，B 编译器（`ui_bin.py`）确定性序列化为 `ui.bin`，
+再由 C runtime loader（`ui_data.c`）在桌面 SDL/LVGL 里构建**真实 LVGL 控件树**。
+`aiui live` 用同一 A/B/C 链跑真实沙盒；legacy HTML 的 `prototype.spec.json` 不再是
+新设计入口。
 
 - **不是**网页：没有 CSS、没有 JS、没有 DOM 语义。
 - **不是**自由 C：每个标签/属性都必须能落到 LVGL 9.5.0 的真实 API（见 §9）。
@@ -21,9 +23,13 @@
 ```
 design/
   app.ui.xml            主文件（meta/theme/assets/contract/screens/rules/nav/scenarios）
+  draft.ui.xml          evidence -> 草稿（ui_draft 写；审阅后推广为 app.ui.xml）
   ui/<screen>.ui.xml    可选：单屏文件，由 <include file="..."/> 引入（P1）
-  assets/               图片/字体
-  brief.md              需求与假设台账
+  assets/               图片/字体（live 沙盒暂不加载，见 LIVE-API §8.3）
+  brief.md              需求与假设台账（approve 要求非空）
+  traces/*.json         人类交互 trace（批准必需；scenario record 写）
+  shots/                真实 LVGL 帧 + index.json（live shot 写）
+  approved/             app.ui.xml + ui.bin + receipt.json + approval.json（冻结）
 ```
 
 一个工程至少一个 `<ui>` 根元素。推荐每屏一个文件以缩小编辑面、便于并行。
@@ -295,14 +301,54 @@ design/
 组件是**编译期展开**，不引入运行时开销；稳定 ID 由 `component/instance` 派生。
 P0 只冻结语法位置，编译器在 P1 实现。
 
-## 6. 编译与诊断
+## 6. 编译、live 与草稿
 
-`aiui ui compile`（或 `aiui live` 内部）执行：
+`aiui live` / `aiui extract` / `aiui lint` 内部走同一条链（`ui_markup.compile_markup` →
+规范 IR → `ui_bin.serialize` → `ui.bin`）：
 
 1. 解析（`xml.parsers.expat`，带行/列）；
-2. 校验（§8）；
-3. 生成规范 IR（P0 先输出 `prototype.spec.json` v1；P1 输出 `ui.bin`）；
-4. 输出编译产物哈希。
+2. 校验（§8 `UIxxx`，再跑 IR 语义校验 `SPxxx`）；
+3. 生成规范 IR；
+4. B 序列化 `ui.bin`（确定性；见 `UI-BIN.md`）；A+B 输出哈希进入 `status`/回执。
+
+### 6.1 与 live 回执的关系
+
+- `design/app.ui.xml` 的**原始字节 sha256** = `receipt.spec_sha256`（`status.spec_sha256`）；
+- `ui.bin` 的 sha256 = `receipt.ui_bin_sha256`；
+- 构建只经 `aiui live`/`extract`/`gen`，不手改 `ui.bin`/IR；
+- 批准流程/门禁码/回执字段见 `LIVE-API.md` §4 与 `WORKFLOW.md` §4。
+
+### 6.2 从 evidence 生成草稿（`ui_draft`，workstream H）
+
+`aiui/design ingest` 把输入收编成 `design/evidence.json`（`kind`: `lvgl-c`/`html`/
+`image`/`note`/`figma`）。`ui_draft.draft_from_evidence(project, write=True)` 复用现有
+导入器把 evidence 变成**可编译的** `design/draft.ui.xml`（库 API；不写 IR、不手写 C）：
+
+```python
+from aiui import ui_draft
+from aiui.paths import Project
+draft = ui_draft.draft_from_evidence(Project.at("<project>"), write=True)
+# -> design/draft.ui.xml ; draft.markup / draft.diagnostics / draft.issues
+```
+
+- 草稿只是**起点**：人工/Agent 审阅、改名/推广为 `design/app.ui.xml` 后再进 `aiui live`。
+  `draft.ui.xml` 本身不是最终真源；`markup_path` 取 `design/app.ui.xml` 优先，否则取
+  排序后的 `design/*.ui.xml`。
+- 未知/缺失输入是**诊断而非异常**：仍返回可编译草稿（必要时保留占位屏/占位问题）。
+- 输出确定性、无时间戳/绝对路径；相同 evidence 产生逐字节相同标记。
+- `DRAFTxxx` 是草稿级诊断（不是编译器 `UIxxx`）：
+
+| code | 含义 | 处理 |
+|---|---|---|
+| `DRAFT001` | evidence 文件缺失 | 先 `aiui design ingest <inputs...>` |
+| `DRAFT002` | evidence 不可读/格式非法 | 修 `design/evidence.json` |
+| `DRAFT003` | evidence 无 items | 收编至少一个输入 |
+| `DRAFT004` | 不支持的输入 kind（忽略，保留占位） | 用支持类型或手写标记 |
+| `DRAFT005` | evidence 指向的输入文件缺失 | 补文件或重跑 ingest |
+| `DRAFT006` | 源导入器失败（保留占位屏） | 看 issue hint；手写/重试导入 |
+| `DRAFT007` | 编译前端意外抛错（防御性） | 报 bug；草稿仍返回 |
+
+草稿样例与断言见 `test_examples/ui-markup/drafts/`、`middleware/tests/python/test_ui_draft.py`。
 
 诊断结构（与现有错误结构对齐）：
 
@@ -350,8 +396,10 @@ theme token         → 解析为具体值                            → lv_col
 
 ## 9. 硬约束
 
-- 只允许 LVGL 9.5.0 策展子集；禁止 9.6-only 特性、LVGL Pro XML 语法、`rules_js`。
-- 禁止在标记里写任意 C/JS/CSS/表达式；复杂逻辑进 `app/src/user_*.c`。
+- 只允许 LVGL 9.5.0 策展子集；禁止 9.6-only 特性、LVGL Pro XML 语法、`rules_js`
+  （live 审计 `L027` 直接报 error）。
+- 禁止在标记里写任意 C/JS/CSS/表达式或原始 HTML；复杂逻辑进 `app/src/user_*.c`，
+  并用 scenario/trace 覆盖。
 - 稳定 ID 必须全局唯一；重命名 = 破坏性变更，需 `--adopt`/迁移。
 - 生成的 `ui.bin`/IR/HTML/C 都是产物，不手改；`lint` 会检出漂移。
 - 标记的 canonical JSON 哈希是批准/回执的一部分。

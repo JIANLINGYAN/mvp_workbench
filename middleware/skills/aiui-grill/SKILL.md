@@ -1,12 +1,17 @@
 ---
 name: aiui-grill
-description: Interview the user like a skeptical design reviewer to resolve every missing or ambiguous detail before an aiui HTML prototype is built. Use after aiui design ingest, when inputs are images/HTML/Figma/LVGL code/notes, when fonts or assets are missing, or before aiui design approve.
+description: Interview the user like a skeptical design reviewer to resolve every missing or ambiguous detail before an aiui live UI (design/app.ui.xml) is built. Use after aiui design ingest, when inputs are images/HTML/Figma/LVGL code/notes, when fonts or assets are missing, or before the human approves in the live console.
 ---
 
 # aiui grill：把模糊需求问到可实现
 
-目标：在写 `prototype.spec.json` 前，把「输入里没有、用户也没说」的关键项问清楚，并留下可审计的
-假设台账。**宁可多问一句，不要替用户发明业务。**
+目标：在写 `design/app.ui.xml`（UI-MARKUP；legacy 项目才是 `prototype.spec.json`）前，把
+「输入里没有、用户也没说」的关键项问清楚，并留下可审计的假设台账。
+**宁可多问一句，不要替用户发明业务。**
+
+> live 默认路径：设计真源是 `design/app.ui.xml`（草稿 `design/draft.ui.xml`），
+> 批准由人类在 `aiui live` 控制台完成（回执 → `design approve --receipt`）；
+> `rules_js`/原始 HTML/CSS/JS 不是可接受的设计表达。legacy HTML 项目仅兼容。
 
 ## 输入
 
@@ -35,7 +40,8 @@ cat design/brief.md
 ```
 
 `status`：`open` / `assumed` / `answered`。`severity=blocking` 且非 `answered` 时，
-`aiui design approve` 会拒绝。
+`aiui live` 的审计/批准门禁（`L020`–`L027`、`GATE_AUDIT`）与人类回执会拒绝；legacy 项目
+由旧 `design approve` 校验拒绝。
 
 ## 必答清单（阻断 approve）
 
@@ -78,5 +84,5 @@ cat design/brief.md
 - ❌ 一上来就写 spec/HTML，不问交互。
 - ❌ 把「我觉得」写进 brief 当成 user。
 - ❌ 一次问 20 个问题。
-- ❌ 用户没批准就进入 `aiui design approve`。
+- ❌ 用户没在 live 控制台批准就 `gen`/`design approve --receipt`；或替用户批准/伪造回执。
 - ❌ 私自下载/生成素材不记录 license。

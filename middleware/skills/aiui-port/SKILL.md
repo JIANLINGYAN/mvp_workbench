@@ -1,9 +1,13 @@
 ---
 name: aiui-port
-description: Move an aiui-generated MVP from the PC simulator to a target device (FreeRTOS/Zephyr/RT-Thread/bare metal), wiring the same subjects/commands/events over UART/TCP. Use after aiui verify is green.
+description: Move an aiui-generated MVP from the PC simulator to a target device (FreeRTOS/Zephyr/RT-Thread/bare metal), wiring the same subjects/commands/events over UART/TCP. Use after aiui verify is green on the legacy generated-C path.
 ---
 
 # aiui port：设备端只接消息
+
+> 当前里程碑：port 针对 **legacy HTML → 生成 C** 工程（`aiui verify` 绿后）。
+> live 路径尚无固件 C codegen（`firmware codegen pending`）；`ui.bin` + C loader
+> 是未来 data-driven 固件路径的交接物，但本里程碑不提供 `aiui port` 流程。
 
 ## 边界
 

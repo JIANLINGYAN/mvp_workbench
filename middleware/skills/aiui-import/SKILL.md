@@ -5,8 +5,13 @@ description: Turn images, web pages, Figma exports, LVGL IDE code and existing p
 
 # aiui import：把任何输入变成同一份 evidence
 
-目标：所有输入先变成 `design/evidence.json`，再进入同一条 grill → prototype → approve
-流程。**没有绕过设计阶段的导入捷径。**
+目标：所有输入先变成 `design/evidence.json`，再进入同一条 grill → live 草稿/标记 →
+人类回执批准流程。**没有绕过设计阶段的导入捷径。**
+
+> live 默认路径：`ui_draft.draft_from_evidence(project, write=True)` 会把 evidence 变成
+> `design/draft.ui.xml`（`DRAFTxxx` 诊断；可编译草稿），审阅后推广为 `design/app.ui.xml`，
+> 再过 `aiui live` → 人类控制台批准 → `design approve --receipt`。legacy HTML 项目才把
+> 导入结果写成 `prototype.spec.json`；不要把旧 HTML 当成新设计入口。
 
 ## 命令
 
@@ -17,7 +22,8 @@ aiui import ref --project <dir> <files-or-dirs...> --json
 # LVGL IDE 导出 C → spec 草稿（源码级）
 aiui import lvgl-c --project <dir> --src <dir> --width 480 --height 480 --json
 # 面板/交互仍需 grill；生成面板会从 spec 的 interactions 派生
-# 草稿在 design/imports/lvgl-c/；确认后再 --apply 写入 prototype.spec.json
+# 草稿在 design/imports/lvgl-c/；live：用 ui_draft 生成 design/draft.ui.xml（或手写 app.ui.xml）
+# legacy：确认后再 --apply 写入 prototype.spec.json
 ```
 
 会复制输入到 `design/inputs/`，并记录 kind/置信度/可提取项/限制/待问问题。
@@ -41,7 +47,8 @@ aiui import lvgl-c --project <dir> --src <dir> --width 480 --height 480 --json
 
 1. 读 `evidence.json` 的 `limitations` 与 `suggested_questions`。
 2. 用 `aiui-grill` 补齐：交互、字体、素材、异常态、性能/平台。
-3. 写 `prototype.spec.json`，走 `aiui-prototype`。
+3. live：写 `design/draft.ui.xml`/`design/app.ui.xml`，走 `aiui-prototype` 与 `aiui live`；
+   legacy：写 `prototype.spec.json`，走旧 HTML 流程（带 `GATE_LEGACY`）。
 
 ## 从既有 LVGL 工程迁移（P1）
 

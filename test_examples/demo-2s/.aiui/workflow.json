@@ -1,12 +1,18 @@
 {
   "version": 1,
   "stage": "verified",
-  "updated_at": "2026-12-13T23:26:47+08:00",
+  "updated_at": "2026-12-15T00:22:49+08:00",
   "hashes": {
     "spec": "b107ac3fccf3f4799942d5070531d9561acf2d9eb80c23888f83e52918b49b65",
     "html": "bee0b33d89d1f8ed015084c5f10a42157716bf84c4c5993c3470a51a8cf8ceb5",
     "approved_spec": "b107ac3fccf3f4799942d5070531d9561acf2d9eb80c23888f83e52918b49b65",
     "approved_html": "bee0b33d89d1f8ed015084c5f10a42157716bf84c4c5993c3470a51a8cf8ceb5",
+    "markup": null,
+    "ui_bin": null,
+    "build": null,
+    "approved_markup": null,
+    "approved_ui_bin": null,
+    "approved_receipt": null,
     "contract": "54d396aee0b2baa47106da3c1a2fc3574fdee9c8f889d3aa1c6fb6a245dfa8c6",
     "ir": "35adf0744fe46778a9dfb0e47733f87ec7515cffdd2752024343eb71a6b670cb"
   },
@@ -16,9 +22,13 @@
     "shots": true,
     "scenarios": true,
     "user_approved": true,
+    "live": false,
+    "receipt": false,
+    "audit": true,
     "generated": true,
     "verified": true,
-    "accepted": false
+    "accepted": false,
+    "html_build": true
   },
   "open_questions": {
     "blocking": 0,

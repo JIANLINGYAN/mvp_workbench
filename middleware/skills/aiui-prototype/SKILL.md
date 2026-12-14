@@ -1,124 +1,103 @@
 ---
 name: aiui-prototype
-description: Author and iterate the fixed-format aiui HTML prototype (prototype.spec.json → prototype.html) with the design-time IO panel. Use when building/changing screens, widgets, bindings, rules, scenarios, shots, or when the user reviews the rendered prototype.
+description: Author and iterate the aiui live UI in declaration-first UI-MARKUP (design/app.ui.xml or design/draft.ui.xml) with aiui live / click-to-inspect / structured edits. Legacy fixed-format HTML prototype (prototype.spec.json -> prototype.html) is compatibility only.
 ---
 
-# aiui prototype：写 spec、构建、给用户看
+# aiui prototype：写 UI-MARKUP，在真实 LVGL 里看效果
 
-固定格式 HTML 不是自由网页，而是 **LVGL 可表达子集** 的渲染器。规则：
-**能在 spec 里表达的，LVGL 就能实现；表达不了的，校验器直接拒绝。** 不要手改
-`prototype.html`，只改 `design/prototype.spec.json`。
+**默认路径是 live 标记**：`design/app.ui.xml`（AIUI-UI-MARKUP v1）→ A/B 编译 → `ui.bin`
+→ C loader → 真实 LVGL 控件树。**不是网页**：不写 HTML/CSS/JS、不写 `rules_js`、不写
+自由 C；只使用 9.5.0 策展子集（`middleware/generator/aiui/lvgl95_vocab.json`）。
+固定格式 HTML（`prototype.spec.json` → `prototype.html`）是 **legacy 兼容/迁移路径**，
+仅用于已有 HTML 项目与冻结的 `demo-2s` 样例；新设计不要从 HTML 开始。
 
-## 循环
+## live 循环
 
 ```bash
-aiui design build --project <dir>        # 校验 + 内联资源 + 生成 HTML
-aiui design serve --project <dir>        # 本地预览，改 spec 后自动刷新
-aiui design shot --project <dir>         # 精确尺寸参考截图（CDP，等字体就绪）
-aiui design check --project <dir> --render --json   # 全门禁 + scenario 自测
+# 从 evidence 生成第一版草稿（可选；library API）
+#   python3 -c 'from aiui.paths import Project; from aiui import ui_draft; ...'
+#   -> design/draft.ui.xml（DRAFT001–DRAFT007 为草稿级诊断，见 UI-MARKUP §6）
+# 人工/Agent 把草稿审成 design/app.ui.xml，只改标记
+
+aiui live --project <dir> --sim real     # 启动真实 LVGL 会话 + 控制台 URL
+aiui live status    --url <url> --json   # 会话/哈希/reload/sim
+aiui live shot      --name home_idle --screen home --json    # 真实帧 -> design/shots/
+aiui live scenario  --name temp_buttons --json               # 跑场景
+aiui live inspect   --x 138 --y 101 --json                   # 点选控件 -> 源码 file:line:column
+aiui live apply     --ops '[{"op":"set-attr","node":"btn_plus","name":"text","value":"Add"}]' --json
 ```
 
-给用户看时：优先发 1–3 张 `design/shots/*.png`，并说明哪些是静态、哪些可交互；
-让用户打开 `prototype.html` 或 `design serve` 的 URL 亲手点。
+- 编辑只走 `design/*.ui.xml`（或 `live apply` 的结构化 ops）；`ui.bin`/C/IR/截图都是产物。
+- `live apply` 支持 `set-attr` / `remove-attr` / `set-style` / `set-bind` / `set-event` /
+  `set-token` / `add-node` / `remove-node` / `move-node`；**原子**：整批校验失败则标记
+  不变（`LIVE_COMPILE` 带 `UIxxx` 行列诊断；未知 token/目标为 `LIVE_BAD_REQUEST`）。
+- 属性/样式/颜色 token 改动热重载（`aiui_ui_reload`，保留 subject 与当前屏，目标
+  <100 ms）；契约/schema、rules/nav、主题字体等会重建沙盒 C 并重启 sim（状态回放）。
+- 改完用 `aiui live shot` 给用户看真实 LVGL 帧；1–3 张关键屏 + 「已实现/未实现」清单。
 
-## spec 结构（顶层）
+## 标记结构（摘要，规范见 `middleware/docs/UI-MARKUP.md`）
 
-| 字段 | 说明 |
-|---|---|
-| `proto_version` | 必须是 1 |
-| `meta` | `name/display{width,height,color_depth}/input/language/lvgl_target` |
-| `theme` | `colors/fonts/radius/space`；节点只引用 token |
-| `assets` | `{id,kind,path,origin,license}`；图片节点用 id 引用 |
-| `subjects` | M→V 状态：`name/type/init/min/max/values/unit/storage/exposed` |
-| `commands` | V→M 意图：`name/arg(none|int)/exposed` |
-| `events` | V→M 事实：`name/arg/exposed` |
-| `screens` | `id/root`；root 必须是 `obj`，abs 布局覆盖全屏 |
-| `nav` | `{cmd, screen}`；命令触发切屏 |
-| `rules` | `{on:{cmd|event}, do:[...]}`；原型与 presenter 同源 |
-| `scenarios` | 可执行的验收步骤（see below） |
-| `shots` | 要渲染/批准的屏幕状态 |
-| `open_questions` | grill 的机器可读记录 |
-
-## 节点
-
-`type`：`obj label button image slider arc bar switch checkbox dropdown roller led line`。
-容器只有 `obj` 和 `button`。每个节点必须有 `id`、`layout`。
-
-- 绝对布局：`{"type":"abs","pos":[x,y],"size":[w,h]}`
-- flex：`{"type":"flex","dir":"row|column","gap":8,"pad":16,"align_main":"start|center|space_between","align_cross":"start|center|stretch","size":[w,h]?}`
-- 样式键（只能用这些）：`bg_color bg_opa text_color text_opa border_color border_width border_opa radius pad_all pad_x pad_y opa font text_align letter_space line_space shadow_width shadow_color shadow_opa`
-- 颜色/圆角/间距/字体优先写 **theme token**；字面量会产生 `SP030` 警告。
-
-## 绑定
-
-```json
-"bind": {"subject": "target_c", "prop": "text", "fmt": "%d°C"}
+```xml
+<ui version="1" lvgl="9.5.0" name="app" width="480" height="480"
+    color-depth="16" input="touch" language="en">
+  <theme>
+    <color name="bg" value="#0f1418"/>
+    <font name="body" builtin="Montserrat" size="16" weight="400"/>
+    <radius name="card" value="12"/><space name="md" value="12"/>
+  </theme>
+  <subjects>
+    <subject name="target_c" type="int" init="21" min="10" max="30" unit="°C"/>
+  </subjects>
+  <commands><command name="TEMP_UP"/></commands>
+  <events><event name="TEMP_SET" arg="int"/></events>
+  <screens>
+    <screen id="home">
+      <col pad="md" gap="md" size="480 480">
+        <label id="temp_value" bind="target_c" prop="text" fmt="%d°C" font="body"/>
+        <button id="btn_plus" text="+" cmd="TEMP_UP"/>
+      </col>
+    </screen>
+  </screens>
+  <rules>
+    <rule on="cmd:TEMP_UP"><set target="target_c" op="add" value="1"/></rule>
+  </rules>
+  <nav><go cmd="GO_SETTINGS" screen="settings"/></nav>
+  <scenarios>
+    <scenario name="temp_buttons"><cmd name="TEMP_UP"/><expect subject="target_c" value="22"/></scenario>
+  </scenarios>
+  <shots><shot name="home_idle" screen="home"/></shots>
+</ui>
 ```
 
-| 控件 | 可绑定 prop | 事件 |
-|---|---|---|
-| label | text, hidden, disabled | click |
-| button | hidden, disabled | click, long_press |
-| image | hidden, disabled | click |
-| slider/arc/bar | value | value_changed |
-| switch/checkbox | checked | checked |
-| dropdown/roller | selected | value_changed |
-| obj | hidden, disabled | click, long_press |
-
-- 双向输入（滑杆/开关/下拉）在原型里**本地先更新 subject，再发事件**；M 侧应把事件当作事实。
-- 数字→文字：`fmt` 必须含 `%d`/`%s`；枚举 subject 有 `values` 时可省略 fmt。
-- 命中行/按钮的 click：`"events":[{"on":"click","cmd":"TEMP_UP"}]`。
-
-## 规则与导航
-
-```json
-"rules": [
-  {"on":{"cmd":"TEMP_UP"}, "do":[{"target":"target_c","op":"add","value":1}]},
-  {"on":{"event":"TEMP_SENSOR"}, "do":[{"target":"target_c","op":"set","value_from":"arg"}]}
-],
-"nav": [{"cmd":"GO_SETTINGS","screen":"settings"}]
-```
-
-`op`: `set/add/toggle/clamp`；`value_from: arg|current`。`goto` 用 `{"goto":"settings"}`。
-复杂业务不要塞进 rules；超出表能力时写 `rules_js`（只用于原型），并明确告知必须人工落到
-`presenter.c`，同时用 scenario 兜底。
-
-## scenarios（批准前必须能跑）
-
-```json
-{"name":"temp_buttons","steps":[
-  {"cmd":"TEMP_UP"},
-  {"expect":{"subject":"target_c","value":22}},
-  {"set":"temp_slider","value":25},
-  {"tap":"child_lock_switch"},
-  {"expect":{"screen":"settings"}},
-  {"expect":{"widget":"temp_value","text":"22°C"}}
-]}
-```
-
-- `tap` 只对**当前屏**的控件有效；开关 tap 会切换，滑杆 `set` 会写 subject 并发事件。
-- 运行：`aiui design check --render`，页面内也可用自带 IO 面板「Scenarios」。
-
-## 固定运行时（不要改）
-
-`middleware/generator/aiui/proto/{template.html,runtime.css,runtime.js}`：
-- 字体通过 `FontFace(ArrayBuffer)` 注册，避免 data-URI 字体在无头 Chrome 里随机失败。
-- `?shot=1&screen=…&set=k:v`：只出设备画布，精确 W×H。
-- `?selftest=1`：跑所有 scenarios，把 JSON 写进 `#aiui-selftest`。
-- `?panel=0`：隐藏 IO 面板。
+- 根必须 `version="1" lvgl="9.5.0"`；控件：`label button image slider arc bar switch
+  checkbox dropdown roller led line`；容器：`col row abs obj`。
+- 绑定 `bind`/`prop`/`fmt`；事件 `cmd`/`event`/`on`；`rules` 只有 `set/add/toggle/clamp`；
+  复杂逻辑写 `app/src/user_*.c` 并用 scenario/trace 兜底，不要写脚本/`rules_js`。
+- 主题只用 token（字面量 `UI030` 警告）；ID 稳定（trace/截图/测试按 ID 引用）。
+- 草稿 `design/draft.ui.xml` 不是最终真源：审阅后落成 `design/app.ui.xml`；`DRAFTxxx`
+  是草稿诊断（`DRAFT001` 缺 evidence、`DRAFT004` 不支持的输入、`DRAFT005` 缺失输入
+  文件、`DRAFT006` 导入器失败等），不阻断产出可编译草稿。
 
 ## 常见错误
 
 | code | 含义 | 修法 |
 |---|---|---|
-| `SP011` | 样式键/颜色 token 不存在 | 用 theme.colors 里的 token |
-| `SP012` | 绑定 prop 不支持 / subject 不存在 | 查上表，先加 subject |
-| `SP013` | 事件与控件类型不匹配 | 按钮用 click，滑杆用 value_changed |
-| `SP019` | 用了保留名 | `SCREEN` / `SCREEN_READY` 由生成器追加 |
-| `GATE001` | blocking 问题未答 | 回到 `aiui-grill` |
+| `UI001`–`UI012` | 标记语法/引用/能力/版本/属性/重复组件 | 按 `diagnostics` 的 file:line:col 修；见 UI-MARKUP §8 |
+| `UI030` | 字面样式绕过 token | 改成 theme token |
+| `L020`–`L027` | 审计：未覆盖控件/未绑定 subject/命令或事件无生产者/消费者/占位文本/`rules_js` | 补 scenario、绑定/事件、真实文案；`rules_js` 删除 |
+| `LIVE_COMPILE` | 编辑不编译 | 标记回滚，按 diagnostics 修 |
+| `GATE_RECEIPT` | 没有合法人类回执 | 让人类在 live 控制台批准；不要 `--confirmation` 自批 |
+
+## legacy HTML 原型（仅兼容）
+
+仅当项目已有 `design/prototype.spec.json` / `prototype.html` 或 `demo-2s` 回归时使用：
+`aiui design build/serve/shot/preview/check --render`。规则与错误码见
+`PROTO-SPEC.md`（`SPxxx`、`GATE001`）。**不要在新项目里写 `prototype.spec.json`、
+`rules_js` 或手改 `prototype.html`**；新设计走 `design/app.ui.xml`。
 
 ## 迭代纪律
 
-- 一次只改一屏/一组交互；每次改完 build + shot + check。
-- 视觉差异只改 spec（token/布局/字体），不写 C。
-- 用户没批准前不要 `gen`；批准后改 spec 会让 approval 失效，必须重新批准。
+- 一次只改一屏/一组交互；每次改完 `aiui live shot` + `live scenario`。
+- 视觉差异只改标记（token/布局/字体）；不写 C/HTML/JS/CSS。
+- 用户没批准前不要 `gen`/`extract`；批准后改标记会让回执失效，必须重走 live review。
+- 先跑 scenario 再手动交互：live 场景从当前状态执行（见 `LIVE-API.md` 已知限制）。
