@@ -410,3 +410,19 @@ def fetch_figma(file_key: str, token: str) -> dict[str, Any]:
             return _json.loads(resp.read().decode("utf-8"))
     except Exception as exc:  # noqa: BLE001
         raise AIUIError("E_FIGMA", f"Figma API failed: {exc}", "check FIGMA_TOKEN and the file key") from None
+
+
+# ---------------------------------------------------------------- markup draft
+
+
+def draft_from_evidence(project: Project, **kwargs: Any) -> Any:
+    """Convenience re-export of :func:`aiui.ui_draft.draft_from_evidence`.
+
+    The draft builder lives in its own module (it imports this one); the lazy
+    import here keeps both import graphs acyclic while giving callers of the
+    importer module a single entry point.
+    """
+    from . import ui_draft
+
+    return ui_draft.draft_from_evidence(project, **kwargs)
+

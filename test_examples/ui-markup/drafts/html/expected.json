@@ -1,0 +1,11 @@
+{
+  "case": "html",
+  "description": "foreign HTML reference -> one basic screen seeded with visible text + review questions",
+  "sources": {"html": 1},
+  "screens": ["demo_panel"],
+  "valid": true,
+  "error_codes": [],
+  "warning_codes": ["GATE001", "SP006", "SP010"],
+  "issue_codes": [],
+  "must_contain": ["Demo panel", "Start", "Stop", "TODO: ", "<question"]
+}

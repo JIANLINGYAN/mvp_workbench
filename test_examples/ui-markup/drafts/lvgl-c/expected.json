@@ -1,0 +1,19 @@
+{
+  "case": "lvgl-c",
+  "description": "LVGL C export -> screens/widgets through the existing importer, plus placeholder commands/binds/events/rules",
+  "sources": {"lvgl-c": 1},
+  "screens": ["screen1", "screen2"],
+  "valid": true,
+  "error_codes": [],
+  "warning_codes": ["GATE001"],
+  "issue_codes": [],
+  "must_contain": [
+    "<screen id=\"screen1\">",
+    "<screen id=\"screen2\">",
+    "text=\"Hello\"",
+    "cmd=\"CMD_BUTTON1\"",
+    "bind=\"state_slider1\" prop=\"value\" event=\"EVT_SLIDER1\"",
+    "<rule on=\"event:EVT_SLIDER1\">",
+    "<question"
+  ]
+}

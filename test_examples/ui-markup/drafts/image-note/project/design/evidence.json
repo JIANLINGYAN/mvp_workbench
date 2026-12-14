@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "img-1a2b3c4d5e6f",
+      "source": "/tmp/aura-reference.png",
+      "kind": "image",
+      "path": "design/inputs/reference.png",
+      "bytes": 72,
+      "summary": "reference image, 64×64",
+      "confidence": "pixel",
+      "extracted": {
+        "dimensions": [64, 64]
+      },
+      "limitations": [
+        "layout/interaction are not extractable; the agent reads the image"
+      ],
+      "questions": [
+        "这张图是目标效果，还是只是风格参考？"
+      ]
+    },
+    {
+      "id": "note-0f0e0d0c0b0a",
+      "source": "/tmp/aura-notes.md",
+      "kind": "note",
+      "path": "design/inputs/note.md",
+      "bytes": 548,
+      "summary": "notes / interaction description",
+      "confidence": "text",
+      "extracted": {
+        "excerpt": "# Aura thermostat\n\nRound 240×240 panel for the living room. Show the current temperature big in the middle, a row with minus / slider / plus below it, and a settings button at the bottom.\n\n- Tapping plus raises the target temperature by 1 °C (10..30 range).\n- Tapping minus lowers it by 1 °C.\n- The slider sets the target temperature directly."
+      },
+      "limitations": [],
+      "questions": []
+    }
+  ],
+  "suggested_questions": []
+}

@@ -1,0 +1,11 @@
+{
+  "case": "image-note",
+  "description": "reference image + design notes -> placeholder screen with comments, labels and TODO questions",
+  "sources": {"image": 1, "note": 1},
+  "screens": ["home"],
+  "valid": true,
+  "error_codes": [],
+  "warning_codes": ["GATE001", "SP006", "SP010"],
+  "issue_codes": [],
+  "must_contain": ["Aura thermostat", "reference.png", "TODO: ", "<question"]
+}

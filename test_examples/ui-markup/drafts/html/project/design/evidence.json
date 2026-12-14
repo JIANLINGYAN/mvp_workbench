@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "html-99aabbccddee",
+      "source": "/tmp/reference.html",
+      "kind": "html",
+      "path": "design/inputs/reference.html",
+      "bytes": 520,
+      "summary": "Demo panel",
+      "confidence": "pixel",
+      "extracted": {
+        "title": "Demo panel",
+        "elements": {
+          "divs": 1,
+          "buttons": 2,
+          "inputs": 0,
+          "scripts": 0
+        },
+        "is_aiui_prototype": false,
+        "has_js": false
+      },
+      "limitations": [
+        "foreign HTML has no fixed spec; only the rendered pixels are a reliable reference",
+        "scripts/state may need several query states to capture"
+      ],
+      "questions": [
+        "这个网页的哪些状态需要作为原型屏幕？"
+      ]
+    }
+  ],
+  "suggested_questions": []
+}

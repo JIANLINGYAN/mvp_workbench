@@ -1,0 +1,11 @@
+{
+  "case": "unknown",
+  "description": "unsupported input kind -> a compiling fallback skeleton plus a DRAFT004 diagnostic (never an exception)",
+  "sources": {},
+  "screens": ["home"],
+  "valid": true,
+  "error_codes": [],
+  "warning_codes": ["GATE001", "SP006", "SP010"],
+  "issue_codes": ["DRAFT004"],
+  "must_contain": ["No supported input", "TODO: ", "<question"]
+}

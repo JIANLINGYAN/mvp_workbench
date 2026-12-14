@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "c-112233445566",
+      "source": "/tmp/export/sample.c",
+      "kind": "lvgl-c",
+      "path": "design/inputs/export/sample.c",
+      "bytes": 1062,
+      "summary": "LVGL C source, 4 widget constructors",
+      "confidence": "layout",
+      "extracted": {
+        "screen_init_symbols": ["screen1", "screen2"],
+        "widget_constructors": 4
+      },
+      "limitations": [
+        "interface-only import in P0; runtime introspection lands in P1",
+        "events/callbacks cannot be recovered from source reliably"
+      ],
+      "questions": [
+        "这些屏幕中哪些要纳入 MVP？点击/滑动分别对应什么命令？"
+      ]
+    }
+  ],
+  "suggested_questions": []
+}
