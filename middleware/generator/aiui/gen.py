@@ -27,6 +27,7 @@ from .jsonio import read_json, write_json, write_text
 from .paths import COMPONENT_ROOT, Project
 from .proto import load_approved_html_spec
 from . import workflow as wfmod
+from . import receipt as receipt_mod
 
 
 def _contract_gen_dir(project: Project) -> Path:
@@ -388,6 +389,20 @@ def _plan(project: Project, *, force: bool, adopt: list[str], new_mode: bool) ->
 
 def generate(project: Project, *, check: bool = False, force: bool = False, plan: bool = False,
              adopt: list[str] | None = None, new_mode: bool = False) -> dict[str, Any]:
+    # Live mode (design/*.ui.xml + receipt): the legacy HTML/codegen pipeline
+    # does not apply; package the approved ui.bin + contract/IR instead.  This
+    # branch is intentionally minimal and clearly marked (firmware C codegen
+    # pending); the legacy path below is untouched.
+    if receipt_mod.is_live_mode(project):
+        from .extract import live_generate
+
+        return live_generate(project, check=check, force=force, plan=plan)
+
+    legacy_warnings: list[dict[str, Any]] = []
+    try:
+        legacy_warnings = list(receipt_mod.verify_approval(project).get("warnings") or [])
+    except AIUIError:
+        pass
     expected = expected_hashes(project)
     actual = projection_hashes(project)
     missing = [key for key, value in actual.items() if value is None]
@@ -408,6 +423,8 @@ def generate(project: Project, *, check: bool = False, force: bool = False, plan
             "expected": expected,
             "actual": actual,
             "stage": wfmod.load(project)["stage"],
+            "warnings": legacy_warnings,
+            "legacy_warnings": legacy_warnings,
             "next_actions": [] if up_to_date else ["run `aiui gen` to regenerate the projections"],
         }
 
@@ -441,6 +458,8 @@ def generate(project: Project, *, check: bool = False, force: bool = False, plan
                 f"panel    panel/panel.json",
                 f"files    {len(files)}",
             ],
+            "warnings": legacy_warnings,
+            "legacy_warnings": legacy_warnings,
             "next_actions": data["next_actions"],
         }
 
@@ -503,6 +522,7 @@ def generate(project: Project, *, check: bool = False, force: bool = False, plan
         "contract_gen": contract_gen["dir"],
         "files": len(files),
         "warnings": codegen.warnings,
+        "legacy_warnings": legacy_warnings,
         "update": apply,
         "semantic": semantic,
         "summary": [

@@ -25,6 +25,7 @@ from .jsonio import read_json, write_json, write_text
 from .paths import COMPONENT_ROOT, Project
 from .spec import load_and_validate, validate
 from . import workflow as wfmod
+from . import receipt as receipt_mod
 
 PROTO_DIR = COMPONENT_ROOT / "middleware" / "generator" / "aiui" / "proto"
 TEMPLATE = PROTO_DIR / "template.html"
@@ -125,8 +126,83 @@ def _caption(spec: dict[str, Any]) -> str:
     )
 
 
+def _build_live(project: Project, *, check_only: bool = False) -> dict[str, Any]:
+    """Live-mode ``design build``: validate markup + deterministic ``ui.bin``.
+
+    Live projects have ``design/*.ui.xml`` and no ``prototype.html``; the
+    deterministic build artifact is the compiled ``ui.bin`` (stored in the live
+    sandbox by ``aiui live`` and frozen under ``design/approved/ui.bin`` by
+    ``design approve --receipt``).  Building never writes the legacy HTML.
+    """
+    compiled = receipt_mod.compile_live(project)
+    if compiled["markup"] is None:
+        raise AIUIError(
+            "E_SPEC",
+            "no design/*.ui.xml markup found",
+            "create design/app.ui.xml (the live design truth) or run `aiui design new`",
+            exit_code=1,
+        )
+    if compiled["errors"]:
+        first = compiled["errors"][0]
+        raise AIUIError(
+            "E_SPEC",
+            "markup does not compile; fix the diagnostics before building",
+            str(first.get("message") or "see diagnostics"),
+            exit_code=1,
+            details={"diagnostics": compiled["errors"], "issues": compiled["diagnostics"]},
+        )
+    data = wfmod.load(project)
+    approval = _load_approval(project)
+    if approval is not None:
+        if approval.get("mode") != "live" or approval.get("markup_sha256") != compiled["markup_sha256"]:
+            data = wfmod.invalidate(project, data, "markup changed after approval")
+            data = wfmod.load(project)
+    traces = receipt_mod.collect_traces(project, compiled["markup_sha256"])
+    waivers = receipt_mod.receipt_waivers(project)
+    audit = receipt_mod.audit_model(
+        compiled["ir"], source=compiled["rel"], traces=traces, waivers=waivers,
+        raw_text=compiled["raw"],
+    )
+    try:
+        receipt_mod.verify_approval(project)
+        approved = True
+    except AIUIError:
+        approved = False
+    inspection = receipt_mod.inspect_receipt(project, mode="verify" if approved else "check")
+    data["hashes"]["spec"] = compiled["markup_sha256"]
+    data["hashes"]["markup"] = compiled["markup_sha256"]
+    data["hashes"]["ui_bin"] = compiled["ui_bin_sha256"]
+    data["hashes"]["html"] = None
+    data["gates"]["spec_valid"] = True
+    data["gates"]["live"] = True
+    data["gates"]["audit"] = not receipt_mod.audit_errors(audit)
+    data["gates"]["receipt"] = bool(inspection["valid"])
+    data["gates"]["user_approved"] = approved
+    if data["stage"] in ("intake", "grill", "prototype", "review") and not approved:
+        data["stage"] = "live"
+    wfmod.save(project, data)
+    result: dict[str, Any] = {
+        "ok": True,
+        "mode": "live",
+        "spec": str(compiled["markup"]),
+        "html": None,
+        "spec_sha256": compiled["markup_sha256"],
+        "markup_sha256": compiled["markup_sha256"],
+        "ui_bin_sha256": compiled["ui_bin_sha256"],
+        "html_sha256": None,
+        "bytes": len(compiled["blob"] or b""),
+        "issues": compiled["diagnostics"],
+        "warnings": len([d for d in compiled["diagnostics"] if d.get("severity") != "error"]),
+    }
+    if check_only:
+        result["check_only"] = True
+    return result
+
+
 def build(project: Project, *, check_only: bool = False) -> dict[str, Any]:
-    """Validate + build design/prototype.html.  Never raises on validation."""
+    """Validate + build the design artifact (live: ui.bin; legacy: prototype.html)."""
+    if receipt_mod.is_live_mode(project):
+        return _build_live(project, check_only=check_only)
     spec, issues = load_and_validate(project)
     if issues.has_errors():
         raise AIUIError(
@@ -194,7 +270,8 @@ def build(project: Project, *, check_only: bool = False) -> dict[str, Any]:
     data["hashes"]["spec"] = spec_hash
     data["hashes"]["html"] = html_hash
     data["gates"]["spec_valid"] = not issues.has_errors()
-    data["gates"]["shots"] = _shots_ok(project, spec_hash)
+    data["gates"]["live"] = False
+    data["gates"]["shots"] = _shots_ok(project, spec_hash, html_hash)
     data["gates"]["scenarios"] = False if spec.get("scenarios") else True
     data["gates"]["user_approved"] = _approval_valid(project, spec_hash, html_hash)
     if data["stage"] in ("intake", "grill", "prototype", "review") and not data["gates"]["user_approved"]:
@@ -217,15 +294,17 @@ def _load_approval(project: Project) -> dict[str, Any] | None:
 
 
 def _approval_valid(project: Project, spec_hash: str, html_hash: str) -> bool:
+    """True when a legacy HTML approval is intact (receipt rules live in receipt.py)."""
     approval = _load_approval(project)
     if not approval:
         return False
-    return (
-        approval.get("spec_sha256") == spec_hash
-        and approval.get("html_sha256") == html_hash
-        and project.approved_spec_path.is_file()
-        and project.approved_html_path.is_file()
-    )
+    if approval.get("spec_sha256") != spec_hash or approval.get("html_sha256") != html_hash:
+        return False
+    try:
+        info = receipt_mod.verify_approval(project, approval)
+    except AIUIError:
+        return False
+    return info.get("mode") == "legacy"
 
 
 def _shots_dir(project: Project) -> Path:
@@ -246,9 +325,12 @@ def load_shots_index(project: Project) -> dict[str, Any] | None:
         return None
 
 
-def _shots_ok(project: Project, spec_hash: str) -> bool:
+def _shots_ok(project: Project, spec_hash: str, html_hash: str | None = None) -> bool:
+    """Legacy shots index: must belong to the same spec AND deterministic HTML build."""
     index = load_shots_index(project)
     if not index or index.get("spec_sha256") != spec_hash:
+        return False
+    if html_hash is not None and index.get("html_sha256") != html_hash:
         return False
     for shot in index.get("shots") or []:
         path = project.shots_dir / shot.get("file", "")
@@ -408,8 +490,136 @@ def selftest(project: Project, *, browser: str | None = None) -> dict[str, Any]:
     return result
 
 
-def check(project: Project, *, render: bool = False, browser: str | None = None) -> dict[str, Any]:
-    """Recompute all gates and return a machine-readable report."""
+def _check_live(project: Project) -> dict[str, Any]:
+    """Recompute the live-mode gates (markup + audit + shots + receipt/approval)."""
+    compiled = receipt_mod.compile_live(project)
+    data = wfmod.load(project)
+    model = compiled["ir"]
+    markup_sha = compiled["markup_sha256"]
+    traces = receipt_mod.collect_traces(project, markup_sha)
+    waivers = receipt_mod.receipt_waivers(project)
+    audit_issues: list[dict[str, Any]] = []
+    if model is not None and not compiled["errors"]:
+        audit_issues = receipt_mod.audit_model(
+            model, source=compiled["rel"], traces=traces, waivers=waivers,
+            raw_text=compiled["raw"],
+        )
+    audit_ok = not receipt_mod.audit_errors(audit_issues)
+    blocking = 0
+    if model is not None:
+        wfmod.record_question_counts(data, model)
+        blocking = int(data["open_questions"].get("blocking", 0))
+
+    approval = _load_approval(project)
+    approval_error: dict[str, Any] | None = None
+    approved_ok = False
+    if approval is not None:
+        try:
+            receipt_mod.verify_approval(project, approval)
+            approved_ok = True
+        except AIUIError as exc:
+            approval_error = {"code": exc.code, "message": exc.message, "hint": exc.hint}
+    inspection = receipt_mod.inspect_receipt(project, mode="verify" if approved_ok else "check")
+    receipt_ok = bool(inspection["valid"])
+    receipt_message = ""
+    receipt_hint = ""
+    if not receipt_ok:
+        problems = inspection.get("problems") or []
+        if problems:
+            receipt_message = problems[0].get("message", "receipt is not valid")
+            receipt_hint = problems[0].get("hint", "")
+        else:
+            receipt_message = "no valid live receipt"
+            receipt_hint = "have the human approve in the console (`aiui live`)"
+
+    screen_ids = [str(s.get("id")) for s in (model or {}).get("screens") or [] if isinstance(s, dict)]
+    build_sha = receipt_mod.current_build_sha256(project)
+    shots_problems = (
+        receipt_mod.live_shots_problems(
+            project,
+            spec_sha256=markup_sha,
+            ui_bin_sha256=compiled["ui_bin_sha256"] or "",
+            build_sha256=build_sha,
+            screen_ids=screen_ids,
+        )
+        if model is not None and not compiled["errors"]
+        else ["markup does not compile; fix the markup diagnostics first"]
+    )
+    shots_ok = not shots_problems
+
+    warnings: list[dict[str, Any]] = list(inspection.get("warnings") or [])
+    data["hashes"]["spec"] = markup_sha
+    data["hashes"]["markup"] = markup_sha
+    data["hashes"]["ui_bin"] = compiled["ui_bin_sha256"]
+    data["hashes"]["html"] = None
+    data["hashes"]["build"] = build_sha
+    data["gates"].update(
+        {
+            "brief": project.brief_path.is_file() and project.brief_path.stat().st_size > 0,
+            "spec_valid": not compiled["errors"],
+            "live": True,
+            "audit": audit_ok,
+            "receipt": receipt_ok,
+            "shots": shots_ok,
+            "scenarios": True,
+            "user_approved": approved_ok,
+        }
+    )
+    if approved_ok:
+        if data["stage"] not in ("extracted", "generated", "verified", "accepted", "ported"):
+            data["stage"] = "approved"
+    elif compiled["errors"] or model is None:
+        data["stage"] = "prototype"
+    elif blocking:
+        data["stage"] = "grill"
+    else:
+        data["stage"] = "live"
+    wfmod.save(project, data)
+
+    checks = [
+        _check("brief", data["gates"]["brief"], "design/brief.md missing", "run the aiui-grill skill and write it"),
+        _check("markup", not compiled["errors"], f"{len(compiled['errors'])} markup error(s)", "fix the diagnostics (see issues[] / `aiui design build`)"),
+        _check("audit", audit_ok, f"{len(receipt_mod.audit_errors(audit_issues))} static completeness error(s)", "fix audit.issues (run `aiui lint`)"),
+        _check("shots", shots_ok, "; ".join(shots_problems[:2]) or "live screenshots are missing or stale", "take reviewed screenshots for every screen in the console (`aiui live` -> screenshot) after the last design/build change"),
+        _check("receipt", receipt_ok, receipt_message, receipt_hint),
+        _check(
+            "user_approved",
+            approved_ok,
+            (approval_error or {}).get("message")
+            or ("approval has not been frozen from a console receipt" if receipt_ok
+                else "approval has not been frozen; there is no valid console receipt yet"),
+            (approval_error or {}).get("hint")
+            or ("run `aiui design approve --receipt design/approved/receipt.json` to freeze the console receipt"
+                if receipt_ok else
+                "run `aiui live`, have the human approve in the console, then run `aiui design approve --receipt design/approved/receipt.json`"),
+        ),
+        _check("questions", not blocking, f"{blocking} blocking open question(s)", "resolve them with the aiui-grill skill"),
+    ]
+    return {
+        "ok": all(c["pass"] for c in checks) and not compiled["errors"] and audit_ok and not blocking,
+        "mode": "live",
+        "stage": data["stage"],
+        "checks": checks,
+        "audit": {"ok": audit_ok, "issues": audit_issues},
+        "issues": list(compiled["diagnostics"]) + list(audit_issues),
+        "hashes": data["hashes"],
+        "open_questions": data["open_questions"],
+        "next_actions": data["next_actions"],
+        "approval": approval,
+        "approval_error": approval_error,
+        "receipt": {
+            "present": inspection["present"],
+            "valid": inspection["valid"],
+            "sha256": inspection["sha256"],
+            "problems": inspection["problems"],
+            "uncovered": inspection.get("uncovered", []),
+        },
+        "warnings": warnings,
+    }
+
+
+def _check_legacy(project: Project, *, render: bool = False, browser: str | None = None) -> dict[str, Any]:
+    """Recompute the legacy HTML gates + the explicit GATE_LEGACY warning."""
     spec = project.load_spec()
     issues = validate(spec, project)
     spec_hash = sha256_value(spec)
@@ -425,20 +635,44 @@ def check(project: Project, *, render: bool = False, browser: str | None = None)
             selftest(project, browser=browser)
         data = wfmod.load(project)
 
-    approval = _load_approval(project)
-    approved_ok = bool(
-        approval
-        and html_hash
-        and approval.get("spec_sha256") == spec_hash
-        and approval.get("html_sha256") == html_hash
-        and project.approved_spec_path.is_file()
-        and project.approved_html_path.is_file()
+    # Deterministic build(spec): prototype.html is a build artifact; a
+    # hand-written or stale HTML is rejected and shown as a failing check.
+    deterministic_html: str | None = None
+    if not issues.has_errors():
+        try:
+            deterministic_html = build(project, check_only=True).get("html_sha256")
+        except AIUIError:
+            deterministic_html = None
+    html_build_ok = bool(
+        deterministic_html and html_exists and html_hash == deterministic_html
     )
-    shots_ok = bool(html_hash) and _shots_ok(project, spec_hash)
+    approval = _load_approval(project)
+    approved_ok = False
+    approval_error: dict[str, Any] | None = None
+    if approval is not None:
+        try:
+            info = receipt_mod.verify_approval(project, approval)
+            approved_ok = info.get("mode") == "legacy"
+        except AIUIError as exc:
+            approval_error = {"code": exc.code, "message": exc.message, "hint": exc.hint}
+    shots_ok = bool(html_hash) and html_build_ok and _shots_ok(project, spec_hash, html_hash)
     scenarios = bool(spec.get("scenarios"))
     scenarios_ok = data["gates"].get("scenarios", False) if scenarios else True
     blocking = data["open_questions"].get("blocking", 0)
     brief = project.brief_path.is_file() and project.brief_path.stat().st_size > 0
+
+    traces = receipt_mod.collect_traces(project, spec_hash)
+    waivers = receipt_mod.receipt_waivers(project)
+    audit_issues = receipt_mod.audit_model(
+        spec, source=project.rel(project.spec_path), traces=traces, waivers=waivers,
+        raw_text=project.spec_path.read_text(encoding="utf-8") if project.spec_path.is_file() else "",
+    )
+    audit_ok = not receipt_mod.audit_errors(audit_issues)
+
+    legacy_mode = approval is not None and receipt_mod.approval_mode(project, approval) == "legacy"
+    warnings: list[dict[str, Any]] = []
+    if legacy_mode:
+        warnings.append(receipt_mod.legacy_warning())
 
     data["hashes"]["spec"] = spec_hash
     data["hashes"]["html"] = html_hash
@@ -446,6 +680,10 @@ def check(project: Project, *, render: bool = False, browser: str | None = None)
         {
             "brief": brief,
             "spec_valid": not issues.has_errors(),
+            "live": False,
+            "audit": audit_ok,
+            "receipt": False,
+            "html_build": html_build_ok,
             "shots": shots_ok,
             "scenarios": scenarios_ok,
             "user_approved": approved_ok,
@@ -458,135 +696,372 @@ def check(project: Project, *, render: bool = False, browser: str | None = None)
         data["stage"] = "prototype"
     elif blocking:
         data["stage"] = "grill"
-    elif shots_ok:
+    elif shots_ok and html_build_ok:
         data["stage"] = "review"
     else:
         data["stage"] = "prototype"
     wfmod.save(project, data)
 
+    approval_hint = (
+        "run `aiui live`, have the human approve in the console, then "
+        "`aiui design approve --receipt design/approved/receipt.json`; "
+        "`--confirmation` alone is no longer sufficient"
+    )
     checks = [
         _check("brief", brief, "design/brief.md missing", "run the aiui-grill skill and write it"),
         _check("spec_valid", not issues.has_errors(), f"{len(issues.errors)} spec error(s)", "see issues[]"),
-        _check("shots", shots_ok, "reference shots are missing or stale", "run `aiui design shot --all`"),
+        _check(
+            "html_build",
+            html_build_ok,
+            "design/prototype.html is missing, hand-written or stale (not the deterministic build of the spec)",
+            "run `aiui design build`; never hand-edit prototype.html",
+        ),
+        _check("shots", shots_ok, "reference shots are missing or stale", "run `aiui design shot --all` after `aiui design build`"),
         _check(
             "scenarios",
             scenarios_ok,
             "scenario self-test failed or has not run",
             "run `aiui design check --render` and read the failures",
         ),
-        _check("user_approved", approved_ok, "prototype has not been explicitly approved", "run `aiui design approve` after the user says yes"),
+        _check(
+            "user_approved",
+            approved_ok,
+            (approval_error or {}).get("message") or "prototype has not been explicitly approved",
+            (approval_error or {}).get("hint") if approval_error else approval_hint,
+        ),
         _check("questions", not blocking, f"{blocking} blocking open question(s)", "resolve them with the aiui-grill skill"),
+        _check("audit", audit_ok, f"{len(receipt_mod.audit_errors(audit_issues))} static completeness error(s)", "fix audit.issues (run `aiui lint`)"),
     ]
     from . import panel_ux
 
     panel_audit = panel_ux.audit(spec)
     return {
         "ok": all(c["pass"] for c in checks) and not issues.has_errors() and panel_audit["ok"] and not blocking,
+        "mode": "legacy",
         "stage": data["stage"],
         "checks": checks,
         "panel": panel_audit,
-        "issues": issues.as_list(),
+        "audit": {"ok": audit_ok, "issues": audit_issues},
+        "issues": issues.as_list() + list(audit_issues),
         "hashes": data["hashes"],
         "open_questions": data["open_questions"],
         "next_actions": data["next_actions"],
         "approval": approval,
+        "approval_error": approval_error,
+        "warnings": warnings,
     }
+
+
+def check(project: Project, *, render: bool = False, browser: str | None = None) -> dict[str, Any]:
+    """Recompute all gates and return a machine-readable report.
+
+    Live projects (``design/*.ui.xml``) are checked on the live path: markup,
+    static audit, live shots index (ui.bin/build hashes), receipt and frozen
+    approval.  HTML-only projects keep the legacy path (deterministic
+    prototype.html + shots index html hash) and carry a GATE_LEGACY warning.
+    """
+    if receipt_mod.is_live_mode(project):
+        return _check_live(project)
+    return _check_legacy(project, render=render, browser=browser)
 
 
 def _check(name: str, ok: bool, message: str, hint: str) -> dict[str, Any]:
     return {"name": name, "pass": bool(ok), "message": "" if ok else message, "hint": "" if ok else hint}
 
 
-def approve(
+def _blocking_questions(model: dict[str, Any]) -> int:
+    blocking = 0
+    for q in model.get("open_questions") or []:
+        if not isinstance(q, dict):
+            continue
+        if q.get("severity", "normal") == "blocking" and q.get("status", "open") != "answered":
+            blocking += 1
+    return blocking
+
+
+def _approve_live(
     project: Project,
     *,
     by: str,
-    confirmation: str,
+    receipt_arg: str | Path,
+    dry_run: bool,
+) -> dict[str, Any]:
+    """Freeze a human console receipt for a live (markup) project."""
+    receipt_path = receipt_mod.resolve_receipt_path(project, receipt_arg)
+    if not receipt_path.is_file():
+        raise AIUIError(
+            "GATE_RECEIPT",
+            f"receipt not found: {receipt_path}",
+            "pass the file the live console wrote (`design/approved/receipt.json`), or the path it was saved to",
+            exit_code=1,
+            details={"receipt": str(receipt_arg)},
+        )
+    raw = receipt_path.read_bytes()
+    try:
+        receipt = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise AIUIError(
+            "GATE_RECEIPT",
+            f"receipt is not valid JSON: {exc}",
+            "the receipt must be written by the live console; never hand-edit it",
+            exit_code=1,
+        ) from None
+    receipt_sha = receipt_mod.receipt_sha256_file(receipt_path)
+    problems = receipt_mod.gate_problems(project, receipt, receipt_sha256=receipt_sha, mode="approve")
+    receipt_mod._raise_for_problems(problems, context="approve")
+
+    # Static completeness audit + blocking questions (the receipt already
+    # proves the human reviewed the screens/coverage/trace/build).
+    compiled = receipt_mod.compile_live(project)
+    if compiled["errors"] or compiled["ir"] is None:
+        raise AIUIError(
+            "GATE_RECEIPT",
+            "the markup does not compile; cannot freeze the approval",
+            "fix the markup diagnostics and repeat the live review",
+            exit_code=1,
+            details={"diagnostics": compiled["errors"]},
+        )
+    model = compiled["ir"]
+    waivers = (receipt.get("coverage") or {}).get("waivers") or []
+    traces = receipt_mod.collect_traces(project, compiled["markup_sha256"])
+    trace_data, _trace_problems = receipt_mod._read_trace(receipt_mod._project(project), receipt)
+    if isinstance(trace_data, dict):
+        traces = traces + [trace_data]
+    audit = receipt_mod.audit_model(
+        model, source=compiled["rel"], traces=traces, waivers=waivers,
+        raw_text=compiled["raw"],
+    )
+    audit_errors = receipt_mod.audit_errors(audit)
+    blocking = _blocking_questions(model)
+    failing: list[dict[str, Any]] = []
+    brief = project.brief_path.is_file() and project.brief_path.stat().st_size > 0
+    if not brief:
+        failing.append({
+            "name": "brief",
+            "message": "design/brief.md is missing or empty",
+            "hint": "run the aiui-grill skill, write design/brief.md, then approve",
+        })
+    if audit_errors:
+        failing.append({
+            "name": "audit",
+            "message": "; ".join(issue["message"] for issue in audit_errors[:3]),
+            "hint": "fix audit.issues (run `aiui lint`); a human waiver only excuses coverage, not structure/placeholders/rules_js",
+        })
+    if blocking:
+        failing.append({"name": "questions", "message": f"{blocking} blocking open question(s)", "hint": "resolve them with the aiui-grill skill"})
+    if failing:
+        summary = "; ".join(f"{c['name']}: {c['message']}" for c in failing)
+        raise AIUIError(
+            "E_GATE",
+            f"approval gate is not satisfied ({summary})",
+            summary,
+            exit_code=1,
+            details={"checks": failing, "audit": audit, "issues": audit},
+        )
+
+    markup_sha = compiled["markup_sha256"]
+    ui_bin_sha = compiled["ui_bin_sha256"]
+    build_sha = (receipt.get("build_sha256") or "")
+    coverage = receipt.get("coverage") if isinstance(receipt.get("coverage"), dict) else {}
+    screens = [
+        {"id": s.get("id"), "shot_sha256": s.get("shot_sha256"), "file": s.get("file")}
+        for s in receipt.get("screens") or [] if isinstance(s, dict)
+    ]
+    shot_hashes = {str(s.get("id")): s.get("shot_sha256") for s in receipt.get("screens") or [] if isinstance(s, dict)}
+    approved_at = wfmod.now_iso()
+    approval = {
+        "version": 2,
+        "mode": "live",
+        "component_version": version_string(),
+        "receipt_sha256": receipt_sha,
+        "receipt": receipt_mod.RECEIPT_REL,
+        "spec_sha256": markup_sha,
+        "markup": compiled["rel"],
+        "markup_sha256": markup_sha,
+        "ui_bin_sha256": ui_bin_sha,
+        "build_sha256": build_sha,
+        "coverage": {
+            "interactive_widgets": coverage.get("interactive_widgets"),
+            "exercised": coverage.get("exercised"),
+            "commands": coverage.get("commands"),
+            "events": coverage.get("events"),
+            "scenarios": coverage.get("scenarios"),
+            "waivers": [dict(w) for w in coverage.get("waivers") or [] if isinstance(w, dict)],
+        },
+        "screens": screens,
+        "shots": shot_hashes,
+        "phrase": receipt.get("phrase"),
+        "reviewer": receipt.get("reviewer"),
+        "channel": receipt.get("channel"),
+        "session": {
+            "id": (receipt.get("session") or {}).get("id"),
+            "started_at": (receipt.get("session") or {}).get("started_at"),
+            "approved_at": (receipt.get("session") or {}).get("approved_at"),
+        },
+        "approved_by": by.strip() or str(receipt.get("reviewer") or "human"),
+        "confirmation": str(receipt.get("phrase") or ""),
+        "created_at": approved_at,
+        "warnings": [],
+    }
+    would_write = [
+        receipt_mod.APPROVED_MARKUP_REL,
+        receipt_mod.APPROVED_UI_BIN_REL,
+        receipt_mod.RECEIPT_REL,
+        receipt_mod.APPROVAL_REL,
+        receipt_mod.LEDGER_REL,
+    ]
+    if dry_run:
+        return {
+            "ok": True,
+            "dry_run": True,
+            "mode": "live",
+            "would_write": would_write,
+            "approval": approval,
+            "receipt": receipt_mod.RECEIPT_REL,
+            "receipt_sha256": receipt_sha,
+            "spec_sha256": markup_sha,
+            "markup_sha256": markup_sha,
+            "ui_bin_sha256": ui_bin_sha,
+            "build_sha256": build_sha,
+            "html_sha256": None,
+            "shots": sorted(shot_hashes),
+            "screens": screens,
+            "coverage": approval["coverage"],
+            "warnings": [],
+        }
+
+    project.approved_dir.mkdir(parents=True, exist_ok=True)
+    # Freeze the exact markup bytes + deterministic ui.bin the receipt covers.
+    receipt_mod._atomic_write(project.approved_dir / "app.ui.xml", compiled["markup"].read_bytes())
+    receipt_mod._atomic_write(project.approved_dir / "ui.bin", compiled["blob"] or b"")
+    target = project.approved_dir / "receipt.json"
+    if receipt_path.resolve() != target.resolve():
+        receipt_mod._atomic_write(target, raw)
+    write_json(project.approval_path, approval)
+    entry = receipt_mod.record_ledger(project, receipt, receipt_sha, approved_at=approved_at)
+
+    data = wfmod.load(project)
+    data["stage"] = "approved"
+    data["gates"].update(
+        {
+            "live": True,
+            "spec_valid": True,
+            "audit": True,
+            "receipt": True,
+            "user_approved": True,
+            "generated": False,
+            "verified": False,
+            "accepted": False,
+        }
+    )
+    data["hashes"]["spec"] = markup_sha
+    data["hashes"]["markup"] = markup_sha
+    data["hashes"]["approved_markup"] = markup_sha
+    data["hashes"]["ui_bin"] = ui_bin_sha
+    data["hashes"]["approved_ui_bin"] = ui_bin_sha
+    data["hashes"]["build"] = build_sha
+    data["hashes"]["approved_receipt"] = receipt_sha
+    data["hashes"]["approved_spec"] = None
+    data["hashes"]["approved_html"] = None
+    data["hashes"]["html"] = None
+    data["approval"] = {
+        "mode": "live",
+        "receipt": receipt_mod.RECEIPT_REL,
+        "receipt_sha256": receipt_sha,
+        "markup_sha256": markup_sha,
+        "ui_bin_sha256": ui_bin_sha,
+        "build_sha256": build_sha,
+        "approved_by": approval["approved_by"],
+        "reviewer": approval["reviewer"],
+        "phrase": approval["phrase"],
+        "coverage": approval["coverage"],
+        "created_at": approved_at,
+        "file": project.rel(project.approval_path),
+        "session_nonce": entry.get("nonce"),
+    }
+    wfmod.save(project, data)
+    return {
+        "ok": True,
+        "mode": "live",
+        "stage": "approved",
+        "approval": str(project.approval_path),
+        "receipt": receipt_mod.RECEIPT_REL,
+        "receipt_sha256": receipt_sha,
+        "spec_sha256": markup_sha,
+        "markup_sha256": markup_sha,
+        "ui_bin_sha256": ui_bin_sha,
+        "build_sha256": build_sha,
+        "html_sha256": None,
+        "shots": sorted(shot_hashes),
+        "screens": screens,
+        "coverage": approval["coverage"],
+        "approved_spec": receipt_mod.APPROVED_MARKUP_REL,
+        "approved_ui_bin": receipt_mod.APPROVED_UI_BIN_REL,
+        "warnings": [],
+        "next": "aiui gen --check && aiui gen",
+    }
+
+
+def approve(
+    project: Project,
+    *,
+    by: str = "",
+    confirmation: str = "",
+    receipt: str | Path | None = None,
     browser: str | None = None,
     render: bool = True,
     dry_run: bool = False,
 ) -> dict[str, Any]:
-    if not by.strip():
-        raise AIUIError("E_ARGS", "--by is required", "record who confirmed the prototype")
-    if not confirmation.strip():
+    """Freeze the approved design from a human console receipt.
+
+    ``--receipt`` is mandatory.  ``--confirmation`` alone is **not** sufficient:
+    the human's words must be in the receipt written by the live console, so an
+    agent cannot approve on the user's behalf with a CLI flag.
+    """
+    if receipt is None:
+        if str(confirmation or "").strip():
+            raise AIUIError(
+                "E_GATE",
+                "--confirmation alone cannot approve: a live console receipt is required (GATE_RECEIPT)",
+                "run `aiui live --project .`, have the human review and approve in the console with their own "
+                "words, then run `aiui design approve --receipt design/approved/receipt.json`; "
+                "agents/MCP have no approve path",
+                exit_code=1,
+                details={
+                    "gate": "GATE_RECEIPT",
+                    "receipt": "required",
+                    "confirmation_alone": "not sufficient",
+                },
+            )
+        if not str(by or "").strip():
+            raise AIUIError("E_ARGS", "--by is required", "record who confirmed the prototype")
         raise AIUIError(
             "E_ARGS",
             "--confirmation is required",
             "quote the user's own approval words; never approve on their behalf",
         )
-
-    report = check(project, render=render, browser=browser)
-    # ``user_approved`` is the outcome of this command, not a precondition.
-    failing = [c for c in report["checks"] if not c["pass"] and c["name"] != "user_approved"]
-    if report.get("panel") and not report["panel"].get("ok"):
-        failing.append({"name": "panel", "message": "panel UX has errors"})
-    if failing:
+    if not receipt_mod.is_live_mode(project):
         raise AIUIError(
-            "E_GATE",
-            "approval gate is not satisfied",
-            "; ".join(f"{c['name']}: {c['message']}" for c in failing),
+            "GATE_RECEIPT",
+            "design approve --receipt requires a live markup design (design/*.ui.xml); "
+            "this project is HTML-only",
+            "live approval is markup-first: add design/app.ui.xml, run `aiui live`, have the human approve in "
+            "the console, then pass the receipt. Legacy HTML approvals are frozen and only flagged as GATE_LEGACY.",
             exit_code=1,
-            details={"checks": report["checks"], "issues": report["issues"]},
+            details={"mode": "legacy"},
         )
-
-    spec = project.load_spec()
-    spec_hash = sha256_value(spec)
-    html_hash = sha256_file(project.html_path)
-    index = load_shots_index(project) or {"shots": []}
-    shot_hashes = {s["name"]: s.get("sha256") for s in index.get("shots") or []}
-
-    approval = {
-        "version": 1,
-        "component_version": version_string(),
-        "spec_sha256": spec_hash,
-        "html_sha256": html_hash,
-        "shots": shot_hashes,
-        "approved_by": by.strip(),
-        "confirmation": confirmation.strip(),
-        "created_at": wfmod.now_iso(),
-        "warnings": [i.as_dict() for i in validate(spec, project).warnings],
-    }
-    if dry_run:
-        return {"ok": True, "dry_run": True, "would_write": str(project.approval_path), "approval": approval}
-
-    project.approved_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(project.spec_path, project.approved_spec_path)
-    shutil.copy2(project.html_path, project.approved_html_path)
-    write_json(project.approval_path, approval)
-
-    data = wfmod.load(project)
-    data["stage"] = "approved"
-    data["gates"]["user_approved"] = True
-    data["gates"]["generated"] = False
-    data["gates"]["verified"] = False
-    data["gates"]["accepted"] = False
-    data["hashes"]["approved_spec"] = spec_hash
-    data["hashes"]["approved_html"] = html_hash
-    data["approval"] = {
-        "spec_sha256": spec_hash,
-        "html_sha256": html_hash,
-        "approved_by": approval["approved_by"],
-        "created_at": approval["created_at"],
-        "file": project.rel(project.approval_path),
-    }
-    wfmod.save(project, data)
-    return {
-        "ok": True,
-        "stage": "approved",
-        "approval": str(project.approval_path),
-        "spec_sha256": spec_hash,
-        "html_sha256": html_hash,
-        "shots": sorted(shot_hashes),
-        "next": "aiui gen",
-    }
+    return _approve_live(project, by=str(by or ""), receipt_arg=receipt, dry_run=dry_run)
 
 
 def reopen(project: Project, *, reason: str) -> dict[str, Any]:
     data = wfmod.load(project)
     wfmod.invalidate(project, data, reason or "reopened by user")
     data = wfmod.load(project)
-    data["stage"] = "review" if data["gates"].get("shots") else "prototype"
-    data["gates"]["scenarios"] = False
+    if receipt_mod.is_live_mode(project):
+        data["stage"] = "live"
+    else:
+        data["stage"] = "review" if data["gates"].get("shots") else "prototype"
+        data["gates"]["scenarios"] = False
     wfmod.save(project, data)
     return {"ok": True, "stage": data["stage"], "next_actions": data["next_actions"]}
 

@@ -215,13 +215,24 @@ def build_parser() -> argparse.ArgumentParser:
     chk.add_argument("--browser", default=None)
     add_json(chk)
 
-    app = dsub.add_parser("approve", help="freeze the approved prototype (requires the user's words)")
+    app = dsub.add_parser(
+        "approve",
+        help="freeze the approved design from a human live-console receipt (--receipt required)",
+        description=(
+            "Validate the receipt written by the live console (human approval phrase + reviewed "
+            "screenshots + trace + coverage) and freeze design/approved/*. --confirmation alone "
+            "is NOT sufficient; agents must never approve on the user's behalf."
+        ),
+    )
     app.add_argument("--project", default=".")
-    app.add_argument("--by", required=True)
-    app.add_argument("--confirmation", required=True)
+    app.add_argument("--by", default=None, help="who confirmed (optional; the receipt reviewer is authoritative)")
+    app.add_argument("--confirmation", default=None,
+                     help="(legacy) user's words; alone this fails — the human must approve in the console")
+    app.add_argument("--receipt", default=None,
+                     help="console-issued receipt file (default: design/approved/receipt.json)")
     app.add_argument("--browser", default=None)
     app.add_argument("--no-render", action="store_true")
-    app.add_argument("--dry-run", action="store_true")
+    app.add_argument("--dry-run", action="store_true", help="validate the receipt/gates without writing or consuming the nonce")
     add_json(app)
 
     reop = dsub.add_parser("reopen", help="revoke approval after the design changed")
@@ -581,7 +592,11 @@ def cmd_design_build(args: argparse.Namespace) -> int:
         _print(result, True)
     else:
         print(f"spec  {result['spec_sha256'][:12]}  {result['spec']}")
-        if args.check_only:
+        if result.get("mode") == "live":
+            print(f"live  ui.bin {result['ui_bin_sha256'][:12]}  (deterministic build of the markup; no prototype.html)")
+            if result["warnings"]:
+                print(f"warnings: {result['warnings']} (run `aiui design check --json` for details)")
+        elif args.check_only:
             print("check-only: OK (no file written)")
         else:
             print(f"html  {result['html_sha256'][:12]}  {result['html']}  ({result['bytes']} bytes)")
@@ -646,8 +661,9 @@ def cmd_design_approve(args: argparse.Namespace) -> int:
     project = _project(args)
     result = proto_mod.approve(
         project,
-        by=args.by,
-        confirmation=args.confirmation,
+        by=args.by or "",
+        confirmation=args.confirmation or "",
+        receipt=args.receipt,
         browser=args.browser,
         render=not args.no_render,
         dry_run=args.dry_run,
@@ -656,10 +672,13 @@ def cmd_design_approve(args: argparse.Namespace) -> int:
         _print(result, True)
     else:
         if args.dry_run:
-            print("dry-run: gate satisfied; approval would be written")
+            print("dry-run: receipt and gates satisfied; approval would be written")
+            print(f"  receipt {result['receipt_sha256'][:12]}  {result['receipt']}")
+            print(f"  markup  {result['markup_sha256'][:12]}, ui.bin {result['ui_bin_sha256'][:12]}, build {result['build_sha256'][:12]}")
         else:
             print(f"approved: {result['approval']}")
-            print(f"  spec {result['spec_sha256'][:12]}, html {result['html_sha256'][:12]}, {len(result['shots'])} shot(s)")
+            print(f"  receipt {result['receipt_sha256'][:12]}  {result['receipt']}")
+            print(f"  markup  {result['markup_sha256'][:12]}, ui.bin {result['ui_bin_sha256'][:12]}, build {result['build_sha256'][:12]}, {len(result['shots'])} shot(s)")
             print(f"  next: {result['next']}")
     return EXIT_OK
 

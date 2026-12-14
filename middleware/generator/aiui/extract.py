@@ -30,6 +30,7 @@ from .paths import Project
 from .proto import load_approved_html_spec, load_shots_index
 from .spec import validate
 from . import workflow as wfmod
+from . import receipt as receipt_mod
 
 
 # ------------------------------------------------------------------ builders
@@ -454,42 +455,16 @@ def _load_approval(project: Project) -> dict[str, Any]:
         raise AIUIError(
             "GATE_APPROVED",
             "prototype has not been approved",
-            "show the shots to the user, then run `aiui design approve --by <you> --confirmation \"<user words>\"`",
+            "run `aiui live`, have the human approve in the console, then run "
+            "`aiui design approve --receipt design/approved/receipt.json`",
             exit_code=1,
         )
     return read_json(project.approval_path, what="approval")
 
 
-def _verify_approval(project: Project, approval: dict[str, Any]) -> None:
-    if not project.approved_spec_path.is_file() or not project.approved_html_path.is_file():
-        raise AIUIError(
-            "GATE_APPROVED",
-            "approved prototype files are missing",
-            "re-run `aiui design approve`",
-            exit_code=1,
-        )
-    # The approval hash is the canonical JSON hash of the spec (pretty-printing
-    # does not change it); the HTML hash is a file hash.
-    approved_spec = read_json(project.approved_spec_path, what="approved spec")
-    if sha256_value(approved_spec) != approval.get("spec_sha256"):
-        raise AIUIError("GATE_CORRUPT", "approved spec does not match approval.json", "re-approve the design", exit_code=1)
-    if sha256_file(project.approved_html_path) != approval.get("html_sha256"):
-        raise AIUIError("GATE_CORRUPT", "approved HTML hash does not match approval.json", "re-approve the design", exit_code=1)
-    embedded = load_approved_html_spec(project)
-    if sha256_value(embedded) != approval.get("spec_sha256"):
-        raise AIUIError(
-            "GATE_CORRUPT",
-            "the spec embedded in the approved HTML is not the approved spec",
-            "re-approve the design",
-            exit_code=1,
-        )
-    if project.spec_path.is_file() and sha256_value(project.load_spec()) != approval.get("spec_sha256"):
-        raise AIUIError(
-            "GATE_STALE",
-            "the working spec changed after approval",
-            "re-render, ask the user again, then `aiui design approve` before generating",
-            exit_code=1,
-        )
+def _verify_approval(project: Project, approval: dict[str, Any]) -> dict[str, Any]:
+    """Verify the frozen approval (receipt + deterministic build) via receipt.py."""
+    return receipt_mod.verify_approval(project, approval)
 
 
 def reference_shots(project: Project, approval: dict[str, Any]) -> list[dict[str, Any]]:
@@ -518,9 +493,221 @@ def reference_shots(project: Project, approval: dict[str, Any]) -> list[dict[str
     return out
 
 
+# ------------------------------------------------------------ live (markup)
+def _live_manifest_files(project: Project) -> list[dict[str, Any]]:
+    entries: list[dict[str, Any]] = []
+    for path in (project.contract_path, project.ir_path, project.root / "ui" / "ui.bin"):
+        if path.is_file():
+            entries.append({"path": project.rel(path), "sha256": sha256_file(path), "category": "generated"})
+    return entries
+
+
+def _live_model_and_hashes(project: Project) -> tuple[dict[str, Any], dict[str, str], dict[str, Any]]:
+    """Verify the live approval and compile the deterministic design model."""
+    info = receipt_mod.verify_approval(project)
+    compiled = receipt_mod.compile_live(project)
+    if compiled["errors"] or compiled["ir"] is None:
+        raise AIUIError(
+            "GATE_RECEIPT",
+            "the markup does not compile; cannot project the approved live design",
+            "fix the diagnostics and repeat the live review",
+            exit_code=1,
+            details={"diagnostics": compiled["errors"]},
+        )
+    return compiled["ir"], info["hashes"], info
+
+
+def _extract_live(project: Project) -> dict[str, Any]:
+    """Package the approved live design: contract from IR + IR + deterministic ui.bin.
+
+    Live extraction never requires ``design/approved/prototype.html`` or the
+    legacy HTML spec: the design truth is ``design/app.ui.xml`` + the receipt.
+    Firmware C codegen from markup is a later milestone; this projection is the
+    deterministic hand-off (contract / IR / ui.bin).
+    """
+    model, hashes, info = _live_model_and_hashes(project)
+    compiled = receipt_mod.compile_live(project)
+    traces = receipt_mod.collect_traces(project, compiled["markup_sha256"])
+    waivers = receipt_mod.receipt_waivers(project)
+    audit = receipt_mod.audit_model(
+        model, source=compiled["rel"], traces=traces, waivers=waivers,
+        raw_text=compiled["raw"],
+    )
+    audit_errors = receipt_mod.audit_errors(audit)
+    if audit_errors:
+        raise AIUIError(
+            "GATE_AUDIT",
+            f"static completeness audit failed: {len(audit_errors)} error(s)",
+            "; ".join(issue["message"] for issue in audit_errors[:3]),
+            exit_code=1,
+            details={"issues": audit},
+        )
+    lock = idlock.assign(project, model)
+    contract = receipt_mod.build_live_contract(model, hashes, lock)
+    write_json(project.contract_path, contract)
+    write_json(project.ir_path, model)
+    ui_bin_path = project.root / "ui" / "ui.bin"
+    receipt_mod._atomic_write(ui_bin_path, compiled["blob"] or b"")
+
+    data = wfmod.load(project)
+    data["hashes"]["contract"] = sha256_value(contract)
+    data["hashes"]["ir"] = sha256_value(model)
+    data["hashes"]["ui_bin"] = compiled["ui_bin_sha256"]
+    wfmod.save(project, data)
+    return {
+        "ok": True,
+        "mode": "live",
+        "contract": str(project.contract_path),
+        "contract_sha256": data["hashes"]["contract"],
+        "ir": str(project.ir_path),
+        "ir_sha256": data["hashes"]["ir"],
+        "ui_bin": str(ui_bin_path),
+        "ui_bin_sha256": compiled["ui_bin_sha256"],
+        "spec_sha256": compiled["markup_sha256"],
+        "scenarios": len(model.get("scenarios") or []),
+        "references": 0,
+        "warnings": info["warnings"],
+        "next": "firmware codegen pending",
+    }
+
+
+def live_generate(project: Project, *, check: bool = False, force: bool = False, plan: bool = False) -> dict[str, Any]:
+    """Live-mode ``aiui gen``: verify the receipt, package ui.bin + contract.
+
+    This is deliberately minimal: the hard gate is receipt + deterministic
+    build; firmware C codegen from markup is not part of this milestone, so the
+    command returns ``next: firmware codegen pending`` after packaging the
+    approved ``ui.bin``, IR and contract.
+    """
+    expected = expected_hashes(project)
+    actual = projection_hashes(project)
+    missing = [key for key, value in actual.items() if value is None]
+    stale = [key for key, value in actual.items() if value is not None and value != expected.get(key)]
+    up_to_date = not missing and not stale and not force
+    data = wfmod.load(project)
+    warnings: list[dict[str, Any]] = []
+
+    def manifest() -> list[dict[str, Any]]:
+        files = _live_manifest_files(project)
+        write_json(
+            project.aiui_dir / "manifest.json",
+            {
+                "version": 1,
+                "component": "0.3.0",
+                "generator": "live-ui-bin",
+                "spec_sha256": data["hashes"].get("markup"),
+                "files": files,
+                "limitations": [
+                    "live mode: approved ui.bin + contract/IR are packaged; firmware C codegen from markup is pending",
+                ],
+            },
+        )
+        return files
+
+    if check:
+        return {
+            "ok": up_to_date,
+            "up_to_date": up_to_date,
+            "mode": "live",
+            "missing": missing,
+            "stale": stale,
+            "expected": expected,
+            "actual": actual,
+            "stage": data["stage"],
+            "warnings": warnings,
+            "next_actions": [] if up_to_date else ["run `aiui gen` to package the approved ui.bin + contract"],
+        }
+    if plan:
+        changes = []
+        for key in sorted(set(expected) | set(actual)):
+            if actual.get(key) is None:
+                action = "add"
+            elif expected.get(key) == actual.get(key):
+                action = "unchanged"
+            else:
+                action = "changed"
+            changes.append({"key": key, "action": action, "expected": expected.get(key), "actual": actual.get(key)})
+        return {
+            "ok": True,
+            "plan": True,
+            "mode": "live",
+            "conflicts": [],
+            "added": [c["key"] for c in changes if c["action"] == "add"],
+            "changed": [c["key"] for c in changes if c["action"] == "changed"],
+            "unchanged": [c["key"] for c in changes if c["action"] == "unchanged"],
+            "changes": changes,
+            "stage": data["stage"],
+            "next": "firmware codegen pending",
+            "next_actions": data["next_actions"],
+        }
+
+    if up_to_date:
+        files = manifest()
+        data["hashes"]["contract"] = expected["contract"]
+        data["hashes"]["ir"] = expected["ir"]
+        data["hashes"]["ui_bin"] = expected["ui_bin"]
+        if data["stage"] == "approved":
+            data["stage"] = "extracted"
+        wfmod.save(project, data)
+        return {
+            "ok": True,
+            "up_to_date": True,
+            "mode": "live",
+            "stage": data["stage"],
+            "warnings": warnings,
+            "next": "firmware codegen pending",
+            "next_actions": data["next_actions"],
+            "summary": [
+                f"contract {project.rel(project.contract_path)}",
+                "IR       ui/ui.ir.json",
+                "ui.bin   ui/ui.bin",
+                f"files    {len(files)}",
+                "next     firmware codegen pending (live UI-BIN path)",
+            ],
+        }
+
+    report = _extract_live(project)
+    files = manifest()
+    data = wfmod.load(project)
+    if data["stage"] in ("approved", "extracted"):
+        data["stage"] = "extracted"
+    data["gates"]["generated"] = False
+    data["hashes"]["contract"] = expected["contract"]
+    data["hashes"]["ir"] = expected["ir"]
+    data["hashes"]["ui_bin"] = expected["ui_bin"]
+    wfmod.save(project, data)
+    return {
+        "ok": True,
+        "up_to_date": False,
+        "mode": "live",
+        "stage": data["stage"],
+        "contract": report["contract"],
+        "ir": report["ir"],
+        "ui_bin": report["ui_bin"],
+        "ui_bin_sha256": report["ui_bin_sha256"],
+        "files": len(files),
+        "warnings": warnings,
+        "next": "firmware codegen pending",
+        "next_actions": data["next_actions"],
+        "limitations": [
+            "live mode: approved ui.bin + contract/IR are packaged; firmware C codegen from markup is pending",
+        ],
+        "summary": [
+            f"contract   {project.rel(project.contract_path)}",
+            "IR         ui/ui.ir.json",
+            "ui.bin     ui/ui.bin  (the deterministic build of design/app.ui.xml)",
+            f"manifest   .aiui/manifest.json ({len(files)} file(s))",
+            "next       firmware codegen pending (live UI-BIN path)",
+        ],
+    }
+
+
 def extract(project: Project) -> dict[str, Any]:
+    if receipt_mod.is_live_mode(project):
+        return _extract_live(project)
     approval = _load_approval(project)
-    _verify_approval(project, approval)
+    info = _verify_approval(project, approval)
+    warnings = info.get("warnings") or []
     spec = load_approved_html_spec(project)
     issues = validate(spec, project)
     if issues.has_errors():
@@ -530,6 +717,21 @@ def extract(project: Project) -> dict[str, Any]:
             issues.errors[0].message,
             exit_code=1,
             details={"issues": issues.as_list()},
+        )
+    traces = receipt_mod.collect_traces(project, approval.get("spec_sha256"))
+    waivers = receipt_mod.receipt_waivers(project)
+    audit = receipt_mod.audit_model(
+        spec, source=project.rel(project.spec_path), traces=traces, waivers=waivers,
+        raw_text=project.spec_path.read_text(encoding="utf-8") if project.spec_path.is_file() else "",
+    )
+    audit_errors = receipt_mod.audit_errors(audit)
+    if audit_errors:
+        raise AIUIError(
+            "GATE_AUDIT",
+            f"static completeness audit failed: {len(audit_errors)} error(s)",
+            "; ".join(issue["message"] for issue in audit_errors[:3]),
+            exit_code=1,
+            details={"issues": audit},
         )
 
     shots = reference_shots(project, approval)
@@ -591,6 +793,7 @@ def extract(project: Project) -> dict[str, Any]:
 
     return {
         "ok": True,
+        "mode": "legacy",
         "contract": str(project.contract_path),
         "contract_sha256": data["hashes"]["contract"],
         "ir": str(project.ir_path),
@@ -601,11 +804,28 @@ def extract(project: Project) -> dict[str, Any]:
         "scenario_files": scenario_files,
         "references": len(reference_index),
         "spec_sha256": approval.get("spec_sha256"),
+        "warnings": warnings,
     }
 
 
 def projection_hashes(project: Project) -> dict[str, str | None]:
     """Hashes of the existing projection files (None when missing)."""
+    if receipt_mod.is_live_mode(project):
+        def hash_json(path: Path) -> str | None:
+            if not path.is_file():
+                return None
+            try:
+                return sha256_value(read_json(path))
+            except AIUIError:
+                return None
+
+        ui_bin_path = project.root / "ui" / "ui.bin"
+        return {
+            "contract": hash_json(project.contract_path),
+            "ir": hash_json(project.ir_path),
+            "ui_bin": sha256_file(ui_bin_path) if ui_bin_path.is_file() else None,
+        }
+
     def hash_file(path: Path) -> str | None:
         if not path.is_file():
             return None
@@ -624,6 +844,15 @@ def projection_hashes(project: Project) -> dict[str, str | None]:
 
 def expected_hashes(project: Project) -> dict[str, str]:
     """Hashes the projections should have, without writing anything."""
+    if receipt_mod.is_live_mode(project):
+        model, hashes, _info = _live_model_and_hashes(project)
+        lock = idlock.assign(project, model, write=False)
+        contract = receipt_mod.build_live_contract(model, hashes, lock)
+        return {
+            "contract": sha256_value(contract),
+            "ir": sha256_value(model),
+            "ui_bin": hashes["ui_bin_sha256"],
+        }
     approval = _load_approval(project)
     _verify_approval(project, approval)
     spec = load_approved_html_spec(project)

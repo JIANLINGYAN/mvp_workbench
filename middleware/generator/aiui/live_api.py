@@ -1648,9 +1648,11 @@ def build_transport(
 class ReceiptBackend:
     """Small receipt writer/validator for ``design/approved/receipt.json``.
 
-    Workstream I owns the real receipt module; pass it as
-    ``LiveSession(receipt_backend=...)`` and keep this as the documented
-    fallback.  Validation rejects unknown ``schema`` values per LIVE-API §7.
+    Workstream I owns the real receipt module; this class delegates to
+    :mod:`aiui.receipt` lazily when it is importable (the normal case), and
+    keeps the original self-contained checks as a fallback so the console never
+    breaks if the module is absent.  ``LiveSession`` binds its project so
+    validation can also check the screenshot/trace evidence files.
     """
 
     REQUIRED = {
@@ -1659,7 +1661,20 @@ class ReceiptBackend:
         "channel", "session", "created_at",
     }
 
+    def __init__(self, project: str | Path | None = None) -> None:
+        self.project = Path(project).expanduser().resolve() if project is not None else None
+
+    def _delegate(self, project: str | Path | None = None) -> Any:
+        try:
+            from . import receipt as receipt_mod  # workstream I; lazy to avoid import cycles
+        except Exception:  # noqa: BLE001 - the fallback below stays usable standalone
+            return None
+        return receipt_mod.ReceiptBackend(project=project or self.project)
+
     def validate(self, receipt: dict[str, Any]) -> list[str]:
+        delegate = self._delegate()
+        if delegate is not None:
+            return delegate.validate(receipt)
         problems: list[str] = []
         if not isinstance(receipt, dict):
             return ["receipt must be an object"]
@@ -1709,6 +1724,9 @@ class ReceiptBackend:
         return problems
 
     def write(self, project: Path, receipt: dict[str, Any]) -> tuple[str, str]:
+        delegate = self._delegate(Path(project))
+        if delegate is not None:
+            return delegate.write(Path(project), receipt)
         target = Path(project) / "design" / "approved" / "receipt.json"
         payload = (json.dumps(receipt, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
         atomic_write(target, payload)
@@ -1751,7 +1769,7 @@ class LiveSession:
         # use aiui.inspect when importable, else keep the P0 fallback below.
         self.inspector = inspector
         self.spec_patcher = spec_patcher
-        self.receipt_backend = receipt_backend or ReceiptBackend()
+        self.receipt_backend = receipt_backend or ReceiptBackend(project=self.project)
         self._transport_factory = transport_factory
         self._sim = sim
         self._sim_path = Path(sim_path) if sim_path else None
@@ -1783,6 +1801,13 @@ class LiveSession:
         self.model = self._load_model_from_disk()
         self.hashes = self._compute_hashes()
         self.transport: Transport = transport or self._make_transport(self.model)
+        if self.hash_provider is not None:
+            # The transport may have *built* the sandbox simulator while being
+            # created (D's ``start_server`` builds the real sim in its factory,
+            # after this session computed its first hash pass).  Recompute so
+            # ``build_sha256`` / ``ui_bin_sha256`` describe the reviewed build
+            # instead of the ``build-pending`` placeholder.
+            self.hashes = self._compute_hashes()
         self.reload_info = {"last_ms": 0, "ok": True, "count": 0}
         for trace_file in trace_files or []:
             self.load_trace(trace_file)
@@ -1946,6 +1971,17 @@ class LiveSession:
             self._mark("events", name, via)
         elif kind in ("tap", "set"):
             self._mark("widgets", name, via)
+            # A direct widget interaction also fires the cmd/event wired to the
+            # widget.  The stub transport surfaces these through take_effects();
+            # the real simulator transport reports only state, so mark them here
+            # too (idempotent with effects-based marking; keeps coverage honest
+            # for the real data-driven session).
+            node = self.model.widgets.get(name)
+            if node is not None:
+                if node.attrs.get("cmd"):
+                    self._mark("commands", str(node.attrs["cmd"]), via)
+                if node.attrs.get("event"):
+                    self._mark("events", str(node.attrs["event"]), via)
         # firing a command/event also exercises every widget wired to it
         if kind in ("cmd", "event"):
             for node in self._interactive_widgets():

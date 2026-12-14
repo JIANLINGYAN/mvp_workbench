@@ -6,12 +6,16 @@ write this file; neither keeps its own copy of the stage in memory.
 
 Stages (in order):
 
-    intake -> grill -> prototype -> review -> approved -> extracted -> generated
-           -> verified -> accepted -> ported
+    intake -> grill -> prototype -> review -> live -> approved -> extracted
+           -> generated -> verified -> accepted -> ported
 
-``review`` is where a human looks at the rendered prototype.  The transition to
-``approved`` is only made by ``aiui design approve`` and records the user's own
-confirmation text plus the hashes of the approved spec and HTML.
+``review`` is where a human looks at the rendered prototype.  ``live`` is the
+live-first review stage (``design/*.ui.xml`` + ``aiui live``): the human
+approves in the console, which writes a receipt under ``design/approved/``.
+The transition to ``approved`` is only made by ``aiui design approve
+--receipt <file>``; ``--confirmation`` alone is not sufficient.  Legacy HTML
+projects transition through ``review`` and keep their old hash checks, with an
+explicit ``GATE_LEGACY`` warning.
 """
 
 from __future__ import annotations
@@ -29,6 +33,7 @@ STAGES = [
     "grill",
     "prototype",
     "review",
+    "live",
     "approved",
     "extracted",
     "generated",
@@ -43,6 +48,9 @@ DEFAULT_GATES = {
     "shots": False,
     "scenarios": False,
     "user_approved": False,
+    "live": False,
+    "receipt": False,
+    "audit": False,
     "generated": False,
     "verified": False,
     "accepted": False,
@@ -63,6 +71,12 @@ def _defaults() -> dict[str, Any]:
             "html": None,
             "approved_spec": None,
             "approved_html": None,
+            "markup": None,
+            "ui_bin": None,
+            "build": None,
+            "approved_markup": None,
+            "approved_ui_bin": None,
+            "approved_receipt": None,
             "contract": None,
             "ir": None,
         },
@@ -90,9 +104,16 @@ def load(project: Project) -> dict[str, Any]:
 
 
 def next_actions(data: dict[str, Any]) -> list[str]:
-    """What the agent should do next, derived only from the stored state."""
+    """What the agent should do next, derived only from the stored state.
+
+    The approval step is live-first for both design paths: the agent starts
+    ``aiui live``, the *human* approves in the console, and only then does the
+    agent run ``aiui design approve --receipt design/approved/receipt.json``.
+    Agents never run ``design approve --confirmation ...`` on the user's behalf.
+    """
     stage = data.get("stage", "intake")
     gates = data.get("gates", {})
+    live = bool(gates.get("live")) or stage == "live"
     actions: list[str] = []
     if stage == "intake":
         actions.append("aiui design ingest <inputs...>   # inventory images/HTML/IDE exports/notes")
@@ -103,21 +124,42 @@ def next_actions(data: dict[str, Any]) -> list[str]:
         actions.append("aiui design build")
     if not gates.get("spec_valid"):
         actions.append("aiui design check                 # fix validation errors before rendering")
-    if not gates.get("shots"):
-        actions.append("aiui design shot --all            # render the reference screenshots")
-    if stage in ("prototype", "review") and gates.get("shots") and gates.get("spec_valid"):
-        actions.append("show design/shots/*.png to the user and ask for explicit approval")
-        actions.append(
-            "aiui design approve --by <you> --confirmation \"<user's own words>\""
-        )
+    if gates.get("audit") is False and stage not in ("intake", "grill"):
+        actions.append("aiui lint                         # fix static completeness errors (coverage/unbound/placeholder/rules_js)")
+    if stage in ("prototype", "review", "live") and not gates.get("user_approved"):
+        if live:
+            if gates.get("receipt"):
+                actions.append("aiui design approve --receipt design/approved/receipt.json   # freeze the human receipt written by the console")
+            else:
+                actions.append("aiui live --project .             # start the live console and review the real UI")
+                actions.append("human: review every screen, run/record a trace (design/traces/), then approve in the console with your own words")
+                actions.append("aiui design approve --receipt design/approved/receipt.json   # freeze the console receipt (never fabricate it)")
+        else:
+            if not gates.get("shots"):
+                actions.append("aiui design shot --all            # render the reference screenshots")
+            actions.append("aiui live --project .             # live-first: start the console and review on the real device")
+            actions.append("human: approve in the console with your own words; agents must never approve for the user")
+            actions.append("aiui design approve --receipt design/approved/receipt.json   # freeze the human receipt (--confirmation alone is no longer sufficient)")
     if stage == "approved":
-        actions.append("aiui gen                          # project the approved prototype (contract/IR/panel/scenarios)")
+        if live:
+            actions.append("aiui gen --check                  # confirm the approved ui.bin/contract projections")
+            actions.append("aiui gen                          # package the approved ui.bin + contract (firmware C codegen pending)")
+            actions.append("aiui lint                         # receipt/projection/audit hygiene")
+        else:
+            actions.append("aiui gen                          # project the approved prototype (contract/IR/panel/scenarios)")
     if stage == "extracted":
-        actions.append("aiui gen --check                  # confirm projections match the approval")
-        actions.append("aiui lint                         # generated-file and architecture hygiene")
-        actions.append("aiui gen                          # write the C project")
+        if live:
+            actions.append("aiui gen --check                  # confirm the approved ui.bin/contract projections")
+            actions.append("firmware codegen pending: live UI-BIN + contract projections are packaged; C codegen from markup is not in this milestone")
+            actions.append("aiui lint                         # receipt/projection/audit hygiene")
+        else:
+            actions.append("aiui gen --check                  # confirm projections match the approval")
+            actions.append("aiui lint                         # generated-file and architecture hygiene")
+            actions.append("aiui gen                          # write the C project")
     if stage in ("generated", "verified", "accepted"):
-        if not gates.get("verified"):
+        if live:
+            actions.append("firmware codegen pending: live UI-BIN/contract are packaged; device C codegen from markup is not in this milestone")
+        elif not gates.get("verified"):
             actions.append("aiui build && aiui test && aiui verify")
         elif not gates.get("accepted"):
             actions.append("aiui acceptance package           # build the human review app + report")
@@ -149,30 +191,47 @@ def archive_approval(project: Project) -> Path | None:
     return dest
 
 
+def _has_markup(project: Project) -> bool:
+    design = project.design_dir
+    if not design.is_dir():
+        return False
+    return (design / "app.ui.xml").is_file() or bool(sorted(design.glob("*.ui.xml")))
+
+
 def invalidate(project: Project, data: dict[str, Any], reason: str) -> dict[str, Any]:
-    """The design changed: cancel approval and step back to review."""
+    """The design changed: cancel approval and step back to review/live."""
     archived = archive_approval(project)
     # Also archive the frozen artifacts so nobody mistakes them for current.
-    if project.approved_html_path.is_file() or project.approved_spec_path.is_file():
+    live = _has_markup(project)
+    frozen = (
+        ("app.ui.xml", "ui.bin", "receipt.json") if live
+        else ("prototype.html", "prototype.spec.json")
+    )
+    if any((project.approved_dir / name).is_file() for name in frozen):
         history = project.aiui_dir / "history"
         history.mkdir(parents=True, exist_ok=True)
         stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
         dest = history / f"approved-{stamp}"
         dest.mkdir(exist_ok=True)
-        for name in ("prototype.html", "prototype.spec.json"):
+        for name in frozen:
             src = project.approved_dir / name
             if src.is_file():
                 shutil.move(str(src), str(dest / name))
-    data["stage"] = "review" if project.shots_dir.exists() else "prototype"
+    data["stage"] = "live" if live else ("review" if project.shots_dir.exists() else "prototype")
     data["approval"] = None
     data["gates"]["user_approved"] = False
+    data["gates"]["receipt"] = False
     data["gates"]["generated"] = False
     data["gates"]["verified"] = False
     data["gates"]["accepted"] = False
     data["hashes"]["approved_spec"] = None
     data["hashes"]["approved_html"] = None
+    data["hashes"]["approved_markup"] = None
+    data["hashes"]["approved_ui_bin"] = None
+    data["hashes"]["approved_receipt"] = None
     data["hashes"]["contract"] = None
     data["hashes"]["ir"] = None
+    data["hashes"]["ui_bin"] = None
     data["last_invalidation"] = {"reason": reason, "at": now_iso()}
     if archived:
         data["last_invalidation"]["archived_approval"] = project.rel(archived)
