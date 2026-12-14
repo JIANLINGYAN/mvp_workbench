@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import traceback
 from pathlib import Path
@@ -18,10 +19,17 @@ from . import version_string
 from . import design as design_mod
 from . import proto as proto_mod
 from . import workflow as wfmod
-from .errors import AIUIError, EXIT_CHECK_FAILED, EXIT_OK
+from .errors import AIUIError, EXIT_CHECK_FAILED, EXIT_OK, EXIT_USAGE
 from .paths import COMPONENT_ROOT, Project
 from .serve import serve as serve_project
 from .spec import validate
+
+#: Default port for the live console.  ``--port 0`` asks the OS for a random one;
+#: attach commands then need ``--url`` (or ``AIUI_LIVE_URL``) instead of the default.
+LIVE_DEFAULT_PORT = 8787
+LIVE_DEFAULT_URL = f"http://127.0.0.1:{LIVE_DEFAULT_PORT}"
+#: Client-side timeout for live HTTP calls (matches the MCP shell-out budget).
+LIVE_HTTP_TIMEOUT = 30.0
 
 
 # --------------------------------------------------------------------- output
@@ -276,6 +284,64 @@ def build_parser() -> argparse.ArgumentParser:
     panel.add_argument("--host", default="127.0.0.1")
     panel.add_argument("--port", type=int, default=0)
     panel.add_argument("--no-open", action="store_true")
+
+    # live (LIVE-API v1: start a session, or attach to a running one over HTTP)
+    live = sub.add_parser(
+        "live",
+        help="start a live session, or control a running one (LIVE-API v1)",
+        description=(
+            "With no subcommand: start the live console and keep serving. "
+            "Subcommands attach to an already running session over HTTP and print "
+            "the documented JSON with --json."
+        ),
+    )
+    live.add_argument("--project", default=".")
+    live.add_argument("--host", default="127.0.0.1")
+    live.add_argument("--port", type=int, default=LIVE_DEFAULT_PORT,
+                      help=f"console port (default {LIVE_DEFAULT_PORT}; 0 = random)")
+    live.add_argument("--sim", choices=["auto", "stub", "real"], default="auto")
+    live.add_argument("--markup", default=None, help="override design/app.ui.xml")
+    live.add_argument("--allow-remote", action="store_true",
+                      help="permit binding a non-loopback --host (explicit opt-in)")
+    live.add_argument("--open", action="store_true", help="open the console in a browser")
+    live.add_argument("--trace", action="append", default=[], metavar="PATH",
+                      help="recorded design/traces/*.json counted toward coverage (repeatable)")
+    live.add_argument("--receipt-timeout", type=int, default=30,
+                      help="human approval window in minutes (default 30)")
+    add_json(live)
+    lsub = live.add_subparsers(dest="live_command")
+
+    def add_live(name: str, help_text: str) -> argparse.ArgumentParser:
+        sp = lsub.add_parser(name, help=help_text)
+        sp.add_argument("--url", default=None,
+                        help=f"console URL (default: $AIUI_LIVE_URL or {LIVE_DEFAULT_URL})")
+        # SUPPRESS keeps a leading global-style --json from being reset to False.
+        sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS,
+                        help="machine-readable output")
+        return sp
+
+    add_live("status", "session status, hashes, reload and sim info (GET /api/status)")
+    lsend = add_live("send", "send cmd/event/tap/set/state/screen (POST /api/send)")
+    lsend.add_argument("--kind", choices=["cmd", "event", "tap", "set", "state", "screen"],
+                       default="cmd")
+    lsend.add_argument("--name", required=True)
+    lsend.add_argument("--value", default="0", help="scalar value (JSON parsed; default 0)")
+    lshot = add_live("shot", "save a real frame under design/shots (POST /api/screenshot)")
+    lshot.add_argument("--name", required=True)
+    lshot.add_argument("--screen", default=None)
+    lshot.add_argument("--set", default=None, metavar="K:V,K:V", help="debug subject overrides")
+    lscn = add_live("scenario", "run or record a scenario (POST /api/scenario/{run,record})")
+    lscn.add_argument("--name", default=None, help="scenario name to run")
+    lscn.add_argument("--steps", default=None,
+                      help="inline JSON steps, a JSON file path, or @json-file")
+    lscn.add_argument("--record", choices=["start", "stop"], default=None)
+    lscn.add_argument("--save", default=None, help="trace path for --record stop")
+    lins = add_live("inspect", "hit-test a control at (x, y) (POST /api/inspect)")
+    lins.add_argument("--x", type=int, required=True)
+    lins.add_argument("--y", type=int, required=True)
+    lapp = add_live("apply", "structured markup edits (POST /api/spec/apply)")
+    lapp.add_argument("--ops", default=None, help="inline JSON ops array")
+    lapp.add_argument("--ops-file", default=None, help="JSON file with an ops array")
 
     # lint
     lint = sub.add_parser("lint", help="check generated-file hygiene and architecture rules")
@@ -812,6 +878,300 @@ def cmd_panel(args: argparse.Namespace) -> int:
     return serve_panel(project.root, args.host, args.port, not args.no_open)
 
 
+# ---------------------------------------------------------------------- live
+def _live_url(args: argparse.Namespace) -> str:
+    """Resolve the console URL: --url, then $AIUI_LIVE_URL, then the default port."""
+    raw = getattr(args, "url", None) or os.environ.get("AIUI_LIVE_URL") or LIVE_DEFAULT_URL
+    url = str(raw).strip().rstrip("/")
+    return url or LIVE_DEFAULT_URL
+
+
+def _live_scalar(text: Any) -> Any:
+    if not isinstance(text, str):
+        return text
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        return text
+
+
+def _live_error(status: int, body: Any) -> AIUIError:
+    error = body.get("error") if isinstance(body, dict) else None
+    error = error if isinstance(error, dict) else {}
+    details = error.get("details")
+    return AIUIError(
+        str(error.get("code") or "LIVE_INTERNAL"),
+        str(error.get("message") or f"live request failed (HTTP {status})"),
+        str(error.get("hint") or ""),
+        exit_code=EXIT_CHECK_FAILED,
+        details=details if isinstance(details, dict) else {},
+    )
+
+
+def _live_http(args: argparse.Namespace, method: str, path: str, payload: Any = None) -> dict[str, Any]:
+    """Call the live HTTP API; map transport failures to ``LIVE_NO_SESSION``."""
+    import urllib.error
+    import urllib.request
+
+    url = _live_url(args)
+    data = None if payload is None else json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    headers = {"Content-Type": "application/json; charset=utf-8"} if data is not None else {}
+    request = urllib.request.Request(url + path, data=data, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(request, timeout=LIVE_HTTP_TIMEOUT) as response:
+            raw = response.read()
+    except urllib.error.HTTPError as exc:
+        raw = exc.read()
+        try:
+            body = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            raise AIUIError("LIVE_INTERNAL", f"live server returned HTTP {exc.code}",
+                            "check the server log", exit_code=EXIT_CHECK_FAILED) from None
+        raise _live_error(exc.code, body) from None
+    except (urllib.error.URLError, OSError) as exc:
+        reason = getattr(exc, "reason", exc)
+        raise AIUIError(
+            "LIVE_NO_SESSION",
+            f"no live session at {url} ({reason})",
+            "start `aiui live --project <dir>` first, or pass --url / set AIUI_LIVE_URL",
+            exit_code=EXIT_USAGE,
+        ) from None
+    try:
+        body = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        raise AIUIError("LIVE_INTERNAL", f"non-JSON response from {url}{path}",
+                        "check that the URL points at an aiui live console",
+                        exit_code=EXIT_CHECK_FAILED) from None
+    if isinstance(body, dict) and body.get("ok") is False:
+        raise _live_error(200, body)
+    return body
+
+
+def _emit_live(args: argparse.Namespace, payload: Any, human: Callable[[Any], None] | None) -> int:
+    _print(payload, args.json, human)
+    return EXIT_OK
+
+
+def _parse_live_set(raw: str | None) -> dict[str, Any]:
+    overrides: dict[str, Any] = {}
+    for pair in (raw or "").split(","):
+        pair = pair.strip()
+        if not pair:
+            continue
+        key, sep, value = pair.partition(":")
+        if not sep or not key.strip():
+            raise AIUIError("E_ARGS", f"bad --set pair {pair!r}", "use K:V,K:V, e.g. target_c:22")
+        overrides[key.strip()] = _live_scalar(value.strip())
+    return overrides
+
+
+def _live_json_arg(raw: str, what: str) -> Any:
+    text = raw
+    if raw.startswith("@"):
+        text = Path(raw[1:]).expanduser().read_text(encoding="utf-8")
+    elif Path(raw).expanduser().is_file():
+        text = Path(raw).expanduser().read_text(encoding="utf-8")
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise AIUIError("E_ARGS", f"{what} is not valid JSON: {exc}", "") from None
+
+
+def cmd_live_start(args: argparse.Namespace) -> int:
+    if args.json:
+        return _live_start_json(args)
+    if str(COMPONENT_ROOT) not in sys.path:
+        sys.path.insert(0, str(COMPONENT_ROOT))
+    from middleware.tooling.devpanel.server import serve_live
+
+    project = _project(args)
+    markup = Path(args.markup).expanduser().resolve() if args.markup else None
+    return serve_live(
+        Path(project.root),
+        host=args.host,
+        port=args.port,
+        sim=args.sim,
+        markup_path=markup,
+        allow_remote=args.allow_remote,
+        open_browser=args.open,
+        receipt_timeout=args.receipt_timeout,
+    )
+
+
+def _live_start_json(args: argparse.Namespace) -> int:
+    """JSON variant of ``aiui live``: one JSON banner line, then serve (blocks)."""
+    from datetime import timedelta
+
+    from . import live_api
+
+    project = _project(args)
+    markup = Path(args.markup).expanduser().resolve() if args.markup else None
+    live_api.SESSION_TTL = timedelta(minutes=max(1, int(args.receipt_timeout)))
+    try:
+        server = live_api.start(
+            Path(project.root),
+            markup_path=markup,
+            host=args.host,
+            port=args.port,
+            sim=args.sim,
+            allow_remote=args.allow_remote,
+        )
+    except live_api.LiveError as exc:
+        raise AIUIError(exc.code, exc.message, exc.hint, exit_code=EXIT_USAGE,
+                        details=exc.details if isinstance(exc.details, dict) else {}) from None
+    session = server.session
+    # Single-line banner: a background `aiui live --json` job can be parsed from
+    # the first line of its log while serving continues on the same stdout.
+    print(json.dumps({
+        "ok": True,
+        "url": server.url + "/",
+        "project": str(session.project),
+        "markup": session.model.rel_path,
+        "sim": type(session.transport).__name__,
+        "session": {"id": session.session["id"], "started_at": session.session["started_at"]},
+        "pid": os.getpid(),
+    }, ensure_ascii=False, separators=(",", ":")), flush=True)
+    if args.open:
+        import webbrowser
+
+        try:
+            webbrowser.open(server.url + "/")
+        except Exception:  # noqa: BLE001
+            pass
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.shutdown()
+    return EXIT_OK
+
+
+def cmd_live_status(args: argparse.Namespace) -> int:
+    status = _live_http(args, "GET", "/api/status")
+
+    def human(o: dict[str, Any]) -> None:
+        session = o.get("session") or {}
+        reload_info = o.get("reload") or {}
+        print(f"live:    {_live_url(args)}")
+        print(f"session: {session.get('id')} (started {session.get('started_at')})")
+        print(f"project: {o.get('project')}  stage: {o.get('stage')}")
+        print(f"spec:    {o.get('spec_sha256')}  ui-bin: {o.get('ui_bin_sha256')}")
+        print(f"reload:  ok={reload_info.get('ok')} last_ms={reload_info.get('last_ms')} "
+              f"count={reload_info.get('count')}")
+        print(f"sim:     {o.get('sim')}")
+
+    return _emit_live(args, status, human)
+
+
+def cmd_live_send(args: argparse.Namespace) -> int:
+    payload = {"kind": args.kind, "name": args.name, "value": _live_scalar(args.value)}
+    sent = _live_http(args, "POST", "/api/send", payload)
+
+    def human(o: dict[str, Any]) -> None:
+        print(f"sent {payload['kind']} {payload['name']} = {payload['value']!r}")
+        print(json.dumps(o.get("state") or {}, ensure_ascii=False, indent=2))
+
+    return _emit_live(args, sent, human)
+
+
+def cmd_live_shot(args: argparse.Namespace) -> int:
+    payload: dict[str, Any] = {"name": args.name}
+    if args.screen:
+        payload["screen"] = args.screen
+    overrides = _parse_live_set(args.set)
+    if overrides:
+        payload["set"] = overrides
+    saved = _live_http(args, "POST", "/api/screenshot", payload)
+
+    def human(o: dict[str, Any]) -> None:
+        print(f"shot: {o.get('file')} ({o.get('width')}x{o.get('height')}) sha256={o.get('sha256')}")
+
+    return _emit_live(args, saved, human)
+
+
+def cmd_live_scenario(args: argparse.Namespace) -> int:
+    if args.record:
+        payload: dict[str, Any] = {"action": args.record}
+        if args.save:
+            payload["save"] = args.save
+        body = _live_http(args, "POST", "/api/scenario/record", payload)
+
+        def human(o: dict[str, Any]) -> None:
+            print(f"recording {payload['action']}: {json.dumps(o, ensure_ascii=False)}")
+
+        return _emit_live(args, body, human)
+    payload = {}
+    if args.name:
+        payload["name"] = args.name
+    if args.steps:
+        steps = _live_json_arg(args.steps, "--steps")
+        if isinstance(steps, dict):
+            steps = steps.get("steps")
+        if not isinstance(steps, list):
+            raise AIUIError("E_ARGS", "--steps must be a JSON array of scenario steps", "")
+        payload["steps"] = steps
+    if not payload:
+        raise AIUIError("E_ARGS", "scenario needs --name or --steps (or --record start|stop)",
+                        "e.g. `aiui live scenario --name temp_buttons`")
+    body = _live_http(args, "POST", "/api/scenario/run", payload)
+
+    def human(o: dict[str, Any]) -> None:
+        print(f"scenario {payload.get('name') or '(inline)'}: pass={o.get('pass')} "
+              f"checks={o.get('checks')} failures={o.get('failures')}")
+
+    return _emit_live(args, body, human)
+
+
+def cmd_live_inspect(args: argparse.Namespace) -> int:
+    info = _live_http(args, "POST", "/api/inspect", {"x": args.x, "y": args.y})
+
+    def human(o: dict[str, Any]) -> None:
+        source = o.get("source") or {}
+        print(f"node {o.get('node')} id={o.get('id')} type={o.get('type')} "
+              f"screen={o.get('screen')} rect={o.get('rect')}")
+        print(f"source: {source.get('file')}:{source.get('line')}:{source.get('column')}")
+
+    return _emit_live(args, info, human)
+
+
+def cmd_live_apply(args: argparse.Namespace) -> int:
+    raw = args.ops_file or args.ops
+    if not raw:
+        raise AIUIError("E_ARGS", "apply needs --ops or --ops-file", "pass the structured edit ops")
+    data = _live_json_arg(raw, "ops")
+    if isinstance(data, dict):
+        data = data.get("ops")
+    if not isinstance(data, list) or not data:
+        raise AIUIError("E_ARGS", "ops must be a non-empty JSON array", "")
+    result = _live_http(args, "POST", "/api/spec/apply", {"ops": data})
+
+    def human(o: dict[str, Any]) -> None:
+        reload_info = o.get("reload") or {}
+        print(f"applied {len(data)} op(s): spec_sha256={o.get('spec_sha256')} "
+              f"diagnostics={len(o.get('diagnostics') or [])} "
+              f"reload=ok:{reload_info.get('ok')} {reload_info.get('ms')}ms")
+
+    return _emit_live(args, result, human)
+
+
+LIVE_HANDLERS: dict[str, Callable[[argparse.Namespace], int]] = {
+    "status": cmd_live_status,
+    "send": cmd_live_send,
+    "shot": cmd_live_shot,
+    "scenario": cmd_live_scenario,
+    "inspect": cmd_live_inspect,
+    "apply": cmd_live_apply,
+}
+
+
+def cmd_live(args: argparse.Namespace) -> int:
+    command = getattr(args, "live_command", None)
+    if command:
+        return LIVE_HANDLERS[command](args)
+    return cmd_live_start(args)
+
+
 def cmd_lint(args: argparse.Namespace) -> int:
     from . import lint as lint_mod
 
@@ -853,6 +1213,7 @@ HANDLERS: dict[str, Callable[[argparse.Namespace], int]] = {
     "size": cmd_size,
     "sim": cmd_sim,
     "panel": cmd_panel,
+    "live": cmd_live,
     "replay": cmd_replay,
     "mcp-manifest": cmd_mcp_manifest,
 }
