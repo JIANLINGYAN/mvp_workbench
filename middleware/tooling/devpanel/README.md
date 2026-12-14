@@ -43,3 +43,32 @@ with SimClient("build/sim_sdl", ".") as sim:
 ```
 
 `aiui verify` 用的就是这个客户端。面板依赖已构建的 `build/sim_sdl`；先 `aiui build`。
+
+## LIVE-API v1（实时控制台）
+
+`middleware/generator/aiui/live_api.py` 实现 `middleware/docs/LIVE-API.md` 的
+端点（status/frame.png/state/tree/log/perf/coverage + send/replay/scenario/
+screenshot/inspect/spec/apply/reload/approve/close）。它是**新增**能力，
+`aiui panel` 的行为保持不变。
+
+```bash
+# 独立启动（需要工程里有 design/app.ui.xml；没有构建产物时用 --sim stub）
+python3 -m middleware.generator.aiui.live_api --project <dir> --sim stub
+# live: http://127.0.0.1:<random-port>/   ← 浏览器控制台（人类批准短语入口）
+```
+
+- 默认只绑定 loopback；`--host 0.0.0.0` 必须再加 `--allow-remote`。
+- `--sim auto` 优先用 `build/sim_sdl`（复用上面的 `SimClient`），没有则退回
+  进程内 stub（执行 UI-MARKUP rules，用于 sim 未就绪时联调/测试）。
+- `--allow-remote`/`--markup`/`--open`/`--receipt-timeout` 见 `--help`。
+- `--trace design/traces/x.json`（可重复）把已录制的 trace 计入覆盖率，配
+  合 `GET /api/coverage` 的 items/waivers。
+- 帧仍是单帧 PNG（`GET /api/frame.png`，控制台轮询）；P1 故意没做 MJPEG
+  流，避免阻塞里程碑，后续可加向后兼容的 stream 端点。
+- 批准端点只接受非空人类短语（控制台输入），写
+  `design/approved/receipt.json`；回执校验/写入通过
+  `LiveSession(receipt_backend=...)` 可替换为 I 的 receipt 模块。
+- 给 G 的接线钩子：`from middleware.tooling.devpanel.server import serve_live`
+  （`aiui live` 命令一行可接）。
+- 测试：`python3 -m unittest middleware.tests.python.test_live_api -v`。
+

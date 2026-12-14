@@ -228,6 +228,71 @@ def serve(project: Path, host: str = "127.0.0.1", port: int = 0, open_browser: b
     return 0
 
 
+def serve_live(
+    project: Path,
+    *,
+    host: str = "127.0.0.1",
+    port: int = 0,
+    sim: str = "auto",
+    markup_path: Path | None = None,
+    allow_remote: bool = False,
+    open_browser: bool = False,
+    receipt_timeout: int = 30,
+) -> int:
+    """Launch the LIVE-API v1 console (``middleware/generator/aiui/live_api.py``).
+
+    This is additive: ``aiui panel`` keeps using :func:`serve` above.  Workstream
+    G can wire an ``aiui live`` CLI command in one line:
+
+        from middleware.tooling.devpanel.server import serve_live
+        return serve_live(Path(args.project).resolve(), host=args.host,
+                          port=args.port, allow_remote=args.allow_remote)
+
+    The live server is also runnable standalone without the CLI::
+
+        python3 -m middleware.generator.aiui.live_api --project <dir> --sim stub
+    """
+
+    from datetime import timedelta
+
+    from middleware.generator.aiui import live_api
+
+    LiveError = live_api.LiveError
+    live_api.SESSION_TTL = timedelta(minutes=max(1, int(receipt_timeout)))
+
+    try:
+        server = live_api.start(
+            project,
+            markup_path=markup_path,
+            host=host,
+            port=port,
+            sim=sim,
+            allow_remote=allow_remote,
+        )
+    except LiveError as exc:
+        print(f"live: {exc.code}: {exc.message}", file=sys.stderr)
+        if exc.hint:
+            print(f"hint: {exc.hint}", file=sys.stderr)
+        return 2
+    session = server.session
+    print(f"aiui live: {server.url}/", flush=True)
+    print(f"project:   {session.project}")
+    print(f"markup:    {session.model.rel_path}")
+    print(f"sim:       {type(session.transport).__name__}")
+    if open_browser:
+        try:
+            webbrowser.open(server.url + "/")
+        except Exception:  # noqa: BLE001
+            pass
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.shutdown()
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--project", default=".")
