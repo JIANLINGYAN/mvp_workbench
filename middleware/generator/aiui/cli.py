@@ -886,6 +886,22 @@ def _live_url(args: argparse.Namespace) -> str:
     return url or LIVE_DEFAULT_URL
 
 
+def _live_markup_path(project: Project, markup: str | None) -> Path | None:
+    """Resolve the markup source for the real data-driven live session.
+
+    ``--markup`` wins; otherwise the first ``design/app.ui.xml`` or
+    ``design/*.ui.xml`` is used.  Legacy HTML projects have no markup and keep
+    the stub/devpanel transport.
+    """
+    if markup:
+        return Path(markup).expanduser().resolve()
+    for pattern in ("app.ui.xml", "*.ui.xml"):
+        candidates = sorted(project.design_dir.glob(pattern))
+        if candidates:
+            return candidates[0].resolve()
+    return None
+
+
 def _live_scalar(text: Any) -> Any:
     if not isinstance(text, str):
         return text
@@ -982,10 +998,25 @@ def cmd_live_start(args: argparse.Namespace) -> int:
         return _live_start_json(args)
     if str(COMPONENT_ROOT) not in sys.path:
         sys.path.insert(0, str(COMPONENT_ROOT))
-    from middleware.tooling.devpanel.server import serve_live
 
     project = _project(args)
-    markup = Path(args.markup).expanduser().resolve() if args.markup else None
+    markup = _live_markup_path(project, args.markup)
+    if args.sim in ("real", "auto") and markup is not None:
+        from . import live as live_mod
+
+        return live_mod.serve(
+            Path(project.root),
+            markup_path=markup,
+            host=args.host,
+            port=args.port,
+            allow_remote=args.allow_remote,
+            receipt_timeout=args.receipt_timeout,
+            trace_files=args.trace,
+            open_browser=args.open,
+        )
+
+    from middleware.tooling.devpanel.server import serve_live
+
     return serve_live(
         Path(project.root),
         host=args.host,
@@ -1005,17 +1036,30 @@ def _live_start_json(args: argparse.Namespace) -> int:
     from . import live_api
 
     project = _project(args)
-    markup = Path(args.markup).expanduser().resolve() if args.markup else None
+    markup = _live_markup_path(project, args.markup)
     live_api.SESSION_TTL = timedelta(minutes=max(1, int(args.receipt_timeout)))
     try:
-        server = live_api.start(
-            Path(project.root),
-            markup_path=markup,
-            host=args.host,
-            port=args.port,
-            sim=args.sim,
-            allow_remote=args.allow_remote,
-        )
+        if args.sim in ("real", "auto") and markup is not None:
+            from . import live as live_mod
+
+            server = live_mod.start_server(
+                Path(project.root),
+                markup_path=markup,
+                host=args.host,
+                port=args.port,
+                allow_remote=args.allow_remote,
+                receipt_timeout=args.receipt_timeout,
+                trace_files=args.trace,
+            )
+        else:
+            server = live_api.start(
+                Path(project.root),
+                markup_path=markup,
+                host=args.host,
+                port=args.port,
+                sim=args.sim,
+                allow_remote=args.allow_remote,
+            )
     except live_api.LiveError as exc:
         raise AIUIError(exc.code, exc.message, exc.hint, exit_code=EXIT_USAGE,
                         details=exc.details if isinstance(exc.details, dict) else {}) from None
