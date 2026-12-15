@@ -65,6 +65,9 @@ test_examples/**/.aiui/history/
 **/.aiui/reports/
 **/.aiui/panel/
 test_examples/**/design/inputs/
+# P0 draft fixtures are committed inputs (not scratch): keep them tracked.
+!test_examples/ui-markup/drafts/**/design/inputs/
+!test_examples/ui-markup/drafts/**/design/inputs/**
 
 # test-example reference shots are committed (the global **/shots/ rule is for scratch)
 !test_examples/**/design/shots/
